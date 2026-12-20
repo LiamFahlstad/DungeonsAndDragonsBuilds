@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Sourcebook
+from core.definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import DraeneiFeatures
 from CharacterContent.Features.SpeciesFeatures.DraeneiFeatures import DraeneiLineage
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants

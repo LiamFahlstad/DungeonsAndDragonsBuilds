@@ -25,11 +25,11 @@ from __future__ import annotations
 import functools
 from typing import Callable, Iterator, Optional, Sequence, TypeVar
 
-import Core.Definitions as Definitions
-from Core.Definitions import Ability, CharacterClass, Skill
-from Core.Rules import MAX_ATTUNED_ITEMS, MAX_LEVEL, ability_modifier, proficiency_bonus
-from Core.SpellcastingRules import SlotProgression
-from Core.Weapons import WeaponDamageRolls, WeaponProficiency, WeaponTraits
+import core.definitions as Definitions
+from core.definitions import Ability, CharacterClass, Skill
+from core.rules import MAX_ATTUNED_ITEMS, MAX_LEVEL, ability_modifier, proficiency_bonus
+from core.spellcasting_rules import SlotProgression
+from core.weapons import WeaponDamageRolls, WeaponProficiency, WeaponTraits
 from Model.AbilityScores import AbilityScores
 from Model.CharacterSources import CharacterSources
 from Model.ClassLevels import ClassLevels

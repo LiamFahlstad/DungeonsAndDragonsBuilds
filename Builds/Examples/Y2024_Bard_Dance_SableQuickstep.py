@@ -31,7 +31,7 @@ from CharacterContent.Classes.SubClasses2024.BardDance import (
     BardDanceLevel6,
     BardDanceLevel14,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

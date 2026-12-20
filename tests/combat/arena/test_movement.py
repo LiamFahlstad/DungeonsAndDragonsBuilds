@@ -30,7 +30,7 @@ from Combat.Arena.movement import movement_rules, stand_up_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
 from Combat.Effects.active_effects import give_modifiers
-from Core.Definitions import Ability, CreatureSize
+from core.definitions import Ability, CreatureSize
 from Model.Content.StandardAction import StandardAction
 from Model.Content.CombatModifiers import (
     Movement,

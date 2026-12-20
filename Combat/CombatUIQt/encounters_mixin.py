@@ -41,7 +41,7 @@ from Combat.Effects.sides import is_party_ally
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.log import join_fight, take_combatants_from
 from Combat.Fight.rebuild import Definitions
-from Core.Wording import title_from_id
+from core.wording import title_from_id
 
 from .state import CombatWindowState
 

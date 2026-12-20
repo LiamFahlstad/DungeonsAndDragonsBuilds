@@ -23,7 +23,7 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkElementsFeatures import
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Definitions import ActionCost
 from Combat.Fight.picker.spell_rows import spell_options
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import CombatPush, EffectRoll
 from Model.Content.CombatModifiers import Movement

@@ -37,7 +37,7 @@ from CharacterContent.Classes.SubClasses2024.DruidSea import (
     DruidSeaLevel14,
 )
 from Combat.Monsters.CR_0.monsters import ConstrictorSnake, Crab, GiantFrog, Octopus
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

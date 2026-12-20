@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize, DamageType, Skill
+from core.definitions import CreatureSize, DamageType, Skill
 from Model.Content.Feature import Feature
 from Model.Content.Improvements import (
     ArmorClassBonus,

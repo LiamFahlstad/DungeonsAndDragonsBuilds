@@ -19,7 +19,7 @@ from Combat.Arena.arena import (
 )
 from Combat.Arena.geometry import Cell
 from Combat.Definitions import ActionCost
-from Core.Weapons import WeaponProperty
+from core.weapons import WeaponProperty
 
 # Rules Glossary, Reach: 5 feet, 10 with a Reach weapon.
 MELEE_REACH_FT = 5

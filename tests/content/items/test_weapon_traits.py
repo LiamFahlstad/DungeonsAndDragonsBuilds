@@ -1,4 +1,4 @@
-"""Weapon traits (Core/Weapons.py): wielder bonuses and weapon proficiencies are
+"""Weapon traits (core/weapons.py): wielder bonuses and weapon proficiencies are
 checked against a weapon's traits - its type, properties and, for the few
 weapons a proficiency names on its own, its kind - never its class name.
 
@@ -23,7 +23,7 @@ from CharacterContent.ToolProficiencies.Proficiencies import (
     ThievesTools,
     tool_item,
 )
-from Core.Weapons import WeaponProficiency, weapon_matches_proficiency
+from core.weapons import WeaponProficiency, weapon_matches_proficiency
 from Model.Ledger.EquipmentTraining import EquipmentTraining
 from Model.Ledger.Ledger import Ledger
 from Model.Ledger.LedgerWriter import LedgerWriter

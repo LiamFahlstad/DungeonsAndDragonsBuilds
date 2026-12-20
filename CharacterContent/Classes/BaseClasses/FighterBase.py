@@ -2,10 +2,10 @@ from typing import Optional
 
 import attr
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.Grants import Grants
-from Core.Definitions import CharacterClass, Skill
+from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs

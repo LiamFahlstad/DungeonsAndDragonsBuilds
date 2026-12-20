@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from Core.Definitions import Ability
-from Core.Rules import UNARMORED_AC_BASE
+from core.definitions import Ability
+from core.rules import UNARMORED_AC_BASE
 from Model.Ledger.Bonuses import OTHER_SOURCE, Bonuses
 from Model.View import CharacterView, Value
 

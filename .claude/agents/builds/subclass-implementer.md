@@ -97,7 +97,7 @@ Register a new 2024 subclass in the class handouts, `Scrapers/GenerateClassHando
 An import-only check (`python -c "import ..."`) misses runtime errors like a bad `get_features_by_type` lookup or a missing required constructor arg, which only surface when `.build()` executes. Always run the full build:
 ```bash
 python -c "
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.Examples.Y20xx_<Class>_<Subclass>_<Name> import Y20xx<Class><Subclass><Name>CharacterBuilder
 from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y20xx<Class><Subclass><Name>CharacterBuilder().build(), skill_config=Definitions.SkillConfig.DEFAULT)

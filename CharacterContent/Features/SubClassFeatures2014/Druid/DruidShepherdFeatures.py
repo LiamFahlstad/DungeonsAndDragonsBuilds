@@ -1,4 +1,4 @@
-from Core.Definitions import CharacterClass, Language
+from core.definitions import CharacterClass, Language
 from Model.Content.Feature import (
     Feature,
     FeatureUses,

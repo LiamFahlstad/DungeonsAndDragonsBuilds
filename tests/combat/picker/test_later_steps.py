@@ -25,7 +25,7 @@ from Combat.Definitions import ActionCost
 from Combat.Effects.active_effects import find_effect
 from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picked import picked_effect
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from Model.Content.CombatEffect import EffectRoll
 from Model.Content.CombatModifiers import ExtraDamageFrom
 from tests._combat_ui import make_ui

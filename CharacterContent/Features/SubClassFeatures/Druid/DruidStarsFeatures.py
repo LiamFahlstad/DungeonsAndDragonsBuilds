@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
 )
@@ -13,7 +13,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Content.CombatEffect import CombatEffect
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph

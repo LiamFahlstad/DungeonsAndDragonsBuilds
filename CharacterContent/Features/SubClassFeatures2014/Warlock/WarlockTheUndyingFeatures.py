@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     CharacterClass,
     Ability,
 )
@@ -14,8 +14,8 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
-from Core.Definitions import Die
-from Core.Dice import Dice
+from core.definitions import Die
+from core.dice import Dice
 
 
 class UndyingExpandedSpells(Feature):

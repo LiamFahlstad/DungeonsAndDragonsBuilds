@@ -31,7 +31,7 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Dwarf
 from CharacterContent.ToolProficiencies.Proficiencies import CooksUtensils
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

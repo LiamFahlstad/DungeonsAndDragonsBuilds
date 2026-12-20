@@ -36,7 +36,7 @@ from CharacterContent.Classes.SubClasses2024.ClericDiscipline import (
     ClericDisciplineLevel9,
     ClericDisciplineLevel17,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

@@ -14,8 +14,8 @@ from functools import lru_cache
 import attr
 
 from Combat.Effects.active_effects import UntilTurn
-from Core.Definitions import Ability, Condition
-from Core.Dice import Dice
+from core.definitions import Ability, Condition
+from core.dice import Dice
 from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 from ..monster_actions import DAMAGE, DAMAGE_TYPE_NAMES, DamageRoll, JOINED

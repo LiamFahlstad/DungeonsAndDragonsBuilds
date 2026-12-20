@@ -48,9 +48,9 @@ from CharacterContent.Invocations import (  # noqa: E402
 from CharacterContent.Items import Armor, Items, Weapons  # noqa: E402
 from CharacterContent.Spells import SpellClasses  # noqa: E402
 from CharacterContent.ToolProficiencies import Proficiencies  # noqa: E402
-from Core import Definitions  # noqa: E402
-from Core.Definitions import Skill  # noqa: E402
-from Core.Rules import ALL_LEVELS  # noqa: E402
+from core import definitions  # noqa: E402
+from core.definitions import Skill  # noqa: E402
+from core.rules import ALL_LEVELS  # noqa: E402
 from Builds.CharacterCreator.Model import import_of, module_name  # noqa: E402
 from Model import AbilityScores  # noqa: E402
 from Model.Content.SpellList import choice_list  # noqa: E402
@@ -418,7 +418,7 @@ class Registry:
         from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
             CLASS_SKILL_CHOICES,
         )
-        from Core.Definitions import CharacterClass
+        from core.definitions import CharacterClass
 
         try:
             character_class = CharacterClass(key)
@@ -534,7 +534,7 @@ class Registry:
                     else:
                         mapping[name] = (module.__name__, name)
 
-        add_classes_of(Definitions)
+        add_classes_of(definitions)
 
         # A spell picked by the spell editor: Spells.HealingWord.
         package, name = import_of(SpellClasses)
@@ -570,7 +570,7 @@ class Registry:
         # Warlock invocations, e.g. InvocationsLevel2.AGONIZING_BLAST.
         add_classes_of(InvocationDefinitions, keep_first=True)
 
-        mapping.setdefault(module_name(Definitions), import_of(Definitions))
+        mapping.setdefault(module_name(definitions), import_of(definitions))
 
         self._name_to_import = mapping
         return mapping
@@ -616,7 +616,7 @@ class ResolvedAnnotation:
 
 def resolve_annotation(annotation) -> ResolvedAnnotation:
     """Map a type annotation to a UI editor description."""
-    from Core.Definitions import Ability
+    from core.definitions import Ability
 
     optional = False
     spell_list = choice_list(annotation)

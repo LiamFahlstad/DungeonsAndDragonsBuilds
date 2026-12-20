@@ -11,7 +11,7 @@ def enum_text(value: object) -> str:
 
 
 # Rules numbers (level range, proficiency bonus, ability score caps, ...) are
-# in Core/Rules.py. The class tables below stay with CharacterClass.
+# in core/rules.py. The class tables below stay with CharacterClass.
 
 ###### HIT DICE ######
 

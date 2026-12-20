@@ -4,8 +4,8 @@ from Model.Content.CombatAdjustments import (
     Applies,
     Spells,
 )
-import Core.Definitions as Definitions
-from Core.Definitions import Ability, DamageType
+import core.definitions as Definitions
+from core.definitions import Ability, DamageType
 from Model.Content.CombatEffect import CombatCondition, CombatDamage, CombatEffect
 from Model.Content.CombatModifiers import Movement
 from Model.Content.Feature import (

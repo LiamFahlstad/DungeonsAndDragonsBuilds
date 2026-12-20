@@ -56,7 +56,7 @@ from CharacterContent.Features.SubClassFeatures2014.Rogue import (
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items.Weapons import WeaponProficiency
 from CharacterContent.Items.Items.Wondrous import BracersOfArchery, GauntletsOfStrength
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     CharacterClass,

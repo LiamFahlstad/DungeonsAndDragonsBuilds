@@ -1,6 +1,6 @@
 """Example build: Wizard Bladesinging. Adapted from an optimized reference build to demonstrate this subclass."""
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.CharacterBuilder import CharacterBuilder
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClassBuilder import StarterClassBuilder
@@ -14,7 +14,7 @@ from CharacterContent.Classes.SubClasses2024.WizardBladesinger import (
     WizardBladesingerCustomStarterClassArgs,
     WizardBladesingerLevel3,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

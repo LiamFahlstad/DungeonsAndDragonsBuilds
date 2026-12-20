@@ -29,7 +29,7 @@ from CharacterContent.Classes.SubClasses2024.WarlockCelestial import (
     WarlockCelestialLevel14,
     WarlockCelestialCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

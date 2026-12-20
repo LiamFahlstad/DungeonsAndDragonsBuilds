@@ -38,8 +38,8 @@ from Combat.Arena.speeds import SpeedMode, mode_of, speed_of_mode
 from Combat.Arena.walking import move_cost, walk_path
 from Combat.Effects.firings import OpportunityAttack
 from Combat.Effects.modifiers import has_condition
-from Core.Definitions import Condition
-from Core.Wording import and_list
+from core.definitions import Condition
+from core.wording import and_list
 from Model.Content.CombatArea import AreaTiming
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.StandardAction import StandardAction

@@ -71,8 +71,8 @@ from Combat.Effects.stats_in_use import speed_in_use
 from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Monsters.CR_5.monsters import HillGiant
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType
-from Core.Weapons import WeaponMastery
+from core.definitions import Ability, Condition, CreatureSize, DamageType
+from core.weapons import WeaponMastery
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,

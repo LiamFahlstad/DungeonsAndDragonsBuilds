@@ -1,6 +1,6 @@
 from enum import Enum
 
-from Core.Definitions import Ability, CharacterClass, Sense
+from core.definitions import Ability, CharacterClass, Sense
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -10,7 +10,7 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula

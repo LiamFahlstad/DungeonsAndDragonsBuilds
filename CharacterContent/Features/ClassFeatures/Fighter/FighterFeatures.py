@@ -1,5 +1,5 @@
-from Core.Dice import Dice
-from Core.Definitions import Die
+from core.dice import Dice
+from core.definitions import Die
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -8,7 +8,7 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
 from Model.Content.CombatEffect import (

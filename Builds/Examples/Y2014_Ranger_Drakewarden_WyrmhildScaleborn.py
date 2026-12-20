@@ -29,7 +29,7 @@ from CharacterContent.Classes.SubClasses2014.RangerDrakewarden import (
     RangerDrakewardenLevel15,
     RangerDrakewardenCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, DamageType, Skill
+from core.definitions import Ability, DamageType, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

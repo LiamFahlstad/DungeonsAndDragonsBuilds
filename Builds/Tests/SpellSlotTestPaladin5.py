@@ -13,7 +13,7 @@ from CharacterContent.Classes.SubClasses2024.PaladinGlory import (
     PaladinGloryLevel3,
     PaladinGloryLevel5,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

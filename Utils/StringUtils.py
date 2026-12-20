@@ -1,4 +1,4 @@
-from Core.Rules import MAX_LEVEL
+from core.rules import MAX_LEVEL
 
 
 def compress_level_progression(

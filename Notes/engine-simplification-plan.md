@@ -13,7 +13,7 @@ of those properties and makes the engine easier to read and change:
    and `Character`.**
 4. **`Character` is the one complete object about a character.** The sheet, the
    combat engine and the tests all use it the same way.
-5. **Every rules number has one name in one place** (`Core/Rules.py`).
+5. **Every rules number has one name in one place** (`core/rules.py`).
 6. **Pylance is clean**, and the checker that runs in CI is the same one the
    editor uses.
 
@@ -36,7 +36,7 @@ document has been changed in the code yet.
 | Step | What | Kind | Output change | Size |
 |---|---|---|---|---|
 | 0 | Safety net: baseline, layering rules, Creator round-trip | tests | none | S |
-| 1 | Rules constants in `Core/Rules.py` | mechanical | none | S |
+| 1 | Rules constants in `core/rules.py` | mechanical | none | S |
 | 2 | Named records and enums instead of tuples and string literals | internal | none | M |
 | 3 | One way to record a bonus | API | none | S |
 | 4 | Rewrite the dense spots | internal | none | M |
@@ -183,7 +183,7 @@ The reading side is small. Measured in `CharacterContent`:
 | `"Other"`, `"Person"`, `"Item"` | `Bonuses`, `Skills`, `Effects`, `CarryingCapacity`, `Improvements` | default source labels, repeated as literals |
 
 `MAX_PROFICIENCY_BONUS`, `MAX_ABILITY_MODIFIER` and the hit dice are already
-named, in `Core/Definitions.py`.
+named, in `core/definitions.py`.
 
 ### 1f. Pylance
 
@@ -242,7 +242,7 @@ finds **415 errors**:
   fields.
 - **One way to do each thing:** one way to grant, one way to record a bonus,
   one way to read a value.
-- **A number from the rulebook gets a name in `Core/Rules.py`.** A
+- **A number from the rulebook gets a name in `core/rules.py`.** A
   presentation number (CSS, column widths) stays where it's used.
 
 **Well-established patterns, each used for one thing:**
@@ -252,7 +252,7 @@ finds **415 errors**:
 | Builder | `CharacterBuilder` / class and species builders → `CharacterSources` → `Character` |
 | Facade | `Character`: the only read API. `Effects`: the only write API during evaluation |
 | Dependency inversion / interface segregation | `CharacterView`: the one Protocol, owned by the lower layer |
-| Value object | records in `Model/Records/` and `Core/`: frozen, compared by value |
+| Value object | records in `Model/Records/` and `core/`: frozen, compared by value |
 | Template method | `Feature.get_description` and its sibling hooks, called by the presentation layer |
 | Strategy | `Formula` callables evaluated on read |
 | Layered architecture | section 2b, enforced by `tests/codebase/test_layering.py` |
@@ -261,11 +261,11 @@ finds **415 errors**:
 ### 2b. Folder structure and layers
 
 ```
-Core/                      L0  rules data; imports only Core
-  Definitions.py               enums - exactly one copy of each (Ability, Skill, DamageType, Condition, ...)
-  Rules.py            (new)    every rules number + tiny rules functions (proficiency_bonus, ability_modifier, ...)
-  Weapons.py          (new)    weapon enums (WeaponProficiency, WeaponProperty, mastery), moved from content
-  SpellcastingRules.py
+core/                      L0  rules data; imports only Core
+  definitions.py               enums - exactly one copy of each (Ability, Skill, DamageType, Condition, ...)
+  rules.py            (new)    every rules number + tiny rules functions (proficiency_bonus, ability_modifier, ...)
+  weapons.py          (new)    weapon enums (WeaponProficiency, WeaponProperty, mastery), moved from content
+  spellcasting_rules.py
 Utils/                     L0  generic helpers, no domain imports: Html primitives, StringUtils, TableUtils, DamageCalculator
 
 Model/
@@ -415,7 +415,7 @@ Every step that touches evaluation or granting (2, 3, 4, 8, 9, 10, 11) runs
 
 ### 2f. Constants (point 13)
 
-`Core/Rules.py` holds the numbers the rulebook defines that the engine or many
+`core/rules.py` holds the numbers the rulebook defines that the engine or many
 features share, each named after its rule, plus the few pure functions that
 are rules (`proficiency_bonus(level)`, `ability_modifier(score)`,
 `point_buy_cost(score)`).
@@ -425,9 +425,9 @@ are rules (`proficiency_bonus(level)`, `ability_modifier(score)`,
   "maximum of 25", a Ring of Intellect's +2, and `fighter_level >= 13` in one
   feature's table.
 
-- **Class tables stay with `CharacterClass`** in `Core/Definitions.py`: hit
-  dice, and starting gold moved from `StartingEquipment.py`. `Rules.py` imports
-  `Definitions`, never the other way round.
+- **Class tables stay with `CharacterClass`** in `core/definitions.py`: hit
+  dice, and starting gold moved from `StartingEquipment.py`. `rules.py` imports
+  `definitions`, never the other way round.
 - **Default source labels** (`"Other"`, `"Person"`) are named constants in the
   module that owns them. They are labels, not rules.
 
@@ -504,10 +504,10 @@ refers to the checks in section 4.
      message. They aren't a gate yet.
 - **Verify:** A, B, C, D.
 
-### Step 1: Rules constants in `Core/Rules.py` *(mechanical)* — done
+### Step 1: Rules constants in `core/rules.py` *(mechanical)* — done
 
 - **Result:**
-  - **`Core/Rules.py`** holds:
+  - **`core/rules.py`** holds:
     - `MIN_LEVEL`, `MAX_LEVEL`, `ALL_LEVELS`;
     - `proficiency_bonus()`, `MAX_PROFICIENCY_BONUS` (now derived from
       level 20), `EXPERTISE_MULTIPLIER`;
@@ -534,7 +534,7 @@ refers to the checks in section 4.
     - `StartingEquipment`'s gold table, which is now
       `CharacterClass.starting_gold`.
   - **Codemod.** 52 files moved their `MAX_PROFICIENCY_BONUS` /
-    `MAX_ABILITY_MODIFIER` imports to `Core.Rules`, and `Definitions.MAX_X`
+    `MAX_ABILITY_MODIFIER` imports to `core.rules`, and `Definitions.MAX_X`
     became the bare name.
   - **Labels.** `"Other"` is `Bonuses.OTHER_SOURCE`, and `"Person"` is
     `CarryingCapacity.PERSON_SOURCE`.
@@ -546,9 +546,9 @@ refers to the checks in section 4.
     messages read as before. D: 0 errors, and no new pyright errors in the
     touched modules outside `Model/`.
 
-- **Goal:** no rules number appears as a literal outside `Core/`.
+- **Goal:** no rules number appears as a literal outside `core/`.
 - **Changes:**
-  - **Create `Core/Rules.py`** with:
+  - **Create `core/rules.py`** with:
     - `MIN_CHARACTER_LEVEL`, `MAX_CHARACTER_LEVEL`;
     - `proficiency_bonus(level)`, and `MAX_PROFICIENCY_BONUS` (moved);
     - `ability_modifier(score)`, and `MAX_ABILITY_MODIFIER` (moved);
@@ -564,7 +564,7 @@ refers to the checks in section 4.
   - **Replace every site in 1e** (combat's `ac - 2` is fixed in Step 13). Use
     the new names in content: `max_score=MAX_ABILITY_SCORE` ×7, and so on.
   - **Codemod** the 45 `MAX_PROFICIENCY_BONUS` and 62 `MAX_ABILITY_MODIFIER`
-    imports to `Core.Rules`. Don't leave an alias behind in `Definitions`.
+    imports to `core.rules`. Don't leave an alias behind in `Definitions`.
   - **Name the default labels** `"Other"` and `"Person"` in the modules that
     own them.
 - **Tests:** `tests/core/test_rules.py` checks `proficiency_bonus` for levels 1–20
@@ -606,7 +606,7 @@ refers to the checks in section 4.
 
     Only records shared across modules go in `Model/Records/`.
   - **`SlotTable(spell_slots, pact_magic_slots)`** is a `NamedTuple` in
-    `Core/SpellcastingRules.py`, like `SlotProgression` next to it, and it's
+    `core/spellcasting_rules.py`, like `SlotProgression` next to it, and it's
     read by name.
   - **Done early from Step 4:**
     - `SavingThrows._resolved_proficiencies` is a plain loop with a named sort
@@ -760,7 +760,7 @@ refers to the checks in section 4.
   - **Duplicates merged into Core:**
     - Combat's `DamageType` and `Condition` became Core's; their values were
       the same;
-    - Combat's `Size` became `Core.Definitions.CreatureSize` (539 `Size.X`
+    - Combat's `Size` became `core.definitions.CreatureSize` (539 `Size.X`
       sites in the catalog, plus content).
     - The two pyright errors from mixing the `DamageType`s (Wildfire,
       Drakewarden) are fixed.
@@ -770,7 +770,7 @@ refers to the checks in section 4.
     `Combat/Tools/generate_monsters.py` writes the new imports and
     `CreatureSize`, so regenerating keeps them.
   - **Weapon enums.** `CharacterContent/Items/Weapons/Enums.py` moved to
-    `Core/Weapons.py` (`git mv`), and the `Weapons` package re-exports them
+    `core/weapons.py` (`git mv`), and the `Weapons` package re-exports them
     (Decision 5).
   - **Layering.** Content → Combat, monster catalog → Combat, and
     `CreatureStatBlocks` → Combat are all gone from the allowlist. What's left
@@ -779,7 +779,7 @@ refers to the checks in section 4.
     `dnd-monster-ability-refactor` (new subclasses go at the end of
     `MonsterAbilities.py`), `combat-sim`, `combat-sim-haiku`.
   - **Left as is:**
-    - `DiceType` (monsters) vs `Core.Definitions.Die`. Their APIs disagree:
+    - `DiceType` (monsters) vs `core.definitions.Die`. Their APIs disagree:
       `Die.average` is a property, `DiceType.average(count)` a method. Merging
       them renames one API, which is a separate decision.
     - The one-shot `Combat/Tools/migrate_monster_*.py` scripts still contain
@@ -795,9 +795,9 @@ refers to the checks in section 4.
 
 - **Goal:** each enum is defined once, and nothing in content imports `Combat`.
 - **Changes:**
-  - **`DamageType`.** Combat uses `Core.Definitions.DamageType`. Delete its
+  - **`DamageType`.** Combat uses `core.definitions.DamageType`. Delete its
     copy.
-  - **`Condition`.** Combat uses `Core.Definitions.Condition` for the rules
+  - **`Condition`.** Combat uses `core.definitions.Condition` for the rules
     conditions and a separate `Combat.Definitions.CombatStatus` for Bloodied
     and Concentrating. Python enums can't be extended, so one enum can't hold
     both. Count the UI usages first; see Decision 7.
@@ -809,7 +809,7 @@ refers to the checks in section 4.
     "creatures" layer, which builds use for wild shapes). That clears the
     `("Combat/Monsters/", "combat")` allowlist entry.
   - **Weapon enums move.** `CharacterContent/Items/Weapons/Enums.py` moves to
-    `Core/Weapons.py`. They're rules enums, and the Model needs them in
+    `core/weapons.py`. They're rules enums, and the Model needs them in
     Step 8. The `Weapons` package keeps exporting them (Decision 5).
   - **Allowlist.** Shrink the layering allowlist: content → Combat is gone.
 - **Verify:** A, B, C, D, plus `python RunCombatSimulator.py` starts, plus the
@@ -970,7 +970,7 @@ refers to the checks in section 4.
 ### Step 8: Ledger parts record facts only *(design)* — done
 
 - **Result:**
-  - **`WeaponTraits` lives in `Core/Weapons.py`, not `Model/Records`.** It's
+  - **`WeaponTraits` lives in `core/weapons.py`, not `Model/Records`.** It's
     weapon rules data over Core enums, so it sits next to them, along with the
     proficiency rule `weapon_matches_proficiency(traits, proficiency)`.
     - Its fields are `weapon_type`, `properties`, `kind` and
@@ -1670,7 +1670,7 @@ diff -r <scratchpad>/baseline <scratchpad>/after
    - *(Recommended.)* This keeps the 144 build files and the codegen as they
      are.
    - Alternative: codemod the build files and the codegen to import from
-     `Model.Content` / `Core.Weapons`.
+     `Model.Content` / `core.weapons`.
 6. **`FeatureGeneration/Output.py`:** delete it *(recommended, if it's
    generator scratch output)* or exclude it from type checking.
 7. **Combat's extra conditions** (Bloodied, Concentrating):

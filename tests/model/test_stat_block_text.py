@@ -3,9 +3,9 @@
 
 import pytest
 
-from Core.Definitions import DamageType
-from Core.Dice import Dice
-from Core.Wording import joined, name_with_note, plural
+from core.definitions import DamageType
+from core.dice import Dice
+from core.wording import joined, name_with_note, plural
 from Model.Content.CombatEffect import CombatDamage
 from Model.Creatures.MonsterAbilities.StatBlockText import (
     damage_text,

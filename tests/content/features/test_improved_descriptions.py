@@ -10,7 +10,7 @@ import pytest
 from CharacterContent.Features.ClassFeatures.Cleric.ClericFeatures import (
     ChannelDivinity,
 )
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.Feature import Feature
 from Model.Content.FeatureText import (
     Facts,

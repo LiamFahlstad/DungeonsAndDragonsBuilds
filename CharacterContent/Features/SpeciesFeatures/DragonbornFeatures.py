@@ -1,6 +1,6 @@
 from enum import Enum
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -13,15 +13,15 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from Model.Content.Improvements import DamageResistance as DamageResistanceImprovement
-from Core.Definitions import (
+from core.definitions import (
     CreatureSize,
     Ability,
 )
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

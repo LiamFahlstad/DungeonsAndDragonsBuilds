@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Required, TypedDict
 
-from Core.Definitions import Ability, CreatureSize
+from core.definitions import Ability, CreatureSize
 from Model.Character import Character
 from Model.Creatures.Combatants import Alignment, DamageTypeEntry, MonsterType
 from Model.Creatures.MonsterAbilities import MonsterAbility

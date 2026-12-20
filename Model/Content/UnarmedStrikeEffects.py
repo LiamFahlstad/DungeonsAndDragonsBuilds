@@ -21,7 +21,7 @@ one.
 The Grappled condition names its grappler, the user, which the battle map
 drags along (Combat/Arena/grapples.py). Nothing here imports Combat."""
 
-from Core.Definitions import Ability, Condition
+from core.definitions import Ability, Condition
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatEffect,
@@ -30,7 +30,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.Weapon import AbstractWeapon
 from Model.View import CharacterView
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 GRAPPLE = "Unarmed Strike: Grapple"
 SHOVE_PUSH = "Unarmed Strike: Shove (push)"

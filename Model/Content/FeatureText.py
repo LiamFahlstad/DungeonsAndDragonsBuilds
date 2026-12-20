@@ -37,8 +37,8 @@ CharacterContent/Spells/IMPROVED_DESCRIPTIONS.md.
 
 from dataclasses import dataclass, field
 
-from Core.Definitions import Ability
-from Core.Rules import SAVE_DC_BASE
+from core.definitions import Ability
+from core.rules import SAVE_DC_BASE
 
 
 @dataclass(frozen=True)

@@ -9,9 +9,9 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from Model.Content.Improvements import MultiAbilityArmorClass, SkillProficiencyChoice
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 

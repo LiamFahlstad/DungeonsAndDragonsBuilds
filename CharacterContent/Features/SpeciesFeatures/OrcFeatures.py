@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize, Sense
+from core.definitions import CreatureSize, Sense
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -13,10 +13,10 @@ from Model.Content.StandardAction import StandardAction
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Improvements import GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
-from Core.Dice import Dice
+from core.dice import Dice
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

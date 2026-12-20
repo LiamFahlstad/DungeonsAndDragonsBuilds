@@ -26,11 +26,11 @@ from Model.Content.Improvements import (
     SpeedBonus,
     WeaponMinimumDamageDie,
 )
-from Core.Definitions import Ability, CharacterClass, DamageType, Language, Sense, Skill
-from Core.Weapons import WeaponDamageRolls
+from core.definitions import Ability, CharacterClass, DamageType, Language, Sense, Skill
+from core.weapons import WeaponDamageRolls
 from Model.Grants import Grants
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
@@ -46,7 +46,7 @@ from Model.Content.FeatureText import (
     dc_formula,
 )
 from CharacterContent.Spells import SpellClasses as Spells
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 
 class OriginFeat(Feature):

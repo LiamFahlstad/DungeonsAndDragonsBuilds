@@ -19,8 +19,8 @@ from pathlib import Path
 from typing import Optional
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Core.Definitions import Ability, Condition, Skill, enum_text
-from Core.Rules import (
+from core.definitions import Ability, Condition, Skill, enum_text
+from core.rules import (
     LEGENDARY_ACTIONS_PER_ROUND,
     MAX_EXHAUSTION_LEVEL,
     ability_modifier,

@@ -117,7 +117,7 @@ def test_check_diff_runs():
         str(SKILLS / "review-house-rules" / "check_diff.py"),
         "--base",
         "HEAD",
-        "Core/Rules.py",
+        "core/rules.py",
     )
     assert result.returncode in (0, 1), result.stderr
     assert "Checked" in result.stdout

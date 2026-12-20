@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.FighterBase import (
     FighterCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import FighterSubclass, Skill
+from core.definitions import FighterSubclass, Skill
 from CharacterContent.Features.ClassFeatures.Fighter import FighterFeatures
 from CharacterContent.Features.SubClassFeatures.Fighter import FighterBanneretFeatures
 from Model.Content.SpellList import SpellPick

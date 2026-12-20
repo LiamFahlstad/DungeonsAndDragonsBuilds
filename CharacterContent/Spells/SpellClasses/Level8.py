@@ -20,7 +20,7 @@ from Model.Content.SpellFields import (
     Duration,
     Range,
 )
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.Feature import FeatureTarget

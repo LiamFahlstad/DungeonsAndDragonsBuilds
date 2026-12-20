@@ -65,7 +65,7 @@ from Combat.Arena.arena import ArenaSettings, footprint
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, MapObject, Terrain
 from Combat.Definitions import ActionCost
-from Core.Wording import a_or_an, plural
+from core.wording import a_or_an, plural
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import DEFAULT_TIMING as _DEFAULT_ACTS
 from Model.Content.CombatArea import AreaTiming, CombatArea

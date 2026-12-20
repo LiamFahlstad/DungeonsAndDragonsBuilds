@@ -153,7 +153,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 7 | Named values for the plans' tuples | **Done** 2026-12-09 (R8): `RollBonus`, `ExtraDamage`, `Uses` |
 | Effects | 8 | Sight as a field, not matched text (CS-051) | **Done** 2026-12-09 (R9): `SightGate` |
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | **Done** 2026-12-09 (R10): the stored side; the request side is Q8 |
-| Effects | 10 | Text built from values | **Done** 2026-12-09 (R11): `Core/Wording.py` (Q6) |
+| Effects | 10 | Text built from values | **Done** 2026-12-09 (R11): `core/wording.py` (Q6) |
 | Effects | 11 | Docstrings say what and when | **Done** 2026-12-09 (R12) |
 | Effects | 12 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R13), all but Step 5 and Q8 |
 | Arena | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
@@ -165,7 +165,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | **Done** 2026-12-09 (R20): `AreaRecord`; `Fight/log.upgrade_kept_areas` |
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | **Done** 2026-12-09 (R21) |
 | Arena | 8 | Map files fail loudly (Q9) | **Done** 2026-12-09 (R22, Decision 5) |
-| Arena | 9 | Text built from values | **Done** 2026-12-09 (R23): `plural`, `name_with_note` in `Core/Wording.py` |
+| Arena | 9 | Text built from values | **Done** 2026-12-09 (R23): `plural`, `name_with_note` in `core/wording.py` |
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
@@ -557,7 +557,7 @@ Nothing patches text it wrote. `_a` in `Fight/gates.py` and `_and` in
 **Verify:** snapshot identical (every question, prompt and note is in it).
 **Status:** done (2026-12-09, R11). The snapshot is byte-identical. 1,654
 stat-block, monster, picker, effect, trigger and structure tests pass.
-pyright on `Combat/`, `Model/` and `Core/` is clean.
+pyright on `Combat/`, `Model/` and `core/` is clean.
 
 ### Step 11: Docstrings say what and when
 
@@ -655,7 +655,7 @@ Lines as of `d3549fdf`.
 | A13 | Values that travel together as tuples: `obscured_cells -> dict[Cell, tuple[str, str]]`, `find_area -> tuple[dict, dict] \| None`, `who_is_in`/`entered`'s `(name, (caster, area))` | `senses.py:87`, `lasting.py:229`, `:348-371` | P4 | 5 |
 | A14 | `CoverReading.__bool__` means "gives some cover", read as `if not best` and `best or NO_COVER_READING`; `line_cover`'s `leave_out: set[Cell] = frozenset()  # type: ignore[assignment]` | `cover.py:68`, `:181-183`, `:131` | P12, P5 | 5 |
 | A15 | The kept-area record is a bare `dict` of 17 keys, built in `area_record` and read with `.get` defaults here and in 6 modules outside; old records (no "rules", no "key") are handled wherever they're read: `record_rules` probes `"rules" in record` and imports `SpellFactory` inside the function, `area_key` falls back to names | `lasting.py:107`, `:172-188`, `:222`, `:251-291` | P4, P8, P10 | 6 |
-| A16 | Types matched by name: a weapon's range by its classes' names through `__mro__`, Polearm Master's weapons the same and the feat by its name, a Vision's ranges by `getattr(vision, name)` | `ranges.py:110`, `Core/Weapons.py:173`, `arena.py:744-768`, `senses.py:138` | P5 | 7 |
+| A16 | Types matched by name: a weapon's range by its classes' names through `__mro__`, Polearm Master's weapons the same and the feat by its name, a Vision's ranges by `getattr(vision, name)` | `ranges.py:110`, `core/weapons.py:173`, `arena.py:744-768`, `senses.py:138` | P5 | 7 |
 | A17 | Map files are read leniently: an unknown ground, light or cover becomes plain, a bad height 0, a bad starting cell or terrain entry is skipped; `Cell.of` takes a `Cell` or a list, and only a test passes a `Cell` | `terrain.py:103-111`, `:174-193`, `:277-284`, `maps.py:52-60`, `geometry.py:28` | P8, P3 | 8 |
 | A18 | Text glued from fragments: `f"a{'n' if ...}"`, plurals as `'' if count == 1 else 's'` twice, `self.name + (f" ({...})" if notes else "")`, `text += " around you"`, `far = f"/{...}" if ... else ""`, `AreaPrompt.prompt` overwriting its `when` | `lasting.py:419`, `:246`, `:248`, `:479`, `terrain.py:124`, `areas.py:115`, `ranges.py:72` | P7 | 9 |
 | A19 | Docstrings carry plan history (64 lines: "step 22", "Decision 34", "the plan's Q1", plan paths, "before 2026-11-19", "Later"); `__init__.py` lists 5 of 12 modules | every module | P11 | 10 |
@@ -753,7 +753,7 @@ rewritten by `rewrite_imports.py` (session scratchpad, with
   in the shape's own units; `areas._centre` and `pushes._middle` go.
 - `MELEE_REACH_FT` and `REACH_WEAPON_FT` move to `reach.py`, and
   `reach_ft`, `_polearm_reach_ft` and `ranges.weapon_range` read them.
-  (`Core/Rules.py` has no reach constant; the Rules Glossary's Reach is
+  (`core/rules.py` has no reach constant; the Rules Glossary's Reach is
   about attacks on the map, which is here.)
 
 **Verify:** snapshot identical; tests; pyright.
@@ -868,7 +868,7 @@ pass; pyright is clean on `Combat`.
 - Weapon ranges keyed by class: `WEAPON_RANGES` in `ranges.py`, a tuple of
   (weapon class, `(normal, long)`) read with `isinstance`, so a magic
   weapon made from one keeps its range as it does through `__mro__` now.
-  `Core/Weapons.WEAPON_RANGES_FT` goes (its one reader). `Combat` may
+  `core/weapons.WEAPON_RANGES_FT` goes (its one reader). `Combat` may
   import `CharacterContent`, where the classes are.
 - Polearm Master: `isinstance(feature, PolearmMaster)` and
   `isinstance(weapon, (Quarterstaff, Spear))`.
@@ -903,7 +903,7 @@ pass; pyright is clean on `Combat`.
 
 ### Step 9: Text built from values
 
-**Goal:** A18. `Core/Wording.py` gets `plural(count, word)` ("1 round", "8
+**Goal:** A18. `core/wording.py` gets `plural(count, word)` ("1 round", "8
 rounds") with a docstring example; `a_or_an` for `MoveRule.text`; the
 other glued fragments list their parts and join them (`joined`, or a
 `name_with_note` like the stat blocks').
@@ -1015,7 +1015,7 @@ Lines as of `1289f3ed`.
 
 Not in scope (and why):
 - **`Definitions.py`** stays where it is (the UI plan's 10b keeps it: 53
-  importers, the counterpart of `Core/Definitions.py`).
+  importers, the counterpart of `core/definitions.py`).
 - **`Combatants.py`'s stat blocks** (`temp_hp=0, conditions=[]` in each):
   content that 40 test files build fights from. Step 1 moves the file only.
 - **CS-004's other copies** of the stat block's section names: one table
@@ -1172,7 +1172,7 @@ dict) in order, and `round_events`, `has_round_events` and
 `carried_past_the_fight(char, keys)` in `Effects/active_effects.py` serves
 `carried_state` and `ally_state`, and `_heal` takes `max_hp`.
 `config.names_matching`, `new_combatant.combatant_name` and `create_name`,
-`Core/Wording.title_from_id` and `campaigns._campaigns_by_scenario` are the
+`core/wording.title_from_id` and `campaigns._campaigns_by_scenario` are the
 other rules' one place. Snapshot byte-identical, the area's 3,066 tests
 pass (the same ids the baseline commit collects), pyright clean on
 `Combat` and `Core`.
@@ -1481,7 +1481,7 @@ Lines as of `13aabd8a`.
 | T1 | The monster statistics model is spread over four scripts that import each other's insides: reading the stat blocks and `cr_key` live in the distributions report's script, the fit and the score in `monster_score.py`'s CLI, implied CR in `monster_cr_compare.py`'s CLI; `generate_monster_cr_compare.py` and `check_monster.py` import from all three | `generate_monster_cr_distributions.py:85-255`, `monster_score.py:33-180`, `monster_cr_compare.py:44-125` | P10 | 1 |
 | T2 | An attribute is written in three places that must agree: its key and label, whether lower is better and whether it's scored in `ATTRS` (4-tuples unpacked positionally in six loops and in `check_monster.py`), and how it is read from a stat block in `extract_module`'s 27-key dict | `monster_score.py:41-67`, `generate_monster_cr_distributions.py:213-251` | P2, P4 | 2 |
 | T3 | Results as tuples and text: `build_stats`' `(mean, std, median, min, max, n)`, `score_monster`'s `(scores, k, breakdown)` with 8-tuple rows full of `None`, `implied_cr`'s `(value, "low" \| "high" \| None)`, `composite_z`'s `(avg_z, k)`, `find_matches`' `(monster, is_homebrew)` pairs, `extract_all`'s `dict` with three known keys | `monster_score.py:72`, `:158`, `:183`, `monster_cr_compare.py:79`, `:99`, `generate_monster_cr_distributions.py:254` | P4, P3 | 3 |
-| T4 | Rules written twice: the name lookup and its two messages ("no monster found", "N matches, be more specific") in both CLIs; splicing data into a report's HTML two ways (one escapes `</` and doesn't check the marker, the other checks the marker and doesn't escape); the walk over a module's stat-block classes in the report and in `check_monster.py`; a save modifier as `(score - 10) // 2` beside `Core.Rules.ability_modifier`, over a hand-written list of the six abbreviations | `monster_score.py:209-226`, `monster_cr_compare.py:144-160`, `generate_monster_cr_compare.py:441`, `generate_monster_cr_distributions.py:300`, `:198`, `check_monster.py:59`, `generate_monster_cr_distributions.py:155-176` | P12 | 4 |
+| T4 | Rules written twice: the name lookup and its two messages ("no monster found", "N matches, be more specific") in both CLIs; splicing data into a report's HTML two ways (one escapes `</` and doesn't check the marker, the other checks the marker and doesn't escape); the walk over a module's stat-block classes in the report and in `check_monster.py`; a save modifier as `(score - 10) // 2` beside `core.rules.ability_modifier`, over a hand-written list of the six abbreviations | `monster_score.py:209-226`, `monster_cr_compare.py:144-160`, `generate_monster_cr_compare.py:441`, `generate_monster_cr_distributions.py:300`, `:198`, `check_monster.py:59`, `generate_monster_cr_distributions.py:155-176` | P12 | 4 |
 | T5 | Declared fields read by name: `getattr(instance, field, None)` over `_ACTION_LIKE_FIELDS` (CS-058; one of CS-004's copies) and `getattr(instance, "hp_formula", "")` | `generate_monster_cr_distributions.py:119`, `:211` | P5 | 4 |
 | T6 | `prepare_encounters` reads `empty_log`'s result as text: it maps two texts to "would be ..." texts and finds a broken log by `what.startswith(BROKEN)`, a text it glued an error onto; results are `(id, text)` pairs | `prepare_encounters.py:32`, `:55-58`, `:106-111`, `Combat/Logs/encounter_log.py:258` | P3, P4, P7 | 5 |
 | T7 | `create_player_statistics_report.main` is 330 lines with four nested functions; HTML glued with `+=`; a home-made `escape` beside `html.escape`; a column's key is a text or a `(dict key, name)` tuple; `player_roster` catches any `Exception` around an attribute read that can't raise; `stats_by_name.get(name) or {}` five times | `create_player_statistics_report.py:37-51`, `:54-381`, `:203` | P12, P1, P3, P8, P7 | 6 |
@@ -1617,7 +1617,7 @@ finds none left.
 - **The stat-block classes of a module:** `stat_block_classes(module)` in
   `monster_stats`, read by `extract_module` and `check_monster.py`'s
   `homebrew_classes`.
-- **A save modifier:** `Ability` and `Core.Rules.ability_modifier` instead
+- **A save modifier:** `Ability` and `core.rules.ability_modifier` instead
   of `_SAVE_ABILITIES` and `(score - 10) // 2`. Check that they agree for
   every score the stat blocks hold (both floor).
 - **Declared fields read as fields:** the action-like sections as
@@ -2259,7 +2259,7 @@ Not in scope (and why): ...
 - **Q6 (settled, main session, 2026-12-09, R11: the suggestion).** **Where do the plain-English text helpers live?** `_a` ("a"/"an") and
   `_and` (an "and" list) are copied in `Effects/`, `Fight/gates.py` and
   `arena_mixin.py`. MonsterAbilities' `StatBlockText.joined` is the same
-  kind of helper. *Suggestion:* a small `Core/Wording.py` (`a_or_an`,
+  kind of helper. *Suggestion:* a small `core/wording.py` (`a_or_an`,
   `and_list`, `joined`): they are English, not combat, and three packages
   need them. `StatBlockText` imports `joined` from it. The alternative,
   `Combat/Effects/wording.py` (Effects is the lowest Combat package), puts
@@ -2534,7 +2534,7 @@ Not in scope (and why): ...
   reads `as_dict`, and Step 6 replaces both.
 - 2026-12-10, R27: loose Step 2 done, with four changes from its design.
   `rounds` gives a `Round` record now, not the tuple Step 4 would have
-  turned into one. `title_from_id` lives in `Core/Wording.py`, not
+  turned into one. `title_from_id` lives in `core/wording.py`, not
   `Encounters/campaign.py`: the session labels in `Logs/` and the UI use it
   too, and it is wording, not a campaign rule; no test read the fallback
   title, so none changed. `event_text` stays, because the UI's log feed
@@ -2592,12 +2592,12 @@ Not in scope (and why): ...
   24 x 16 cells (its Q1). Most already said the rule beside the number,
   which is now all that's left. `__init__.py` lists all 16 modules.
 - 2026-12-09, R23: Arena Step 9 done, with one change from its design.
-  `name_with_note` moved from `StatBlockText.py` to `Core/Wording.py`
+  `name_with_note` moved from `StatBlockText.py` to `core/wording.py`
   beside the new `plural`, as `joined` did in R11: it is English, and
   `MapObject.describe` and the stat blocks' traits both use it now. Its
   importer (`Traits.py`), its test and the two skills that list the
   helpers (`coding-guidelines`, `monster-stat-blocks`) name
-  `Core.Wording`. `time_left_text` uses `plural`, `MoveRule.text`
+  `core.wording`. `time_left_text` uses `plural`, `MoveRule.text`
   `a_or_an`, and `AreaOfEffect.text` joins its size, shape and "around
   you" / "from you" with `joined` instead of appending to the text.
   `AttackRange.range_text` writes its two whole texts ("80/320 ft.", "120
@@ -2726,7 +2726,7 @@ Not in scope (and why): ...
   `judged.HOLDS` was unused (gone), and `Judged` refuses an `ask` on a
   gate that doesn't hold; `_check_sight` is typed; four docstrings Step 11
   left unreflowed are reflowed; the coding-guidelines skill's P7 example
-  names `Core/Wording.py` for `joined`. Its point that `rows_owner` and
+  names `core/wording.py` for `joined`. Its point that `rows_owner` and
   `sides(...).owner` must agree for every outcome but an attack's is now
   a test (`tests/combat/effects/test_trigger_outcomes.py`). The two `isinstance(outcome,
   KnockoutOutcome)` left in `triggers.py` stay: one narrows the type for
@@ -2751,10 +2751,10 @@ Not in scope (and why): ...
   written there as the rule. Q1 stays open; the skill says only to use
   what the package already uses.
 - 2026-12-09, R11: Step 10 done, and Q6 settled as suggested.
-  `Core/Wording.py` has `a_or_an`, `and_list`, `if_clause` and `joined`.
+  `core/wording.py` has `a_or_an`, `and_list`, `if_clause` and `joined`.
   `joined` moved from `StatBlockText.py`, and its four MonsterAbilities
   importers, its test and the `monster-stat-blocks` skill's list now name
-  `Core.Wording`. In Effects, `triggers._a` and `roll_modes._and` are gone,
+  `core.wording`. In Effects, `triggers._a` and `roll_modes._and` are gone,
   `hits.extra_text` and `roll_plans._uncounted` use `if_clause`,
   `armor_class._base_text` lists a base and its abilities and joins them
   ("13 + DEX"), and `ComingDamage` joins its amount's parts instead of

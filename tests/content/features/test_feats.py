@@ -50,7 +50,7 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from Model.Content.Feature import FeatureUses, RegainedOn
 from Model.Content.Improvements import SkillProficiency
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,

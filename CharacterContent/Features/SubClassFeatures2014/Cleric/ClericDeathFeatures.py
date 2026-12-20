@@ -1,4 +1,4 @@
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Content.Feature import Feature, FeatureTarget
 from Model.Content.Improvements import GrantWeaponProficiency
 from CharacterContent.Items.Weapons import WeaponProficiency

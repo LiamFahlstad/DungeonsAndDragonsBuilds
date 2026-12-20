@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
 from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
@@ -41,8 +41,8 @@ from Combat.Fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
-from Core.Dice import Dice
-from Core.Weapons import WeaponDamageRolls, WeaponDamageTypes
+from core.dice import Dice
+from core.weapons import WeaponDamageRolls, WeaponDamageTypes
 from Model.Content.ExtraDamage import ExtraDamage
 from tests._combat_ui import described
 from Combat.Effects.active_effects import UntilTurn

@@ -7,11 +7,11 @@ from Model.Content.Feature import (
     RegainedOn,
 )
 from Model.Content.CombatEffect import CombatEffect
-from Core.Rules import MAX_ABILITY_MODIFIER, MAX_LEVEL
+from core.rules import MAX_ABILITY_MODIFIER, MAX_LEVEL
 from Model.View import CharacterView
 from Utils import StringUtils
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Core.Definitions import Ability
+from core.definitions import Ability
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
     spellcasting_table,
 )

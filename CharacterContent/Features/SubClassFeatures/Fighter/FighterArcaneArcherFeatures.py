@@ -4,8 +4,8 @@ from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
     CLASS_SKILL_CHOICES,
 )
 from CharacterContent.Spells import SpellClasses as Spells
-from Core.Definitions import Ability, CharacterClass, Skill
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.definitions import Ability, CharacterClass, Skill
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Content.Feature import (
     ActionType,
     Feature,

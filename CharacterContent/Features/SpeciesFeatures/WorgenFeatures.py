@@ -1,6 +1,6 @@
-from Core.Definitions import CreatureSize, DamageType
-from Core.Dice import Dice
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.definitions import CreatureSize, DamageType
+from core.dice import Dice
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatHitPoints
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.CombatModifiers import Resistance, Speed, Vision

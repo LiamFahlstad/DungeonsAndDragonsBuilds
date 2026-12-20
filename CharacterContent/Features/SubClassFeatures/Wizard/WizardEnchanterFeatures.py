@@ -1,5 +1,5 @@
-from Core.Definitions import Ability, Skill
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.definitions import Ability, Skill
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Content.Feature import (
     ActionType,
     Feature,

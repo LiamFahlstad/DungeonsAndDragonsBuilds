@@ -5,7 +5,7 @@ hit of two types ("7 pi + 3 fi")."""
 
 import re
 
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 
 # One letter is enough for the common damage types; where several start with
 # it, the most common one wins and the others take two letters ("fo", "po").

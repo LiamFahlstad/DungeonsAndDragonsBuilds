@@ -59,7 +59,7 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome
 from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
-from Core.Definitions import CharacterClass, DamageType
+from core.definitions import CharacterClass, DamageType
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui

@@ -56,7 +56,7 @@ inside the dict get one type each.
 
 ## Inventory (2026-12-02)
 
-Under `Combat/`, `Model/`, `Presentation/`, `CharacterContent/`, `Core/`,
+Under `Combat/`, `Model/`, `Presentation/`, `CharacterContent/`, `core/`,
 `Utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
 name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
 a computed name, and **4** `setattr`. The literal probes are the fragile ones.
@@ -491,7 +491,7 @@ except where a revision says otherwise.
   - *Display:* most of the enums are `(str, Enum)`, whose `str()` is
     `"Condition.BLINDED"`. The spell enums define `__str__` and print their
     value. So the text form needs one helper: `enum_text(value)` in
-    `Core/Definitions.py`, checked with `isinstance(value, Enum)`. It's used
+    `core/definitions.py`, checked with `isinstance(value, Enum)`. It's used
     by both `_display` helpers, the cards' condition immunities and
     `PlayerCombatant`'s spell names. `CombatGates._gate_to_dict` uses the same `isinstance` inline,
     as `CombatTriggers.to_dict` already did. Q3 (`StrEnum`) stays open: it

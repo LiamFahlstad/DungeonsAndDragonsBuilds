@@ -18,8 +18,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Optional
 
-from Core.Definitions import DamageType, Species
-from Core.Dice import Dice
+from core.definitions import DamageType, Species
+from core.dice import Dice
 from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.StandardAction import StandardAction

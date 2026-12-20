@@ -1,5 +1,5 @@
-import Core.Definitions as Definitions
-from Core.Definitions import Ability, Skill
+import core.definitions as Definitions
+from core.definitions import Ability, Skill
 from Model.Content.Improvements import (
     AbilityScoreBonus,
     SavingThrowAdvantage,

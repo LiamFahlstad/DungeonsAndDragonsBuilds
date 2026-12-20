@@ -10,7 +10,7 @@ import pytest
 
 from CharacterContent.Items import Weapons
 from Model.Content.Weapon import is_proficient_with
-from Core.Weapons import (
+from core.weapons import (
     WeaponDamageRolls as R,
     WeaponDamageTypes as T,
     WeaponMastery as Ma,
@@ -18,7 +18,7 @@ from Core.Weapons import (
     WeaponProperty as P,
     WeaponType as W,
 )
-from Core.Definitions import Ability, CharacterClass
+from core.definitions import Ability, CharacterClass
 
 SM, MM, SR, MR = W.SIMPLE_MELEE, W.MARTIAL_MELEE, W.SIMPLE_RANGED, W.MARTIAL_RANGED
 B, Pi, S = T.BLUDGEONING, T.PIERCING, T.SLASHING

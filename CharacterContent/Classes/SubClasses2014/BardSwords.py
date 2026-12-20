@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.BardBase import (
     BardCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import BardSubclass2014, Skill
+from core.definitions import BardSubclass2014, Skill
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Features.SubClassFeatures2014.Bard import BardSwordsFeatures
 from Model.Content.SpellList import SpellPick

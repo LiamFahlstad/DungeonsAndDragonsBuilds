@@ -1,4 +1,4 @@
-from Core.Definitions import Condition, CreatureSize, Skill, Sense
+from core.definitions import Condition, CreatureSize, Skill, Sense
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Content.Feature import Feature
 from Model.Content.CombatEffect import CombatEffect

@@ -1,5 +1,5 @@
-import Core.Definitions as Definitions
-from Core.Definitions import (
+import core.definitions as Definitions
+from core.definitions import (
     CharacterClass,
     Ability,
 )
@@ -14,7 +14,7 @@ from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 _STORM_SOUL_RESISTANCE = {
     Definitions.BarbarianStormEnvironment.DESERT: Definitions.DamageType.FIRE,

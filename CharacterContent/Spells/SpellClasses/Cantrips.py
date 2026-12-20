@@ -22,7 +22,7 @@ from Model.Content.SpellFields import (
     Duration,
     Range,
 )
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from core.definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.CombatArea import AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatGates import (
     CombatGates,

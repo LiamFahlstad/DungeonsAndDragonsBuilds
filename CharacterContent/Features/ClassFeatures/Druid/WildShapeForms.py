@@ -1,7 +1,7 @@
 from CharacterContent.Features.SubClassFeatures.Druid.DruidMoonFeatures import (
     CircleForms,
 )
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Creatures.Combatants import CreatureForm, ExtendedCombatantData
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.View import CharacterView

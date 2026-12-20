@@ -21,7 +21,7 @@ from Model.Content.Improvements import (
     GrantWeaponProficiency,
 )
 from Model.Creatures.Combatants import CreatureForm
-from Core.Definitions import Ability, CharacterClass, Language, Skill, ArmorType
+from core.definitions import Ability, CharacterClass, Language, Skill, ArmorType
 from CharacterContent.Items.Weapons import WeaponProficiency
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView

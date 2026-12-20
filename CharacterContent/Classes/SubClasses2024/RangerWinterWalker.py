@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
     RangerCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import RangerSubclass, Skill
+from core.definitions import RangerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerWinterWalkerFeatures
 from CharacterContent.Spells import SpellClasses as Spells
 from Model.Content.SpellList import SpellPick

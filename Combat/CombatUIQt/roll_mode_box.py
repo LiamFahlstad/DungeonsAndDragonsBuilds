@@ -6,7 +6,7 @@ and shows its text, so the label the GM reads never decides the roll
 from PyQt6.QtWidgets import QComboBox
 
 from Combat.Effects.roll_modes import ROLL_MODES
-from Core.Definitions import DiceRollCondition
+from core.definitions import DiceRollCondition
 
 
 def add_roll_modes(combo: QComboBox):

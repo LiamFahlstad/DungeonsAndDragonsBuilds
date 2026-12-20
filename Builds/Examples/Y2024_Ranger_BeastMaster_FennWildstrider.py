@@ -32,7 +32,7 @@ from CharacterContent.Classes.SubClasses2024.RangerBeastMaster import (
     RangerBeastMasterLevel11,
     RangerBeastMasterLevel15,
 )
-from Core.Definitions import Ability, DamageType, Skill
+from core.definitions import Ability, DamageType, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

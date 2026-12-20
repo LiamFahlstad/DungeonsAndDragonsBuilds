@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from CharacterContent.Spells import SpellClasses as Spells
-from Core.Definitions import Ability, CreatureSize, DamageType, Sense
+from core.definitions import Ability, CreatureSize, DamageType, Sense
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
 from Model.Content.Improvements import DamageResistance, GrantSense

@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, DamageType
+from core.definitions import Ability, DamageType
 from Model.Content.Feature import (
     Feature,
     FeatureUses,

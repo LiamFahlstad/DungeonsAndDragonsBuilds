@@ -20,8 +20,8 @@ picker adds them under the weapon's row when its wielder has its mastery
 The rules text is the 2024 Player's Handbook's (Weapons, Mastery Properties):
 the Rules Glossary has no entry for them. Nothing here imports Combat."""
 
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType
-from Core.Weapons import WeaponMastery
+from core.definitions import Ability, Condition, CreatureSize, DamageType
+from core.weapons import WeaponMastery
 from Model.Content.Weapon import AbstractWeapon
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -41,8 +41,8 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.View import CharacterView
-from Core.Dice import Dice
-from Core.Rules import save_dc
+from core.dice import Dice
+from core.rules import save_dc
 
 MASTERY_RULES: dict[WeaponMastery, str] = {
     WeaponMastery.CLEAVE: (

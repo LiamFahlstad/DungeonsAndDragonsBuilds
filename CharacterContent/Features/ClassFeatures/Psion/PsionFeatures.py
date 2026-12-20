@@ -1,4 +1,4 @@
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.Feature import (
     ActionType,
     Feature,

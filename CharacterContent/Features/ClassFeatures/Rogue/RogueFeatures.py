@@ -14,7 +14,7 @@ from Model.Content.Improvements import (
     SavingThrowProficiencyChoice,
     SkillExpertiseChoice,
 )
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     DamageType,
     Language,
@@ -32,9 +32,9 @@ from Model.Content.CombatEffect import CombatCondition, TurnEdge, TurnOf
 from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode, Speed
 from Model.Content.StandardActions import dash, disengage, hide
 from Model.Content.StandardAction import StandardAction
-from Core.Dice import Dice
-from Core.Definitions import Die
-from Core.Rules import save_dc
+from core.dice import Dice
+from core.definitions import Die
+from core.rules import save_dc
 
 
 class Expertise(Feature):

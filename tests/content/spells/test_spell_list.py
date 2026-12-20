@@ -6,7 +6,7 @@ SpellLists.py that it replaced.
 
 import pytest
 
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from CharacterContent.Spells import Lists
 from CharacterContent.Spells import SpellClasses as Spells
 from CharacterContent.Spells.SpellFactory import ClassSpell

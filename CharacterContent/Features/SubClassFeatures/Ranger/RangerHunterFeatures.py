@@ -1,4 +1,4 @@
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,

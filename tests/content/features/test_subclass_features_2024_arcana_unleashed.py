@@ -18,7 +18,7 @@ Edition asserted: 2024 (Arcana Unleashed targets the 2024 PHB; subclasses start
 at level 3).
 """
 
-from Core.Dice import Dice
+from core.dice import Dice
 import importlib
 from typing import Any
 
@@ -47,7 +47,7 @@ from CharacterContent.Features.SubClassFeatures.Wizard import (
     WizardNecromancerFeatures,
     WizardTransmuterFeatures,
 )
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     CreatureSize,

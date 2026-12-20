@@ -4,9 +4,9 @@ from typing import Callable, Literal, Sequence
 
 import attr
 
-from Core.Definitions import CharacterClass
-from Core.Dice import Dice, coerce_steps, step_at
-from Core.Rules import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
+from core.definitions import CharacterClass
+from core.dice import Dice, coerce_steps, step_at
+from core.rules import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatAdjustments import Adjustment
 from Model.Content.CombatEffect import CombatEffect
@@ -86,7 +86,7 @@ class FeatureUses:
     current_formula: str | None = None
     # The level each box is gained at, one entry per box, printed under it the
     # way spell slots show theirs - e.g. PROFICIENCY_BONUS_GAINED_AT, or
-    # Core.Rules.levels_gained(...) for a class-level table. Leave unset for a
+    # core.rules.levels_gained(...) for a class-level table. Leave unset for a
     # count that doesn't grow with level (a fixed count, an ability modifier).
     gained_at: list[int] | None = None
 
@@ -386,7 +386,7 @@ class Feature(Effect):
         """Record this feature's effects on the stat block. Features, armor
         and items apply in no particular order, so only record facts - never
         read a stat here. Anything that depends on other stats or on worn
-        armor is a formula evaluated on read (see Core.Improvements)."""
+        armor is a formula evaluated on read (see Model.Content.Improvements)."""
         pass
 
     def granted_spells(self) -> list[FeatureSpell]:

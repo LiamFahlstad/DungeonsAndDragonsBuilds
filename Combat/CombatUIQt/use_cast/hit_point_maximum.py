@@ -1,7 +1,7 @@
 """The Use / Cast dialog's Hit Point maximum box: whether a pick rolls one."""
 
 from Combat.Fight.saves import EffectOption
-from Core.Dice import Dice
+from core.dice import Dice
 from Model.Content.CombatModifiers import HitPointMaximum
 
 

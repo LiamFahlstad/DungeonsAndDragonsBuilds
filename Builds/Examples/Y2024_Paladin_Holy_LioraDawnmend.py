@@ -36,7 +36,7 @@ from CharacterContent.Classes.SubClasses2024.PaladinHoly import (
     PaladinHolyLevel17,
     PaladinHolyLevel20,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

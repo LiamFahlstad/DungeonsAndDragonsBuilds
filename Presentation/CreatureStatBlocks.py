@@ -82,8 +82,8 @@ WILDSHAPE_CARD_CSS = """/* ── Wild Shape form cards ────────
 
         """
 from Model.Creatures.Combatants import DamageTypeEntry, ExtendedCombatantData
-from Core.Definitions import Ability, enum_text
-from Core.Rules import ability_modifier, initiative_score
+from core.definitions import Ability, enum_text
+from core.rules import ability_modifier, initiative_score
 
 _MENTAL_ABILITIES = (
     Ability.INTELLIGENCE.short_name,

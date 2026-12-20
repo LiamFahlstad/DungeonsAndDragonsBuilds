@@ -31,8 +31,8 @@ from Combat.Fight.health import death_state
 from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Fight.saves import save_modifier, save_reminder
 from .dialogs_mixin import _damage_entry_text, _speed_text
-from Core.Definitions import Ability, enum_text
-from Core.Rules import LEGENDARY_ACTIONS_PER_ROUND
+from core.definitions import Ability, enum_text
+from core.rules import LEGENDARY_ACTIONS_PER_ROUND
 from Combat.Fight.monster_actions import (
     legendary_actions_left,
     legendary_resistances_left,

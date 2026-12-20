@@ -1,4 +1,4 @@
-from Core.Definitions import Sourcebook
+from core.definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import GoblinFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 

@@ -23,7 +23,7 @@ from typing import Iterable, Protocol
 
 import attr
 
-from Core.Definitions import Die
+from core.definitions import Die
 
 # "2d6", "d8", "5", each with its sign: the pieces an amount is a sum of.
 # Spaces may go around a sign, not inside a term.

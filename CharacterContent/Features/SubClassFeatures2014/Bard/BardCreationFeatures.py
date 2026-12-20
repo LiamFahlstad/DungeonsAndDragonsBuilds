@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from core.definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.Feature import (
     FeatureUses,
     Feature,
@@ -16,8 +16,8 @@ from Model.Creatures.Combatants import (
 )
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MonsterAbility
-from Core.Definitions import Die
-from Core.Dice import Dice
+from core.definitions import Die
+from core.dice import Dice
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 from Model.Content.Summons import (

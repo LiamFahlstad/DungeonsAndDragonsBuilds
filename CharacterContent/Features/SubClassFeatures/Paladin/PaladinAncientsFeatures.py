@@ -10,7 +10,7 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Core.Definitions import Ability, CharacterClass, Condition
+from core.definitions import Ability, CharacterClass, Condition
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent

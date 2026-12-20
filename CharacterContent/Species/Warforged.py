@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import Skill, Sourcebook
+from core.definitions import Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import WarForgedFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 

@@ -34,7 +34,7 @@ Step-by-step instructions to create your first build:
 
    Option B: Test just your build (faster)
    python -c "
-   import Core.Definitions as Definitions
+   import core.definitions as Definitions
    from Builds.Characters.MyNewBuild import MyNewCharacterBuilder
    from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
    HtmlCharacterSheetWriter().write_character_sheet(
@@ -59,7 +59,7 @@ HELP WITH CHOICES
 Classes:              CharacterContent/Classes/BaseClasses/*.py
 Subclasses:           CharacterContent/Classes/SubClasses2024/*.py (2014-only: SubClasses2014/)
 Species:              CharacterContent/Species/*.py
-Abilities/Skills:     Core/Definitions.py
+Abilities/Skills:     core/definitions.py
 Spells:               CharacterContent/Spells/SpellClasses/ (Spells.X), Lists.py (by class/level)
 Feats:                CharacterContent/Features/CharacterFeats/*.py
 Equipment:            CharacterContent/Items/Armor/*.py, CharacterContent/Items/Weapons/*.py

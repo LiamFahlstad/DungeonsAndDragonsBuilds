@@ -1,5 +1,5 @@
-from Core.Definitions import Ability
-from Core.Rules import CARRYING_CAPACITY_BASE_SLOTS
+from core.definitions import Ability
+from core.rules import CARRYING_CAPACITY_BASE_SLOTS
 from Model.Ledger.Bonuses import by_source
 from Model.View import CharacterView
 from Model.Records.SourcedValue import SourcedValue

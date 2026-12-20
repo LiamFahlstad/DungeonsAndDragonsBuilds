@@ -9,8 +9,8 @@ from typing import Mapping, Optional
 
 import attr
 
-import Core.Definitions as Definitions
-from Core.Definitions import Ability, CharacterClass
+import core.definitions as Definitions
+from core.definitions import Ability, CharacterClass
 from Model.AbilityScores import AbilityScores
 from Model.ClassLevels import ClassLevels
 from Model.Content.Armor import AbstractArmor

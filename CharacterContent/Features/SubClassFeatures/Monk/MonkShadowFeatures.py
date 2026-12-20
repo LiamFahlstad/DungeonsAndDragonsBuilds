@@ -1,4 +1,4 @@
-from Core.Definitions import Sense
+from core.definitions import Sense
 from Model.Content.Feature import (
     Feature,
     FeatureActivation,
@@ -10,7 +10,7 @@ from Model.Content.Feature import (
 from Model.Content.Improvements import GrantOrExtendSense
 from CharacterContent.Items.Weapons import WeaponDamageRolls
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph

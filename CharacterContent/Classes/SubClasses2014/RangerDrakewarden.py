@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
     RangerCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import DamageType, RangerSubclass2014, Skill
+from core.definitions import DamageType, RangerSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Ranger import (
     RangerDrakewardenFeatures,
 )

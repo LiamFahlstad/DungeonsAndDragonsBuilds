@@ -7,7 +7,7 @@ from Model.Content.CombatAdjustments import (
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,
@@ -35,9 +35,9 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
-from Core.Dice import Dice
-from Core.Definitions import Die
-from Core.Rules import save_dc
+from core.dice import Dice
+from core.definitions import Die
+from core.rules import save_dc
 
 
 class Frenzy(Feature):

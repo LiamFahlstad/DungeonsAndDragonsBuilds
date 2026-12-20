@@ -48,7 +48,7 @@ from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.picker.effect_options import ATTACKS, FEATURES, effect_options
 from Combat.Fight.saves import CustomEffect
 from Combat.Monsters.CR_2.monsters import Ogre
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from core.definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.CombatEffect import EffectRoll
 from Model.Content.CombatModifiers import (
     AttackKind,

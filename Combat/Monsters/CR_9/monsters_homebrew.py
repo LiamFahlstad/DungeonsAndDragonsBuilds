@@ -1,4 +1,4 @@
-from Core.Definitions import Condition, CreatureSize, DamageType
+from core.definitions import Condition, CreatureSize, DamageType
 from Model.Creatures.Combatants import (
     Alignment,
     DamageTypeEntry,
@@ -11,7 +11,7 @@ from Model.Creatures.MonsterAbilities import (
     Multiattack,
     NamedAttackAction,
 )
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 
 

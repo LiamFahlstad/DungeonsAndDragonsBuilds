@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from core.definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatHitPoints
 from Model.Content.CombatModifiers import AttackKind, ExtraDamageOnHit, Note
 from Model.Content.Feature import (
@@ -14,8 +14,8 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import ConditionImmunity
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Dice import Dice
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.dice import Dice
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
 

@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.WarlockBase import (
     WarlockCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import WarlockSubclass, Skill
+from core.definitions import WarlockSubclass, Skill
 from CharacterContent.Features.ClassFeatures.Warlock import WarlockFeatures
 from CharacterContent.Features.SubClassFeatures.Warlock import WarlockCelestialFeatures
 from CharacterContent.Spells import SpellClasses as Spells

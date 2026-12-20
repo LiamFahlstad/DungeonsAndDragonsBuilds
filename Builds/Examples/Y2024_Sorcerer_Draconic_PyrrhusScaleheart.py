@@ -15,7 +15,7 @@ from CharacterContent.Classes.SubClasses2024.SorcererDraconic import (
     SorcererDraconicLevel3,
     SorcererDraconicLevel5,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.RogueBase import (
     RogueCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import RogueSubclass, Skill
+from core.definitions import RogueSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Rogue import RogueAssassinFeatures
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from Model.Content.SpellList import SpellPick

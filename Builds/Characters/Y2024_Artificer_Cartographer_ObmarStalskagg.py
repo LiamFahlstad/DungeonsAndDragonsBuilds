@@ -26,7 +26,7 @@ from CharacterContent.ToolProficiencies.Proficiencies import (
     ThievesTools,
     TinkersTools,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

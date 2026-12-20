@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -10,7 +10,7 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from Utils import StringUtils
-from Core.Rules import levels_gained
+from core.rules import levels_gained
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (

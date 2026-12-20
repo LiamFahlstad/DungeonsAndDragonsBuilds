@@ -1,4 +1,4 @@
-from Core.Definitions import Condition, CreatureSize
+from core.definitions import Condition, CreatureSize
 from Model.Content.Feature import Feature
 from Model.View import CharacterView
 from Model.Content.CombatModifiers import (

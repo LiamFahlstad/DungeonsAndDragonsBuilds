@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from CharacterContent.Features.ClassFeatures.Rogue.RogueFeatures import SteadyAim
 from Model.Content.CombatAdjustments import Adjustment, Applies, DropModifier
 from Model.Content.CombatEffect import CombatEffect
@@ -8,8 +8,8 @@ from Model.Content.Improvements import InitiativeRollCondition
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
-from Core.Definitions import Ability
-from Core.Rules import save_dc
+from core.definitions import Ability
+from core.rules import save_dc
 
 
 class Assassinate(Feature):

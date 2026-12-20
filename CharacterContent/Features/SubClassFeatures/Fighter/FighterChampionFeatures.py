@@ -1,4 +1,4 @@
-from Core.Definitions import DiceRollCondition, Skill
+from core.definitions import DiceRollCondition, Skill
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature, FeatureTarget
 from Model.Content.Improvements import InitiativeRollCondition, SkillRollCondition

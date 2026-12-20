@@ -31,7 +31,7 @@ from CharacterContent.Classes.SubClasses2024.BardLore import (
     BardLoreLevel6,
     BardLoreLevel14,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

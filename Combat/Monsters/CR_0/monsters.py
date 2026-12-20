@@ -8,7 +8,7 @@
 # MonsterAbility(name=..., description=...) calls. Re-running
 # generate_monsters.py will overwrite these back to plain MonsterAbility(...)
 # calls.
-from Core.Definitions import Condition, CreatureSize, DamageType, Skill
+from core.definitions import Condition, CreatureSize, DamageType, Skill
 from Model.Creatures.Combatants import (
     Alignment,
     DamageTypeEntry,
@@ -37,7 +37,7 @@ from Model.Creatures.MonsterAbilities import (
     WaterBreathing,
     WebWalker,
 )
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,

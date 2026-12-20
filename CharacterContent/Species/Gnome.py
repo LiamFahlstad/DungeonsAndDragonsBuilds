@@ -1,6 +1,6 @@
 from Model.Grants import Grants
-import Core.Definitions as Definitions
-from Core.Definitions import Ability, Sourcebook
+import core.definitions as Definitions
+from core.definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import GnomeFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 from CharacterContent.Spells import SpellClasses as Spells

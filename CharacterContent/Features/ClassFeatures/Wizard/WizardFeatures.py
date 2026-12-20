@@ -1,5 +1,5 @@
-import Core.Definitions as Definitions
-from Core.Definitions import Skill
+import core.definitions as Definitions
+from core.definitions import Skill
 from Model.Content.Feature import Feature, FeatureUses, RegainedOn
 from Model.Content.Improvements import SkillExpertiseChoice
 from Model.Ledger.LedgerWriter import LedgerWriter

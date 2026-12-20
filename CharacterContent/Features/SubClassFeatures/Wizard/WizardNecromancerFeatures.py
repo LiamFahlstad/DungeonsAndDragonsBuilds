@@ -1,4 +1,4 @@
-from Core.Definitions import CharacterClass, DamageType
+from core.definitions import CharacterClass, DamageType
 from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import (
@@ -14,7 +14,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
-from Core.Dice import Dice
+from core.dice import Dice
 from CharacterContent.Spells import SpellClasses as Spells
 
 

@@ -39,7 +39,7 @@ from Combat.Arena.lasting import (
 )
 from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Fight.picker.spell_rows import spell_named
-from Core.Definitions import CreatureSize
+from core.definitions import CreatureSize
 from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea
 from Model.Content.CombatAreaText import parse_area as read_area
 

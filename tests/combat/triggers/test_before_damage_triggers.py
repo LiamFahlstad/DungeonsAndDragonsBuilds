@@ -39,8 +39,8 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import ComingDamage
 from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Monsters.CR_2.monsters import Ogre
-from Core.Definitions import DamageType
-from Core.Dice import Dice
+from core.definitions import DamageType
+from core.dice import Dice
 from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
 from Model.Content.CombatModifiers import Resistance
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent

@@ -28,7 +28,7 @@ from typing import Any
 
 import attr
 
-from Core.Definitions import Condition, CreatureSize
+from core.definitions import Condition, CreatureSize
 
 
 class CreatureType(StrEnum):

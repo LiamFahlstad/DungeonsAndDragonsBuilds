@@ -28,7 +28,7 @@ from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Monsters.CR_0.monsters import DraconicSpirit
 from Combat.Monsters.CR_1.monsters import Tiger
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from Model.Creatures.Combatants import DamageTypeEntry
 from tests._combat_ui import make_ui
 from tests._snapshot_helpers import build

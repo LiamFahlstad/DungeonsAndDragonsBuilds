@@ -21,7 +21,7 @@ from Builds.Tests.SpellSlotTestWizard3Warlock3 import (
 from Builds.Tests.SpellSlotTestWizard5 import SpellSlotTestWizard5CharacterBuilder
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Items, Weapons
-from Core.Definitions import Ability, CharacterClass, Skill
+from core.definitions import Ability, CharacterClass, Skill
 
 ALL_BUILDERS = [
     MulticlassTestCharacterBuilder,

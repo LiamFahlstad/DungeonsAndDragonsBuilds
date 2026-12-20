@@ -1,4 +1,4 @@
-from Core.Definitions import Sense
+from core.definitions import Sense
 from Model.Content.Feature import (
     Feature,
     FeatureUses,

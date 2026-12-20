@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize, Skill
+from core.definitions import CreatureSize, Skill
 from Model.Content.Feature import Feature
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Improvements import SkillProficiencyChoice

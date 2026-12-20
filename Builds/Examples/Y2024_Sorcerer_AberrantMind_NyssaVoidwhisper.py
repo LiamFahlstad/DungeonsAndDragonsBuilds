@@ -33,7 +33,7 @@ from CharacterContent.Classes.SubClasses2024.SorcererAberrant import (
     SorcererAberrantLevel14,
     SorcererAberrantLevel18,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

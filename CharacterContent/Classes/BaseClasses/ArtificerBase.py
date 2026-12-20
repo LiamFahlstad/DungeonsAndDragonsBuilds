@@ -2,10 +2,10 @@ from typing import Annotated, Optional
 
 import attr
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Core.Definitions import CharacterClass, Skill
+from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import (
     EpicBoon,
     GeneralFeats,

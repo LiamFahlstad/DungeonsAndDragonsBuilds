@@ -16,7 +16,7 @@ class says so (rules.classes, rules.level, rules.school), with nothing to
 regenerate. They replaced the generated enums of SpellLists.py.
 """
 
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Content.SpellEnums import School
 from Model.Content.SpellList import SpellList
 

@@ -14,7 +14,7 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
-from Core.Definitions import Ability, DamageType, Skill
+from core.definitions import Ability, DamageType, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

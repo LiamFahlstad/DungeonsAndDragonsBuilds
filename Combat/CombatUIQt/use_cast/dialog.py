@@ -39,8 +39,8 @@ from Combat.Effects.hits import extra_text, hit_extras
 from Combat.Effects.modifiers import cover
 from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Effects.roll_plans import RollPlan, attack_plan, bonus_reminder
-from Core.Definitions import Ability, DamageType
-from Core.Rules import SECONDS_PER_ROUND
+from core.definitions import Ability, DamageType
+from core.rules import SECONDS_PER_ROUND
 
 from Combat.Fight.amounts import AmountError
 from Combat.Fight.attack_rolls import (

@@ -1,7 +1,7 @@
 """A Grants scope for tests: builders grant through one (Model/Grants.py), so
 a test granting a feature or spell to bare CharacterSources does too."""
 
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
 from Model.Grants import Grants

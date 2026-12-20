@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.ClericBase import (
     ClericCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import ClericSubclass, Skill
+from core.definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericArcanaFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from Model.CharacterSources import SpellSource

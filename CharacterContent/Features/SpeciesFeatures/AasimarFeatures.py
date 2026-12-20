@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     CreatureSize,
     DamageType,
     Sense,
@@ -18,7 +18,7 @@ from Model.Content.Improvements import DamageResistance, GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

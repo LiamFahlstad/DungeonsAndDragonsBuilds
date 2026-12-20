@@ -4,7 +4,7 @@ from Presentation import Html
 from Presentation.FeatureCards import _LEVEL_LABEL, improved_description_to_html
 
 from Model.Content.Spell import Spell
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Character import Character
 from Model.CharacterSources import SpellSource
 from Model.Records.GrantStamp import GrantKind

@@ -7,7 +7,7 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from Model.Content.Improvements import GrantArmorTraining
-from Core.Definitions import ArmorType
+from core.definitions import ArmorType
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table

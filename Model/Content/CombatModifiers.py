@@ -31,8 +31,8 @@ from typing import Any, NoReturn
 
 import attr
 
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Sense
-from Core.Dice import Dice
+from core.definitions import Ability, Condition, CreatureSize, DamageType, Sense
+from core.dice import Dice
 from Model.Content.StandardAction import StandardAction
 
 

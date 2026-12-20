@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from Builds.CharacterBuilder import is_build_class  # noqa: E402
-from Core.Definitions import Ability, CharacterClass  # noqa: E402
+from core.definitions import Ability, CharacterClass  # noqa: E402
 from Model.Records.GrantStamp import GrantKind  # noqa: E402
 
 # 2024 PHB: multiclassing into these grants one skill (Bard: also an instrument),

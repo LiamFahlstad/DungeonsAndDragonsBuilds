@@ -46,7 +46,7 @@ tests/
   conftest.py  _combat_ui.py  _fake_view.py  _grants.py  _snapshot_helpers.py
   _paths.py          (new, Step 1: REPO_ROOT)
   snapshots/         (stays where it is)
-  core/              Core/
+  core/              core/
   model/             Model/
   content/
     features/        CharacterContent/Features, Classes

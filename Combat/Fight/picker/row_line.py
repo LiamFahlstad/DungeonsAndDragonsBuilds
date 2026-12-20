@@ -4,7 +4,7 @@ on save"), and the notes for the numbers nobody knows."""
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from Core.Definitions import Ability
+from core.definitions import Ability
 
 from ..monster_actions import DamageRoll
 from ..saves import damage_text, AmountKind

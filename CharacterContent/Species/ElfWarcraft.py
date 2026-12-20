@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Skill, Sourcebook
+from core.definitions import Ability, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import ElfFeatures, ElfWarcraftFeatures
 from CharacterContent.Features.SpeciesFeatures.ElfWarcraftFeatures import (
     AzerothElvenLineage,

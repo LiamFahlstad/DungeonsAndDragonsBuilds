@@ -34,7 +34,7 @@ from CharacterContent.Classes.SubClasses2014.BarbarianPathOfTheStormHerald impor
     BarbarianStormHeraldLevel10,
     BarbarianStormHeraldLevel14,
 )
-from Core.Definitions import Ability, BarbarianStormEnvironment, Skill
+from core.definitions import Ability, BarbarianStormEnvironment, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

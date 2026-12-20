@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.PaladinBase import (
     PaladinCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import PaladinSubclass2014, Skill
+from core.definitions import PaladinSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Paladin import (
     PaladinWatchersFeatures,
 )

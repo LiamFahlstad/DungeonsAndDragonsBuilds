@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
     DruidMulticlassBuilder,
 )
 from Model.Grants import Grants
-from Core.Definitions import DruidSubclass, Skill
+from core.definitions import DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidMoonFeatures
 from CharacterContent.Spells import SpellClasses as Spells
 from Model.Content.SpellList import SpellPick

@@ -10,7 +10,7 @@ from Model.Content.CombatAdjustments import (
     CostsAction,
     Rows,
 )
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,
@@ -37,7 +37,7 @@ from Model.Content.Feature import (
     FeatureTarget,
 )
 from CharacterContent.Items.Weapons import WeaponDamageRolls
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
 

@@ -7,7 +7,7 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from Model.Content.Improvements import DamageImmunity, DamageResistance, GrantLanguage
-from Core.Definitions import Ability, CharacterClass, DamageType, Language
+from core.definitions import Ability, CharacterClass, DamageType, Language
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula

@@ -29,7 +29,7 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Khoravar
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
-from Core.Definitions import Ability, CreatureSize, Skill
+from core.definitions import Ability, CreatureSize, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

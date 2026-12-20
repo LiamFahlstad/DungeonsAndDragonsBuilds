@@ -26,7 +26,7 @@ from CharacterContent.Classes.SubClasses2014.WarlockTheUndying import (
     WarlockTheUndyingLevel14,
     WarlockTheUndyingCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

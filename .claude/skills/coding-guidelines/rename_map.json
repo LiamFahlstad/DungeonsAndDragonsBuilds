@@ -713,13 +713,6 @@
     "Combat/Monsters/CR_8": "cr_8",
     "Combat/Monsters/CR_9": "cr_9",
     "Combat/Tools": "tools",
-    "Core": "core",
-    "Core/Definitions.py": "definitions.py",
-    "Core/Dice.py": "dice.py",
-    "Core/Rules.py": "rules.py",
-    "Core/SpellcastingRules.py": "spellcasting_rules.py",
-    "Core/Weapons.py": "weapons.py",
-    "Core/Wording.py": "wording.py",
     "Model": "model",
     "Model/AbilityScores.py": "ability_scores.py",
     "Model/Character.py": "character.py",
@@ -834,5 +827,13 @@
     "Utils/StringUtils.py": "string_utils.py",
     "Utils/TableUtils.py": "table_utils.py"
   },
-  "done": {}
+  "done": {
+    "Core": "core",
+    "Core/Definitions.py": "core/definitions.py",
+    "Core/Dice.py": "core/dice.py",
+    "Core/Rules.py": "core/rules.py",
+    "Core/SpellcastingRules.py": "core/spellcasting_rules.py",
+    "Core/Weapons.py": "core/weapons.py",
+    "Core/Wording.py": "core/wording.py"
+  }
 }

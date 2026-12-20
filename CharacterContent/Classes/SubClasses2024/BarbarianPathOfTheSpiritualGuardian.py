@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.BarbarianBase import (
     BarbarianCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import BarbarianSubclass, Skill
+from core.definitions import BarbarianSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Barbarian import (
     BarbarianPathOfTheSpiritualGuardianFeatures,
 )

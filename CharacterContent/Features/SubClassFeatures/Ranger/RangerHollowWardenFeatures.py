@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Condition
+from core.definitions import Ability, Condition
 from Model.Content.Feature import (
     RegainedOn,
     ActionType,

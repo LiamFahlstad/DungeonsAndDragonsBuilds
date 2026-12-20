@@ -14,8 +14,8 @@ The surface is exactly what level and species builders do. Anything else
 
 from typing import Optional
 
-import Core.Definitions as Definitions
-from Core.Definitions import Ability
+import core.definitions as Definitions
+from core.definitions import Ability
 from Model.CharacterSources import CharacterSources
 from Model.FeatureGrants import IfParentMissing
 from Model.Records.GrantStamp import GrantKind, GrantStamp

@@ -25,7 +25,7 @@ from Combat.Monsters.catalog import (
     stat_block_classes,
     tier_module_name,
 )
-from Core.Rules import ability_modifier
+from core.rules import ability_modifier
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import (
     MeleeAttack,

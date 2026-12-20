@@ -1,5 +1,5 @@
 from Model.Content.SpellList import SpellClass
-from Core.Definitions import CreatureSize, DamageType, Sense
+from core.definitions import CreatureSize, DamageType, Sense
 from Model.Content.Feature import Feature
 from Model.Content.Improvements import DamageResistance, GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter

@@ -3,8 +3,8 @@ Text only at the edges: a box or a log line shows the mode's
 `.value` ("Advantage"), and a lasting effect's saved repeat save keeps its
 modes as text (active_effects.py), read back with saved_mode. Qt-free."""
 
-from Core.Definitions import DiceRollCondition
-from Core.Wording import and_list
+from core.definitions import DiceRollCondition
+from core.wording import and_list
 from Model.Content.CombatModifiers import RollMode
 
 NEUTRAL = DiceRollCondition.NEUTRAL

@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,
@@ -12,8 +12,8 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import MonsterAbility
-from Core.Definitions import Die
-from Core.Dice import Dice
+from core.definitions import Die
+from core.dice import Dice
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.Content.Feature import (
     Feature,
@@ -28,7 +28,7 @@ from Model.Content.CombatEffect import (
     CombatEffect,
     EffectRoll,
 )
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Content.Summons import (
     OnZeroHp,
     SummonContext,

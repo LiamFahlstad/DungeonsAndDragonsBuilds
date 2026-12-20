@@ -31,7 +31,7 @@ Attack and Magic aren't here: they are the picker's attacks and spells. The
 rules text is the Rules Glossary's (SourceTexts/RulesGlossary/Combat/
 Actions). Nothing here imports Combat."""
 
-from Core.Definitions import Ability, Condition
+from core.definitions import Ability, Condition
 from Model.Content.ActionType import ActionType
 from Model.Content.StandardAction import StandardAction
 from Model.Content.CombatEffect import (

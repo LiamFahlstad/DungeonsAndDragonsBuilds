@@ -20,7 +20,7 @@ from typing import Optional
 REPO = Path(__file__).resolve().parent.parent
 
 from Model.Content.Feature import Feature
-from Core.Definitions import Ability, CharacterClass, Skill
+from core.definitions import Ability, CharacterClass, Skill
 from Model.AbilityScores import AbilityScores
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources

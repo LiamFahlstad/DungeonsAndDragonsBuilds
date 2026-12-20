@@ -11,13 +11,13 @@ apply_features() mirrors Character evaluation: every effect (feature or
 armor) applies, in no particular order, then requirements are validated.
 """
 
-from Core.Dice import Dice
+from core.dice import Dice
 import pytest
 
 from Model.Character import Character
 from Model.Grants import Grants
 from Model.ClassLevels import ClassLevels
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     CharacterClass,
@@ -64,7 +64,7 @@ from CharacterContent.Features.SubClassFeatures.Paladin import (
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerFeyWandererFeatures
 from CharacterContent.Features.SubClassFeatures.Rogue import RogueAssassinFeatures
 from CharacterContent.Items import Armor
-from Core.Weapons import WeaponProficiency
+from core.weapons import WeaponProficiency
 from tests._grants import (
     apply_features,
     apply_level,
@@ -632,7 +632,7 @@ class TestBladesingerWeaponProficiencyScope:
     def test_martial_melee_not_heavy_or_two_handed(self, weapon_name, expected):
         from CharacterContent.Items.Weapons import MartialMelee
         from Model.Content.Weapon import weapon_matches_proficiency
-        from Core.Weapons import WeaponProficiency
+        from core.weapons import WeaponProficiency
 
         weapon = getattr(MartialMelee, weapon_name)()
         assert (
@@ -645,7 +645,7 @@ class TestBladesingerWeaponProficiencyScope:
     def test_does_not_cover_martial_ranged(self):
         from CharacterContent.Items.Weapons import Ranged
         from Model.Content.Weapon import weapon_matches_proficiency
-        from Core.Weapons import WeaponProficiency
+        from core.weapons import WeaponProficiency
 
         # Hand Crossbow is Light, but ranged - not a Melee Martial weapon.
         assert not weapon_matches_proficiency(
@@ -954,7 +954,7 @@ class TestArcanaUnleashedSubclasses:
         # when you reach Warlock level 3, you would have the Guiding Bolt, Magic
         # Weapon, Shield of Faith, and Spiritual Weapon spells prepared."
         from CharacterContent.Classes.SubClasses2024 import WarlockVestige
-        from Core.Definitions import WarlockVestigeDomain, WarlockVestigeType
+        from core.definitions import WarlockVestigeDomain, WarlockVestigeType
 
         sources = CharacterSources(spell_casting_ability=Ability.CHARISMA)
         apply_level(
@@ -990,7 +990,7 @@ class TestArcanaUnleashedSubclasses:
         from CharacterContent.Features.SubClassFeatures.Warlock.WarlockVestigeFeatures import (
             _build_vestige,
         )
-        from Core.Definitions import WarlockVestigeType
+        from core.definitions import WarlockVestigeType
 
         character = make_character(charisma=16, levels={CharacterClass.WARLOCK: 5})
         vestige = _build_vestige(character, WarlockVestigeType[vestige_type])

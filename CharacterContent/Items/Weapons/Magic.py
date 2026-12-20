@@ -11,10 +11,10 @@ from Model.Content.ItemImprovements import (
     SetItemValue,
 )
 from CharacterContent.Items.Items import ItemRarity
-from Core.Definitions import Ability, DiceRollCondition, Skill
+from core.definitions import Ability, DiceRollCondition, Skill
 
 from Model.Content.Weapon import AbstractWeapon
-from Core.Weapons import (
+from core.weapons import (
     WeaponDamageRolls,
     WeaponDamageTypes,
     WeaponMastery,

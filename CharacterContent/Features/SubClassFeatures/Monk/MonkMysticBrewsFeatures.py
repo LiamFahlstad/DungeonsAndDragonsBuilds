@@ -3,7 +3,7 @@ from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
 )
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
 from CharacterContent.ToolProficiencies.Proficiencies import BrewersSupplies
-from Core.Definitions import Ability, CharacterClass, DamageType, Skill
+from core.definitions import Ability, CharacterClass, DamageType, Skill
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -19,7 +19,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.CombatModifiers import Movement
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 
 class BonusProficiencies(Feature):

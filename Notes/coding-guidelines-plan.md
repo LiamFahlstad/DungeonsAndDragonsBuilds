@@ -38,7 +38,7 @@ Where each missing rule is already decided:
 
 | Source | What it decides |
 |---|---|
-| [engine-simplification-plan.md](engine-simplification-plan.md) §2a | Enum, not `Literal` plus a parallel tuple; no reflection; a loop with a condition is a loop; a function returns one thing; one way to do each thing; rulebook numbers named in `Core/Rules.py` |
+| [engine-simplification-plan.md](engine-simplification-plan.md) §2a | Enum, not `Literal` plus a parallel tuple; no reflection; a loop with a condition is a loop; a function returns one thing; one way to do each thing; rulebook numbers named in `core/rules.py` |
 | same, §2b, and `tests/codebase/test_layering.py` | layers L0-L5, imports point down; `Model/` and `CharacterContent/` describe, `Presentation/` renders |
 | same, §2e and §2f | order independence (`Effects` is write-only, values resolve on read, commutative merge rules); a number that is one feature's own rule stays in that feature |
 | [explicit-attributes-plan.md](explicit-attributes-plan.md), Principle | a rule the simulator acts on is a field; text is parsed at most once, when content is authored or generated; the fight never parses rules text |
@@ -47,7 +47,7 @@ Where each missing rule is already decided:
 | CLAUDE.md, code-smells skill | `duplication`: the same rule in several places that must change together |
 | combat-clean-code-plan.md, findings E4-E6, E17 | "one rule, one place" (Effects Step 3); a reader that returns live state its caller mutates |
 | `test-bughunter` agent prompt; auto-memory "Haiku test writing" | expected values come from the rules, never the code's output; strict `xfail` for a confirmed bug; no tautological tests |
-| `review-house-rules` skill | `Core/Rules` constants; order-insensitive `apply()`; `format_changed.sh`, not `format.sh` |
+| `review-house-rules` skill | `core/rules` constants; order-insensitive `apply()`; `format_changed.sh`, not `format.sh` |
 
 ## Status
 
@@ -160,7 +160,7 @@ Short, with a pointer to the `test-bughunter` agent for the full method:
 
 Rules that are about this codebase, not clean code in general. Each a
 bullet with its source:
-- **Rulebook numbers** get a name in `Core/Rules.py` (`ALL_LEVELS`,
+- **Rulebook numbers** get a name in `core/rules.py` (`ALL_LEVELS`,
   `ability_modifier()`). A number that is one feature's own rule stays in
   that feature. A presentation number (CSS, a column width) stays where it
   is used.
@@ -168,7 +168,7 @@ bullet with its source:
   anything that depends on another stat is a formula evaluated on read.
   `Effects` is write-only. Checked by `tests/model/test_feature_apply_order.py`,
   `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py`.
-- **Module names follow their folder**: CamelCase in `Core/`, `Model/`,
+- **Module names follow their folder**: CamelCase in `core/`, `Model/`,
   `CharacterContent/`; snake_case in `Combat/`. See Q4.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh
   <folder>` shows no new errors; format your own files with
@@ -202,7 +202,7 @@ New rows:
 | a function returning a stored list or dict that callers append to | P16 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
 | `next(` with a generator and a condition | P12 |
-| a magic number from the rulebook outside `Core/Rules.py` | Repo conventions |
+| a magic number from the rulebook outside `core/rules.py` | Repo conventions |
 
 ## Step 7: Point the rest of the setup at the new parts
 
@@ -255,7 +255,7 @@ New rows:
   writes `apply()` and preloads the skill but not the review checklist.
 - **Q3. Is `Literal` ever right?** *Suggestion:* only where the text itself
   is the interface (a JSON key, a value an external API takes). Six
-  `Literal` uses exist in `Combat/`, `Model/` and `Core/`; checking them is
+  `Literal` uses exist in `Combat/`, `Model/` and `core/`; checking them is
   for the cleanup plans, not this one.
 - **Q4. Module naming.** New folders: CamelCase or snake_case? The UI plan
   renames `Combat/` modules to snake_case; `Model/` is CamelCase.

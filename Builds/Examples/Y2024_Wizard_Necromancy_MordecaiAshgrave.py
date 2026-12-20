@@ -39,7 +39,7 @@ from CharacterContent.Classes.SubClasses2024.WizardNecromancer import (
     WizardNecromancerLevel15,
     WizardNecromancerLevel17,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

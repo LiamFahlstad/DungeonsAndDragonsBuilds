@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Optional
 
-from Core.Rules import SECONDS_PER_ROUND
+from core.rules import SECONDS_PER_ROUND
 
 from Model.Content.SpellEnums import AreaShape, CastingTimeType, DurationType, RangeType
 

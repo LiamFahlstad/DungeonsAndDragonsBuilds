@@ -46,7 +46,7 @@ from Combat.Effects.always_on import SaveAgainst
 from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.gates import creature_type_of, gated_save, unaffected_text
 from Combat.Fight.saves import CustomEffect, roll_save, save_against, save_reminder
-from Core.Definitions import Ability, CharacterClass, Condition, CreatureSize
+from core.definitions import Ability, CharacterClass, Condition, CreatureSize
 from Model.Creatures.Combatants import MonsterType
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Content.CombatGates import (

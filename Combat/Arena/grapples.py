@@ -30,7 +30,7 @@ from Combat.Arena.placement import can_end_at, nearest_cell
 from Combat.Arena.reach import reach_ft
 from Combat.Effects.modifiers import has_condition
 from Combat.Effects.stats_in_use import size_in_use
-from Core.Definitions import Condition, CreatureSize
+from core.definitions import Condition, CreatureSize
 
 # Who has a Grappled creature grappled, by name.
 GRAPPLER_KEY = "grappled_by"

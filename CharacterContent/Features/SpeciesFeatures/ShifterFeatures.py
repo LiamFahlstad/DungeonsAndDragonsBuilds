@@ -1,7 +1,7 @@
 from enum import Enum
 
-from Core.Definitions import Skill, Sense
-from Core.Rules import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
+from core.definitions import Skill, Sense
+from core.rules import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -16,8 +16,8 @@ from Model.Content.Improvements import SkillProficiencyChoice, GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
-from Core.Definitions import Die
-from Core.Dice import Dice
+from core.definitions import Die
+from core.dice import Dice
 
 SPEED = 30  # Given by your species
 

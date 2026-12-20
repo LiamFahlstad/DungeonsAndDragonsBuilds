@@ -8,8 +8,8 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Core.Definitions import Ability, Condition
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.definitions import Ability, Condition
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Model.View import CharacterView
@@ -21,8 +21,8 @@ from Model.Content.Summons import (
     SummonSpec,
     WhenFull,
 )
-from Core.Definitions import Die
-from Core.Dice import Dice
+from core.definitions import Die
+from core.dice import Dice
 
 
 def _build_echo(character: CharacterView, ctx: SummonContext) -> ExtendedCombatantData:

@@ -23,9 +23,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Combat.Definitions import ConditionRule
-from Core.Definitions import Ability, DamageType, enum_text
+from core.definitions import Ability, DamageType, enum_text
 from Model.Character import Character
 from Model.Content.CombatEffect import EffectRoll
 from Model.Content.Weapon import AbstractWeapon
@@ -45,7 +45,7 @@ from Combat.Effects.stats_in_use import (
     speed_changes,
     speed_in_use,
 )
-from Core.Definitions import DiceRollCondition, Die
+from core.definitions import DiceRollCondition, Die
 from Utils.DamageCalculator import probability_of_success
 
 from Combat.Fight.stats import (

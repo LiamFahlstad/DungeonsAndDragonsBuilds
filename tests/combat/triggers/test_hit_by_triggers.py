@@ -51,8 +51,8 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.hits import reduced_damage
 from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, still_hits
 from Combat.Effects.triggers import hit_by_firings, outcome_firings, reaction_lack
-from Core.Definitions import DamageType
-from Core.Dice import Dice
+from core.definitions import DamageType
+from core.dice import Dice
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import described

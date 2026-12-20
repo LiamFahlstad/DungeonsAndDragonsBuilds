@@ -5,11 +5,10 @@ this package's __init__.py)."""
 
 import importlib
 import inspect
-import re
 from pathlib import Path
 from types import ModuleType
 
-from Core.Rules import CR_TO_XP
+from core.rules import CR_TO_XP
 from Model.Creatures.Combatants import ExtendedCombatantData
 
 MONSTERS_DIR = Path(__file__).resolve().parent
@@ -33,11 +32,11 @@ def stat_block_classes(module: ModuleType) -> list[type[ExtendedCombatantData]]:
 
 def cr_to_tier(cr: str) -> int:
     """The tier a CR's monsters are filed under: a fraction (1/8, 1/4, 1/2)
-    is 0, an integer is itself. Raises ValueError on anything else."""
+    is 0, an integer is itself. Raises ValueError for a CR not in CR_TO_XP."""
     cr = cr.strip()
-    if re.fullmatch(r"1/\d+", cr):
-        return 0
-    return int(cr)
+    if cr not in CR_TO_XP:
+        raise ValueError(f"Unrecognized challenge rating: {cr!r}")
+    return 0 if "/" in cr else int(cr)
 
 
 def tier_folder_name(tier: int) -> str:

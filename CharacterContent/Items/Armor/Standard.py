@@ -1,5 +1,5 @@
-import Core.Definitions as Definitions
-from Core.Definitions import Ability
+import core.definitions as Definitions
+from core.definitions import Ability
 
 from Model.Content.Armor import AbstractArmor
 

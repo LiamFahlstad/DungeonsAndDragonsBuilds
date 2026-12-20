@@ -19,8 +19,8 @@ from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
 from Combat.Fight.picker.effect_text import read_effect_text
 from Combat.Fight.picker.spell_rows import is_applicable, spell_option, spell_options
 from Combat.Fight.saves import AmountKind, damage_text
-from Core.Definitions import Ability, Condition, DamageType
-from Core.Dice import coerce_steps
+from core.definitions import Ability, Condition, DamageType
+from core.dice import coerce_steps
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,

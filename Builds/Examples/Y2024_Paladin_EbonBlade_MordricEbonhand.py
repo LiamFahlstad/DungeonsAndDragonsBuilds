@@ -38,7 +38,7 @@ from CharacterContent.Classes.SubClasses2024.PaladinEbonBlade import (
     PaladinEbonBladeLevel17,
     PaladinEbonBladeLevel20,
 )
-from Core.Definitions import Ability, PaladinEbonBladeRune, Skill
+from core.definitions import Ability, PaladinEbonBladeRune, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

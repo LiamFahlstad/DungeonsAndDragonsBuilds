@@ -8,9 +8,9 @@ from Model.Content.Feature import (
     FeatureDice,
 )
 from Model.Content.Improvements import ConditionImmunity, DamageResistance
-from Core.Definitions import CharacterClass, Condition, DamageType
+from core.definitions import CharacterClass, Condition, DamageType
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
 

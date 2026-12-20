@@ -5,8 +5,8 @@ from Model.Content.CombatAdjustments import (
     Rows,
     Spells,
 )
-from Core.Definitions import DamageType
-import Core.Definitions as Definitions
+from core.definitions import DamageType
+import core.definitions as Definitions
 from Model.Content.CombatEffect import (
     CombatDamage,
     CombatEffect,
@@ -23,11 +23,11 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import levels_gained
+from core.rules import levels_gained
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
-from Core.Dice import Dice
-from Core.Definitions import Die
+from core.dice import Dice
+from core.definitions import Die
 
 
 class CelestialSpells(Feature):

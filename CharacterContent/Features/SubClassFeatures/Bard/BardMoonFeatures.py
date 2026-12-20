@@ -1,4 +1,4 @@
-from Core.Definitions import Language, Skill
+from core.definitions import Language, Skill
 from Model.Content.Feature import (
     Feature,
     FeatureActivation,

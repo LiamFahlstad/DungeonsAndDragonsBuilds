@@ -138,7 +138,7 @@ These are known failure patterns that showed up across earlier tagging passes on
 Rendering check pattern (only needed once per task, not per file):
 ```bash
 python -c "
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.Characters.<SomeBuildModule> import <SomeBuildClass>
 from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(<SomeBuildClass>().build(), skill_config=Definitions.SkillConfig.DEFAULT)

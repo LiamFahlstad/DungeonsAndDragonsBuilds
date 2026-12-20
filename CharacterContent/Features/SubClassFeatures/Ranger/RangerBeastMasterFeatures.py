@@ -1,6 +1,6 @@
 from typing import Optional
 
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from CharacterContent.Features.ClassFeatures.Ranger import PrimalCompanions
 from CharacterContent.Features.ClassFeatures.Ranger.PrimalCompanions import (
     CompanionType,

@@ -3,7 +3,7 @@ import pathlib
 import unicodedata
 from typing import Collection, Optional, Sequence, TextIO
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Inventory import EquipmentEntry
 from Model.Content.FightingStyle import FightingStyle
 from Model.Content.Feature import Feature
@@ -27,8 +27,8 @@ from Presentation.SpellCards import (
 )
 from CharacterContent.ToolProficiencies.Proficiencies import tool_item
 from Model.Records.Tools import ToolProficiency
-from Core.Definitions import Ability, DiceRollCondition, Die
-from Core.Dice import Dice
+from core.definitions import Ability, DiceRollCondition, Die
+from core.dice import Dice
 from Model.Character import Character
 from Model.Records.SourcedValue import SourcedValue
 from Model.Spells import SpellGrant

@@ -1,5 +1,5 @@
-import Core.Definitions as Definitions
-from Core.Definitions import (
+import core.definitions as Definitions
+from core.definitions import (
     Ability,
 )
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
@@ -16,7 +16,7 @@ from Model.Content.FeatureText import (
     dc_formula,
 )
 from CharacterContent.Spells import SpellClasses as Spells
-from Core.Rules import SAVE_DC_BASE, save_dc
+from core.rules import SAVE_DC_BASE, save_dc
 
 
 def _raging_elements_current_values(character: CharacterView) -> str:

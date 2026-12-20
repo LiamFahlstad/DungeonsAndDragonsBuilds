@@ -1,6 +1,6 @@
 from typing import Optional, TextIO
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Presentation import Html
 
 from Model.Content.Armor import AbstractArmor

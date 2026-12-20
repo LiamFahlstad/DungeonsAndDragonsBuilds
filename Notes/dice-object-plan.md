@@ -66,11 +66,11 @@ authors writing it (Decision D1).
 
 ### Three die enums that overlap
 
-- `Core.Definitions.Die` (D1-D20, `average`, advantage averages): 7 uses.
+- `core.definitions.Die` (D1-D20, `average`, advantage averages): 7 uses.
 - `Model.Creatures.MonsterAbilities.DiceType` (D4-D20, `notation`,
   `average(count)`): 216 uses, mostly the stat blocks' `dice_count`,
   `dice_type` and `damage_bonus` fields.
-- `Core.Weapons.WeaponDamageRolls` (string values `"1d8"`, `"2d6"`; its
+- `core.weapons.WeaponDamageRolls` (string values `"1d8"`, `"2d6"`; its
   `number_of_dice` and `die_size` are parsed from the string): 225 uses.
 
 ### Places that compare or test dice as text
@@ -92,7 +92,7 @@ and `if gain.upcast`. These are the silent-failure risk: after the change,
 
 ### The value
 
-`Core/Dice.py` holds one attrs class. This is the form step 5 gives it;
+`core/dice.py` holds one attrs class. This is the form step 5 gives it;
 steps 1-4 built a hand-written class with its own `__slots__`, freezing
 and pickling, plus a free function `d()` and the aliases `Dice.flat` and
 `Dice.ZERO`, which the user found overly complex (D10). Step 5 is done.
@@ -241,7 +241,7 @@ the classes with dice fields (D13).
 
 ### One die enum
 
-`Dice` uses `Core.Definitions.Die`, which gains `notation` (done in
+`Dice` uses `core.definitions.Die`, which gains `notation` (done in
 step 1).
 - `Die` doesn't gain `average(count)`. `Die.average` is already a
   property (`Utils/DamageCalculator.py`), so one name can't be both. The
@@ -265,7 +265,7 @@ is a bug. The one exception is step 6's `d8` to `1d8` on five card tracks
 
 ### 1. `Dice` and `Converted`
 
-- Add `Core/Dice.py` with `Dice`, `d()`, `parse`, `coerce`,
+- Add `core/dice.py` with `Dice`, `d()`, `parse`, `coerce`,
   `coerce_optional` and the `Converted` descriptor. Add `notation` and
   `average(count)` to `Die`.
 - Add `tests/core/test_dice.py` with:
@@ -303,7 +303,7 @@ Done 2026-11-30. What it did:
   computes with `Dice` and returns text.
 - 25 test lines that compared `.dice` or `.upcast` with text now use
   `str(...)`. `test_every_field_survives_json` writes through the log's
-  encoder instead of `dataclasses.asdict`. The `Core/Dice.py` parser is
+  encoder instead of `dataclasses.asdict`. The `core/dice.py` parser is
   registered in `tests/codebase/test_text_readers.py`, and the three deleted
   regexes are no longer listed.
 
@@ -388,7 +388,7 @@ Done 2026-12-01. What it did:
 
 ### 5. Simplify `Dice`, and attrs converters instead of `Converted`
 
-The user's review of `Core/Dice.py` (2026-12-01): `Dice.ZERO = Dice()`
+The user's review of `core/dice.py` (2026-12-01): `Dice.ZERO = Dice()`
 looks overly complex, `d(...)` looks weird (use the constructor, or
 `Dice.coerce`, whichever fits best), `__slots__` is unclear, a class
 with field annotations that isn't a dataclass looks weird, and they
@@ -504,7 +504,7 @@ Done 2026-12-02, in the main session (no agent). What it did:
 ### 8. Docs
 
 Done 2026-12-02. No new guard test (D8). The grep for `split("d")`,
-`"d" in` and `"d" not in` outside `Core/Dice.py` and `Scrapers/` finds
+`"d" in` and `"d" not in` outside `core/dice.py` and `Scrapers/` finds
 nothing. The `combat-effects` skill's "Where they live" says dice may be
 written as text and computed dice are `Dice(count, die)` with `+`, and
 `CLAUDE.md`'s Project rules say amounts are `Dice`.
@@ -546,7 +546,7 @@ Fixed (no sheet or picker snapshot changed):
   `Dice(bonus=n)` for `str(n)` (the Orc's Adrenaline Rush, Celestial
   Resilience, Dark One's Blessing, Necromancer's Undead Thralls, Graze,
   `AddDamage`).
-- `Core.Rules.psionic_energy_dice` returns a `Die`, not `"d8"`. Psi
+- `core.rules.psionic_energy_dice` returns a `Die`, not `"d8"`. Psi
   Warrior and Soulknife build their tracks with `Dice(1, die)` and print
   `{die.notation}` and `{Dice(1, die) + modifier}`, so a negative
   Intelligence reads `1d8 - 1`, not `1d8 + -1`.
@@ -592,7 +592,7 @@ as before.
 
 ## Status
 
-- [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `Core/Dice.py`,
+- [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `core/dice.py`,
   `Die.notation`, `tests/core/test_dice.py` (491 tests, with the 425 dice
   texts in `tests/dice_strings.txt`), and pyright clean on all three files
 - [x] 2. The combat-effect model (2026-11-30): model side only, with the
@@ -679,7 +679,7 @@ as before.
   the round trip.
 - **Line caps.** `tests/codebase/test_combat_ui_structure.py` caps the long
   modules (`effect_options.py` at 1941 lines). Put new helpers in
-  `Core/Dice.py`, as step 2 did with `step_at`, not in the long module.
+  `core/dice.py`, as step 2 did with `step_at`, not in the long module.
 - **Text in a mixed collection.** Through step 4, `==` with text raised,
   so `"2d6" in (dice, ...)`, a text lookup in a dict keyed by `Dice`, and
   an enum lookup by text value raised too. Since step 5 (D12) they just
@@ -752,7 +752,7 @@ as before.
   A row upcast or given a modifier shows `"2d4 + 14"`, not
   `"2d4 + 4 + 10"`. No picker snapshot changed, because the snapshots
   show each row at its own level.
-- **D10 (2026-12-01, the user's review of `Core/Dice.py`): a simpler
+- **D10 (2026-12-01, the user's review of `core/dice.py`): a simpler
   `Dice`.** One constructor, `Dice(count, die, bonus=0)`, with `Dice()`
   for zero and `Dice(bonus=n)` for a flat amount, so no `d()`,
   `Dice.flat` or `Dice.ZERO`. `Dice` is an attrs class with real fields
@@ -806,7 +806,7 @@ as before.
   a row is built. `Dice` stopped being a dataclass, so `asdict` keeps it
   whole and JSON refuses it (see Risks, Logs). `with_bonus` stays until
   step 3 makes `damage_reduction` a `Dice`. `step_at` was added to
-  `Core/Dice.py`. `amounts.py`, the GM's totals parser, stays as it is:
+  `core/dice.py`. `amounts.py`, the GM's totals parser, stays as it is:
   it reads typed totals and refuses dice, so it isn't a dice reader.
 - 2026-11-30, step 3: three corrections to the step as drafted. The
   inventory had missed `HitPointMaximum` (amount, upcast, its own regex
@@ -831,7 +831,7 @@ as before.
   recording pytest plugin and a reading of the rest found them. Step 4's
   status missed two failing tests, fixed in step 5. New risk: two kinds
   of record, each with its own `replace`.
-- 2026-12-01, the user's review of `Core/Dice.py`: added step 5 (5a a
+- 2026-12-01, the user's review of `core/dice.py`: added step 5 (5a a
   simpler `Dice`, D10; 5b attrs converters instead of `Converted` and
   `converting_dataclass`, D11), so the old steps 5-7 are now 6-8, and
   step 6 uses an attrs converter instead of `Converted`. Design shows the

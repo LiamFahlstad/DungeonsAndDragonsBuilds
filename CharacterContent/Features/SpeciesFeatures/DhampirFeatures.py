@@ -1,8 +1,8 @@
 from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
 from Model.Content.Improvements import DamageResistance, GrantSense
-from Core.Definitions import DamageType, Sense
+from core.definitions import DamageType, Sense
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.CombatModifiers import Movement
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph

@@ -37,7 +37,7 @@ from CharacterContent.Classes.SubClasses2014.PaladinConquest import (
     PaladinConquestLevel20,
     PaladinConquestCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

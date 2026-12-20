@@ -20,7 +20,7 @@ import shutil
 from pathlib import Path
 from typing import Callable, Optional, TextIO
 
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.Character import Character
 from RunCharacterCreator import BuildSelector, ExampleSelector
 from Presentation.CharacterSheetWriters import (

@@ -47,7 +47,7 @@ from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Fight.picked import picked_effect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character
-from Core.Definitions import Skill
+from core.definitions import Skill
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, WeaponAttack
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent

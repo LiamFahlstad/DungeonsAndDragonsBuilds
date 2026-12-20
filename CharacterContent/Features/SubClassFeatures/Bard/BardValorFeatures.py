@@ -2,7 +2,7 @@ from Model.Content.CombatAdjustments import PARENT, AddNote, Adjustment
 from CharacterContent.Features.ClassFeatures.Bard.BardFeatures import (
     BARDIC_INSPIRATION_DIE,
 )
-from Core.Definitions import ArmorType
+from core.definitions import ArmorType
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.Content.Improvements import GrantArmorTraining, GrantWeaponProficiency

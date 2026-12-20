@@ -29,7 +29,7 @@ from CharacterContent.Features.SubClassFeatures2014.Druid.DruidWildfireFeatures 
 from CharacterContent.Features.SubClassFeatures2014.Fighter.FighterEchoKnightFeatures import (
     ManifestEcho,
 )
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from core.definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.Feature import Feature
 from Model.Content.Summons import (
     OnZeroHp,

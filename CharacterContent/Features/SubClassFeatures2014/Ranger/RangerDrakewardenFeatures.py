@@ -1,5 +1,5 @@
 from typing import Optional
-from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 
 from Model.Content.Feature import (
     ActionType,
@@ -11,7 +11,7 @@ from Model.Content.Feature import (
     FeatureDice,
 )
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
-from Core.Definitions import CreatureSize
+from core.definitions import CreatureSize
 from Model.Creatures.Combatants import (
     Alignment,
     DamageTypeEntry,
@@ -19,9 +19,9 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import MonsterAbility
-from Core.Definitions import Die
-from Core.Dice import Dice
-from Core.Definitions import Ability, CharacterClass, DamageType
+from core.definitions import Die
+from core.dice import Dice
+from core.definitions import Ability, CharacterClass, DamageType
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, StatBlock, dc_formula
@@ -33,7 +33,7 @@ from Model.Content.Summons import (
     SummonSpec,
     WhenFull,
 )
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 # The damage types a drake's Draconic Essence can be.
 DRACONIC_ESSENCE_TYPES = (

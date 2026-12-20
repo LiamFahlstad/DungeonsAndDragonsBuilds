@@ -1,7 +1,7 @@
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
-from Core.Definitions import Ability
+from core.definitions import Ability
 
 
 class RadiantSunBolt(Feature):

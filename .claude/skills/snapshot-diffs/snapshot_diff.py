@@ -112,7 +112,7 @@ def render_pages(name: str) -> dict[str, bytes]:
 
 
 def stat_lines(golden: dict | None, actual: dict) -> list[str]:
-    from Core.Definitions import Ability, Skill
+    from core.definitions import Ability, Skill
 
     if golden is None:
         return ["  (no golden stats: a new build; UPDATE_SNAPSHOTS=1 adds it)"]

@@ -15,7 +15,7 @@ from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.monster_actions import MonsterAction
 from Combat.Fight.public_log import _ATTACK
 from Combat.Fight.saves import CustomEffect
-from Core.Definitions import Condition, DamageType
+from core.definitions import Condition, DamageType
 from Model.Content import RulesConditions
 from Model.Content.CombatModifiers import ArmorClass
 from Model.Creatures.Combatants import Visibility

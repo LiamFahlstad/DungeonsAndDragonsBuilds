@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import (
     RegainedOn,
     ActionType,
@@ -12,10 +12,10 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
 from CharacterContent.Spells import SpellClasses as Spells
 

@@ -33,7 +33,7 @@ from CharacterContent.Classes.SubClasses2014.FighterEchoKnight import (
     FighterEchoKnightLevel15,
     FighterEchoKnightLevel18,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

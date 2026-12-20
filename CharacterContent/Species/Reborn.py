@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize, DamageType, Skill, Sourcebook
+from core.definitions import CreatureSize, DamageType, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import RebornFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 

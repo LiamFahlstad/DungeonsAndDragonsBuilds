@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from Core.Definitions import DamageType  # noqa: E402
+from core.definitions import DamageType  # noqa: E402
 from Model.Content.CombatEffect import CombatDamage  # noqa: E402
 from Model.Creatures import MonsterAbilities  # noqa: E402
 

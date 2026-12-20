@@ -18,8 +18,8 @@ holds a copy of a source.
 
 from typing import Callable, Optional, Protocol
 
-from Core.Definitions import Ability, ArmorType, CharacterClass, Skill
-from Core.Weapons import WeaponDamageRolls, WeaponTraits
+from core.definitions import Ability, ArmorType, CharacterClass, Skill
+from core.weapons import WeaponDamageRolls, WeaponTraits
 from Model.ClassLevels import ClassLevels
 
 

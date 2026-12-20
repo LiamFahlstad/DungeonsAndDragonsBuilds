@@ -93,7 +93,7 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 | Fighting styles | `CharacterContent/Features/CombatFeatures/FightingStyles.py` | `apply(weapons)` vs `apply(character)` |
 | Equipment | `Model/Inventory.py`, `Builds/StartingEquipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
 | Items | `CharacterContent/Items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
-| Definitions | `Core/Definitions.py` | enums, hit dice |
+| Definitions | `core/definitions.py` | enums, hit dice |
 
 Pipeline (`Character._ledger`, private, worked out on the first query): every effect (features + extensions, armor, weapons, items, fighting styles) applies in one unordered pass and only records facts through the write-only `LedgerWriter` into a fresh `Ledger`. Tests read the character only through its queries (`is_proficient_in_skill`, `armor_training()`, `senses()`, `damage_resistances()`, ...), never the ledger; `Character.validate()` (the single entry point; returns the character) checks the sources, then expertise needs proficiency, armor Strength and multiclass minimums. Every value is computed on read: ability caps resolve lowest cap first, "if already proficient, choose another" resolves against all grants, AC is the best applicable formula, stat- or armor-dependent bonuses are formulas. Order must not matter (`tests/model/test_feature_apply_order.py` and `tests/presentation/test_order_invariance.py` reorder all effects through `Character._apply_order`, and `LedgerWriter` has no read methods at all); an `apply()` that needs another stat must record a formula.
 

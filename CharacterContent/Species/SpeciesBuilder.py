@@ -1,6 +1,6 @@
 from abc import abstractmethod
 
-from Core.Definitions import Ability, Sourcebook
+from core.definitions import Ability, Sourcebook
 from Model.CharacterSources import CharacterSources
 from Model.Grants import Grants
 from Model.Records.GrantStamp import GrantKind

@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, CharacterClass, DamageType
+from core.definitions import Ability, CharacterClass, DamageType
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -20,11 +20,11 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
-from Core.Dice import Dice
-from Core.Definitions import Die
+from core.dice import Dice
+from core.definitions import Die
 
 
 class LightDomainSpells(Feature):

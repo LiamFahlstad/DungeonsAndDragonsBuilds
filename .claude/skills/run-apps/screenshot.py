@@ -226,7 +226,7 @@ def creator(args, out: Path) -> None:
 
 
 def sheet(args, out: Path) -> None:
-    import Core.Definitions as Definitions
+    import core.definitions as Definitions
     from Presentation.CharacterSheetWriters import (
         HtmlCharacterSheetWriter,
         get_output_folder,

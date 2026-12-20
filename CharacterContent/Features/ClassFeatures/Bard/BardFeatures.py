@@ -12,13 +12,13 @@ from Model.Content.Feature import (
 from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatRegain
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Improvements import JackOfAllTradesBonus, SkillExpertiseChoice
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     Skill,
     CharacterClass,
 )
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (

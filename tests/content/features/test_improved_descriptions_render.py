@@ -11,7 +11,7 @@ import typing
 import pytest
 
 from CharacterContent.Spells import Lists
-from Core.Definitions import Ability, CharacterClass, DamageType, Skill
+from core.definitions import Ability, CharacterClass, DamageType, Skill
 from Model.Content.Feature import Feature
 from Model.Content.SpellList import choice_list
 from Model.Content.FightingStyle import FightingStyle

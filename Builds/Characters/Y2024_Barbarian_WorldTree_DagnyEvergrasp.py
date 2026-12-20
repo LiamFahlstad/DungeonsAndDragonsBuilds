@@ -30,7 +30,7 @@ from CharacterContent.Classes.SubClasses2024.BarbarianPathOfTheWorldTree import 
     BarbarianWorldTreeLevel10,
     BarbarianWorldTreeLevel14,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     Sense,
     Skill,
     Ability,
@@ -13,10 +13,10 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import SkillProficiencyChoice, GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 SPEED = 30  # Given by your species
 

@@ -1,5 +1,5 @@
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Sense
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
+from core.definitions import Ability, Condition, CreatureSize, DamageType, Sense
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Content.Feature import (

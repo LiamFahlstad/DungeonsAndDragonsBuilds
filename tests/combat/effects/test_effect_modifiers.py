@@ -32,8 +32,8 @@ from Combat.Effects.defenses import resists
 from Combat.Effects.modifiers import modifiers_on
 from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
 from Combat.Fight.saves import CustomEffect, EffectOption, roll_save, OptionKind
-from Core.Definitions import Ability, Condition, DamageType
-from Core.Dice import Dice
+from core.definitions import Ability, Condition, DamageType
+from core.dice import Dice
 from Model.Content.CombatEffect import CombatCondition, CombatEffect
 from Model.Content.CombatModifiers import (
     ArmorClass,

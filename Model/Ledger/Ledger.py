@@ -2,8 +2,8 @@
 (the other modules in this folder). The write side is LedgerWriter
 (Model/Ledger/LedgerWriter.py)."""
 
-from Core.Definitions import Ability
-from Core.Rules import UNTRAINED_ARMOR_ABILITIES
+from core.definitions import Ability
+from core.rules import UNTRAINED_ARMOR_ABILITIES
 from Model.Ledger.AbilityIncreases import AbilityIncreases
 from Model.Ledger.AbilityRequirements import AbilityRequirements
 from Model.Ledger.ArmorClass import ArmorClass

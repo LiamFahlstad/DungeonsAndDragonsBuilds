@@ -2,7 +2,7 @@
 level 17 so every Swashbuckler feature (Fancy Footwork, Rakish Audacity,
 Panache, Dashing Strikes, Master Duelist) shows up on the sheet."""
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.CharacterBuilder import CharacterBuilder
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClassBuilder import StarterClassBuilder
@@ -32,7 +32,7 @@ from CharacterContent.Classes.SubClasses2024.RogueSwashbuckler import (
     RogueSwashbucklerLevel13,
     RogueSwashbucklerLevel17,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

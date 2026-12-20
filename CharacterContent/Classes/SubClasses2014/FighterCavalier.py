@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.FighterBase import (
     FighterCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import FighterSubclass2014, Skill
+from core.definitions import FighterSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Fighter import (
     FighterCavalierFeatures,
 )

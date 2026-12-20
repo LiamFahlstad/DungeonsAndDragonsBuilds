@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.Content.Improvements import AbilityScoreBonus, SkillBonus
 from Model.Content.Item import Item, ItemCategory, ItemRarity
 

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from CharacterContent.Spells.SpellClassConverter import source_of
 from Combat.Fight.monster_actions import ABILITY_SECTIONS
 from Combat.Fight.monster_effect_text import read_ability_effects, read_ability_fields
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Skill
+from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill
 from Model.Creatures.Combatants import Alignment, MonsterType
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Model.Creatures.MonsterAbilityText import keyword_source

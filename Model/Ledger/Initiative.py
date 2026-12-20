@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, DiceRollCondition, combine_roll_conditions
+from core.definitions import Ability, DiceRollCondition, combine_roll_conditions
 from Model.Ledger.Bonuses import OTHER_SOURCE, Bonuses
 from Model.View import CharacterView, Value
 

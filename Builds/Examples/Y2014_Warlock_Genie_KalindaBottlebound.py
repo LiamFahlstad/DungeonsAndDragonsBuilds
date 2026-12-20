@@ -26,7 +26,7 @@ from CharacterContent.Classes.SubClasses2014.WarlockTheGenie import (
     WarlockTheGenieLevel14,
     WarlockTheGenieCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill, WarlockGenieKind
+from core.definitions import Ability, Skill, WarlockGenieKind
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

@@ -1,8 +1,8 @@
 from typing import Sequence
 
-from Core.Definitions import Ability, CharacterClass
-from Core.Rules import SAVE_DC_BASE
-from Core.SpellcastingRules import (
+from core.definitions import Ability, CharacterClass
+from core.rules import SAVE_DC_BASE
+from core.spellcasting_rules import (
     CasterType,
     SlotProgression,
     calculate_slot_progression,
@@ -56,7 +56,7 @@ class Spellcasting:
     ) -> SlotProgression:
         """When each slot is gained, as character levels, for a character
         taking these classes level by level (see
-        Core.SpellcastingRules.calculate_slot_progression)."""
+        core.spellcasting_rules.calculate_slot_progression)."""
         return calculate_slot_progression(self._casters, list(class_by_character_level))
 
     def difficulty_class(self, ability: Ability, view: CharacterView) -> int:

@@ -1,5 +1,5 @@
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
-from Core.Definitions import DamageType, Skill
+from core.definitions import DamageType, Skill
 from Model.Content.CombatEffect import (
     CombatDamage,
     CombatEffect,
@@ -19,7 +19,7 @@ from Model.Content.Feature import (
 from Model.Content.Improvements import SkillProficiency
 from CharacterContent.Items.Weapons import WeaponDamageRolls
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph
 

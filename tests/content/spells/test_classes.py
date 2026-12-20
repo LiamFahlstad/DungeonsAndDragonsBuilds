@@ -38,7 +38,7 @@ from Model.Content.SpellFields import (
     Duration,
     Range,
 )
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from core.definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,

@@ -40,7 +40,7 @@ from Combat.Effects.sides import SUMMON_OF_KEY, owner_name
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Logs.player_log import round_events
-from Core.Wording import plural
+from core.wording import plural
 from Model.Character import Character
 from Model.Content.Feature import Feature
 from Model.Content.Summons import (

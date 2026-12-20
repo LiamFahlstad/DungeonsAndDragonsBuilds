@@ -1,11 +1,11 @@
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.StandardActions import take_actions
 from Model.Content.StandardAction import StandardAction
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 
 class Maneuver(Feature):

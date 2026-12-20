@@ -1,13 +1,13 @@
 """
-Tests for Core/Definitions.py - enums and constants for D&D mechanics.
+Tests for core/definitions.py - enums and constants for D&D mechanics.
 """
 
 import inspect
 import re
 from enum import Enum
 
-import Core.Definitions as Definitions
-from Core.Definitions import (
+import core.definitions as Definitions
+from core.definitions import (
     Ability,
     BardSubclass,
     BardSubclass2014,
@@ -19,7 +19,7 @@ from Core.Definitions import (
     Sourcebook,
     Subclass,
 )
-from Core.Rules import MAX_ABILITY_MODIFIER, MAX_PROFICIENCY_BONUS
+from core.rules import MAX_ABILITY_MODIFIER, MAX_PROFICIENCY_BONUS
 
 
 class TestAbilityEnum:

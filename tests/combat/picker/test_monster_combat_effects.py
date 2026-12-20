@@ -31,8 +31,8 @@ from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
 from Combat.Monsters.CR_8.monsters import FrostGiant
 from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
 from Combat.Fight.new_combatant import combatant_from_stat_block
-from Core.Definitions import Ability, DamageType
-from Core.Rules import SAVE_DC_BASE
+from core.definitions import Ability, DamageType
+from core.rules import SAVE_DC_BASE
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -306,7 +306,7 @@ def test_combat_effects_are_keyword_only():
 )
 def test_every_field_survives_json(effect):
     # Every field written, as the log's encoder writes an effect: like
-    # dataclasses.asdict, with dice as their text (Core/Dice.py).
+    # dataclasses.asdict, with dice as their text (core/dice.py).
     plain = json.loads(json.dumps(effect, cls=LogJSONEncoder))
     assert CombatEffect.from_dict(plain) == effect
     assert CombatEffect.from_dict(effect.to_dict()) == effect

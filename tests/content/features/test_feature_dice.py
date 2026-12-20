@@ -3,15 +3,15 @@ FeatureDice (Model/Content/Feature.py): a feature's dice progression over
 levels, shown on its card as the whole track of steps.
 """
 
-from Core.Dice import Dice
-from Core.Definitions import Die
+from core.dice import Dice
+from core.definitions import Die
 import io
 
 import pytest
 
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.ClassLevels import ClassLevels
 from Model.Content.Feature import Feature, FeatureDice
 from Presentation.FeatureCards import write_feature_card

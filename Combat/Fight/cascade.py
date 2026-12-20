@@ -42,7 +42,7 @@ from Combat.Fight.wild_shape import (
     leave_form,
     wild_shape_feature,
 )
-from Core.Definitions import Condition
+from core.definitions import Condition
 from Model.Content.CombatModifiers import EndEvent, EndsWhen, modifier_from_dict
 from Model.Content.StandardAction import StandardAction
 

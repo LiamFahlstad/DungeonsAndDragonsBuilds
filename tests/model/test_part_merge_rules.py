@@ -16,7 +16,7 @@ import pytest
 
 from CharacterContent.Items.Weapons import WeaponProficiency
 from CharacterContent.ToolProficiencies.Proficiencies import SmithsTools, ThievesTools
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     CharacterClass,
@@ -27,7 +27,7 @@ from Core.Definitions import (
     Sense,
     Skill,
 )
-from Core.SpellcastingRules import CasterType
+from core.spellcasting_rules import CasterType
 from Model.Ledger.AbilityRequirements import AbilityRequirements
 from Model.Ledger.AbilityIncreases import AbilityIncreases
 from Model.Ledger.ArmorClass import ArmorClass, ArmorClassFormula

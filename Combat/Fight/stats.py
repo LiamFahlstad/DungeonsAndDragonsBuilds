@@ -5,7 +5,7 @@ from pathlib import Path
 import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Action
 from Combat.Logs.files import read_json
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 
 SPELL_SLOT_LEVELS = range(1, 10)
 

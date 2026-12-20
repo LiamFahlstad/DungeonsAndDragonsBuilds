@@ -1,4 +1,4 @@
-from Core.Definitions import Language
+from core.definitions import Language
 
 
 class Languages:

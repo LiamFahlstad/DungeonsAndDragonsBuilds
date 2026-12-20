@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.MonkBase import (
     MonkCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import Ability, MonkSubclass2014, Skill
+from core.definitions import Ability, MonkSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Monk import MonkAstralSelfFeatures
 from Model.Content.SpellList import SpellPick
 

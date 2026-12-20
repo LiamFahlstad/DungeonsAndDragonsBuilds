@@ -39,7 +39,7 @@ Two rules here are this repo's, not the DMG's:
 
 Sources consulted: D&D SRD 5.2.1 (via Roll20 Compendium, cross-checked
 against other sources), "Building Combat Encounters" section (XP Budget
-per Character table, CR-to-XP table). CR_TO_XP (in Core/Rules.py) and
+per Character table, CR-to-XP table). CR_TO_XP (in core/rules.py) and
 XP_THRESHOLDS_BY_LEVEL below are the two tables to revisit if these rules
 are ever re-verified against a fresh printing/errata; everything else is
 plumbing.
@@ -61,7 +61,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from Core.Rules import cr_to_xp
+from core.rules import cr_to_xp
 from Model.Creatures.Combatants import BasicCombatantData, ExtendedCombatantData
 
 

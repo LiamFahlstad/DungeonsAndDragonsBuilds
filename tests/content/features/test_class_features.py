@@ -16,7 +16,7 @@ from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
 from Model.Content.Improvements import SkillProficiency
 from CharacterContent.Items import Armor
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     CharacterClass,

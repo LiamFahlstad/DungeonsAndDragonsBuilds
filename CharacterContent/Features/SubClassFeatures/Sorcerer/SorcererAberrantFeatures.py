@@ -1,4 +1,4 @@
-from Core.Definitions import DamageType, Ability
+from core.definitions import DamageType, Ability
 from Model.Content.Feature import (
     RegainedOn,
     ActionType,

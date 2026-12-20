@@ -13,7 +13,7 @@ from CharacterContent.Classes.SubClasses2024.RangerHunter import (
     RangerHunterLevel3,
     RangerHunterCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds
 from CharacterContent.Features.CharacterFeats import OriginFeats
 from CharacterContent.Features.CharacterFeats import OriginFeats as SpeciesOriginFeats

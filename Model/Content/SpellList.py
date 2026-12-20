@@ -25,7 +25,7 @@ from typing import Annotated, Any, Iterable, Iterator, Optional, TypeAlias
 
 import attr
 
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 
 from Model.Content.ClassSpell import ClassSpell
 from Model.Content.SpellEnums import School

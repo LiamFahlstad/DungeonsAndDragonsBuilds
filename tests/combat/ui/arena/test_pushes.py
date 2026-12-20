@@ -20,7 +20,7 @@ from Combat.Effects.firings import OpportunityAttack
 from Combat.Logs.files import read_json
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Logs.player_log import is_round_key
-from Core.Definitions import Ability, CreatureSize
+from core.definitions import Ability, CreatureSize
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.UnarmedStrikeEffects import SHOVE_PRONE, SHOVE_PUSH
 from tests._combat_ui import make_ui

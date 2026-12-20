@@ -45,7 +45,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from Combat.Logs.files import read_json, write_json
-from Core.Wording import title_from_id
+from core.wording import title_from_id
 
 
 class SessionType(StrEnum):

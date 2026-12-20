@@ -1,7 +1,7 @@
 import attr
 
-from Core.Definitions import Ability
-from Core.Rules import (
+from core.definitions import Ability
+from core.rules import (
     POINT_BUY_BUDGET,
     POINT_BUY_MAX_SCORE,
     POINT_BUY_MIN_SCORE,

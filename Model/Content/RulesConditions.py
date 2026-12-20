@@ -3,7 +3,7 @@ CombatModifiers vocabulary, from the 2024 Rules Glossary
 (SourceTexts/RulesGlossary/Conditions/). The combat simulator reads the rolls,
 AC and damage from it (Combat/Effects/); the rest is Notes."""
 
-from Core.Definitions import Ability, Condition
+from core.definitions import Ability, Condition
 from Model.Content.CombatModifiers import (
     D20_TESTS,
     AttacksAgainst,

@@ -46,7 +46,7 @@ from CharacterContent.Classes.SubClasses2024.FighterChampion import (
     FighterChampionCustomStarterClassArgs,
     FighterChampionLevel3,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,
@@ -276,7 +276,7 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 #
 # Option 2: Test just your build
 #   Run: python -c "
-#   import Core.Definitions as Definitions
+#   import core.definitions as Definitions
 #   from Builds.Examples._TEMPLATE import YourCharacterNameCharacterBuilder
 #   from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
 #   HtmlCharacterSheetWriter().write_character_sheet(

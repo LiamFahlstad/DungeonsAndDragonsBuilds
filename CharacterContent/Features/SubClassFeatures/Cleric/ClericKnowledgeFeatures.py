@@ -13,7 +13,7 @@ from Model.Content.Improvements import (
     SkillExpertiseChoice,
     SkillProficiencyChoice,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table

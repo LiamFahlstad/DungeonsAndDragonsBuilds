@@ -6,7 +6,7 @@ from Model.Content.Feature import (
     ActionType,
     FeatureTarget,
 )
-from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
 

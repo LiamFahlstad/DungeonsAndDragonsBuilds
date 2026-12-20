@@ -1,7 +1,7 @@
 from enum import Enum
 
-from Core.Definitions import Sourcebook
-import Core.Definitions as Definitions
+from core.definitions import Sourcebook
+import core.definitions as Definitions
 from CharacterContent.Features.SpeciesFeatures import ElfFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 from CharacterContent.Spells import SpellClasses as Spells

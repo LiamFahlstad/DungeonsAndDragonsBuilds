@@ -3,7 +3,7 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Core.Definitions import Ability, CharacterClass
+from core.definitions import Ability, CharacterClass
 from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
 from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll

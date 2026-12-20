@@ -17,7 +17,7 @@ from CharacterContent.Classes.SubClasses2024.WarlockArchfey import (
     WarlockArchfeyLevel5,
     WarlockArchfeyMulticlassBuilder,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

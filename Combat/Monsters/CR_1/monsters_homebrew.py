@@ -1,4 +1,4 @@
-from Core.Definitions import Condition, CreatureSize, DamageType, Skill
+from core.definitions import Condition, CreatureSize, DamageType, Skill
 from Model.Creatures.Combatants import (
     Alignment,
     DamageTypeEntry,
@@ -20,7 +20,7 @@ from Model.Content.CombatEffect import (
     CombatHitPoints,
     EffectRoll,
 )
-from Core.Definitions import Ability, Species
+from core.definitions import Ability, Species
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatModifiers import ArmorClass
 from Model.Content.ActionType import ActionType

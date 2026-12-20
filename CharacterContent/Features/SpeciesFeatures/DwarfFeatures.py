@@ -13,10 +13,10 @@ from Model.Content.Improvements import (
     GrantSense,
     HitPointsPerLevelBonus,
 )
-from Core.Definitions import Condition, CreatureSize, DamageType, Sense
+from core.definitions import Condition, CreatureSize, DamageType, Sense
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
 from Model.Content.CombatEffect import CombatEffect

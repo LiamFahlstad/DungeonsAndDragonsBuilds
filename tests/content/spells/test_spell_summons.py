@@ -8,7 +8,7 @@ from functools import cache
 import pytest
 
 from CharacterContent.Spells.SpellFactory import ClassSpell, SpellFactory
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.Spell import Spell
 from Model.Content.Summons import SummonContext, SummonSpec
 from Model.View import CharacterView

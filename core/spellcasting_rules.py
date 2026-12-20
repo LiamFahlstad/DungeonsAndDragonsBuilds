@@ -8,9 +8,9 @@ block can work out slots on read from whichever casters have been registered
 from enum import Enum
 from typing import Mapping, NamedTuple
 
-import Core.Definitions as Definitions
-from Core.Definitions import Ability, CharacterClass
-from Core.Rules import MAX_LEVEL, MIN_LEVEL
+import core.definitions as Definitions
+from core.definitions import Ability, CharacterClass
+from core.rules import MAX_LEVEL, MIN_LEVEL
 
 
 class CasterType(Enum):

@@ -29,7 +29,7 @@ from CharacterContent.Classes.SubClasses2024.WarlockVestige import (
     WarlockVestigeLevel14,
     WarlockVestigeCustomStarterClassArgs,
 )
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     Skill,
     WarlockVestigeDomain,

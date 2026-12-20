@@ -13,7 +13,7 @@ from Combat.Fight.monster_actions import MonsterAction
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Logs.player_log import is_round_key
 from Combat.Encounters.scenario import CombatScenario
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from tests._combat_ui import make_ui, qapp
 
 TIGER_AC = 13

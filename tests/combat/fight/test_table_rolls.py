@@ -44,8 +44,8 @@ from Combat.Effects.active_effects import give_modifiers, note_origin, repeat_sa
 from Combat.Effects.firings import TriggerChoice
 from Combat.Effects.hits import hit_plan
 from Combat.Effects.stats_in_use import hit_point_maximum
-from Core.Definitions import Ability, DamageType
-from Core.Dice import Dice
+from core.definitions import Ability, DamageType
+from core.dice import Dice
 from Model.Content.CombatModifiers import ExtraDamageFrom, HitPointMaximum
 from tests._combat_ui import make_ui, open_dialog
 from tests._ogre_fight import log_lines, typed_hit

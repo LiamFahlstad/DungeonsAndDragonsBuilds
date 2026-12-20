@@ -2,8 +2,8 @@
 
 from typing import Optional
 
-from Core.Definitions import Ability
-from Core.Weapons import WeaponDamageRolls, WeaponDamageTypes, WeaponType
+from core.definitions import Ability
+from core.weapons import WeaponDamageRolls, WeaponDamageTypes, WeaponType
 from Model.Content.Weapon import AbstractWeapon
 
 

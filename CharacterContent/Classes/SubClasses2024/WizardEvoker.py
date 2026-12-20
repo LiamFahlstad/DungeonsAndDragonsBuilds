@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
     WizardCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import WizardSubclass, Skill
+from core.definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardEvokerFeatures
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists

@@ -9,9 +9,9 @@ that starts reading it fails loudly instead of getting a made-up answer."""
 
 from typing import NoReturn, Optional
 
-from Core.Definitions import Ability, ArmorType, CharacterClass, Skill
-from Core.Rules import ability_modifier
-from Core.Weapons import WeaponDamageRolls, WeaponTraits
+from core.definitions import Ability, ArmorType, CharacterClass, Skill
+from core.rules import ability_modifier
+from core.weapons import WeaponDamageRolls, WeaponTraits
 from Model.ClassLevels import ClassLevels
 
 

@@ -829,7 +829,7 @@ Rules Glossary, Reach: 5 feet, 10 with the Reach property.
 ranged normal and long range, or both for a thrown weapon) read from a stat
 block's text (`action_range`: "reach 10 ft.", "range 80/320 ft."), a
 player's weapon (`weapon_range`, with the Weapons table's ranges as
-`WEAPON_RANGES_FT` in Core/Weapons.py, by the weapon's class, so a magic
+`WEAPON_RANGES_FT` in core/weapons.py, by the weapon's class, so a magic
 Longbow has its range) or a spell attack (`spell_attack_range`: a "ranged
 spell attack" reaches the spell's range, a "melee spell attack" 5 feet);
 `pick_attack_range` (effect_options.py) finds it for a dialog pick.
@@ -2195,7 +2195,7 @@ Each has a *Suggestion*: what gets built if nobody says otherwise.
   *Why:* the label belongs to the selection, not to an attack: the same
   target can be in reach of a sword and in long range of a bow. *Found:*
   weapons kept no range numbers, only the Range property, so the Weapons
-  table's are in Core/Weapons.py now.
+  table's are in core/weapons.py now.
 - **R19** (step 21, 2026-11-18). *Plan (Later):* "as a Push move offered
   from the Custom Effect after a failed save". *Done:* a `push` field on
   `CombatEffect`, so the push belongs to the effect like its damage, moved

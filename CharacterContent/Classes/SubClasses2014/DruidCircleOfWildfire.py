@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
     DruidCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import DruidSubclass2014, Skill
+from core.definitions import DruidSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Druid import DruidWildfireFeatures
 from Model.Content.SpellList import SpellPick
 

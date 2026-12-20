@@ -51,8 +51,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
-from Core.Definitions import Ability, DiceRollCondition
-from Core.Rules import SECONDS_PER_ROUND
+from core.definitions import Ability, DiceRollCondition
+from core.rules import SECONDS_PER_ROUND
 from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
 from Model.Content.CombatModifiers import Modifier, RollMode, modifier_to_dict
 

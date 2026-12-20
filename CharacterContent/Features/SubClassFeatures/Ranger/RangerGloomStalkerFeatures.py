@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Sense
+from core.definitions import Ability, Sense
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -13,7 +13,7 @@ from Model.Content.Improvements import (
     SavingThrowProficiencyOrAlternative,
 )
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Content.CombatEffect import CombatEffect
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula

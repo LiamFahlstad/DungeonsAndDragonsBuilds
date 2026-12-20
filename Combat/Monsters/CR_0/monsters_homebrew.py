@@ -1,4 +1,4 @@
-from Core.Definitions import Condition, CreatureSize, DamageType
+from core.definitions import Condition, CreatureSize, DamageType
 from Model.Creatures.Combatants import (
     Alignment,
     DamageTypeEntry,
@@ -15,7 +15,7 @@ from Model.Creatures.MonsterAbilities import (
     RangedAttack,
     SavingThrowEffect,
 )
-from Core.Definitions import Ability, Skill, Species
+from core.definitions import Ability, Skill, Species
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatEffect,

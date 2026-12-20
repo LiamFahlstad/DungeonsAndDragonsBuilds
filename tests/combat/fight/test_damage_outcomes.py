@@ -30,7 +30,7 @@ from Combat.Effects.modifiers import held_conditions
 from Combat.Fight.attacks import Reduction, apply_reduction
 from Combat.Fight.monster_actions import start_of_turn_traits
 from Combat.Fight.saves import CustomEffect, evades
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.CombatEffect import HALF_DAMAGE, CombatEffect
 from Model.Content.CombatModifiers import Evasion, modifier_from_dict, modifier_to_dict
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent

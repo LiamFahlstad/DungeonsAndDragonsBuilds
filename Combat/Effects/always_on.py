@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 import attr
 
-from Core.Definitions import Condition
+from core.definitions import Condition
 from Model.Character import Character
 from Model.Content.CombatGates import CombatGates
 from Model.Content.Feature import Feature

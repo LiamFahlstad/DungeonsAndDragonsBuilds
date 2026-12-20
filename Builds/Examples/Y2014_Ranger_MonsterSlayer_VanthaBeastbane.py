@@ -33,7 +33,7 @@ from CharacterContent.Classes.SubClasses2014.RangerMonsterSlayer import (
     RangerMonsterSlayerLevel17,
     RangerMonsterSlayerCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

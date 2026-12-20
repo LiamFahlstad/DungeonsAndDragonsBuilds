@@ -14,7 +14,7 @@ from Builds.Tests.SpellSlotTestWizard3Warlock3 import (
     SpellSlotTestWizard3Warlock3CharacterBuilder,
 )
 from Builds.Tests.SpellSlotTestWizard5 import SpellSlotTestWizard5CharacterBuilder
-from Core.Definitions import Ability, CharacterClass
+from core.definitions import Ability, CharacterClass
 from Model.ClassLevels import ClassLevels
 from Presentation.CharacterSheetWriters import get_output_folder
 

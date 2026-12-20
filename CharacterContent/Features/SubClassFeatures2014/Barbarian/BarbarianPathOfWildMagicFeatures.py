@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -6,11 +6,11 @@ from Model.Content.Feature import (
     ActionType,
     RegainedOn,
 )
-from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Core.Definitions import Ability
-from Core.Rules import save_dc
+from core.definitions import Ability
+from core.rules import save_dc
 
 
 class MagicAwareness(Feature):

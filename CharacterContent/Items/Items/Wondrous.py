@@ -1,4 +1,4 @@
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.Improvements import (
     GrantWeaponProficiency,
     AbilityScoreBonus,
@@ -6,7 +6,7 @@ from Model.Content.Improvements import (
     SpeedBonus,
     WeaponDamageBonus,
 )
-from Core.Weapons import WeaponProficiency, WeaponTraits
+from core.weapons import WeaponProficiency, WeaponTraits
 from Model.Content.Item import Item, ItemCategory, ItemRarity
 
 

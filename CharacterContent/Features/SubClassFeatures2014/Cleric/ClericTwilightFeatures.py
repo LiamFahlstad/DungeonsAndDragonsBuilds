@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -15,9 +15,9 @@ from Model.Content.Improvements import (
     GrantWeaponProficiency,
 )
 from CharacterContent.Items.Weapons import WeaponProficiency
-from Core.Definitions import ArmorType, CharacterClass
+from core.definitions import ArmorType, CharacterClass
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
 

@@ -33,7 +33,7 @@ from Combat.Arena.movement import (
 )
 from Combat.Arena.speeds import SpeedMode, mode_of
 from Combat.Effects.modifiers import has_condition
-from Core.Definitions import Condition
+from core.definitions import Condition
 
 
 def reachable(

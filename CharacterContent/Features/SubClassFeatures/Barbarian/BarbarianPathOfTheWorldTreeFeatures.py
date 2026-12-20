@@ -1,5 +1,5 @@
-import Core.Definitions as Definitions
-from Core.Definitions import (
+import core.definitions as Definitions
+from core.definitions import (
     Ability,
 )
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
@@ -13,7 +13,7 @@ from Model.Content.FeatureText import (
     Paragraph,
     dc_formula,
 )
-from Core.Rules import save_dc
+from core.rules import save_dc
 
 
 def _vitality_current_values(character: CharacterView) -> str:

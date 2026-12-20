@@ -39,7 +39,7 @@ from Combat.Effects.sides import (
 )
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Logs.files import read_json
-from Core.Definitions import Condition
+from core.definitions import Condition
 
 # What carries from one fight to the next until a long rest.
 CARRIED_KEYS = (

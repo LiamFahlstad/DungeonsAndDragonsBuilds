@@ -7,7 +7,7 @@ The armor table is transcribed from the PHB, not read back from the code.
 import pytest
 
 from CharacterContent.Items import Armor
-from Core.Definitions import ArmorType, DiceRollCondition, Skill
+from core.definitions import ArmorType, DiceRollCondition, Skill
 from Model.Character import Character
 
 L, M, H = ArmorType.LIGHT, ArmorType.MEDIUM, ArmorType.HEAVY

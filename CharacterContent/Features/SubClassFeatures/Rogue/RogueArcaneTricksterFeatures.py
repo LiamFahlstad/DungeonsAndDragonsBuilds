@@ -15,7 +15,7 @@ from Model.Content.FeatureText import (
     dc_formula,
     Option,
 )
-from Core.Definitions import Ability
+from core.definitions import Ability
 from CharacterContent.Features.SubClassFeatures.ThirdCasterSpellcasting import (
     spellcasting_table,
 )

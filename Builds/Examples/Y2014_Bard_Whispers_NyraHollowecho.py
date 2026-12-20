@@ -25,7 +25,7 @@ from CharacterContent.Classes.SubClasses2014.BardWhispers import (
     BardWhispersLevel6,
     BardWhispersLevel14,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

@@ -12,7 +12,7 @@ from CharacterContent.Classes.SubClasses2024.PaladinGenies import (
     PaladinGeniesLevel3,
     PaladinGeniesCustomStarterClassArgs,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons

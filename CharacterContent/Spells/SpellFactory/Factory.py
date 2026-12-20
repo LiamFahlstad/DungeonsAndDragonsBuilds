@@ -1,7 +1,7 @@
 import json
 from typing import Any, Optional
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.ClassSpell import ClassSpell
 from .DataSpell import DataSpell
 from Model.Content.Spell import Spell

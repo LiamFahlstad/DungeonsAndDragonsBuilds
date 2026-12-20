@@ -23,7 +23,7 @@ from CharacterContent.Items.Weapons.Ranged import HandCrossbow
 from CharacterContent.Items.Weapons.SimpleMelee import Dagger
 from CharacterContent.Species import Dwarf
 from CharacterContent.ToolProficiencies.Proficiencies import ThievesTools
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

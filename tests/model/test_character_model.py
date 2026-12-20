@@ -14,7 +14,7 @@ from Builds.Tests.SpellSlotTestPaladin5 import SpellSlotTestPaladin5CharacterBui
 from Model.Content.Feature import Feature
 from Model.Content.Improvements import AbilityScoreBonus, SkillProficiency
 from CharacterContent.Items import Items
-from Core.Definitions import Ability, CharacterClass, Skill
+from core.definitions import Ability, CharacterClass, Skill
 from Model.Ledger.Ledger import Ledger
 from tests._fake_view import FakeView
 from tests._grants import grant

@@ -31,7 +31,7 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Tiefling
 from CharacterContent.ToolProficiencies.Proficiencies import NavigatorsTools
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

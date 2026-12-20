@@ -9,7 +9,7 @@ from CharacterContent.Classes.BaseClasses.SorcererBase import (
     SorcererMulticlassBuilder,
 )
 from CharacterContent.Features.SubClassFeatures.Sorcerer import SorcererAberrantFeatures
-from Core.Definitions import SorcererSubclass, Skill
+from core.definitions import SorcererSubclass, Skill
 from CharacterContent.Spells import SpellClasses as Spells
 from Model.Content.SpellList import SpellPick
 

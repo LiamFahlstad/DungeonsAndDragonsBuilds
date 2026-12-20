@@ -1,8 +1,8 @@
-from Core.Dice import Dice
-from Core.Definitions import Die
+from core.dice import Dice
+from core.definitions import Die
 from enum import Enum
 
-from Core.Definitions import CreatureSize
+from core.definitions import CreatureSize
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -13,7 +13,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
 from Model.Content.CombatEffect import (
@@ -25,7 +25,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode, Size, Speed
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Core.Definitions import Ability, Condition, DamageType
+from core.definitions import Ability, Condition, DamageType
 
 SPEED = 35  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

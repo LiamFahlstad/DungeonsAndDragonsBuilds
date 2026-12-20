@@ -31,7 +31,7 @@ from Combat.Fight.saves import (
     read_hit_points,
     AmountKind,
 )
-from Core.Definitions import Ability, DiceRollCondition
+from core.definitions import Ability, DiceRollCondition
 
 _NATURAL_ROLL = re.compile(r"nat(?:ural)?\s*\d+", re.IGNORECASE)
 _WHOLE_NUMBER = re.compile(r"-?\d+")

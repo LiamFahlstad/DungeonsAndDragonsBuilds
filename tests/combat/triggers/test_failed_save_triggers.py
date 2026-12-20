@@ -18,7 +18,7 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Builds.Examples.Y2024_Fighter_ArcaneArcher_SylvaineFarshot import (
     Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder as Sylvaine,
 )

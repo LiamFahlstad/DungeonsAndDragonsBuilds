@@ -56,7 +56,7 @@ from Combat.Fight.saves import (
     save_against,
     OptionKind,
 )
-from Core.Definitions import Ability, Condition
+from core.definitions import Ability, Condition
 from Model.Content.CombatModifiers import (
     D20Mode,
     D20Test,

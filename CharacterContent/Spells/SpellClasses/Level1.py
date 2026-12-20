@@ -4,7 +4,7 @@ CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
 import attr
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,

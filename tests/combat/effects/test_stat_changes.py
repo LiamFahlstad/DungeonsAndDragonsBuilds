@@ -63,8 +63,8 @@ from Combat.CombatUIQt.player_view import _unit_details
 from Combat.Effects.firings import TriggerRow, Uses
 from Combat.Effects.outcomes import AttackOutcome
 from Combat.Effects.triggers import outcome_firings
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType
-from Core.Dice import Dice
+from core.definitions import Ability, Condition, CreatureSize, DamageType
+from core.dice import Dice
 from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.CombatModifiers import (

@@ -22,9 +22,9 @@ from Combat.Effects.modifiers import modifiers_on
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL, saved_mode
 from Combat.Effects.roll_plans import RollPlan, save_plan
 from Combat.Effects.sides import on_party_side
-from Core.Definitions import Ability, DiceRollCondition, combine_roll_conditions
-from Core.Dice import Dice
-from Core.Rules import SAVE_DC_BASE
+from core.definitions import Ability, DiceRollCondition, combine_roll_conditions
+from core.dice import Dice
+from core.rules import SAVE_DC_BASE
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatPush,

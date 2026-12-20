@@ -58,7 +58,7 @@ from Combat.Fight.picker.effect_text import (  # noqa: E402
     upcast_dice,
 )
 from Combat.Fight.picker.spell_rows import spell_option  # noqa: E402
-from Core.Definitions import Ability, Condition  # noqa: E402
+from core.definitions import Ability, Condition  # noqa: E402
 from Model.Content.CombatAdjustments import Adjustment  # noqa: E402
 from Model.Content.CombatEffect import CombatEffect  # noqa: E402
 from Model.Content.CombatTriggers import trigger_problems  # noqa: E402

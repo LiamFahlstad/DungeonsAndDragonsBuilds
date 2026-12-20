@@ -1,6 +1,6 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import Feature
-from Core.SpellcastingRules import CasterType
+from core.spellcasting_rules import CasterType
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph
@@ -61,6 +61,6 @@ class SpellSlots(Feature):
 
     def apply(self, ledger_writer: LedgerWriter):
         # The slots themselves are worked out on read from every registered
-        # caster (Core.SpellcastingRules.calculate_spell_slots), so it doesn't
+        # caster (core.spellcasting_rules.calculate_spell_slots), so it doesn't
         # matter which class's Spell Slots feature applies first.
         ledger_writer.register_caster(self.character_class, self.caster_type)

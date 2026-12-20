@@ -34,7 +34,7 @@ from CharacterContent.Classes.SubClasses2014.BarbarianPathOfTheBattlerager impor
     BarbarianBattleragerLevel10,
     BarbarianBattleragerLevel14,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

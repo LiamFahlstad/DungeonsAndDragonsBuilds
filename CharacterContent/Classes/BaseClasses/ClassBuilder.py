@@ -3,10 +3,10 @@ from typing import Optional
 
 import attr
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.CharacterSources import CharacterSources
 from Model.Grants import Grants
-from Core.Definitions import CharacterClass, Skill
+from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Features.ClassFeatures import ClassProficiencies, SpellSlots
@@ -14,8 +14,8 @@ from CharacterContent.Items import Items, Packs
 from Model.AbilityScores import AbilityScores
 from Model.Content.SpellList import SpellChoices, SpellPick
 from CharacterContent.ToolProficiencies.Proficiencies import ToolProficiency
-from Core.Rules import MAX_LEVEL, MIN_LEVEL
-from Core.SpellcastingRules import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
+from core.rules import MAX_LEVEL, MIN_LEVEL
+from core.spellcasting_rules import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
 from Model.Records.GrantStamp import GrantKind
 
 
@@ -438,7 +438,7 @@ class CustomStarterClassArgs:
         self.subclass = subclass
         # Only for a class that casts through its subclass (Eldritch Knight):
         # the subclass's caster type. A spellcasting class's own comes from
-        # Core.SpellcastingRules.CLASS_CASTER_TYPES.
+        # core.spellcasting_rules.CLASS_CASTER_TYPES.
         self.caster_type = caster_type
         self.armor_proficiencies = armor_proficiencies
         self.weapon_proficiencies = weapon_proficiencies

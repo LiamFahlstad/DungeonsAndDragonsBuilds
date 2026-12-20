@@ -19,11 +19,11 @@ import typing
 import pytest
 
 from Builds.Tests.SpellSlotTestPaladin5 import SpellSlotTestPaladin5CharacterBuilder
-from Core.Definitions import Ability, CharacterClass, Skill
+from core.definitions import Ability, CharacterClass, Skill
 from Model.View import CharacterView
 from Model.Content.Feature import Feature
 from CharacterContent.Items.Weapons import Longsword
-from Core.Weapons import WeaponTraits
+from core.weapons import WeaponTraits
 from Model.Ledger.Bonuses import Bonuses
 from Model.Ledger.Ledger import Ledger
 from Model.Ledger.LedgerWriter import LedgerWriter

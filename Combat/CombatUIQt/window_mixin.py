@@ -21,8 +21,8 @@ from PyQt6.QtWidgets import (
 )
 
 from Combat.Definitions import ActionCost, Phase
-from Core.Definitions import DamageType
-from Core.Definitions import get_damage_type_color
+from core.definitions import DamageType
+from core.definitions import get_damage_type_color
 from .roll_mode_box import add_roll_modes
 from .shortcuts import SHORTCUTS
 from .state import CombatWindowState, saved_label

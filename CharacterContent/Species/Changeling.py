@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize, Skill, Sourcebook
+from core.definitions import CreatureSize, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import ChangelingFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 

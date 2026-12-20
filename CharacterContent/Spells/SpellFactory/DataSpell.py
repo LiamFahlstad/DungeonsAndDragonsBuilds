@@ -2,7 +2,7 @@ import dataclasses
 import re
 from typing import Any, Optional
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Spell import Spell
 from Model.Content.SpellFields import CastingTime, Components
 

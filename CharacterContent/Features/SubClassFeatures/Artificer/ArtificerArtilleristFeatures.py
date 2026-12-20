@@ -7,7 +7,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Core.Definitions import Ability, CharacterClass
+from core.definitions import Ability, CharacterClass
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 

@@ -1,6 +1,6 @@
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph

@@ -1,6 +1,6 @@
 from enum import Enum
 
-from Core.Definitions import Ability, Sourcebook
+from core.definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import TaurenFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 from Model.Content.Feature import Feature

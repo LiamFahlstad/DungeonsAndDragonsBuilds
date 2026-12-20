@@ -1,14 +1,14 @@
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
 )
 from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
-from Core.Dice import Dice
+from core.dice import Dice
 
 
 class FiendSpells(Feature):

@@ -27,7 +27,7 @@ from Combat.Effects.triggers import outcome_firings
 from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )
-from Core.Definitions import Condition, CreatureSize, Sense
+from core.definitions import Condition, CreatureSize, Sense
 from Model.Content.CombatModifiers import (
     AttacksAgainst,
     Modifier,

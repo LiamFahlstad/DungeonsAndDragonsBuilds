@@ -10,7 +10,7 @@ from dataclasses import replace
 import pytest
 
 from Combat.Definitions import ActionCost
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Combat.Fight.attack_rolls import AttackRoll
 from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import CustomEffect, AmountKind

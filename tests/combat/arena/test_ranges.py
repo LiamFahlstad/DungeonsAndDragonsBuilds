@@ -35,7 +35,7 @@ from Combat.Effects.roll_plans import attack_plan
 from Combat.Fight.monster_actions import parse_action
 from Combat.Effects.sight import NO_SIGHT
 from Combat.Fight.monster_effect_text import read_distances, read_effects
-from Core.Definitions import Ability, CreatureSize, DamageType
+from core.definitions import Ability, CreatureSize, DamageType
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (

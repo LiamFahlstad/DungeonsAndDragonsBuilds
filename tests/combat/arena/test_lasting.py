@@ -33,7 +33,7 @@ from Combat.Arena.lasting import (
     who_is_in,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Core.Definitions import CreatureSize
+from core.definitions import CreatureSize
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatAreaText import read_move, read_timing

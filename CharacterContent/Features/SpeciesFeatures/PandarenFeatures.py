@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize, Sense
+from core.definitions import CreatureSize, Sense
 from Model.Content.Feature import Feature
 from Model.Content.Improvements import GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.FeatureTags import FeatureTarget

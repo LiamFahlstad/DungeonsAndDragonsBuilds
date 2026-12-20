@@ -4,7 +4,7 @@ can record it."""
 
 from typing import Optional
 
-from Core.Definitions import Ability
+from core.definitions import Ability
 
 
 class ToolProficiency:

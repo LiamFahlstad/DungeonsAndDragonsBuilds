@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from Combat.Arena.arena import are_allies, out_of_the_fight, size_rank
 from Combat.Arena.speeds import SpeedMode, field_speeds, movements, speed_of_mode
 from Combat.Effects.stats_in_use import size_in_use, speed_in_use
-from Core.Definitions import CreatureSize
+from core.definitions import CreatureSize
 from Model.Content.CombatModifiers import Movement
 from Model.Content.StandardAction import StandardAction
 

@@ -1854,7 +1854,7 @@ Since 32ed44fc (clean-code loose step 4a) feature_summons returns SummonSource(f
 - **Area:** spell-combat-effects
 - **Where:** `.claude/skills/combat-effects/combat_effects.py:254`
 
-python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (Core/Dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
+python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (core/dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
 
 **History**
 - 2026-12-13 main-session: found

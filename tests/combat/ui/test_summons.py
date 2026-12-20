@@ -54,7 +54,7 @@ from Combat.Fight.summoning import (
     make_room,
     place_after_owners,
 )
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from Model.Character import Character
 from Model.Content.Feature import Feature
 from Model.Content.Summons import (

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from CharacterContent.Spells import SpellClasses as Spells
-from Core.Definitions import Ability, CreatureSize, Skill
+from core.definitions import Ability, CreatureSize, Skill
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature

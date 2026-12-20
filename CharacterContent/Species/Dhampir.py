@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize, Sourcebook
+from core.definitions import CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import DhampirFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 

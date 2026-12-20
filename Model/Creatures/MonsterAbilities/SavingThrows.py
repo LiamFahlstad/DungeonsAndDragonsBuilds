@@ -3,8 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Optional
 
-from Core.Definitions import Ability
-from Core.Wording import joined
+from core.definitions import Ability
+from core.wording import joined
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatCondition,

@@ -7,7 +7,7 @@ imports CharacterContent at runtime."""
 from typing import Optional, Sequence
 
 from CharacterContent.Items import Armor, Items, Packs, Weapons
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Inventory import EquipmentEntry, Inventory
 from Model.Content.Weapon import AbstractWeapon
 from Model.Content.Armor import AbstractArmor

@@ -1,4 +1,4 @@
-from Core.Definitions import Sourcebook
+from core.definitions import Sourcebook
 from Model.Grants import Grants
 from CharacterContent.Features.SpeciesFeatures import DwarfFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder

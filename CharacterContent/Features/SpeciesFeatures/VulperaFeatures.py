@@ -1,5 +1,5 @@
-from Core.Definitions import CreatureSize, DamageType, Sense
-from Core.Dice import Dice
+from core.definitions import CreatureSize, DamageType, Sense
+from core.dice import Dice
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatModifiers import Movement
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent

@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -15,7 +15,7 @@ from Model.Content.Improvements import (
     SkillProficiencyChoice,
     SpeedBonus,
 )
-from Core.Definitions import Ability, Condition, DamageType, Skill
+from core.definitions import Ability, Condition, DamageType, Skill
 from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatRegain
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.CombatModifiers import (
@@ -28,7 +28,7 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Utils import StringUtils
-from Core.Rules import ALL_LEVELS
+from core.rules import ALL_LEVELS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
 

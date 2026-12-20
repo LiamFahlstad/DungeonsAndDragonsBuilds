@@ -7,7 +7,7 @@ from Model.Content.Feature import (
     FeatureUses,
     FeatureDice,
 )
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table

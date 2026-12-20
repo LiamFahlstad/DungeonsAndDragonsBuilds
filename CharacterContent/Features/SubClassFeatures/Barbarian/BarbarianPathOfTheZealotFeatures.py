@@ -1,6 +1,6 @@
-from Core.Dice import Dice
-from Core.Definitions import Die
-import Core.Definitions as Definitions
+from core.dice import Dice
+from core.definitions import Die
+import core.definitions as Definitions
 from Model.Content.Feature import (
     FeatureUses,
     Feature,
@@ -16,7 +16,7 @@ from Model.Content.FeatureText import Block, Facts, Paragraph
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,

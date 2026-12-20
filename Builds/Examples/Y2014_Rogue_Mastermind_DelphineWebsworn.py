@@ -1,6 +1,6 @@
 """Example build: Rogue Mastermind (2014 rules). Demonstrates the subclass up through level 17."""
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.CharacterBuilder import CharacterBuilder
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClassBuilder import StarterClassBuilder
@@ -30,7 +30,7 @@ from CharacterContent.Classes.SubClasses2014.RogueMastermind import (
     RogueMastermindLevel13,
     RogueMastermindLevel17,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     GeneralFeats,

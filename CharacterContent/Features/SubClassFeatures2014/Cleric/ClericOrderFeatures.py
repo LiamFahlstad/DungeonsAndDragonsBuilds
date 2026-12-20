@@ -1,4 +1,4 @@
-from Core.Definitions import ArmorType
+from core.definitions import ArmorType
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -9,7 +9,7 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import GrantArmorTraining
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
 

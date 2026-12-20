@@ -1,10 +1,10 @@
-"""Core/Rules.py against the 2024 Player's Handbook, Monster Manual and Rules
+"""core/rules.py against the 2024 Player's Handbook, Monster Manual and Rules
 Glossary. Expected values are copied from the books' tables and text, not
 worked out from the code."""
 
 import pytest
 
-from Core.Rules import (
+from core.rules import (
     ALL_LEVELS,
     MAX_ABILITY_MODIFIER,
     MAX_PROFICIENCY_BONUS,

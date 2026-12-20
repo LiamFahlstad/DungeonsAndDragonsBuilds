@@ -116,7 +116,7 @@ Fields (all optional except where noted):
 | `attack.kind` | `"melee"` / `"ranged"` | Informational for now; the form has one attack roll. |
 | `damage[]` | `{dice, type, add_modifier?, choices?}` | `rolls` (a `DamageRoll` each). `type: null` + `choices` = the caster chooses; the note says so. `add_modifier: true` adds the caster's spellcasting modifier (Spiritual Weapon). |
 | `heal` | `{dice, add_modifier?}` | Not on the form yet; kept so the "badge" rule (no badge for healing) and a future heal field have it. |
-| `condition` | `{name, alternatives?, until?}` | `condition`, the "can be X instead" note, and `until` (`["end", "target"]` = until the end of the target's next turn). `name` must be a `Core.Definitions.Condition` value. |
+| `condition` | `{name, alternatives?, until?}` | `condition`, the "can be X instead" note, and `until` (`["end", "target"]` = until the end of the target's next turn). `name` must be a `core.definitions.Condition` value. |
 | `badge` | bool | Overrides the current rule that a spell with nothing else to show puts its own name on the target as a badge (Bless, Bane, Faerie Fire). |
 | `upcast.damage[]` | one dice string per `damage[]` entry, `""` = that part doesn't grow | `EffectOption.upcast`. |
 | `cantrip` | `{die, steps: {"5": ..., "11": ..., "17": ...}}` | Replaces `_with_cantrip_level()`'s text reading. |
@@ -139,7 +139,7 @@ Rules for the file:
    dataclasses `SpellMechanics`, `SaveSpec`, `DamageSpec`, `ConditionSpec`,
    `CantripSpec`, plus `parse_mechanics(name, dict) -> SpellMechanics` that
    validates as it parses (ability in the six short names, damage type a
-   `Core.Definitions` damage type or `null` with `choices`, condition a
+   `core.definitions` damage type or `null` with `choices`, condition a
    `Condition` value, dice matching `\d+d\d+`, `len(upcast.damage) ==
    len(damage)`, unknown keys rejected) and raises `ValueError` naming the
    spell, the same pattern as `DataSpell.target` / `usage_tags`.

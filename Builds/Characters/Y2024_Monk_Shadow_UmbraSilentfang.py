@@ -1,4 +1,4 @@
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.CharacterBuilder import CharacterBuilder
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClassBuilder import StarterClassBuilder
@@ -11,7 +11,7 @@ from CharacterContent.Classes.SubClasses2024.MonkShadow import (
     MonkShadowCustomStarterClassArgs,
     MonkShadowLevel3,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Species import Elf
 from Model.AbilityScores import StandardArrayAbilityScores

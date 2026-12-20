@@ -1,7 +1,7 @@
 from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
     CLASS_SKILL_CHOICES,
 )
-from Core.Definitions import CharacterClass, Skill
+from core.definitions import CharacterClass, Skill
 from Model.Content.Feature import (
     Feature,
     FeatureTarget,

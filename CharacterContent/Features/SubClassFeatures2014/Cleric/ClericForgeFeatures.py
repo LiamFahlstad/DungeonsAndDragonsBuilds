@@ -1,4 +1,4 @@
-from Core.Definitions import ArmorType, DamageType
+from core.definitions import ArmorType, DamageType
 from Model.Content.Feature import (
     Feature,
     FeatureUses,

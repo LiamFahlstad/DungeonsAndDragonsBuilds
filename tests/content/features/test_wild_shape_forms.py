@@ -16,7 +16,7 @@ from CharacterContent.Features.ClassFeatures.Druid.DruidFeatures import WildShap
 from CharacterContent.Features.SubClassFeatures.Druid.DruidMoonFeatures import (
     CircleForms,
 )
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from tests._snapshot_helpers import BUILD_PARAMS, build
 
 

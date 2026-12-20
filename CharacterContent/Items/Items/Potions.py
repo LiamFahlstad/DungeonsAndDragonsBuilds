@@ -1,6 +1,6 @@
 import attr
 
-from Core.Definitions import Ability, Condition, DamageType
+from core.definitions import Ability, Condition, DamageType
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import (
     CombatCondition,

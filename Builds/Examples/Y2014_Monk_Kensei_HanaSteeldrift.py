@@ -15,7 +15,7 @@ from CharacterContent.Classes.SubClasses2014.MonkKensei import (
     MonkKenseiLevel11,
     MonkKenseiLevel17,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Species import Human
 from Model.AbilityScores import StandardArrayAbilityScores

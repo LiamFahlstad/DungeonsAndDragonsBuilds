@@ -28,7 +28,7 @@ from Combat.Arena.maps import (
 )
 from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
 from Combat.Logs.files import write_json
-from Core.Definitions import CreatureSize
+from core.definitions import CreatureSize
 from Model.Content.CombatArea import AreaCover
 
 

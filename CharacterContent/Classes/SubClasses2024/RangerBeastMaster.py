@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
     RangerCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import DamageType, RangerSubclass, Skill
+from core.definitions import DamageType, RangerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerBeastMasterFeatures
 from CharacterContent.Features.ClassFeatures.Ranger.PrimalCompanions import (
     CompanionType,

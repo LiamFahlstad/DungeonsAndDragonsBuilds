@@ -6,7 +6,7 @@ import pkgutil
 import shutil
 
 import Builds.Examples
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.CharacterBuilder import BuildClass, CharacterBuilder, is_build_class
 from Builds.Characters import (
     Y2024_Artificer_BattleSmith_PetraGearhollow,

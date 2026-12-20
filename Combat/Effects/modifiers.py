@@ -21,8 +21,8 @@ from collections.abc import Callable, Iterable
 
 from attr import evolve
 
-from Core.Definitions import Ability, Condition
-from Core.Dice import Dice
+from core.definitions import Ability, Condition
+from core.dice import Dice
 from Model.Content.CombatModifiers import (
     ArmorClass,
     AttackerDistance,

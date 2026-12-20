@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     CreatureSize,
@@ -29,8 +29,8 @@ from Model.Content.CombatModifiers import (
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Core.Dice import Dice
-from Core.Definitions import Die
+from core.dice import Dice
+from core.definitions import Die
 
 
 class CircleOfTheSeaSpells(Feature):

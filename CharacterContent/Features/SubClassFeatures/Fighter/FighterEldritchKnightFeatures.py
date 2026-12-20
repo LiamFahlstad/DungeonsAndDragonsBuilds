@@ -1,6 +1,6 @@
 from Model.Content.CombatAdjustments import AddNote, Adjustment, Applies
 from CharacterContent.Features.ClassFeatures.Fighter.FighterFeatures import ActionSurge
-from Core.Definitions import (
+from core.definitions import (
     Ability,
 )
 from Model.Content.CombatEffect import CombatEffect

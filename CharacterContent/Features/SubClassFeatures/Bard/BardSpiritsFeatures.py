@@ -1,4 +1,4 @@
-from Core.Definitions import (
+from core.definitions import (
     Ability,
 )
 from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget, RegainedOn

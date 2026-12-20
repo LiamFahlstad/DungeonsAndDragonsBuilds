@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.SorcererBase import (
     SorcererCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import DamageType, SorcererSubclass, Skill
+from core.definitions import DamageType, SorcererSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Sorcerer import SorcererDraconicFeatures
 from CharacterContent.Spells import SpellClasses as Spells
 from Model.Content.SpellList import SpellPick

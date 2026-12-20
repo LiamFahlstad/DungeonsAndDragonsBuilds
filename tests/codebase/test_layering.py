@@ -37,7 +37,7 @@ SKIPPED_DIRS = {
 # Module (dotted prefix) -> layer. The longest matching prefix wins, so a
 # file can sit in a different layer than its folder (Model.Records).
 LAYER_OF = {
-    "Core": "core",
+    "core": "core",
     "Utils": "helpers",
     "Model": "model",
     # Plain records the whole Model shares; they import only Core.
@@ -279,7 +279,7 @@ def test_content_reads_character_through_view():
 LEDGER_DIR = REPO / "Model" / "Ledger"
 NOT_LEDGER_PARTS = {"Ledger", "LedgerWriter"}
 LEDGER_PART_MAY_IMPORT = (
-    "Core",
+    "core",
     "Model.Records",
     "Model.View",
     "Model.Ledger.Bonuses",

@@ -1,4 +1,4 @@
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.Content.Improvements import MultiAbilityArmorClass
 from Model.Ledger.LedgerWriter import LedgerWriter

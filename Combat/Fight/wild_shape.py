@@ -37,8 +37,8 @@ from CharacterContent.Features.SubClassFeatures.Druid.DruidMoonFeatures import (
     ImprovedCircleForms,
 )
 from Combat.Effects.active_effects import FEATURE, describe
-from Core.Definitions import Ability, Skill
-from Core.Rules import ability_modifier
+from core.definitions import Ability, Skill
+from core.rules import ability_modifier
 from Model.Character import Character
 from Model.Content.ClassSpell import ClassSpell
 from Model.Creatures.Combatants import CreatureForm, ExtendedCombatantData

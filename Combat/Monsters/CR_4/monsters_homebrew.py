@@ -1,11 +1,11 @@
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Skill
+from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill
 from Model.Creatures.Combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Core.Definitions import Species
+from core.definitions import Species
 from Model.Creatures.MonsterAbilities import (
     CreatureSpecies,
     MeleeAttack,

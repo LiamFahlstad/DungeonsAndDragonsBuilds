@@ -1,12 +1,12 @@
 from CharacterContent.Items.Weapons import WeaponProficiency
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,
     CreatureSize,
     DamageType,
 )
-from Core.Rules import MAX_ABILITY_MODIFIER
+from core.rules import MAX_ABILITY_MODIFIER
 from Model.Content.Feature import (
     Feature,
     FeatureActivation,
@@ -27,8 +27,8 @@ from Model.Content.CombatEffect import (
     EffectRoll,
 )
 from Model.Creatures.MonsterAbilities import MonsterAbility
-from Core.Definitions import Die
-from Core.Dice import Dice
+from core.definitions import Die
+from core.dice import Dice
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Presentation.CreatureStatBlocks import format_creature_stat_block

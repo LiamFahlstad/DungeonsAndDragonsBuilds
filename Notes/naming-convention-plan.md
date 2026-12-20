@@ -358,12 +358,34 @@ Each area's run, learned from Step 1's check:
    `GenerateClassHandouts.py`; `ClassBuilder` in `tests/builds/test_all_builds.py`.
    Resolve each by importing the class itself or giving the module an alias
    (`import ... as armor_types`), in the same commit.
-3. `apply`, then fix by hand what its report lists: strings naming the old
-   folder (`tests/codebase/test_layering.py`, `test_reflection_sites.py`,
-   `test_text_readers.py` list top-level folders by name).
+3. `apply --skip-dirty`, then fix by hand what its report lists: strings
+   naming the old folder (`tests/codebase/test_layering.py`,
+   `test_reflection_sites.py`, `test_text_readers.py` list top-level folders
+   by name), and old file names in docs' folder trees. `--skip-dirty` leaves
+   another session's uncommitted work alone and lists it; its author updates
+   it. Commit each area before the next one: the next run would skip every
+   file this one changed.
 4. `python .claude/skills/agent-index/build_index.py`: the tool rewrites
    paths in agents' and skills' descriptions, and the index copies them.
-5. `./typecheck.sh`, the full suite after deleting `__pycache__/`, commit.
+5. `./typecheck.sh` (228 errors before the renames, all older than them;
+   the count must not grow), the full suite after deleting `__pycache__/`.
+   Compare every failure with HEAD's by name: the three
+   `test_combat_ui_structure.py` size guards fail at HEAD (DI-169).
+6. Commit the area.
+
+Done so far:
+
+- **`core/`** (2026-12-20): 6 modules and the folder moved, 903 files
+  rewritten, no conflicts. By hand: the four `"Core"` strings in
+  `tests/codebase/`, the file names in engine-simplification-plan.md's
+  folder tree, and a stale `Core.Improvements` in `Model/Content/Feature.py`
+  (it is `Model.Content.Improvements`). Left alone: the uncommitted
+  `Notes/folder-structure-plan.md`, which still says `Core/`. typecheck:
+  228, as before. Suite: 15523 passed. The 4 failures were the three size
+  guards and `test_every_regex_is_listed`, which Step 2 broke and this
+  commit fixes: Step 2 added two regexes the test doesn't list.
+  `default_file_name` is now listed as "input", and `cr_to_tier` reads the
+  CR against `CR_TO_XP` with no regex.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -397,7 +419,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules
+- [ ] Step 3. One area at a time: its folders and modules (`core/` done)
 - [ ] Step 4. Keep it that way
 
 ## Decisions
@@ -458,3 +480,7 @@ practice. Do as you see fit with that information."
    "same keys as before". Keys taken from the class rather than the file
    differ for 16 subclasses whose file name and class name disagree. Nothing
    stores the keys, so following the class won over keeping a second name.
+5. **`--skip-dirty`** (2026-12-20, the `core/` run). The tool would have
+   rewritten another session's uncommitted folder-structure-plan.md. It now
+   leaves uncommitted files alone when asked and lists them. A file that
+   would move still stops the run.

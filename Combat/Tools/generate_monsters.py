@@ -179,7 +179,7 @@ def generate_monster_class(monster: dict) -> str:
     return class_code
 
 
-# The names the header imports from Core.Definitions itself.
+# The names the header imports from core.definitions itself.
 _HEADER_NAMES = frozenset(
     {"Ability", "Condition", "CreatureSize", "DamageType", "Skill"}
 )
@@ -194,7 +194,7 @@ def file_header(class_codes: list[str]) -> str:
     if any("MonsterCast(" in code for code in class_codes):
         ability_names.append("MonsterCast")
     lines = [
-        "from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Skill",
+        "from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill",
         "from Model.Creatures.Combatants import (",
         "    Alignment,",
         "    DamageTypeEntry,",

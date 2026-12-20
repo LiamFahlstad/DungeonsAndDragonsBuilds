@@ -329,7 +329,7 @@ What: Model/Creatures/Combatants.py's MonsterType (str, Enum) and Model/Content/
 
 Why fragile: adding a type to one and not the other (a 2014-only type, a homebrew one) makes creature_type_of raise ValueError for every monster of that type, at the first save gate checked against it. P13: one rule, one place.
 
-Fix: one enum in the lower layer (CreatureType in Model/Content, or Core/Definitions beside CreatureSize); ExtendedCombatantData.monster_type typed with it and MonsterType deleted (generate_monsters.py writes MonsterType.X into generated CR_*/monsters.py, so regenerate or keep MonsterType as an alias there); creature_type_of then reads the field directly.
+Fix: one enum in the lower layer (CreatureType in Model/Content, or core/definitions beside CreatureSize); ExtendedCombatantData.monster_type typed with it and MonsterType deleted (generate_monsters.py writes MonsterType.X into generated CR_*/monsters.py, so regenerate or keep MonsterType as an alias there); creature_type_of then reads the field directly.
 
 **History**
 - 2026-12-15 main-session: found
@@ -383,7 +383,7 @@ Feats that let a player choose a spell (Magic Initiate and its per-class subclas
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/rolls_mixin.py:13`, `Combat/Fight/saves.py:389`, `Combat/Fight/saves.py:50`, `Combat/CombatUIQt/use_cast/form.py:255`, `Combat/CombatUIQt/use_cast/dialog.py:697`, `Combat/CombatUIQt/window_mixin.py:521`, `Combat/CombatUIQt/cards_mixin.py:352`
 
-What: a d20 mode travels as a bare string: RollPlan.mode and FormValues.mode are `str = "Neutral"`, saves.ROLL_MODES is a tuple of the three words, the window's combo box adds them by text, and readers compare `mode == "Advantage"`, `plan.mode != "Neutral"` (about 15 sites in Combat/CombatUIQt and Combat/Fight). Core.Definitions.DiceRollCondition already has exactly these three values (and the model's RollMode enum says the same thing for modifiers).
+What: a d20 mode travels as a bare string: RollPlan.mode and FormValues.mode are `str = "Neutral"`, saves.ROLL_MODES is a tuple of the three words, the window's combo box adds them by text, and readers compare `mode == "Advantage"`, `plan.mode != "Neutral"` (about 15 sites in Combat/CombatUIQt and Combat/Fight). core.definitions.DiceRollCondition already has exactly these three values (and the model's RollMode enum says the same thing for modifiers).
 
 Why fragile: a typo or a changed label ('Adv.', 'advantage') is never reported: saves._roll_d20 falls through to `first`, so Advantage silently becomes a straight roll, and rolls_mixin._roll_d20 treats anything not 'Neutral' or 'Advantage' as Disadvantage. Renaming the combo's display text would change the rules.
 
@@ -553,18 +553,18 @@ Fix: an ability_modifier_of(char, ability) next to save_modifier in Combat/Fight
 - **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `Model/Content/WeaponMasteryEffects.py:135`, `Model/Content/UnarmedStrikeEffects.py:66`, `Core/Rules.py:103`
+- **Where:** `Model/Content/WeaponMasteryEffects.py:135`, `Model/Content/UnarmedStrikeEffects.py:66`, `core/rules.py:103`
 
-What: Core/Rules.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in Model/Content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
+What: core/rules.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in Model/Content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
 
-Why fragile: the house rule is 'Core/Rules constants instead of magic numbers', and the formula is one rule written 40 ways. A rule change (a homebrew DC bonus, an item that raises all your save DCs as some do for spell DCs) has to find every copy; the ones missed keep the old DC on the sheet and in the combat picker with nothing to flag them.
+Why fragile: the house rule is 'core/rules constants instead of magic numbers', and the formula is one rule written 40 ways. A rule change (a homebrew DC bonus, an item that raises all your save DCs as some do for spell DCs) has to find every copy; the ones missed keep the old DC on the sheet and in the combat picker with nothing to flag them.
 
-Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_BASE + modifier + proficiency_bonus` in Core/Rules.py (rename the constant SAVE_DC_BASE, keep SPELL_SAVE_DC_BASE as an alias if wanted), used by Topple and unarmed_strike_dc first; the CharacterContent copies can move over in one mechanical pass checked by the build snapshots (no output change).
+Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_BASE + modifier + proficiency_bonus` in core/rules.py (rename the constant SAVE_DC_BASE, keep SPELL_SAVE_DC_BASE as an alias if wanted), used by Topple and unarmed_strike_dc first; the CharacterContent copies can move over in one mechanical pass checked by the build snapshots (no output change).
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked fixed; Core/Rules.py has save_dc(ability_modifier, proficiency_bonus), and SPELL_SAVE_DC_BASE is renamed SAVE_DC_BASE (5 users). The 38 hand-written formulas in 25 files (CharacterContent, Topple, unarmed_strike_dc) call save_dc. Elements' 'dc = 8 + attack_bonus' and FeatureText.dc_formula's text use SAVE_DC_BASE. Rules text as written still says '8 + ...'. Snapshots are unchanged.
+- 2026-12-14 main-session: marked fixed; core/rules.py has save_dc(ability_modifier, proficiency_bonus), and SPELL_SAVE_DC_BASE is renamed SAVE_DC_BASE (5 users). The 38 hand-written formulas in 25 files (CharacterContent, Topple, unarmed_strike_dc) call save_dc. Elements' 'dc = 8 + attack_bonus' and FeatureText.dc_formula's text use SAVE_DC_BASE. Rules text as written still says '8 + ...'. Snapshots are unchanged.
 - 2026-12-14 main-session: marked fixed in 3f82aafe
 
 ### CS-018 · The sheet writer unpacks the character into 20 locals and passes them positionally to page writers with up to 23 parameters
@@ -623,7 +623,7 @@ Fix: Presentation helpers `hit_table_html(rows: list[tuple[str, list[float]]], a
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** other
 - **Area:** character-engine-dev
-- **Where:** `Core/SpellcastingRules.py:152`, `Core/SpellcastingRules.py:164`, `Core/SpellcastingRules.py:107`, `Core/SpellcastingRules.py:101`
+- **Where:** `core/spellcasting_rules.py:152`, `core/spellcasting_rules.py:164`, `core/spellcasting_rules.py:107`, `core/spellcasting_rules.py:101`
 
 What: calculate_spell_slots reads _WARLOCK_SLOTS[warlock_level - 1] and _THIRD_CASTER_SLOTS[third_caster_level - 1] with `level_per_class.get(cls, 0)`, so a registered caster with no levels indexes [-1], the level-20 row. calculate_slot_progression avoids it by filtering casters first (its comment explains the trap), but calculate_spell_slots itself, called directly by the Spellcasting ledger, has no guard; get_spell_slots_for_level does check 1..20. The half-caster rounding `(level + 1) // 2` is written in both get_spell_slots_for_level and _compute_effective_caster_level, whose parameters are bare dicts.
 
@@ -764,7 +764,7 @@ Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-14 main-session: marked fixed; Core/SpellcastingRules.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
+- 2026-12-14 main-session: marked fixed; core/spellcasting_rules.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
 - 2026-12-14 main-session: marked fixed in fe8e51b9
 
 ### CS-042 · RunCombatSimulator's main block holds the encounter-difficulty report, including an ally-XP rule EncounterDifficulty doesn't know
@@ -916,7 +916,7 @@ Fix: a field on the modifiers that can have it (D20Mode, AttacksAgainst): `sight
 - **Area:** combat-simulator
 - **Where:** `Combat/Fight/saves.py:44`, `Combat/Fight/repeat_saves.py:31`, `Combat/Fight/effect_options.py:105`, `Combat/CombatUIQt/conditions_mixin.py:688`, `Combat/Effects/modifiers.py:233`
 
-What: saves.ABILITIES is (("Strength", "STR"), ...), the same table as Core.Definitions.Ability (value = full name, .short_name = "STR"). CustomEffect.ability, EffectOption.ability, the repeat-save record and FailedSaveOutcome carry the short name as text; to get the full name back, repeat_saves and conditions_mixin do `next(full for full, short in ABILITIES if short == ...)`, and effect_options builds _ABILITY_SHORT_NAMES = dict(ABILITIES) to go the other way. modifiers._applies compares `a.short_name == ability` against the text.
+What: saves.ABILITIES is (("Strength", "STR"), ...), the same table as core.definitions.Ability (value = full name, .short_name = "STR"). CustomEffect.ability, EffectOption.ability, the repeat-save record and FailedSaveOutcome carry the short name as text; to get the full name back, repeat_saves and conditions_mixin do `next(full for full, short in ABILITIES if short == ...)`, and effect_options builds _ABILITY_SHORT_NAMES = dict(ABILITIES) to go the other way. modifiers._applies compares `a.short_name == ability` against the text.
 
 Why fragile: an ability text that isn't one of the six short names (a log written with "Wis", as the active_effects docstring's own example has it, or a full name) raises StopIteration out of a generator in the repeat-save prompt, or KeyError in the picker, far from where the text was made; a typo in a comparison is never reported. Two tables for the six abilities must stay in the same order and spelling.
 
@@ -926,7 +926,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (Core/Definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
+- 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (core/definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
 - 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
 - 2026-12-14 main-session: marked fixed; Second half done (uncommitted): CustomEffect.ability, EffectOption.ability, RollNumbers.ability, EffectText.ability, FormValues.ability, FailedSaveOutcome.ability, save_modifier/roll_save/save_reminder/save_plan and set_repeat_save carry Ability; roll_plans._applies and evades compare members. Text stays only where it is stored: Qt item data (form.py save_ability_of), the repeat-save record (short name, read with Ability.from_short_name) and the stat dicts' keys.
 - 2026-12-14 main-session: Committed and pushed

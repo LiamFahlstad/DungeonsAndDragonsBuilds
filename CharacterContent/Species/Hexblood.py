@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import Ability, CreatureSize, Sourcebook
+from core.definitions import Ability, CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import HexbloodFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 from CharacterContent.Spells import SpellClasses as Spells

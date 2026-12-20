@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     Skill,
     CharacterClass,

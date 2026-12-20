@@ -1,7 +1,7 @@
 from typing import Optional
 
-from Core.Definitions import Ability, DiceRollCondition, Skill, combine_roll_conditions
-from Core.Rules import EXPERTISE_MULTIPLIER
+from core.definitions import Ability, DiceRollCondition, Skill, combine_roll_conditions
+from core.rules import EXPERTISE_MULTIPLIER
 from Model.Ledger.Bonuses import OTHER_SOURCE, Bonuses
 from Model.Records.SourcedValue import SourcedValue
 from Model.View import CharacterView, Value

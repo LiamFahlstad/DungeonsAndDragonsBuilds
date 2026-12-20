@@ -54,7 +54,7 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
-from Core.Definitions import Ability, FighterSubclass, Skill
+from core.definitions import Ability, FighterSubclass, Skill
 from Model.AbilityScores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 

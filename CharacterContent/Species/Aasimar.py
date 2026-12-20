@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Sourcebook
+from core.definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import AasimarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 from CharacterContent.Spells import SpellClasses as Spells

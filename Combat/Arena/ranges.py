@@ -54,7 +54,7 @@ from Combat.Arena.arena import ArenaSettings, are_allies, distance_ft, out_of_th
 from Combat.Arena.reach import MELEE_REACH_FT, REACH_WEAPON_FT
 from Combat.Arena.senses import sees
 from Combat.Effects.sight import NO_SIGHT, Sight
-from Core.Weapons import WeaponProperty
+from core.weapons import WeaponProperty
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Content.Weapon import AbstractWeapon
 from Model.Creatures.MonsterAbilities import AttackDistances

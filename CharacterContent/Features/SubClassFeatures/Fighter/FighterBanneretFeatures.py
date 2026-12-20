@@ -1,8 +1,8 @@
-from Core.Definitions import Condition
+from core.definitions import Condition
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.Content.Improvements import ConditionImmunity
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Definitions import Ability
+from core.definitions import Ability
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option

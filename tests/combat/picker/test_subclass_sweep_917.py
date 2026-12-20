@@ -65,8 +65,8 @@ from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.picker.feature_rows import feature_options
 from Combat.Fight.saves import AmountKind, OptionKind
 from Combat.Fight.new_combatant import combatant_from_character
-from Core.Definitions import Ability
-from Core.Definitions import (
+from core.definitions import Ability
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,

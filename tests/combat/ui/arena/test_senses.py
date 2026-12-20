@@ -17,7 +17,7 @@ from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import OptionKind
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect, EffectOption
-from Core.Definitions import DamageType
+from core.definitions import DamageType
 from Model.Creatures.Combatants import Visibility
 from tests._combat_ui import make_ui
 

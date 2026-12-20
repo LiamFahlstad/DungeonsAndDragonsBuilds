@@ -4,7 +4,7 @@ from Model.Content.CombatAdjustments import (
     Applies,
     Spells,
 )
-from Core.Definitions import CharacterClass
+from core.definitions import CharacterClass
 from Model.Content.SpellEnums import School
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature, FeatureTarget

@@ -18,7 +18,7 @@ Combat/Fight/combatant.py (Combatant); a new key is declared there first
 (tests/combat/fight/test_combatant_keys.py checks).
 """
 
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Fight.combatant import INITIATIVE_EXTRA_KEY, KnownSpell
 from Model.Character import Character

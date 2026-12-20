@@ -34,7 +34,7 @@ from CharacterContent.Features.SubClassFeatures2014.Cleric import ClericForgeFea
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items.Weapons import WeaponProficiency
 from CharacterContent.ToolProficiencies import Proficiencies as Tools
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     CharacterClass,

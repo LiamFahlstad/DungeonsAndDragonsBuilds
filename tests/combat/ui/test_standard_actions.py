@@ -63,7 +63,7 @@ from CharacterContent.Features.SubClassFeatures2014.Barbarian.BarbarianPathOfThe
 from CharacterContent.Features.SubClassFeatures2014.Monk.MonkDrunkenMasterFeatures import (
     DrunkenTechnique,
 )
-from Core.Definitions import Ability, DamageType
+from core.definitions import Ability, DamageType
 from Model.Content.CombatTriggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL

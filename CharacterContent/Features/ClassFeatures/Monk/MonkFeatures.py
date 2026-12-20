@@ -1,5 +1,5 @@
-from Core.Definitions import Die
-import Core.Definitions as Definitions
+from core.definitions import Die
+import core.definitions as Definitions
 from Model.Content.Feature import (
     Feature,
     FeatureActivation,
@@ -18,16 +18,16 @@ from Model.Content.Improvements import (
     SpeedBonus,
 )
 from CharacterContent.Items.Weapons import WeaponDamageRolls
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     CharacterClass,
     Condition,
 )
-from Core.Dice import Dice
-from Core.Rules import levels_gained
+from core.dice import Dice
+from core.rules import levels_gained
 from Model.View import CharacterView
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Core.Rules import MAX_LEVEL
+from core.rules import MAX_LEVEL
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -54,8 +54,8 @@ from Model.Content.StandardActions import (
     disengage_condition,
     dodge_condition,
 )
-from Core.Definitions import DamageType
-from Core.Rules import save_dc
+from core.definitions import DamageType
+from core.rules import save_dc
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,

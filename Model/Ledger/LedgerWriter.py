@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     CharacterClass,
@@ -13,8 +13,8 @@ from Core.Definitions import (
     Sense,
     Skill,
 )
-from Core.SpellcastingRules import CasterType
-from Core.Weapons import WeaponProficiency
+from core.spellcasting_rules import CasterType
+from core.weapons import WeaponProficiency
 from Model.Ledger.ArmorClass import ArmorClassFormula
 from Model.Ledger.Ledger import Ledger
 from Model.Ledger.WeaponBonuses import WeaponBonus, WeaponDamageDie

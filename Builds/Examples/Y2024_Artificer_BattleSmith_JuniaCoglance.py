@@ -12,7 +12,7 @@ from CharacterContent.Classes.SubClasses2024.ArtificerBattleSmith import (
     ArtificerBattleSmithCustomStarterClassArgs,
     ArtificerBattleSmithLevel3,
 )
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Dwarf

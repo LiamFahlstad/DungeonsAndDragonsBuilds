@@ -37,7 +37,7 @@ from CharacterContent.Classes.SubClasses2024.DruidMoon import (
     DruidMoonLevel14,
 )
 from Combat.Monsters.CR_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
-from Core.Definitions import Ability, Skill
+from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,
     EpicBoon,

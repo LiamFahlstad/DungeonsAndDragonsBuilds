@@ -35,7 +35,7 @@ every build in shuffled orders and requires the same character.
 
 from typing import Optional, Sequence
 
-from Core.Definitions import (
+from core.definitions import (
     Ability,
     ArmorType,
     Condition,
@@ -46,7 +46,7 @@ from Core.Definitions import (
     Skill,
 )
 from Model.Ledger.ArmorClass import ArmorClassFormula
-from Core.Weapons import WeaponDamageRolls, WeaponProficiency
+from core.weapons import WeaponDamageRolls, WeaponProficiency
 from Model.Ledger.Bonuses import OTHER_SOURCE
 from Model.Records.Tools import ToolProficiency
 from Model.View import Formula, CharacterView, Value

@@ -8,7 +8,7 @@ from CharacterContent.Classes.BaseClasses.ArtificerBase import (
     ArtificerCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from Core.Definitions import ArtificerSubclass, Skill
+from core.definitions import ArtificerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Artificer import (
     ArtificerBattleSmithFeatures,
 )

@@ -336,7 +336,7 @@ This generates HTML character sheets in the `Output/` directory for all register
 
 ```bash
 python -c "
-import Core.Definitions as Definitions
+import core.definitions as Definitions
 from Builds.Characters.MyNewBuild import MyCustomBarbarianCharacterBuilder
 from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(
