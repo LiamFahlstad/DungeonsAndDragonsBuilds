@@ -2,7 +2,7 @@ from rules.classes import CharacterClass
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatEffect, CombatHitPoints
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -10,11 +10,11 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.improvements import DamageResistance
-from model.ledger.ledger_writer import LedgerWriter
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.features.improvements import DamageResistance
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
 from rules.dice import Dice
 from character_content.spells import spell_classes as Spells
 

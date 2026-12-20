@@ -9,7 +9,7 @@ from combat.effects.firings import TriggerRow, Uses
 from combat_effects.combat_effect import CombatRegain
 from combat_effects.modifiers import ArmorClass, WhenHit
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import Feature
+from engine.features.feature import Feature
 
 from ..monster_actions import is_spent
 from ..saves import EffectOption, condition_names, AmountKind, OptionKind

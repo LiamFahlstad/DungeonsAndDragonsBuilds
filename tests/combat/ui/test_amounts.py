@@ -27,8 +27,8 @@ from combat.monsters.cr_0.monsters import GoblinWarrior, Stirge
 from combat.fight.monster_effect_text import read_effects
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatDamage
-from model.creatures.combatants import BasicCombatantData
-from model.creatures.monster_abilities import (
+from engine.creatures.combatants import BasicCombatantData
+from engine.creatures.monster_abilities import (
     MeleeAttack,
     MonsterAbility,
     SavingThrowEffect,
@@ -277,7 +277,7 @@ def test_success_damage_isnt_read_as_failure_damage():
 
 
 def test_per_day_and_legendary_cost_are_its_fields():
-    """Not its name: model/creatures/monster_ability_text.py reads that once,
+    """Not its name: engine/creatures/monster_ability_text.py reads that once,
     where the stat block is written (tests/combat/monsters/test_ability_text.py)."""
     cloud = parse_action(_ability("Fetid Cloud (1/Day)", "text", per_day=1))
     assert cloud.per_day == 1 and cloud.is_limited

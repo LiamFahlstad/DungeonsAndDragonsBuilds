@@ -31,8 +31,8 @@ from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.items import armor, items, weapons
 from character_content.species import human
 from rules.abilities import Ability, Skill
-from model.ability_scores import StandardArrayAbilityScores
-from model.content.item_improvements import Reskin
+from engine.character.ability_scores import StandardArrayAbilityScores
+from engine.items.item_improvements import Reskin
 
 
 def get_starter_class_builder():

@@ -4,7 +4,7 @@
 > (sections 2b-2d), and described as it is now in
 > `Notes/feature-application-model.md` and `Notes/engine-explained.md`. Names
 > here are historical: `Effects` is now `LedgerWriter`, and the parts live in
-> `model/ledger/`.
+> `engine/ledger/`.
 
 Follow-up to `character_content/temp.plan.md`, whose steps 0–10 are done. That
 pass made `apply()` write-only and every value resolve when it is read. This
@@ -32,7 +32,7 @@ compares `_stats()`. These other kinds of order are not tested:
 | `get_features_by_type(X)[0].extend_feature(child)` | 221 lookups in `character_content/classes/**` (e.g. `BarbarianBase.py:94`); 235 `extend_feature` calls in all | The parent must be granted before the child; if it isn't, the build fails with an `IndexError` |
 | Conditional lookups: "extend whichever one was granted" | `ClericBase.py:275` (Level 14 checks for `DivineStrike`, then `PotentSpellcasting`), `DruidBase.py:273` | The result depends on what was granted *before* the call, not on the build's choice |
 | Features changed after they are granted, other than by extensions | `PaladinBase.py:145` `get_features_by_type(ChannelDivinity)[0].add_spell("Abjure Foes")` | The same order dependence as extensions, plus a change the cache key can't see (it counts `Character` and `Inventory` changes, not feature changes) |
-| Extensions change a feature after it has been granted | `BaseFeatures.extend_feature` calls a global counter `note_feature_extended()` (`Character.py:61`) to invalidate every cache | A hidden global, and `BaseFeatures` has to import `model.character` at runtime. Extensions live on the feature *instance*, so an instance shared between two characters shares its extensions |
+| Extensions change a feature after it has been granted | `BaseFeatures.extend_feature` calls a global counter `note_feature_extended()` (`Character.py:61`) to invalidate every cache | A hidden global, and `BaseFeatures` has to import `engine.character.character` at runtime. Extensions live on the feature *instance*, so an instance shared between two characters shares its extensions |
 | Spells | `add_spell` rejects duplicates depending on what was added before (`_duplicate_spell_check_start`, `separate_spell_source`); `replace_spell` needs the old spell to already be there; the grant level comes from the mutable `_current_grant_level` | The builder's call order matters |
 | Last-wins parts | `Spellcasting.register_caster` (last `CasterType` for a class wins), `WornArmor.set_body_armor` (last wins) | Harmless today only because no build has conflicting grants. (`EquipmentTraining.add_tool_proficiency` keeps the first instance of each tool type. Tool types take no parameters, so that is really a set union keyed by type, not a conflict.) |
 | Insertion-ordered source lists | `Bonuses._flat/_formulas`, `Defenses`, `Languages`, `Senses.sense_sources`, `CarryingCapacity`, `WeaponBonuses`, the `ArmorClass` formula list | The snapshot test sorts skill sources before comparing, so it can't tell whether the HTML depends on this order. The writer already sorts languages, senses, damage types, tools and spells, so the risk is limited to the remaining lists |
@@ -59,7 +59,7 @@ compares `_stats()`. These other kinds of order are not tested:
 - **Model ↔ Model.**
   - `DerivedBonus = Callable[["Character"], int]` (`Bonuses.py:14`), and the `character: "Character"` parameters in `ArmorClass`, `HitPoints`, `Initiative`, `SavingThrows`, `Skills` and `Speed`, name the concrete `Character`.
   - `Character` imports `Effects`, and `Effects` imports those parts.
-- **Model ↔ CharacterContent.** `Character.py:46-54` names `Feature`, `OriginFeat`, `FightingStyle`, `AbstractArmor`, `AbstractWeapon` and `Item`. `Inventory.py:19` names the item packages. `BaseFeatures.py` imports `model.character` at runtime.
+- **Model ↔ CharacterContent.** `Character.py:46-54` names `Feature`, `OriginFeat`, `FightingStyle`, `AbstractArmor`, `AbstractWeapon` and `Item`. `Inventory.py:19` names the item packages. `BaseFeatures.py` imports `engine.character.character` at runtime.
 - **Inside CharacterContent:** `Items/Weapons/Improvements.py:8` (`AbstractWeapon` ↔ `ExtraDamage`) and `Spells/SpellFactory/Writer.py:156`.
 - **Utils:** `BuildGroupSheetWriter.py:7`.
 - **Nothing checks types.** There is no pyright or mypy config, so nothing verifies the annotations that `TYPE_CHECKING` protects, or the Protocols that replace them (see Decision 4).
@@ -78,7 +78,7 @@ L2  model/<Part>.py       parts: recorded data + a documented commutative merge 
 L3  model/Effects.py      Ledger (all parts, sealed after evaluation, plus the rules
                           that combine two parts) + Effects (write-only)
     model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
-L4  model/character.py    sources + cached Ledger + query facade (satisfies StatView)
+L4  engine/character/character.py    sources + cached Ledger + query facade (satisfies StatView)
 L5  character_content/, builds/, utils/, combat/
 ```
 
@@ -290,7 +290,7 @@ Rules of thumb:
     - `validate()` raises if a non-optional extension's parent isn't granted, or if a type matches more than one granted feature, because that would be ambiguous.
   - Codemod the pattern `x = data.get_features_by_type(P)[0]` … `x.extend_feature(C())` to `data.add_feature(C(), extends=P)` across the 221 lookups, one class file per commit batch. Convert the remaining `extend_feature` calls on a local instance to `extends=instance`.
   - Other changes to a granted feature become grants too. Grep for method calls on a looked-up feature other than `extend_feature`; today that is `ChannelDivinity.add_spell("Abjure Foes")` (`PaladinBase.py:145`). Make each one an extension feature, or pass it to the parent's constructor, so that 2b's "a feature is never changed after it is granted" holds.
-  - Delete `_feature_extensions`, `note_feature_extended`, `Feature.extensions`, `Feature.extend_feature`, and `get_features_by_type` if nothing reads it any more. Delete `Character.remove_features` if nothing outside the tests uses it, since removal is order-dependent too. `BaseFeatures.py` no longer needs `model.character` at runtime, except for the `get_description(character)` annotation, which is a one-way dependency (L5 → L4).
+  - Delete `_feature_extensions`, `note_feature_extended`, `Feature.extensions`, `Feature.extend_feature`, and `get_features_by_type` if nothing reads it any more. Delete `Character.remove_features` if nothing outside the tests uses it, since removal is order-dependent too. `BaseFeatures.py` no longer needs `engine.character.character` at runtime, except for the `get_description(character)` annotation, which is a one-way dependency (L5 → L4).
   - Check `builds/character_creator/` codegen for any `extend_feature` or `get_features_by_type` it emits.
   - Update `.claude/agents/dnd-feature-extender.md` and `dnd-builds.md` for the new API.
 - **Tests:** grant the child before the parent and get the same sheet; the error cases for a missing or ambiguous parent; an optional extension without its parent is dropped; one feature instance granted to two characters doesn't share extensions.
@@ -299,8 +299,8 @@ Rules of thumb:
 ### Step 9: Spells are order-free grants, through a `Grants` scope *(design-critical)* — done
 
 - **Result:**
-  - **Spell records.** `model/spells.py` has `SpellGrant(name, ability, ruling, grant_level, granted_by, source)`, `SpellReplacement`, and `resolve_spells()`, which applies the replacements, checks the rules, and returns the spells in canonical order. `character.spells` is that resolved list. The sources are `spell_grants` and `spell_replacements`.
-  - **The `Grants` scope.** `model/grants.py` is what `ClassBuilder` and `SpeciesBuilder` hand to `add_features`/`_grant`. It forwards `add_feature`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation`, `add_spell` and `add_cantrip`, plus the species' `base_speed`/`size`. It stamps every spell's level, and `granted_by` with the class (`base_class.value`, for class and subclass levels alike) or the species name. `OriginFeat.grant_to` lists its spells under the feat.
+  - **Spell records.** `engine/character/known_spells.py` has `SpellGrant(name, ability, ruling, grant_level, granted_by, source)`, `SpellReplacement`, and `resolve_spells()`, which applies the replacements, checks the rules, and returns the spells in canonical order. `character.spells` is that resolved list. The sources are `spell_grants` and `spell_replacements`.
+  - **The `Grants` scope.** `engine/character/grants.py` is what `ClassBuilder` and `SpeciesBuilder` hand to `add_features`/`_grant`. It forwards `add_feature`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation`, `add_spell` and `add_cantrip`, plus the species' `base_speed`/`size`. It stamps every spell's level, and `granted_by` with the class (`base_class.value`, for class and subclass levels alike) or the species name. `OriginFeat.grant_to` lists its spells under the feat.
   - **Codemod.** 1888 annotations were rewritten (`data: Character -> Character` became `data: Grants -> Grants`).
   - **Removed from `Character`:** `_current_grant_level`, `set_current_grant_level`, `_duplicate_spell_check_start`, `separate_spell_source`, the index-keyed `spell_sources` and `get_spell_source`.
 - **Changes from the plan below:**

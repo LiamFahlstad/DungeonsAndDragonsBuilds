@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 from combat_effects.combat_effect import CombatEffect, EffectRoll
 from combat_effects.triggers import TriggerEvent
-from model.content.spell import Spell
+from engine.spells.spell import Spell
 
 from ..monster_actions import (
     MonsterAction,

@@ -50,7 +50,7 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
-from model.creatures.combatants import MonsterType
+from engine.creatures.combatants import MonsterType
 from combat_effects.combat_effect import CombatEffect, EffectRoll
 from combat_effects.gates import (
     CombatGates,

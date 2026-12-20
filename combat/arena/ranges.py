@@ -56,8 +56,8 @@ from combat.arena.senses import sees
 from combat.effects.sight import NO_SIGHT, Sight
 from rules.weapons import WeaponProperty
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
-from model.content.weapon import AbstractWeapon
-from model.creatures.monster_abilities import AttackDistances
+from engine.items.weapon import AbstractWeapon
+from engine.creatures.monster_abilities import AttackDistances
 
 # "Ranged Attacks in Close Combat": an enemy within 5 feet.
 CLOSE_COMBAT_FT = 5

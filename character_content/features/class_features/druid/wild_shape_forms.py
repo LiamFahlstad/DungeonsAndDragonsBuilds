@@ -7,10 +7,10 @@ the Druid's own modules never name a subclass (a class's modules never import
 its subclasses: Notes/folder-structure-plan.md)."""
 
 from rules.classes import CharacterClass
-from model.content.feature import Feature
-from model.content.feature_text import StatBlock
-from model.creatures.combatants import CreatureForm, ExtendedCombatantData
-from model.view import CharacterView
+from engine.features.feature import Feature
+from engine.features.feature_text import StatBlock
+from engine.creatures.combatants import CreatureForm, ExtendedCombatantData
+from engine.character.view import CharacterView
 
 
 class WildShapeBoost(Feature):

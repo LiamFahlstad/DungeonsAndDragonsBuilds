@@ -85,7 +85,7 @@ from combat_effects.modifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from model.creatures.combatants import Visibility
+from engine.creatures.combatants import Visibility
 from tests._combat_ui import make_ui
 from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
 

@@ -1,4 +1,4 @@
-"""Turn spells' JSON into classes (model/content/class_spell.py): one class per spell, written into the module of its level in
+"""Turn spells' JSON into classes (engine/spells/class_spell.py): one class per spell, written into the module of its level in
 character_content/spells/spell_classes/ (cantrips.py, level1.py, ...), from
 the winning source's scraped record (the rules). Every spell the sources had
 is a class since S.4 (Notes/combat-effects-plan/), so this is for a spell
@@ -60,18 +60,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from character_content.spells.spell_factory import DataSpell, SpellFactory  # noqa: E402
-from model.content.class_spell import (  # noqa: E402
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from model.content.spell_enums import School  # noqa: E402
-from model.content.spell_fields import (  # noqa: E402
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
+from engine.spells.class_spell import ClassSpell, RecordStamp, SpellRules
+from engine.spells.spell_enums import School  # noqa: E402
+from engine.spells.spell_fields import CastingTime, Components, Duration, Range
 from rules.classes import CharacterClass  # noqa: E402
 from rules.conditions import Condition  # noqa: E402
 from rules.dice import Dice  # noqa: E402
@@ -88,16 +79,16 @@ _IMPORTS = {
     "Condition": "rules.conditions",
     "CreatureSize": "rules.creatures",
     "DamageType": "rules.damage",
-    "AreaShape": "model.content.spell_enums",
-    "CastingTimeType": "model.content.spell_enums",
-    "DurationType": "model.content.spell_enums",
-    "RangeType": "model.content.spell_enums",
-    "School": "model.content.spell_enums",
-    "Area": "model.content.spell_fields",
-    "CastingTime": "model.content.spell_fields",
-    "Components": "model.content.spell_fields",
-    "Duration": "model.content.spell_fields",
-    "Range": "model.content.spell_fields",
+    "AreaShape": "engine.spells.spell_enums",
+    "CastingTimeType": "engine.spells.spell_enums",
+    "DurationType": "engine.spells.spell_enums",
+    "RangeType": "engine.spells.spell_enums",
+    "School": "engine.spells.spell_enums",
+    "Area": "engine.spells.spell_fields",
+    "CastingTime": "engine.spells.spell_fields",
+    "Components": "engine.spells.spell_fields",
+    "Duration": "engine.spells.spell_fields",
+    "Range": "engine.spells.spell_fields",
     "ActionType": "combat_effects.action_type",
     "AreaCover": "combat_effects.area",
     "AreaSight": "combat_effects.area",
@@ -150,17 +141,17 @@ _IMPORTS = {
     "CombatTrigger": "combat_effects.triggers",
     "TriggerAim": "combat_effects.triggers",
     "TriggerEvent": "combat_effects.triggers",
-    "FeatureTarget": "model.content.feature",
-    "Block": "model.content.feature_text",
-    "Facts": "model.content.feature_text",
-    "LevelTrack": "model.content.feature_text",
-    "Option": "model.content.feature_text",
-    "Paragraph": "model.content.feature_text",
-    "Table": "model.content.feature_text",
-    "CharacterView": "model.view",
-    "ClassSpell": "model.content.class_spell",
-    "SpellRules": "model.content.class_spell",
-    "RecordStamp": "model.content.class_spell",
+    "FeatureTarget": "engine.features.feature",
+    "Block": "engine.features.feature_text",
+    "Facts": "engine.features.feature_text",
+    "LevelTrack": "engine.features.feature_text",
+    "Option": "engine.features.feature_text",
+    "Paragraph": "engine.features.feature_text",
+    "Table": "engine.features.feature_text",
+    "CharacterView": "engine.character.view",
+    "ClassSpell": "engine.spells.class_spell",
+    "SpellRules": "engine.spells.class_spell",
+    "RecordStamp": "engine.spells.class_spell",
 }
 # Fields written positionally even though they have a default, as the
 # hand-written code does: Option("Name", (blocks)), CombatDamage(dice, type,
@@ -546,7 +537,7 @@ def _field(spell, what: str, field_type, text: str):
 def _module_docstring(level: int) -> str:
     what = "Cantrips" if level == 0 else f"Level {level} spells"
     return (
-        f'"""{what} as classes (model/content/class_spell.py),\n'
+        f'"""{what} as classes (engine/spells/class_spell.py),\n'
         "which SpellFactory uses instead of their JSON records. Written by\n"
         "character_content/spells/spell_class_converter.py; edit them by hand from\n"
         'then on: each class is its spell\'s one source."""\n'
@@ -688,7 +679,7 @@ def package_init() -> str:
         'converter\'s package_init(); a test checks this file is current)."""\n\n'
         f"{imports}\n"
         + "".join(class_imports)
-        + "from model.content.class_spell import ClassSpell\n\n"
+        + "from engine.spells.class_spell import ClassSpell\n\n"
         f"MODULES: tuple = ({listed})\n\n"
         "# Each class by its spell's name: what ClassSpell.named() reads.\n"
         "_BY_NAME: dict[str, type[ClassSpell]] = {}\n"

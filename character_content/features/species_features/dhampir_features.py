@@ -1,12 +1,12 @@
-from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
-from model.content.improvements import DamageResistance, GrantSense
+from engine.features.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from engine.features.improvements import DamageResistance, GrantSense
 from rules.damage import DamageType
 from rules.creatures import Sense
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from model.view import CharacterView
+from engine.character.view import CharacterView
 from combat_effects.modifiers import Movement
-from model.content.feature_text import Block, Facts, Option, Paragraph
+from engine.features.feature_text import Block, Facts, Option, Paragraph
 
 SPEED = 35  # Given by your species
 

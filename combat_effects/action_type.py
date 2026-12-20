@@ -1,7 +1,7 @@
 """The action economy cost of using a feature. Its own module so both
 feature.py (FeatureActivation) and combat_effect.py can use it without
 importing each other; feature.py re-exports it, so the usual import is
-`from model.content.feature import ActionType`."""
+`from engine.features.feature import ActionType`."""
 
 from enum import Enum
 

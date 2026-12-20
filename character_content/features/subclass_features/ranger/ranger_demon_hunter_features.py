@@ -3,19 +3,19 @@ from enum import Enum
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.creatures import Sense
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
     RegainedOn,
     FeatureTarget,
 )
-from model.content.improvements import GrantSense
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

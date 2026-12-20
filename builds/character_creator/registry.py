@@ -62,8 +62,8 @@ from rules import (  # noqa: E402
 from rules.abilities import Skill  # noqa: E402
 from rules.numbers import ALL_LEVELS  # noqa: E402
 from builds.character_creator.model import import_of, module_name  # noqa: E402
-from model import ability_scores  # noqa: E402
-from model.content.spell_list import choice_list  # noqa: E402
+from engine.character import ability_scores  # noqa: E402
+from engine.spells.spell_list import choice_list  # noqa: E402
 
 # A class's or subclass's <Name>CustomStarterClassArgs names it: its key is
 # <Name>, the name its level classes go by too (ClericKnowledgeLevel3).

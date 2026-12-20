@@ -28,7 +28,7 @@ from dataclasses import replace
 
 import pytest
 
-from model.creatures.combatants import DamageTypeEntry
+from engine.creatures.combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (

@@ -10,7 +10,7 @@ from character_content.items import armor as armor_types
 from rules.armor import ArmorType
 from rules.dice import DiceRollCondition
 from rules.abilities import Skill
-from model.character import Character
+from engine.character.character import Character
 
 L, M, H = ArmorType.LIGHT, ArmorType.MEDIUM, ArmorType.HEAVY
 

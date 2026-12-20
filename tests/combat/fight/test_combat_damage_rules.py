@@ -29,7 +29,7 @@ from combat.combat_ui_qt import CombatAppQt
 from combat.monsters.cr_0.monsters import DraconicSpirit
 from combat.monsters.cr_1.monsters import Tiger
 from rules.damage import DamageType
-from model.creatures.combatants import DamageTypeEntry
+from engine.creatures.combatants import DamageTypeEntry
 from tests._combat_ui import make_ui
 from tests._snapshot_helpers import build
 

@@ -3,7 +3,7 @@ from rules.classes import CharacterClass, WarlockVestigeDomain, WarlockVestigeTy
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -13,24 +13,18 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.creatures.combatants import (
+from engine.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
 from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from rules.dice import Die, Dice
-from model.view import CharacterView
-from model.content.feature_text import (
-    Block,
-    Facts,
-    Paragraph,
-    StatBlock,
-    Table,
-)
-from model.content.summons import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, StatBlock, Table
+from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
     SummonLifetime,
@@ -38,7 +32,7 @@ from model.content.summons import (
     WhenFull,
 )
 from character_content.spells import spell_classes as Spells
-from model.content.spell_list import SpellClass
+from engine.spells.spell_list import SpellClass
 
 # The Domain Spells of the Cleric domains Vestige Spells can draw on, keyed by
 # the Warlock level (equal to the Cleric level) they're prepared from.

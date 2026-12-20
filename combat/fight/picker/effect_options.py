@@ -15,7 +15,7 @@ from dataclasses import replace
 
 from character_content.spells.spell_factory import SpellFactory
 from combat_effects.modifiers import AttackKind
-from model.content.spell import Spell
+from engine.spells.spell import Spell
 from combat_effects.standard_action_effects import (
     standard_action_effects,
     standard_action_rules,

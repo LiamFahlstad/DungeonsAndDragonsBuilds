@@ -1,8 +1,8 @@
 from abc import abstractmethod
 from typing import Optional
 from rules.abilities import Ability
-from model.content.item import ItemImprovement
-from model.content.armor import AbstractArmor
+from engine.items.item import ItemImprovement
+from engine.items.armor import AbstractArmor
 
 
 class ArmorImprovement(ItemImprovement[AbstractArmor]):

@@ -37,7 +37,7 @@ from character_content.features.character_feats import (
 )
 from character_content.items import weapons
 from character_content.species import human
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 from character_content.tool_proficiencies.proficiencies import Bagpipes, Drum, Horn
 from character_content.spells import spell_classes as Spells
 

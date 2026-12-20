@@ -4,7 +4,7 @@ import attr
 
 from rules.armor import ArmorType
 from character_content.classes.base_classes import class_builder
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill
 from character_content.features.character_feats import (
@@ -23,9 +23,9 @@ from character_content.invocations.definitions import (
     InvocationsLevel12,
     InvocationsLevel15,
 )
-from model.character_sources import SpellSource
+from engine.character.character_sources import SpellSource
 from character_content.spells import lists
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 from character_content.spells import spell_classes as Spells
 
 EldritchInvocationsLevel0: TypeAlias = InvocationsLevel0

@@ -1,4 +1,4 @@
-"""Print the structured MonsterAbility subclasses, read live from the model/creatures/monster_abilities package.
+"""Print the structured MonsterAbility subclasses, read live from the engine/creatures/monster_abilities package.
 
 Usage (from the repo root):
     python .claude/skills/monster-stat-blocks/abilities.py                # every subclass
@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from rules.damage import DamageType  # noqa: E402
 from combat_effects.combat_effect import CombatDamage  # noqa: E402
-from model.creatures import monster_abilities  # noqa: E402
-from model.creatures.monster_abilities import (  # noqa: E402
+from engine.creatures import monster_abilities  # noqa: E402
+from engine.creatures.monster_abilities import (
     actions,
     attacks,
     base,

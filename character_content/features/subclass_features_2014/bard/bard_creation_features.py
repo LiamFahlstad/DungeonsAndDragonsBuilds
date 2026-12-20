@@ -2,7 +2,7 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -12,16 +12,16 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.creatures.combatants import (
+from engine.creatures.combatants import (
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
 from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from rules.dice import Die, Dice
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,
@@ -29,7 +29,7 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from model.content.summons import (
+from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

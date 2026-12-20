@@ -7,11 +7,11 @@ from character_content.classes.base_classes.monk_base import (
     MonkMulticlassBuilder,
     MonkCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
 from rules.classes import MonkSubclass2014
 from character_content.features.subclass_features_2014.monk import monk_kensei_features
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

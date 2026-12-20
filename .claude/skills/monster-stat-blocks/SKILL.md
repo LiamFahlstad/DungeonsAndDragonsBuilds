@@ -5,7 +5,7 @@ description: How monster stat blocks work in this repo - which combat/monsters f
 
 # Monster stat blocks
 
-Monsters are `ExtendedCombatantData` subclasses (`model/creatures/combatants.py`) whose traits and actions are `MonsterAbility` entries (the `model/creatures/monster_abilities/` package).
+Monsters are `ExtendedCombatantData` subclasses (`engine/creatures/combatants.py`) whose traits and actions are `MonsterAbility` entries (the `engine/creatures/monster_abilities/` package).
 
 ## Where monsters live, and what you may edit
 
@@ -18,7 +18,7 @@ Monsters are `ExtendedCombatantData` subclasses (`model/creatures/combatants.py`
 ## House rules for homebrew monsters
 
 - At most **4 `MonsterAbility` entries in total** (traits + actions + bonus actions + reactions; Multiattack counts), preferably at least one trait. Fold riders into existing lines (e.g. a smite as a trait, several spells as one "X Magic" action).
-- A dwarf or orc NPC declares `species=CreatureSpecies(Species.DWARF, "Harat", use_article=False)` (`model/creatures/monster_abilities/species_traits.py`) and gets the player species' traits as it's built: the traits and bonus actions, Darkvision 120 ft. (field and senses text), a Dwarf's Poison Resistance and its +1 HP per Hit Die (on top of the `hp`/`hp_formula` written from Constitution). Don't write any of these yourself; the stat block refuses to build if you do. Species traits don't count toward the 4 entries.
+- A dwarf or orc NPC declares `species=CreatureSpecies(Species.DWARF, "Harat", use_article=False)` (`engine/creatures/monster_abilities/species_traits.py`) and gets the player species' traits as it's built: the traits and bonus actions, Darkvision 120 ft. (field and senses text), a Dwarf's Poison Resistance and its +1 HP per Hit Die (on top of the `hp`/`hp_formula` written from Constitution). Don't write any of these yourself; the stat block refuses to build if you do. Species traits don't count toward the 4 entries.
 - Every new or edited homebrew monster is balanced with the `balance-monster` skill before it's done. Its `check_monster.py` also checks these house rules and the field order, so one clean run of it means the stat block is done.
 
 ## Reference files (read when you need them)

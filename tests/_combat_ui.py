@@ -35,7 +35,7 @@ from combat.combat_ui_qt.styles import QSS  # noqa: E402
 from combat.effects.firings import TriggerChoice
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind  # noqa: E402
 from combat.encounters.scenario import CombatScenario
-from model.creatures.monster_abilities import MonsterAbility  # noqa: E402
+from engine.creatures.monster_abilities import MonsterAbility  # noqa: E402
 from tests._snapshot_helpers import UPDATE_SNAPSHOTS, load, save  # noqa: E402
 
 _app: QApplication | None = None

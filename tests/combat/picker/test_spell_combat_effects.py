@@ -12,7 +12,7 @@ import re
 
 import pytest
 
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 
 from character_content.spells.spell_factory import DataSpell, SpellFactory
 from combat.fight.picker.effect_options import ALL_SPELLS, effect_options

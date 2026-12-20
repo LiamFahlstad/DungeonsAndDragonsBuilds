@@ -18,7 +18,7 @@ from character_content.items import weapons
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.weapons import WeaponDamageRolls
-from model.character import Character
+from engine.character.character import Character
 
 
 def _damage(strike, character):

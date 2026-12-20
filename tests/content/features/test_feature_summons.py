@@ -33,8 +33,8 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.feature import Feature
-from model.content.summons import (
+from engine.features.feature import Feature
+from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

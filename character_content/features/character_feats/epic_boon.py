@@ -1,9 +1,9 @@
 from typing import Annotated
 
 from character_content.spells import lists
-from model.content.spell_enums import School
-from model.content.spell_list import SpellList, SpellPick
-from model.content.feature import (
+from engine.spells.spell_enums import School
+from engine.spells.spell_list import SpellList, SpellPick
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -15,7 +15,7 @@ from model.content.feature import (
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.standard_action_effects import take_actions
 from combat_effects.standard_action import StandardAction
-from model.content.improvements import (
+from engine.features.improvements import (
     AbilityScoreBonus,
     ConditionImmunity,
     DamageImmunity,
@@ -32,10 +32,10 @@ from rules.conditions import Condition
 from rules.damage import DamageType
 from rules.creatures import Sense
 from rules.numbers import ABSOLUTE_MAX_ABILITY_SCORE, save_dc
-from model.ledger.ledger_writer import LedgerWriter
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Table, dc_formula
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Table, dc_formula
 from character_content.spells import spell_classes as Spells
 
 

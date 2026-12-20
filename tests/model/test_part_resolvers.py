@@ -8,12 +8,12 @@ from rules.armor import ArmorType
 from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
 from rules.spellcasting import CasterType
-from model.ledger.armor_class import ArmorClass, ArmorClassFormula
-from model.class_levels import ClassLevels
-from model.ledger.ledger import Ledger
-from model.ledger.initiative import Initiative
-from model.ledger.saving_throws import SavingThrows
-from model.ledger.spellcasting import Spellcasting
+from engine.ledger.armor_class import ArmorClass, ArmorClassFormula
+from engine.character.class_levels import ClassLevels
+from engine.ledger.ledger import Ledger
+from engine.ledger.initiative import Initiative
+from engine.ledger.saving_throws import SavingThrows
+from engine.ledger.spellcasting import Spellcasting
 from tests._fake_view import FakeView
 
 ADV = DiceRollCondition.ADVANTAGE

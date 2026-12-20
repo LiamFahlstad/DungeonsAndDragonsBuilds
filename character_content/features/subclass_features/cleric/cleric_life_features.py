@@ -1,7 +1,7 @@
 from character_content.features.class_features.cleric.cleric_features import (
     ChannelDivinity,
 )
-from model.content.combat_adjustments import (
+from engine.features.combat_adjustments import (
     AddHealing,
     Adjustment,
     Applies,
@@ -10,9 +10,14 @@ from model.content.combat_adjustments import (
     Spells,
 )
 from combat_effects.combat_effect import CombatEffect
-from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 
 
 class DiscipleOfLife(Feature):

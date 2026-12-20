@@ -16,7 +16,7 @@ import random
 
 import pytest
 
-from model.creatures.combatants import DamageTypeEntry
+from engine.creatures.combatants import DamageTypeEntry
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,

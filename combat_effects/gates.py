@@ -34,7 +34,7 @@ from rules.creatures import CreatureSize
 
 class CreatureType(StrEnum):
     """The Monster Manual's creature types, as a stat block names them (the
-    same values as model/creatures/combatants.py's MonsterType, which this
+    same values as engine/creatures/combatants.py's MonsterType, which this
     module can't import)."""
 
     ABERRATION = "Aberration"

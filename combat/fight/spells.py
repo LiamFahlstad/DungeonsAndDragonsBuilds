@@ -8,7 +8,7 @@ from functools import cache
 
 from combat.definitions import Action
 from rules.numbers import SECONDS_PER_ROUND
-from model.content.feature import FeatureTarget
+from engine.features.feature import FeatureTarget
 
 from .logger import Logger
 from .stats import _default_stats, increment_named_stat, spell_slots_used_key

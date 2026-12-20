@@ -15,7 +15,7 @@ Many agents work in this one tree at once. Committing directly means staging in 
 ```bash
 S=.claude/skills/commit-plans/commit_plan.py
 python $S new --message-file <scratchpad>/msg.txt --by git-commit --push main \
-    --path model/view.py --path tests/test_view.py \
+    --path engine/character/view.py --path tests/test_view.py \
     --content tests/snapshots/sheet_hashes.json=<scratchpad>/sheet_hashes.json \
     --left "combat/combat_ui_qt/app.py: another agent's work in progress"
 python $S list                      # pending plans; --state blocked|done|dropped|applying|all

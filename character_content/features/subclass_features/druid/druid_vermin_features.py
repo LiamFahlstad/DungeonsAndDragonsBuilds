@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -20,8 +20,8 @@ from combat_effects.combat_effect import (
 from combat_effects.modifiers import EndEvent, EndsWhen
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 from combat_effects.standard_action_effects import dash_condition, disengage_condition
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

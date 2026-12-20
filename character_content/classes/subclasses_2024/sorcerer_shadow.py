@@ -7,7 +7,7 @@ from character_content.classes.base_classes.sorcerer_base import (
     SorcererMulticlassBuilder,
     SorcererCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import SorcererSubclass
 from rules.abilities import Skill
 from character_content.features.class_features.sorcerer import sorcerer_features
@@ -15,7 +15,7 @@ from character_content.features.subclass_features.sorcerer import (
     sorcerer_shadow_features,
 )
 from character_content.spells import spell_classes as Spells
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

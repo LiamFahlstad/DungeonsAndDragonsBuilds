@@ -5,7 +5,7 @@ from character_content.features.species_features import (
 )
 from character_content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from character_content.spells import spell_classes as Spells
-from model.records.tools import ToolProficiency
+from engine.records.tool_proficiency import ToolProficiency
 
 
 class GnomeWarcraftSpeciesBuilder(SpeciesBuilder):

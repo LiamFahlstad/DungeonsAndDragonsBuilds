@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -11,13 +11,13 @@ from model.content.feature import (
 )
 from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatRegain
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.improvements import JackOfAllTradesBonus, SkillExpertiseChoice
+from engine.features.improvements import JackOfAllTradesBonus, SkillExpertiseChoice
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 from character_content.features.class_features.spellcasting_table import (
     spellcasting_table,
 )

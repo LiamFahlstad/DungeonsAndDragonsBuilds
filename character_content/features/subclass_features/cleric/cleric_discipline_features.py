@@ -1,14 +1,14 @@
 from rules.abilities import Ability
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
     FeatureTarget,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 from rules.dice import Dice, Die
 
 

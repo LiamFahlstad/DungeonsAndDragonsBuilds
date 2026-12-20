@@ -27,9 +27,9 @@ from rules.abilities import Ability
 from combat_effects.action_type import ActionType
 from combat_effects.combat_effect import CombatPush, EffectRoll
 from combat_effects.modifiers import Movement
-from model.view import CharacterView
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.view import CharacterView
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 
 # A blank character, for features whose combat effects read nothing
 # of the character.

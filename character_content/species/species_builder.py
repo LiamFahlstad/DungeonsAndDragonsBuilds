@@ -2,9 +2,9 @@ from abc import abstractmethod
 
 from rules.abilities import Ability
 from rules.sourcebooks import Sourcebook
-from model.character_sources import CharacterSources
-from model.grants import Grants
-from model.records.grant_stamp import GrantKind
+from engine.character.character_sources import CharacterSources
+from engine.character.grants import Grants
+from engine.records.grant_stamp import GrantKind
 
 
 class SpeciesGrants(Grants):

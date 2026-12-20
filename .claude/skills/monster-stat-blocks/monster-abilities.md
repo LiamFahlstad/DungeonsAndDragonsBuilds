@@ -1,6 +1,6 @@
 # Structured MonsterAbility subclasses
 
-The `model/creatures/monster_abilities/` package holds `MonsterAbility` (free text: `name`, `description`) and structured subclasses that *generate* the standard 5e stat-block sentence from typed fields. The combat UI and the balance tools read those fields (attack bonus, DC, dice), which they can't do reliably from free text.
+The `engine/creatures/monster_abilities/` package holds `MonsterAbility` (free text: `name`, `description`) and structured subclasses that *generate* the standard 5e stat-block sentence from typed fields. The combat UI and the balance tools read those fields (attack bonus, DC, dice), which they can't do reliably from free text.
 
 ## Get the current list from the code, not from memory
 
@@ -49,7 +49,7 @@ for ab in m.traits + m.actions + m.bonus_actions + m.reactions + m.legendary_act
 "
 ```
 
-Imports: add the subclasses to the `from model.creatures.monster_abilities import (...)` block (alphabetical). Before you remove `MonsterAbility` from it, grep the file to confirm no entry still uses the plain class.
+Imports: add the subclasses to the `from engine.creatures.monster_abilities import (...)` block (alphabetical). Before you remove `MonsterAbility` from it, grep the file to confirm no entry still uses the plain class.
 
 ## What the combat UI does with an ability (`combat_effects`)
 

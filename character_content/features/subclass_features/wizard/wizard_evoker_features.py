@@ -1,15 +1,15 @@
-from model.content.combat_adjustments import (
+from engine.features.combat_adjustments import (
     Adjustment,
     AddToOneDamageRoll,
     Applies,
     Spells,
 )
 from rules.classes import CharacterClass
-from model.content.spell_enums import School
+from engine.spells.spell_enums import School
 from combat_effects.combat_effect import CombatEffect
-from model.content.feature import Feature, FeatureTarget
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.features.feature import Feature, FeatureTarget
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 
 
 class EvocationSavant(Feature):

@@ -4,8 +4,8 @@ everything here turns that into HTML."""
 
 from typing import Sequence, TextIO
 
-from model.content.feature import ActionType, Feature, FeatureUses
-from model.content.feature_text import (
+from engine.features.feature import ActionType, Feature, FeatureUses
+from engine.features.feature_text import (
     Block,
     Facts,
     LevelTrack,
@@ -14,13 +14,13 @@ from model.content.feature_text import (
     StatBlock,
     Table,
 )
-from model.character import Character
-from model.feature_labels import feature_label
+from engine.character.character import Character
+from engine.features.feature_labels import feature_label
 from presentation import html
 from presentation.creature_stat_blocks import feature_description, render_stat_block
 from presentation.feature_order import ordered_extensions
 
-# The improved-description boxes and tables (model/content/feature_text.py),
+# The improved-description boxes and tables (engine/features/feature_text.py),
 # shared with spell cards, whose descriptions use the same blocks.
 IMPROVED_DESCRIPTION_CSS = """        /* Improved descriptions (Feature.get_improved_description): the
            same rules as the source text, laid out for reading at a glance.
@@ -543,7 +543,7 @@ def render_feature_description(
 
 
 def improved_description_to_html(blocks: "list[Block]") -> str:
-    """An improved description (model/content/feature_text.py) as HTML."""
+    """An improved description (engine/features/feature_text.py) as HTML."""
     return html.highlight_damage_types("".join(_block_html(b) for b in blocks))
 
 

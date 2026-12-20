@@ -4,7 +4,7 @@ progression rather than today's counts; the slots are left to the sheet's
 spell-slot grid."""
 
 from rules.numbers import MAX_LEVEL
-from model.content.feature_text import LevelTrack
+from engine.features.feature_text import LevelTrack
 
 
 def spellcasting_table(

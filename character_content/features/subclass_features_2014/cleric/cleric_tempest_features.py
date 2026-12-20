@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.armor import ArmorType
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -8,12 +8,12 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
-from model.content.improvements import GrantArmorTraining, GrantWeaponProficiency
+from engine.features.improvements import GrantArmorTraining, GrantWeaponProficiency
 from character_content.items.weapons import WeaponProficiency
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table, dc_formula
 
 
 class BonusProficiencies(Feature):

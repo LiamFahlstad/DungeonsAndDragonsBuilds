@@ -7,7 +7,7 @@ from character_content.classes.base_classes.rogue_base import (
     RogueMulticlassBuilder,
     RogueCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import RogueSubclass
 from rules.abilities import Skill
 from character_content.features.class_features import spell_slots
@@ -15,9 +15,9 @@ from character_content.features.class_features.rogue import rogue_features
 from character_content.features.subclass_features.rogue import (
     rogue_arcane_trickster_features,
 )
-from model.character_sources import SpellSource
+from engine.character.character_sources import SpellSource
 from character_content.spells import lists
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 from character_content.spells import spell_classes as Spells
 
 # 2024 rules dropped the 2014 Enchantment/Illusion school restriction: prepared

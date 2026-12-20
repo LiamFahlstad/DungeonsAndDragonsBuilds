@@ -24,7 +24,7 @@ from character_content.items.weapons.simple_melee import Dagger
 from character_content.species import dwarf
 from character_content.tool_proficiencies.proficiencies import ThievesTools
 from rules.abilities import Ability, Skill
-from model.ability_scores import PointBuyAbilityScores
+from engine.character.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 
 

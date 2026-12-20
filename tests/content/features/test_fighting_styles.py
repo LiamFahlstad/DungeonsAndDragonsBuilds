@@ -9,7 +9,7 @@ from character_content.features.combat_features import fighting_styles
 from character_content.items import armor, weapons
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
-from model.character import Character
+from engine.character.character import Character
 
 
 def bug(reason):

@@ -1,7 +1,7 @@
 from rules.classes import CharacterClass
 from rules.creatures import Language
 from rules.abilities import Ability
-from model.content.feature import (
+from engine.features.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -12,16 +12,16 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import GrantLanguage
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import GrantLanguage
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import (
     MAX_PROFICIENCY_BONUS,
     levels_gained,
     proficiency_bonus,
     save_dc,
 )
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

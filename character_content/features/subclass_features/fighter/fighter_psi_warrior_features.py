@@ -4,7 +4,7 @@ from rules.damage import DamageType
 from rules.abilities import Ability
 from rules.dice import Die, Dice
 from rules.numbers import PSIONIC_ENERGY_DICE_GAINED_AT, psionic_energy_dice, save_dc
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -16,17 +16,11 @@ from model.content.feature import (
     TimeUnit,
 )
 from combat_effects.combat_effect import CombatEffect
-from model.content.improvements import DamageResistance
-from model.ledger.ledger_writer import LedgerWriter
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import (
-    Block,
-    Facts,
-    Option,
-    Paragraph,
-    dc_formula,
-)
+from engine.features.improvements import DamageResistance
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from character_content.spells import spell_classes as Spells
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(

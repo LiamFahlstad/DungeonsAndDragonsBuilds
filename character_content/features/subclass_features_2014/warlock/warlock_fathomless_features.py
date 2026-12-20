@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -11,13 +11,13 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import DamageResistance
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import DamageResistance
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
-from model.spells import FeatureSpell
-from model.view import CharacterView
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
 from rules.classes import CharacterClass
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 from character_content.spells import spell_classes as Spells
 
 

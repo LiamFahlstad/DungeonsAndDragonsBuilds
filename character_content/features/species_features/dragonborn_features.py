@@ -1,7 +1,7 @@
 from enum import Enum
 
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -12,13 +12,13 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import DamageResistance as DamageResistanceImprovement
+from engine.features.improvements import DamageResistance as DamageResistanceImprovement
 from rules.creatures import CreatureSize
 from rules.abilities import Ability
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

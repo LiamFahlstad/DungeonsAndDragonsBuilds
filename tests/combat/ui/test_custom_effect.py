@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QShortcut
 from PyQt6.QtTest import QTest
@@ -58,8 +58,8 @@ from combat.fight.saves import (
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.feature import Feature
-from model.creatures.combatants import DamageTypeEntry, Visibility
+from engine.features.feature import Feature
+from engine.creatures.combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
 from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL

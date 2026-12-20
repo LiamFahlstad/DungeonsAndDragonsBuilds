@@ -41,9 +41,9 @@ from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.logs.player_log import round_events
 from utils.wording import plural
-from model.character import Character
-from model.content.feature import Feature
-from model.content.summons import (
+from engine.character.character import Character
+from engine.features.feature import Feature
+from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
     SummonSpec,

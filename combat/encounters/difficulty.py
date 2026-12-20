@@ -62,7 +62,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from rules.numbers import cr_to_xp
-from model.creatures.combatants import BasicCombatantData, ExtendedCombatantData
+from engine.creatures.combatants import BasicCombatantData, ExtendedCombatantData
 
 
 # ---------------------------------------------------------------------------

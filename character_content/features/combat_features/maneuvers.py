@@ -1,7 +1,12 @@
-from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
 from rules.classes import CharacterClass
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.standard_action_effects import take_actions
 from combat_effects.standard_action import StandardAction

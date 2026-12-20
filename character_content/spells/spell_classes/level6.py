@@ -1,27 +1,17 @@
-"""Level 6 spells as classes (model/content/class_spell.py),
+"""Level 6 spells as classes (engine/spells/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 character_content/spells/spell_class_converter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from model.content.class_spell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from model.content.spell_enums import (
+from engine.spells.class_spell import ClassSpell, RecordStamp, SpellRules
+from engine.spells.spell_enums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from model.content.spell_fields import (
-    Area,
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
+from engine.spells.spell_fields import Area, CastingTime, Components, Duration, Range
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
@@ -34,9 +24,9 @@ from combat_effects.area import (
 )
 from combat_effects.combat_effect import CombatCondition, CombatEffect
 from combat_effects.modifiers import ConditionImmunity, HitPointMaximum, Resistance
-from model.content.feature import FeatureTarget
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
-from model.view import CharacterView
+from engine.features.feature import FeatureTarget
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.character.view import CharacterView
 
 
 class ArcaneGate(ClassSpell):

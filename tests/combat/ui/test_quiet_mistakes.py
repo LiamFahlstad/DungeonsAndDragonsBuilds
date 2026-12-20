@@ -5,7 +5,7 @@ action that silently does nothing, and pressing Next past dead monsters."""
 import pytest
 
 from combat.definitions import ActionCost
-from model.creatures.combatants import DamageTypeEntry
+from engine.creatures.combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
 from character_content.spells.spell_factory import SpellFactory

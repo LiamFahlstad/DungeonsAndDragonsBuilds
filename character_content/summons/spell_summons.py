@@ -1,5 +1,5 @@
 """What summon spells summon: the factories that make a spell's SummonSpec
-(model/content/summons.py). Notes/summon-framework-plan.md, Appendix A,
+(engine/spells/summons.py). Notes/summon-framework-plan.md, Appendix A,
 lists which spells get one and in which step.
 
 A summoning spell's class (character_content/spells/spell_classes) overrides
@@ -24,6 +24,6 @@ either), and a spirit's attack bonus and save DC use it.
 from typing import Callable
 
 from rules.abilities import Ability
-from model.content.summons import SummonSpec
+from engine.spells.summons import SummonSpec
 
 SpellSummonFactory = Callable[[Ability | None], SummonSpec]

@@ -19,7 +19,7 @@ from character_content.tool_proficiencies.proficiencies import (
     TinkersTools,
 )
 from rules.abilities import Ability, Skill
-from model.ability_scores import PointBuyAbilityScores
+from engine.character.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 
 

@@ -39,7 +39,7 @@ from combat.effects.modifiers import has_condition, modifiers_on
 from combat.effects.sight import UNKNOWN, Seen
 from rules.conditions import Condition
 from rules.creatures import Sense
-from model.character import Character
+from engine.character.character import Character
 from combat_effects.area import AreaSight, CombatArea
 from combat_effects.modifiers import Vision
 

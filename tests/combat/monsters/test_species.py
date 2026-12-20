@@ -23,8 +23,8 @@ from rules.species import Species
 from rules.dice import Dice
 from combat_effects.combat_effect import CombatHitPoints
 from combat_effects.triggers import TriggerEvent
-from model.creatures.combatants import DamageTypeEntry, ExtendedCombatantData
-from model.creatures.monster_abilities import (
+from engine.creatures.combatants import DamageTypeEntry, ExtendedCombatantData
+from engine.creatures.monster_abilities import (
     AdrenalineRush,
     CreatureSpecies,
     DwarfDarkvision,

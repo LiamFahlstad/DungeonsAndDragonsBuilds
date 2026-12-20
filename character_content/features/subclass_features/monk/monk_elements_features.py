@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -12,9 +12,9 @@ from character_content.items.weapons import WeaponDamageRolls
 from character_content.features.class_features.monk.monk_features import (
     MARTIAL_ARTS_DIE,
 )
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from combat_effects.modifiers import EndEvent, EndsWhen
 from combat_effects.combat_effect import (
     CombatCondition,

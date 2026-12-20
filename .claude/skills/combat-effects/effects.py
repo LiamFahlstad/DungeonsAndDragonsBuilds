@@ -60,10 +60,10 @@ from combat.fight.picker.effect_text import (  # noqa: E402
 from combat.fight.picker.spell_rows import spell_option  # noqa: E402
 from rules.abilities import Ability  # noqa: E402
 from rules.conditions import Condition  # noqa: E402
-from model.content.combat_adjustments import Adjustment  # noqa: E402
+from engine.features.combat_adjustments import Adjustment  # noqa: E402
 from combat_effects.combat_effect import CombatEffect  # noqa: E402
 from combat_effects.triggers import trigger_problems  # noqa: E402
-from model.content.feature_text import Facts, Option  # noqa: E402
+from engine.features.feature_text import Facts, Option  # noqa: E402
 
 
 def _spell_classes() -> dict:

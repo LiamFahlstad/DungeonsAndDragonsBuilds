@@ -7,7 +7,7 @@ from character_content.classes.base_classes.ranger_base import (
     RangerMulticlassBuilder,
     RangerCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.damage import DamageType
 from rules.classes import RangerSubclass2014
 from rules.abilities import Skill
@@ -15,7 +15,7 @@ from character_content.features.subclass_features_2014.ranger import (
     ranger_drakewarden_features,
 )
 from character_content.spells import spell_classes as Spells
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

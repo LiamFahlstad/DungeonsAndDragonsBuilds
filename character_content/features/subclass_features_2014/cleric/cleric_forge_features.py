@@ -1,13 +1,13 @@
 from rules.armor import ArmorType
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
     RegainedOn,
     FeatureTarget,
 )
-from model.content.improvements import (
+from engine.features.improvements import (
     ArmorClassBonus,
     DamageImmunity,
     DamageResistance,
@@ -15,9 +15,9 @@ from model.content.improvements import (
     GrantToolProficiency,
 )
 from character_content.tool_proficiencies.proficiencies import SmithsTools
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 
 
 class BonusProficiencies(Feature):

@@ -1,30 +1,16 @@
-"""Level 7 spells as classes (model/content/class_spell.py),
+"""Level 7 spells as classes (engine/spells/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 character_content/spells/spell_class_converter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from model.content.class_spell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from model.content.spell_enums import (
-    CastingTimeType,
-    DurationType,
-    RangeType,
-    School,
-)
-from model.content.spell_fields import (
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
+from engine.spells.class_spell import ClassSpell, RecordStamp, SpellRules
+from engine.spells.spell_enums import CastingTimeType, DurationType, RangeType, School
+from engine.spells.spell_fields import CastingTime, Components, Duration, Range
 from rules.classes import CharacterClass
 from combat_effects.action_type import ActionType
 from combat_effects.area import AreaTiming, CombatArea, CombatAreaShape
-from model.content.feature import FeatureTarget
-from model.content.feature_text import Block, Facts, Option, Table
+from engine.features.feature import FeatureTarget
+from engine.features.feature_text import Block, Facts, Option, Table
 
 
 class AuraOfEvasion(ClassSpell):

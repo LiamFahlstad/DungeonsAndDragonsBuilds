@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -6,14 +6,14 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import DamageImmunity, DamageResistance, GrantLanguage
+from engine.features.improvements import DamageImmunity, DamageResistance, GrantLanguage
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.damage import DamageType
 from rules.creatures import Language
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 
 
 class WindSpeaker(Feature):

@@ -22,8 +22,8 @@ from tests._grants import apply_level
 
 from run_character_creator import ExampleSelector
 
-from model.character import Character
-from model.class_levels import ClassLevels
+from engine.character.character import Character
+from engine.character.class_levels import ClassLevels
 from character_content.classes.base_classes import class_builder
 from character_content.classes.subclasses_2014.cleric_death import ClericDeathLevel3
 from character_content.classes.subclasses_2014.cleric_forge import (
@@ -97,7 +97,7 @@ from rules.classes import BarbarianStormEnvironment, CharacterClass, WarlockGeni
 from rules.damage import DamageType
 from rules.creatures import Sense
 from rules.abilities import Skill
-from model.character_sources import CharacterSources
+from engine.character.character_sources import CharacterSources
 
 
 def bug(reason):

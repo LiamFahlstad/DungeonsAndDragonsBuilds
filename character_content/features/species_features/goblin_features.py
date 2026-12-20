@@ -8,7 +8,7 @@ from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 from combat_effects.standard_action import StandardAction
 from combat_effects.standard_action_effects import take_actions
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -16,10 +16,10 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.feature_text import Block, Facts
-from model.content.improvements import GrantSense
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
+from engine.features.feature_text import Block, Facts
+from engine.features.improvements import GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species

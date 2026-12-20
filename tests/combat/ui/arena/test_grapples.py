@@ -21,7 +21,7 @@ from combat.effects.firings import OpportunityAttack
 from combat.logs.files import read_json
 from combat.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
-from model.content.unarmed_strike_effects import GRAPPLE
+from engine.items.unarmed_strike_effects import GRAPPLE
 from tests._combat_ui import make_ui
 
 

@@ -1,5 +1,5 @@
 from rules.dice import Die, Dice
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
@@ -10,7 +10,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import (
+from engine.features.improvements import (
     AbilityScoreBonus,
     MultiAbilityArmorClass,
     SavingThrowProficiency,
@@ -21,9 +21,9 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.numbers import levels_gained, MAX_LEVEL, save_dc
-from model.view import CharacterView
-from model.ledger.ledger_writer import LedgerWriter
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

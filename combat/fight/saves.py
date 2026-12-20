@@ -36,7 +36,7 @@ from combat_effects.combat_effect import (
 from combat_effects.gates import CombatGates
 from combat_effects.modifiers import Evasion, Modifier
 from combat_effects.triggers import CombatTrigger
-from model.creatures.monster_abilities import AttackDistances
+from engine.creatures.monster_abilities import AttackDistances
 
 from .amounts import AmountError, parse_damage
 from .attack_rolls import AttackRoll, rolled_attack

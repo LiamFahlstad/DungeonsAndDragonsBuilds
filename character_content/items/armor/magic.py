@@ -1,11 +1,11 @@
 from rules.armor import ArmorType
 from rules.abilities import Ability, Skill
-from model.content.improvements import (
+from engine.features.improvements import (
     AbilityScoreBonus,
     SavingThrowAdvantage,
     SkillBonus,
 )
-from model.content.item_improvements import (
+from engine.items.item_improvements import (
     AddItemDescription,
     Reskin,
     SetItemHomebrew,
@@ -13,7 +13,7 @@ from model.content.item_improvements import (
     SetItemValue,
 )
 from character_content.items.items import ItemRarity
-from model.content.armor import AbstractArmor
+from engine.items.armor import AbstractArmor
 from .improvements import (
     AddArmorClassBonus,
     SetArmorClassBase,

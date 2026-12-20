@@ -16,7 +16,7 @@ from combat.fight.spells import (
     tick,
     ticks_now,
 )
-from model.content.feature import FeatureTarget
+from engine.features.feature import FeatureTarget
 
 
 def test_a_spell_slot_of_the_level_is_spent_and_counted():

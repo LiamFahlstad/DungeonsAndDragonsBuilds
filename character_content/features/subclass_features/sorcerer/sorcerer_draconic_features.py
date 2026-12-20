@@ -1,4 +1,4 @@
-from model.content.combat_adjustments import (
+from engine.features.combat_adjustments import (
     Adjustment,
     AddToOneDamageRoll,
     Applies,
@@ -9,7 +9,7 @@ from rules.abilities import Ability
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatCondition, CombatDamage, CombatEffect
 from combat_effects.modifiers import Movement
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -19,14 +19,14 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import (
+from engine.features.improvements import (
     DamageResistance,
     HitPointsBonus,
     MultiAbilityArmorClass,
 )
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 
 
 class DraconicSpells(Feature):

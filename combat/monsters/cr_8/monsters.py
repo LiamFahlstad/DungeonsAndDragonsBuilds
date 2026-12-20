@@ -3,16 +3,13 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.abilities import Skill, Ability
-from model.creatures.combatants import (
+from engine.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from model.creatures.monster_abilities import (
-    MonsterAbility,
-    MonsterCast,
-)
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
 from combat_effects.area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,

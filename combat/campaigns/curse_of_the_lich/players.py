@@ -5,7 +5,7 @@ from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,
 )
 from combat.campaigns.curse_of_the_lich.encounters import CONFIG
-from model.character import Character
+from engine.character.character import Character
 
 
 def get_players_group_not_obmar() -> list[Character]:

@@ -19,7 +19,7 @@ Today the log copies each non-player combatant's whole stat block into
 `"combatants"` (every ability, through `MonsterAbility.to_dict`), and
 reopening reads it back (`from_dict`, `upgrade_ability_keys`, ...) without
 looking at the definition. Supporting that copy, and every older shape of it,
-is most of the serialisation code under `model/creatures/` and
+is most of the serialisation code under `engine/creatures/` and
 `combat/fight/monster_actions.py`.
 
 ## Decisions (the user, 2026-12-06)
@@ -90,7 +90,7 @@ Besides the logging code (`combat/fight/log.py`, `combat/EncounterLogs.py`,
 `combat/fight/combatant.py`, the `combat/combat_ui_qt/` mixins), these belong to
 the plan (the user, 2026-12-06):
 
-- **`model/creatures/monster_abilities.py`**: holds the codec
+- **`engine/creatures/monster_abilities.py`**: holds the codec
   (`MonsterAbility.to_dict` / `from_dict` and its helpers). Phase 1 may
   change it where the lean format needs it; phase 3 deletes the codec.
   Since `f76e2f53` MonsterAbility and its subclasses are regular classes,
@@ -291,7 +291,7 @@ opens every in-progress fight (the `combat-ui-explore` sweep).
 With no old-shape log left, delete what only existed to read one:
 
 - `MonsterAbility.to_dict` / `from_dict` and their helpers in
-  `model/creatures/monster_abilities.py` (`_ABILITY_DEFAULTS`,
+  `engine/creatures/monster_abilities.py` (`_ABILITY_DEFAULTS`,
   `_logged_type`, `_ability_types`, `_OLD_DAMAGE_KEYS`, `_with_damage`,
   `_own_fields`, `_plain`, `_EFFECT_FIELDS`, `_decoded`, ...);
 - `upgrade_ability_keys`, `_as_logged`, `_with_reach_and_range`,
@@ -299,7 +299,7 @@ With no old-shape log left, delete what only existed to read one:
   re-reading of old abilities' fields and effects from text that only old
   logs need (`combat/fight/monster_effect_text.py`: check what
   `generate_monsters.py` still uses before deleting);
-- `upgrade_stat_block_keys` (`model/creatures/monster_stat_text.py`),
+- `upgrade_stat_block_keys` (`engine/creatures/monster_stat_text.py`),
   `DamageTypeEntry.from_dict`, `Summons.as_logged` (a fresh summon, and
   `rebuild.py`'s encounter monsters and party allies, no longer need the
   write-then-read round trip);

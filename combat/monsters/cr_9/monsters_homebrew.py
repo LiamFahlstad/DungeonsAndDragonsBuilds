@@ -1,13 +1,13 @@
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.creatures.combatants import (
+from engine.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from model.creatures.monster_abilities import (
+from engine.creatures.monster_abilities import (
     LegendaryResistance,
     MonsterAbility,
     Multiattack,

@@ -38,11 +38,11 @@ from rules.damage import DamageType
 from combat_effects.action_type import ActionType
 from combat_effects.combat_effect import TurnEdge, TurnOf
 from combat_effects.modifiers import ArmorClass, EndEvent, EndsWhen, Resistance, Speed
-from model.content.item import Item
-from model.view import CharacterView
+from engine.items.item import Item
+from engine.character.view import CharacterView
 from tests._combat_ui import make_ui
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 
 # A blank character, for features whose combat effects read nothing
 # of the character.

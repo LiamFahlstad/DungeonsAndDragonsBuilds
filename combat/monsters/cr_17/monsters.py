@@ -2,7 +2,7 @@
 #
 # NOTE: All classes in this file (AdultGoldDragon, AdultRedDragon, DeathKnight,
 # Dracolich, DragonTurtle, Goristro, SphinxOfValor) have been hand-edited to use
-# the structured MonsterAbility subclasses in model/creatures/monster_abilities/ (Amphibious,
+# the structured MonsterAbility subclasses in engine/creatures/monster_abilities/ (Amphibious,
 # CastSpellLegendaryAction, LegendaryResistance, MagicResistance, MeleeAttack,
 # Multiattack, Pounce, SavingThrowEffect, SiegeMonster) wherever the original
 # description text matched a known template exactly.
@@ -12,13 +12,13 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.abilities import Skill, Ability
-from model.creatures.combatants import (
+from engine.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from model.creatures.monster_abilities import (
+from engine.creatures.monster_abilities import (
     MonsterCast,
     Amphibious,
     CastSpellLegendaryAction,

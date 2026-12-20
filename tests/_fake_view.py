@@ -14,7 +14,7 @@ from rules.armor import ArmorType
 from rules.classes import CharacterClass
 from rules.numbers import ability_modifier
 from rules.weapons import WeaponDamageRolls, WeaponTraits
-from model.class_levels import ClassLevels
+from engine.character.class_levels import ClassLevels
 
 T = TypeVar("T")
 

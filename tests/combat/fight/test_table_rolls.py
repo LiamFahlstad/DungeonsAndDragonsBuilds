@@ -17,7 +17,7 @@ from dataclasses import replace
 
 import pytest
 
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,

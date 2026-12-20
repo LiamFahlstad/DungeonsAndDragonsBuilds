@@ -23,8 +23,8 @@ from combat_effects.modifiers import (
     Size,
     Speed,
 )
-from model.content.item import Item, ItemCategory, ItemRarity
-from model.view import CharacterView
+from engine.items.item import Item, ItemCategory, ItemRarity
+from engine.character.view import CharacterView
 
 HOUR = 60 * 60
 # Drinking a potion, or giving it to a creature within 5 feet, takes a Bonus

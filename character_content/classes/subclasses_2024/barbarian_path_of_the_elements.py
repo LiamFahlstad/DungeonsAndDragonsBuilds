@@ -7,13 +7,13 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianMulticlassBuilder,
     BarbarianCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import BarbarianSubclass
 from rules.abilities import Skill
 from character_content.features.subclass_features.barbarian import (
     barbarian_path_of_the_elements_features,
 )
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

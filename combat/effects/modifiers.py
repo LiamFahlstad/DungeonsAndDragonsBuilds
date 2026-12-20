@@ -42,7 +42,7 @@ from combat_effects.rules_conditions import (
     rules_condition,
 )
 from combat_effects.standard_action import StandardAction
-from model.creatures.combatants import Visibility
+from engine.creatures.combatants import Visibility
 
 from .active_effects import ActiveEffect, active_effects
 from .always_on import always_on_modifiers

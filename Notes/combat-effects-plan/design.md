@@ -134,7 +134,7 @@ Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), remov
 - `described_feature_options` (`feature_rows.py`): a use with `spell=` takes
   that spell's effect (`spell_named`); defaults come from the effect, then the
   feature (or its parent), then the spell. Then the hooks (`adjusted`, in
-  `model/content/combat_adjustments.py`).
+  `engine/features/combat_adjustments.py`).
 - `described_option` (`described.py`) fills the `EffectOption`. Several conditions are joined
   with `CONDITION_JOINER` (" + ") into its `condition`; `instances` and
   `instances_upcast` give the Times count (`instances_at(slot)`); damage with a

@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.classes import CharacterClass
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -13,8 +13,8 @@ from model.content.feature import (
 )
 from rules.numbers import MAX_ABILITY_MODIFIER
 from combat_effects.combat_effect import CombatEffect
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph
 
 
 class StarMap(Feature):

@@ -4,7 +4,7 @@ from typing import Optional
 
 from rules.abilities import Ability
 from rules.weapons import WeaponDamageRolls, WeaponDamageTypes, WeaponType
-from model.content.weapon import AbstractWeapon
+from engine.items.weapon import AbstractWeapon
 
 
 class UnarmedStrike(AbstractWeapon):

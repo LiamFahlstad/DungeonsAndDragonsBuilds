@@ -1,5 +1,5 @@
 """
-The Character model (model/character.py): an immutable character built from
+The Character model (engine/character/character.py): an immutable character built from
 its CharacterSources, answering every query from one evaluation.
 """
 
@@ -8,23 +8,23 @@ import sys
 
 import pytest
 
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 from builds.test_characters.spell_slot_test_paladin5 import (
     SpellSlotTestPaladin5CharacterBuilder,
 )
-from model.content.feature import Feature
-from model.content.improvements import AbilityScoreBonus, SkillProficiency
+from engine.features.feature import Feature
+from engine.features.improvements import AbilityScoreBonus, SkillProficiency
 from character_content.items import items
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from model.ledger.ledger import Ledger
+from engine.ledger.ledger import Ledger
 from tests._fake_view import FakeView
 from tests._grants import grant
-from model.feature_grants import IfParentMissing
-from model.feature_labels import feature_label
+from engine.character.feature_grants import IfParentMissing
+from engine.features.feature_labels import feature_label
 from presentation.feature_order import feature_sort_key
-from model.records.grant_stamp import GrantKind
+from engine.records.grant_stamp import GrantKind
 
 
 def test_a_build_is_one_character():
@@ -109,13 +109,13 @@ def test_requirements_are_checked_by_validate_not_by_queries(make_character):
 
 
 @pytest.mark.xdist_group("repo_scan")
-def test_model_package_imports_nothing_from_character_content():
-    # character_content imports the model (for Character and LedgerWriter), so the
-    # model importing character_content at load time would be an import cycle.
+def test_the_engine_imports_nothing_from_character_content():
+    # character_content imports the engine (for Character and LedgerWriter), so the
+    # engine importing character_content at load time would be an import cycle.
     code = (
         "import sys, pathlib, importlib; "
-        "[importlib.import_module('model.' + p.stem) "
-        "for p in pathlib.Path('model').glob('*.py') if p.stem != '__init__']; "
+        "[importlib.import_module('.'.join(p.with_suffix('').parts)) "
+        "for p in pathlib.Path('engine').rglob('*.py') if p.stem != '__init__']; "
         "loaded = [m for m in sys.modules if m.startswith('character_content')]; "
         "assert not loaded, loaded"
     )
@@ -325,11 +325,11 @@ class TestAbjureFoes:
 
 
 class TestGrantStamps:
-    """Every feature is stamped with where it was granted (model/grants.py),
+    """Every feature is stamped with where it was granted (engine/character/grants.py),
     and the sheet orders features by the stamp - never by grant order."""
 
     def test_grants_scope_stamps_level_kind_and_source(self, make_sources):
-        from model.grants import Grants
+        from engine.character.grants import Grants
 
         sources = make_sources()
         feature = _Parent(name="Rage")
@@ -343,7 +343,7 @@ class TestGrantStamps:
         )
 
     def test_same_name_features_order_by_who_granted_them(self, make_sources):
-        from model.grants import Grants
+        from engine.character.grants import Grants
 
         sources = make_sources()
         from_class = _Parent(name="Expertise")
@@ -358,7 +358,7 @@ class TestGrantStamps:
         assert ordered == [from_species, from_class]
 
     def test_extensions_order_by_grant_level_then_name(self, make_sources):
-        from model.grants import Grants
+        from engine.character.grants import Grants
 
         sources = make_sources()
         parent = _Parent(name="Rage")
@@ -381,7 +381,7 @@ class TestFeatureLabels:
     def _granted(
         self, make_sources, feature, level, kind=GrantKind.CLASS, source="Bard"
     ):
-        from model.grants import Grants
+        from engine.character.grants import Grants
 
         sources = make_sources()
         Grants(sources, level, source, kind).add_feature(feature)

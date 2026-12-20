@@ -1,0 +1,128 @@
+from abc import ABC, abstractmethod
+from typing import Optional
+from rules.armor import ArmorType
+from rules.abilities import Ability
+from engine.features.improvements import (
+    ArmorClassBonus,
+    SetArmorClass,
+    StealthDisadvantage,
+    StrengthRequirement,
+    CharacterImprovement,
+)
+from engine.items.item import ItemImprovement, Item, ItemCategory
+from engine.ledger.ledger_writer import LedgerWriter
+
+
+class AbstractArmor(Item, ABC):
+    """Abstract base class for armor. Armor is a wearable item: its effects (AC
+    and improvements) only apply while worn (is_wearing).
+
+    Two independent ways to attach behavior to an armor:
+    - `improvements=[...]` (list[CharacterImprovement], defined in engine.features.improvements):
+      character-affecting effects, applied to the wearer's stat block while
+      worn - e.g. DragonscalePlate granting +1 Constitution, the same
+      mechanism RingOfIntellect uses in character_content.items.items.
+    - `armor_improvements=[...]` (list[ItemImprovement], defined below and in
+      engine.features.improvements): typically an ArmorImprovement - an
+      armor-only effect that modifies the armor itself (AC, ability used for
+      AC, Strength requirement, Stealth disadvantage, ...), not applicable to
+      any other item type - but also accepts the generic ItemImprovements
+      (Reskin, SetItemName, ...). See the ArmorImprovement showcase further down."""
+
+    # Required fields every base_stats() must set; declared here (with no
+    # class-level value) purely so static type checkers know they exist.
+    name: str
+    base_ac: int
+    ac_ability: Optional[Ability]
+
+    # Item slots occupied by each armor weight class when carried.
+    _SLOTS_BY_ARMOR_TYPE: dict[Optional[ArmorType], int] = {
+        ArmorType.LIGHT: 1,
+        ArmorType.MEDIUM: 2,
+        ArmorType.HEAVY: 3,
+    }
+
+    def __init__(
+        self,
+        is_wearing: bool = True,
+        slots: Optional[int] = None,
+        improvements: Optional[list[CharacterImprovement]] = None,
+        armor_improvements: "Optional[list[ItemImprovement[AbstractArmor]]]" = None,
+    ):
+        # Item first, with the defaults every item has; base_stats() and the
+        # improvements below then overwrite whatever they set, and the slots
+        # (which depend on the finished armor_type) come last.
+        super().__init__(
+            name=type(self).__name__,
+            category=ItemCategory.ARMOR,
+            improvements=improvements,
+            is_homebrew=False,
+            is_wearing=is_wearing,
+        )
+        # Defaults for the armor fields a concrete armor's base_stats() may
+        # leave unset; required fields (name, base_ac, ac_ability) have no
+        # default and must always be set.
+        self.is_shield: bool = False
+        self.ac_bonus: int = 0
+        self.strength_requirement: Optional[int] = None
+        self.stealth_disadvantage: bool = False
+        self.armor_type: Optional[ArmorType] = None
+
+        self.base_stats()
+
+        for armor_improvement in armor_improvements or []:
+            self.add_armor_improvement(armor_improvement)
+        self.setup_improvements()
+
+        self.slots = (
+            slots
+            if slots is not None
+            else self._SLOTS_BY_ARMOR_TYPE.get(self.armor_type, 1)
+        )
+
+    @abstractmethod
+    def base_stats(self) -> None:
+        """Set this armor's base (pre-improvement) attributes directly
+        (self.name, self.base_ac, self.ac_ability, ...). Called once during
+        __init__, before any improvement is applied."""
+        raise NotImplementedError("Subclasses must implement base_stats().")
+
+    def add_armor_improvement(
+        self, armor_improvement: "ItemImprovement[AbstractArmor]"
+    ) -> None:
+        """Attach an ItemImprovement to this armor - typically an
+        ArmorImprovement (an armor-only improvement: AC, ability used for
+        AC, Strength requirement, Stealth disadvantage, ...), but also
+        accepts the generic ones (Reskin, SetItemName, ...) since those
+        apply to any item. Named for clarity alongside
+        add_character_improvement(), which attaches an effect on the
+        wearer instead."""
+        self.add_improvement(armor_improvement)
+
+    def apply(self, ledger_writer: LedgerWriter):
+        super().apply(ledger_writer)  # CharacterImprovements (gated on is_wearing)
+        if self.is_wearing:
+            self.apply_worn_effects(ledger_writer)
+
+    def apply_worn_effects(self, ledger_writer: LedgerWriter):
+        """Apply this armor's AC and ability-based effects to the character."""
+        if self.strength_requirement is not None:
+            StrengthRequirement(self.strength_requirement).apply(ledger_writer)
+        if self.stealth_disadvantage:
+            StealthDisadvantage().apply(ledger_writer)
+        if self.is_shield:
+            # The AC bonus only counts with Shield training (worked out on read).
+            ledger_writer.add_shield(self.ac_bonus or 0)
+        else:
+            if self.armor_type is None:
+                raise ValueError(f"{self.name} sets no armor_type in base_stats().")
+            ledger_writer.set_worn_armor(self.armor_type, self.name)
+            # Medium armor: "add your Dexterity modifier, to a maximum of
+            # +2" - Light armor is uncapped and Heavy armor has no ability
+            # modifier at all, so the cap only ever applies here.
+            ability_modifier_cap = 2 if self.armor_type == ArmorType.MEDIUM else None
+            SetArmorClass(self.base_ac, self.ac_ability, ability_modifier_cap).apply(
+                ledger_writer
+            )
+            if self.ac_bonus:
+                ArmorClassBonus(self.ac_bonus).apply(ledger_writer)

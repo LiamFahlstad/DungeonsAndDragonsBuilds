@@ -102,7 +102,6 @@
     },
     "5": {
       "moves": {
-        "model": "engine",
         "model/records/tools.py": "engine/records/tool_proficiency.py",
         "model/spells.py": "engine/character/known_spells.py",
         "model/character.py": "engine/character/character.py",
@@ -133,7 +132,10 @@
         "model/content/weapon.py": "engine/items/weapon.py",
         "model/content/armor.py": "engine/items/armor.py",
         "model/content/weapon_mastery_effects.py": "engine/items/weapon_mastery_effects.py",
-        "model/content/unarmed_strike_effects.py": "engine/items/unarmed_strike_effects.py"
+        "model/content/unarmed_strike_effects.py": "engine/items/unarmed_strike_effects.py",
+        "model/ledger": "engine/ledger",
+        "model/creatures": "engine/creatures",
+        "model/records": "engine/records"
       },
       "names": {}
     }
@@ -141,6 +143,7 @@
   "done": [
     "3a",
     "3b",
-    "4"
+    "4",
+    "5"
   ]
 }

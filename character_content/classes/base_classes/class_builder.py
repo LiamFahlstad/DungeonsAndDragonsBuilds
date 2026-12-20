@@ -4,20 +4,20 @@ from typing import Optional
 import attr
 
 from rules.armor import ArmorType
-from model.character_sources import CharacterSources
-from model.grants import Grants
+from engine.character.character_sources import CharacterSources
+from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.items import armor as armor_types, weapons as weapon_types
 from character_content.features.class_features import class_proficiencies, spell_slots
 from character_content.items import items as item_types, packs
-from model.ability_scores import AbilityScores
-from model.content.spell_list import SpellChoices, SpellPick
+from engine.character.ability_scores import AbilityScores
+from engine.spells.spell_list import SpellChoices, SpellPick
 from character_content.tool_proficiencies.proficiencies import ToolProficiency
 from rules.numbers import MAX_LEVEL, MIN_LEVEL
 from rules.spellcasting import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
-from model.records.grant_stamp import GrantKind
+from engine.records.grant_stamp import GrantKind
 
 
 @attr.dataclass

@@ -33,8 +33,8 @@ from combat.fight.summoning import (
     is_summon_event,
     source_for,
 )
-from model.character import Character
-from model.content.summons import SummonContext
+from engine.character.character import Character
+from engine.spells.summons import SummonContext
 
 from combat.logs.combatant_origin import FROM_KEY, START_KEY, DefinitionKind
 

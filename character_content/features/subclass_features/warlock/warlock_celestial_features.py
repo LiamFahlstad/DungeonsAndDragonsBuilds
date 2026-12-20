@@ -1,4 +1,4 @@
-from model.content.combat_adjustments import (
+from engine.features.combat_adjustments import (
     Adjustment,
     AddToOneDamageRoll,
     Applies,
@@ -13,7 +13,7 @@ from combat_effects.combat_effect import (
     CombatHitPoints,
     CombatTargets,
 )
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -21,11 +21,11 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
-from model.content.improvements import DamageResistance
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import DamageResistance
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import levels_gained
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 from rules.dice import Dice, Die
 
 

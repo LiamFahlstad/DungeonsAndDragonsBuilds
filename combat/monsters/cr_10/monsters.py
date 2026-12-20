@@ -4,7 +4,7 @@
 # DeathSlaad, Deva, DireWorg, GuardianNaga, HauntingRevenant, NobleProdigy,
 # PerformerLegend, SpyMaster, StoneGolem, WarriorCommander, Yochlol,
 # YoungGoldDragon, YoungRedDragon) have been hand-edited to demonstrate the
-# structured MonsterAbility subclasses in model/creatures/monster_abilities/ (MeleeAttack,
+# structured MonsterAbility subclasses in engine/creatures/monster_abilities/ (MeleeAttack,
 # RangedAttack, MeleeOrRangedAttack, SavingThrowEffect, Amphibious,
 # LegendaryResistance, MagicResistance, Regeneration, Multiattack,
 # SpiderClimb, WebWalker).
@@ -14,13 +14,13 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.abilities import Skill, Ability
-from model.creatures.combatants import (
+from engine.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from model.creatures.monster_abilities import (
+from engine.creatures.monster_abilities import (
     MonsterCast,
     Amphibious,
     LegendaryResistance,

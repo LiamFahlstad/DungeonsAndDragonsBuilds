@@ -26,10 +26,10 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from model.character import Character
-from model.content.feature import Feature
+from engine.character.character import Character
+from engine.features.feature import Feature
 from presentation.character_sheet_writers import get_output_folder
-from model.feature_labels import feature_label
+from engine.features.feature_labels import feature_label
 from presentation.feature_cards import render_feature_description
 from tests._snapshot_helpers import BUILD_PARAMS, CapturingSheetWriter, build
 

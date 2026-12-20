@@ -2,7 +2,7 @@ from rules.classes import CharacterClass
 from rules.abilities import Ability
 from rules.dice import Dice
 from rules.numbers import PSIONIC_ENERGY_DICE_GAINED_AT, psionic_energy_dice, save_dc
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -13,14 +13,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.view import CharacterView
-from model.content.feature_text import (
-    Block,
-    Facts,
-    Option,
-    Paragraph,
-    dc_formula,
-)
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",

@@ -5,9 +5,9 @@ run_item_sheets.py writes them."""
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from model.content.armor import AbstractArmor
-from model.content.item import Item
-from model.content.weapon import AbstractWeapon
+from engine.items.armor import AbstractArmor
+from engine.items.item import Item
+from engine.items.weapon import AbstractWeapon
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@ from builds.test_characters.spell_slot_test_wizard5 import (
     SpellSlotTestWizard5CharacterBuilder,
 )
 from character_content.items import armor, items
-from model.character import Character
+from engine.character.character import Character
 
 
 @pytest.fixture

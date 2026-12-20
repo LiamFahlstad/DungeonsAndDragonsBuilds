@@ -9,7 +9,7 @@ from pathlib import Path
 from types import ModuleType
 
 from rules.numbers import CR_TO_XP
-from model.creatures.combatants import ExtendedCombatantData
+from engine.creatures.combatants import ExtendedCombatantData
 
 MONSTERS_DIR = Path(__file__).resolve().parent
 

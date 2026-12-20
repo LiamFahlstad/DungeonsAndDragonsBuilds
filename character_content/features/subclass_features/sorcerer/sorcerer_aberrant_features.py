@@ -1,6 +1,6 @@
 from rules.damage import DamageType
 from rules.abilities import Ability
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -10,10 +10,10 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import DamageResistance
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.features.improvements import DamageResistance
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

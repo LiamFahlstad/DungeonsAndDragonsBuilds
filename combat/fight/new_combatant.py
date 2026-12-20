@@ -21,10 +21,10 @@ combat/fight/combatant.py (Combatant); a new key is declared there first
 from rules.abilities import Ability
 from combat.effects.ability_scores import ability_modifier_of
 from combat.fight.combatant import INITIATIVE_EXTRA_KEY, KnownSpell
-from model.character import Character
-from model.content.spell import Spell
-from model.content.weapon import AbstractWeapon
-from model.creatures.combatants import (
+from engine.character.character import Character
+from engine.spells.spell import Spell
+from engine.items.weapon import AbstractWeapon
+from engine.creatures.combatants import (
     BasicCombatantData,
     DamageTypeEntry,
     ExtendedCombatantData,

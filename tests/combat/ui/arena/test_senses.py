@@ -18,7 +18,7 @@ from combat.fight.saves import OptionKind
 from combat.fight.monster_actions import DamageRoll, MonsterAction
 from combat.fight.saves import CustomEffect, EffectOption
 from rules.damage import DamageType
-from model.creatures.combatants import Visibility
+from engine.creatures.combatants import Visibility
 from tests._combat_ui import make_ui
 
 CLAWS = MonsterAction(

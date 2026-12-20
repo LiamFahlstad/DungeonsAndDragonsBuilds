@@ -12,8 +12,8 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from builds.character_builder import CharacterBuilder
-from model.character import Character
-from model.creatures.combatants import BasicCombatantData
+from engine.character.character import Character
+from engine.creatures.combatants import BasicCombatantData
 
 # Encounter ids name their log (CombatLogs/<id>.json) and the --scenario flag.
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")

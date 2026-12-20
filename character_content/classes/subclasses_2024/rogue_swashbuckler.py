@@ -7,14 +7,14 @@ from character_content.classes.base_classes.rogue_base import (
     RogueMulticlassBuilder,
     RogueCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import RogueSubclass
 from rules.abilities import Skill
 from character_content.features.subclass_features.rogue import (
     rogue_swashbuckler_features,
 )
 from character_content.features.class_features.rogue import rogue_features
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

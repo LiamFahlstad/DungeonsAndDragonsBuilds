@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.classes import CharacterClass
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -10,10 +10,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.feature_text import compress_level_progression
-from rules.numbers import levels_gained
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.features.feature_text import (
+    compress_level_progression,
     Block,
     Facts,
     Option,
@@ -21,6 +19,8 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
+from rules.numbers import levels_gained
+from engine.character.view import CharacterView
 from character_content.features.class_features.spellcasting_table import (
     spellcasting_table,
 )

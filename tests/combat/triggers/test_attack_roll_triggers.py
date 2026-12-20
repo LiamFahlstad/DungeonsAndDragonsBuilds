@@ -15,7 +15,7 @@ from dataclasses import replace
 
 import pytest
 
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from builds.characters.y2024_bard_valor_clover import (

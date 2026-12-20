@@ -26,7 +26,7 @@ from combat.arena.terrain import Ground, Spot
 from rules.creatures import CreatureSize
 from rules.dice import Dice
 from combat_effects.modifiers import Movement
-from model.content.feature import Feature
+from engine.features.feature import Feature
 
 
 def _creature(name: str, at=(0, 0), **keys: Any) -> dict:

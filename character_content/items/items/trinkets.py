@@ -1,6 +1,6 @@
 from rules.abilities import Ability, Skill
-from model.content.improvements import AbilityScoreBonus, SkillBonus
-from model.content.item import Item, ItemCategory, ItemRarity
+from engine.features.improvements import AbilityScoreBonus, SkillBonus
+from engine.items.item import Item, ItemCategory, ItemRarity
 
 
 class FingerGunRing(Item):

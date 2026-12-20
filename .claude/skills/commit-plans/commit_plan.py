@@ -11,7 +11,7 @@ Plans live in the main checkout's .claude/commit-plans/ (git-ignored), one folde
 pending/, applying/, done/, blocked/ or dropped/. COMMIT_PLANS_DIR overrides the location.
 
     python .claude/skills/commit-plans/commit_plan.py new --message-file MSG --by git-commit \\
-        --push main --path model/view.py --path tests/test_view.py \\
+        --push main --path engine/character/view.py --path tests/test_view.py \\
         [--content tests/snapshots/sheet_hashes.json=<scratch file with the exact bytes>] \\
         [--left "combat/app.py: another agent's work in progress"] [--note "..."]
     python .claude/skills/commit-plans/commit_plan.py list [--state pending|all|...]

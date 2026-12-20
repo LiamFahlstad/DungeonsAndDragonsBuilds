@@ -15,7 +15,7 @@ from character_content.features.class_features.barbarian.barbarian_features impo
 )
 from character_content.features.class_features.monk.monk_features import BodyAndMind
 from rules.abilities import Ability
-from model.character import Character
+from engine.character.character import Character
 
 STR, DEX, CON, WIS, CHA = (
     Ability.STRENGTH,

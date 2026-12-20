@@ -44,7 +44,7 @@ def test_every_party_trigger_is_triggered_or_left_to_the_gm(campaign):
 
 
 def test_abilities_reference_renders_every_subclass():
-    from model.creatures import monster_abilities
+    from engine.creatures import monster_abilities
 
     expected = {
         name

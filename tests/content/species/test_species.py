@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from rules.dice import Dice
 import pytest
 
-from model.character import Character
+from engine.character.character import Character
 
 from character_content.features.character_feats import origin_feats
 from character_content.features.species_features import (
@@ -78,12 +78,12 @@ from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.sourcebooks import Sourcebook
 from tests._grants import grant
-from model.ability_scores import AbilityScores
-from model.character_sources import CharacterSources
-from model.class_levels import ClassLevels
-from model.content.feature import Feature, RegainedOn
+from engine.character.ability_scores import AbilityScores
+from engine.character.character_sources import CharacterSources
+from engine.character.class_levels import ClassLevels
+from engine.features.feature import Feature, RegainedOn
 from combat_effects.gates import CreatureType
-from model.content.improvements import GrantArmorTraining
+from engine.features.improvements import GrantArmorTraining
 from character_content.items import armor
 from character_content.spells import spell_classes as Spells
 from character_content.tool_proficiencies import proficiencies as Tools

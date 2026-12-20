@@ -6,17 +6,17 @@ from rules.numbers import proficiency_bonus
 from combat_effects.combat_effect import CombatDamage, CombatEffect
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureDice,
     FeatureTarget,
     FeatureUses,
     RegainedOn,
 )
-from model.content.feature_text import Block, Facts
-from model.content.improvements import DamageResistance, GrantSense
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
+from engine.features.feature_text import Block, Facts
+from engine.features.improvements import DamageResistance, GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
 from combat_effects.gates import CreatureType
 
 SPEED = 30  # Given by your species

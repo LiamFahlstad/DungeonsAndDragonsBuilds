@@ -16,12 +16,12 @@ from rules.dice import Dice
 from rules.numbers import LEGENDARY_ACTIONS_PER_ROUND
 from combat_effects.combat_effect import CombatEffect, EffectRoll, attack_kind_of
 from combat_effects.modifiers import AttackKind
-from model.creatures.monster_abilities import (
+from engine.creatures.monster_abilities import (
     AttackDistances,
     MonsterAbility,
     MonsterCast,
 )
-from model.creatures.monster_ability_text import name_alone
+from engine.creatures.monster_ability_text import name_alone
 
 # The sections of a stat block shown on a monster's turn, as (key, title).
 ACTION_SECTIONS = (

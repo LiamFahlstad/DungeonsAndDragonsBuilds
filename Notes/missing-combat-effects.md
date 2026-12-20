@@ -297,7 +297,7 @@ keeps `[]` for features with nothing to put on a creature.
 | 7 | War Caster (Clover) | Advantage on Concentration saves, which the simulator rolls itself | **Field** (§7's always-on modifier) |
 | 6 | Tavern Brawler (Kivi) | Push: once per turn, an Unarmed Strike hit in the Attack action also pushes 5 feet | **Now**: a `HIT` row, `attacks=UNARMED`, `once_per_turn`, `CombatPush(5)` |
 | 6 | Grappler (Kivi) | Advantage on attack rolls against a creature Grappled by you (the Grappled condition already names its grappler) | **Field** (always-on `AttacksAgainst`-like modifier, `by_caster`) |
-| 5 | Grappler (Kivi) | Punch and Grab: once per turn, a hit also grapples | **Now**: a `HIT` row after the Unarmed Strike, like the Grapple row in `model/content/unarmed_strike_effects.py` |
+| 5 | Grappler (Kivi) | Punch and Grab: once per turn, a hit also grapples | **Now**: a `HIT` row after the Unarmed Strike, like the Grapple row in `engine/items/unarmed_strike_effects.py` |
 | 4 | Dwarven Resilience (Obmar) | Advantage on saves against Poisoned (the Resistance is on the sheet) | **Field** (§7) |
 | 3 | Stonecunning (Obmar) | Bonus Action: Tremorsense 60 feet for 10 minutes, PB uses | **Field**: `Vision` has no tremorsense |
 | 3 | Adventurer's Atlas (Obmar) | each map holder adds 1d4 to Initiative | **Engine** |
@@ -682,11 +682,11 @@ Save and attack rolls take their modifiers from rules conditions, cover and
 badges only (`modifiers_on`, [combat/effects/modifiers.py:181](../combat/effects/modifiers.py#L181)).
 A feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `adjust_combat_effect` and `movement` only
-([model/content/feature.py:399-430](../model/content/feature.py#L399-L430)).
+([engine/features/feature.py:399-430](../engine/features/feature.py#L399-L430)).
 Monster traits are the same: the structured `MagicResistance`, `PackTactics`,
 `Regeneration`, `SunlightSensitivity`, `Rampage`, `NimbleEscape`,
 `TinySwarm`, `SiegeMonster` and `Illumination` classes exist in
-`model/creatures/monster_abilities.py`, but no file in `combat/fight`,
+`engine/creatures/monster_abilities.py`, but no file in `combat/fight`,
 `combat/effects`, `combat/combat_ui_qt` or `combat/arena` reads them (Flyby and
 Pounce are read by name).
 

@@ -25,7 +25,7 @@ from combat.monsters.cr_1.monsters_homebrew import CurseChannelerOfTheBlackTongu
 from combat.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from combat.monsters.cr_7.monsters_homebrew import HaraldCursed
 from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from tests._combat_ui import make_ui
 
 

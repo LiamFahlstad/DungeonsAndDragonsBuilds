@@ -56,7 +56,7 @@ from character_content.species import human
 from character_content.tool_proficiencies.proficiencies import Lute
 from rules.abilities import Ability, Skill
 from rules.classes import FighterSubclass
-from model.ability_scores import PointBuyAbilityScores
+from engine.character.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 
 # Tactics: same as the pure-Bard version (y2024_bard_valor_clover.py) -

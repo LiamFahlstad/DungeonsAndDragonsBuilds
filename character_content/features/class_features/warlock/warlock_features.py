@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     FeatureUses,
@@ -6,9 +6,13 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.feature_text import compress_level_progression
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.features.feature_text import (
+    compress_level_progression,
+    Block,
+    Facts,
+    Paragraph,
+)
+from engine.character.view import CharacterView
 
 
 class ReplacingEldritchInvocations(Feature):

@@ -1,5 +1,5 @@
 """Every regex in the code that runs as the app does (combat/ outside
-combat/tools/, model/, presentation/, character_content/, rules/, utils/,
+combat/tools/, engine/, combat_effects/, presentation/, character_content/, rules/, utils/,
 builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
@@ -29,7 +29,7 @@ from tests._paths import REPO_ROOT
 ROOT = REPO_ROOT
 FOLDERS = (
     "combat",
-    "model",
+    "engine",
     "presentation",
     "character_content",
     "rules",
@@ -45,11 +45,11 @@ AUTHORING: dict[str, str] = {
         "a spell's or feature's area, drafted into its class by the converter"
         " (Phase 3)"
     ),
-    "model/creatures/monster_stat_text.py": (
+    "engine/creatures/monster_stat_text.py": (
         "a stat block's speeds, senses and spell DC, for generate_monsters.py"
         " and an old log's monster as it loads (4.1)"
     ),
-    "model/creatures/monster_ability_text.py": (
+    "engine/creatures/monster_ability_text.py": (
         "an ability's recharge, uses, casts and turn start, for"
         " generate_monsters.py and an old log's ability as it loads (4.2)"
     ),
@@ -57,7 +57,7 @@ AUTHORING: dict[str, str] = {
         "an ability's combat effects, reach and range, for"
         " generate_monsters.py and an old log's ability as it loads (4.3)"
     ),
-    "model/content/spell_fields.py": (
+    "engine/spells/spell_fields.py": (
         "a scraped spell record's casting time, range, components and"
         " duration, read when it's converted into a spell class"
     ),
@@ -99,7 +99,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("combat/fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
     # Card display: the level an origin label names, damage types coloured,
     # a gear label made an id.
-    ("model/feature_labels.py", "LEVEL_LABEL"): "log",
+    ("engine/features/feature_labels.py", "LEVEL_LABEL"): "log",
     ("presentation/html.py", "_DAMAGE_TYPE_PATTERN"): "log",
     ("presentation/html.py", "carrying_checkbox_id"): "log",
     ("presentation/monster_sheet_writer.py", "_STAT_BLOCK_LABEL"): "log",

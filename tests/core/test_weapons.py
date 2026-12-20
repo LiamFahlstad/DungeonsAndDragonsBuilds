@@ -9,7 +9,7 @@ marks=bug("...") (a strict xfail) until the data is fixed.
 import pytest
 
 from character_content.items import weapons
-from model.content.weapon import is_proficient_with
+from engine.items.weapon import is_proficient_with
 from rules.weapons import (
     WeaponDamageRolls as R,
     WeaponDamageTypes as T,

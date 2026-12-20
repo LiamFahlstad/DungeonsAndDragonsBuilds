@@ -1,6 +1,6 @@
 from rules.classes import WarlockGenieKind
 from rules.damage import DamageType
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     Feature,
     FeatureUses,
@@ -10,11 +10,11 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import DamageResistance
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import DamageResistance
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
 
 _WRATH_DAMAGE_TYPE = {
     WarlockGenieKind.DAO: "bludgeoning",

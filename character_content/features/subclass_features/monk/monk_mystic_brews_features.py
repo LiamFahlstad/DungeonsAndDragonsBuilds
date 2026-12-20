@@ -17,12 +17,17 @@ from combat_effects.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from model.content.improvements import GrantToolProficiency, SkillProficiencyChoice
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
+from engine.features.improvements import GrantToolProficiency, SkillProficiencyChoice
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
 from combat_effects.modifiers import Movement
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from rules.numbers import save_dc
 
 

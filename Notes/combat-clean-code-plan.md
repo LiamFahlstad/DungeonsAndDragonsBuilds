@@ -2,7 +2,7 @@
 
 A living plan for giving `combat/` the treatment
 [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) gave
-`model/creatures/monster_abilities/`: code that works and reads cleanly, with
+`engine/creatures/monster_abilities/`: code that works and reads cleanly, with
 no tricks, hacks or conventions held up by hope.
 
 It holds the process, the areas and their findings and steps, filled in
@@ -137,7 +137,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `combat/tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
 | `combat/combat_ui_qt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `combat/monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
-| `model/creatures/monster_abilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
+| `engine/creatures/monster_abilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
 
 ## Status
 
@@ -1507,7 +1507,7 @@ Not in scope (and why):
   reproduces the committed files) has to settle first. That fix brings the
   generator up to the files, and CS-055 goes with it.
 - **`or []` / `or {}` on stat-block fields** (`instance.actions or []`): the
-  fields are typed `list | None` in `model/creatures/combatants.py`, though
+  fields are typed `list | None` in `engine/creatures/combatants.py`, though
   `__attrs_post_init__` fills them. Narrowing those types is `model/`'s
   change, for every reader at once.
 - **The statistics in the distributions report's JavaScript**: the browser
@@ -1698,7 +1698,7 @@ clean on `combat/tools`.
 **Goal:** T8.
 - `main()` does what the `__main__` block does, in named parts (read the
   raw file, group by tier, write a tier, write the package `__init__`).
-- The file header is built from its parts: the `model.creatures.monster_abilities`
+- The file header is built from its parts: the `engine.creatures.monster_abilities`
   import names `MonsterCast` when a class uses it, instead of a `.replace`
   on the written text.
 - `SpellClassConverter` gets a public `effect_import_lines(code,

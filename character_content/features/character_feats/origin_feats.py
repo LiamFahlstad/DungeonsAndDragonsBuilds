@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -15,7 +15,7 @@ from combat_effects.modifiers import AttackKind
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 from combat_effects.standard_action_effects import take_actions
 from combat_effects.standard_action import StandardAction
-from model.content.improvements import (
+from engine.features.improvements import (
     DamageResistance,
     GrantLanguage,
     GrantSense,
@@ -31,16 +31,16 @@ from rules.classes import CharacterClass
 from rules.damage import DamageType
 from rules.creatures import Language, Sense
 from rules.weapons import WeaponDamageRolls
-from model.grants import Grants
-from model.ledger.ledger_writer import LedgerWriter
+from engine.character.grants import Grants
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
-from model.view import CharacterView
-from model.character_sources import SpellSource
-from model.spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.character.character_sources import SpellSource
+from engine.character.known_spells import FeatureSpell
 from character_content.spells import lists
-from model.content.spell_enums import School
-from model.content.spell_list import SpellClass, SpellList, SpellPick
-from model.content.feature_text import (
+from engine.spells.spell_enums import School
+from engine.spells.spell_list import SpellClass, SpellList, SpellPick
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

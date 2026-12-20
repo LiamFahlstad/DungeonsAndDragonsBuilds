@@ -18,7 +18,7 @@ from the code but not run.
 
 The sections below describe the framework **as reviewed**. Their code links are pinned to the
 reviewed commit (`9591d636`), since most of that code has since moved or been removed (the
-feature framework now lives in `model/content/feature.py` and `model/content/improvements.py`).
+feature framework now lives in `engine/features/feature.py` and `engine/features/improvements.py`).
 Since then:
 
 | Finding | Status |

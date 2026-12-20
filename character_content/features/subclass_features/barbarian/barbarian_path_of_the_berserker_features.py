@@ -1,4 +1,4 @@
-from model.content.combat_adjustments import (
+from engine.features.combat_adjustments import (
     PARENT,
     AddBadgeModifiers,
     Adjustment,
@@ -21,7 +21,7 @@ from combat_effects.combat_effect import (
 )
 from combat_effects.modifiers import ConditionImmunity
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -31,8 +31,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 from rules.dice import Dice, Die
 from rules.numbers import save_dc
 

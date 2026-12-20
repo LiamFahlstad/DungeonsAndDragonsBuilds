@@ -37,7 +37,7 @@ from combat_effects.modifiers import (
     Vision,
 )
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.creatures.combatants import Visibility
+from engine.creatures.combatants import Visibility
 from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 

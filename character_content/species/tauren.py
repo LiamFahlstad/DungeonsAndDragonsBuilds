@@ -4,7 +4,7 @@ from rules.abilities import Ability
 from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import tauren_features
 from character_content.species.species_builder import SpeciesBuilder, SpeciesGrants
-from model.content.feature import Feature
+from engine.features.feature import Feature
 
 
 class TaurenLineage(str, Enum):

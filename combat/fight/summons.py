@@ -38,9 +38,9 @@ from combat.fight.summoning import (
     summon_name,
     vanishes_at_zero_hp,
 )
-from model.character import Character
-from model.content.feature import Feature
-from model.content.summons import SummonContext, SummonLifetime, SummonSpec
+from engine.character.character import Character
+from engine.features.feature import Feature
+from engine.spells.summons import SummonContext, SummonLifetime, SummonSpec
 
 from .cascade import apply_bloodied, end_concentration_spells
 from .falling import land_fallers

@@ -7,14 +7,14 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianMulticlassBuilder,
     BarbarianCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import BarbarianSubclass2014
 from rules.abilities import Skill
 from character_content.features.subclass_features_2014.barbarian import (
     barbarian_path_of_wild_magic_features,
 )
 from character_content.features.class_features.barbarian import barbarian_features
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

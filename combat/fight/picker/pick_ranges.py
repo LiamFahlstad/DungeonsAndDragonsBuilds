@@ -7,8 +7,8 @@ from combat.arena.ranges import (
     stated_range,
     weapon_range,
 )
-from model.content.spell_enums import RangeType
-from model.content.spell import Spell
+from engine.spells.spell_enums import RangeType
+from engine.spells.spell import Spell
 
 from ..monster_actions import monster_action_range
 from combat_effects.combat_effect import EffectRoll

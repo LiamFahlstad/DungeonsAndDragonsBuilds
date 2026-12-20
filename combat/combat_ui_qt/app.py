@@ -16,7 +16,7 @@ from combat.fight.new_combatant import (
     combatant_from_stat_block,
 )
 from combat.encounters.scenario import CombatScenario
-from model.creatures.combatants import BasicCombatantData, Visibility
+from engine.creatures.combatants import BasicCombatantData, Visibility
 from utils.qt_messages import install_qt_message_handler
 
 from .arena_mixin import ArenaMixin

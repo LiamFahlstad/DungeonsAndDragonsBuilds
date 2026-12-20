@@ -1,5 +1,5 @@
 """
-Improved descriptions (model/content/feature_text.py): the same rules as a
+Improved descriptions (engine/features/feature_text.py): the same rules as a
 feature's source text, laid out for reading at a glance. Shown instead of
 the source on full sheets; run_character_creator.py --source-text prints the
 source instead.
@@ -11,8 +11,8 @@ from character_content.features.class_features.cleric.cleric_features import (
     ChannelDivinity,
 )
 from rules.abilities import Ability
-from model.content.feature import Feature
-from model.content.feature_text import (
+from engine.features.feature import Feature
+from engine.features.feature_text import (
     Facts,
     Option,
     Paragraph,

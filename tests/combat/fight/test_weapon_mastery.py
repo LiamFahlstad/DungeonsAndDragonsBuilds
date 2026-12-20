@@ -1,6 +1,6 @@
 """Weapon Mastery in a fight (Notes/combat-effects-plan/, step 6.9): a
 weapon's mastery property is a row of its own after the weapon's attack
-("Longsword: Sap", model/content/weapon_mastery_effects.py), applied or asked
+("Longsword: Sap", engine/items/weapon_mastery_effects.py), applied or asked
 about as the weapon picked in the Custom Effect dialog hits or misses; and
 the `once` and `by_caster` modifier fields Sap, Vex, Guiding Bolt and Vicious
 Mockery are written with (a badge that counts for one attack roll, and one
@@ -94,7 +94,7 @@ from combat_effects.modifiers import (
     modifier_to_dict,
 )
 from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
-from model.content.weapon_mastery_effects import (
+from engine.items.weapon_mastery_effects import (
     MASTERY_RULES,
     mastery_effects,
     mastery_note,

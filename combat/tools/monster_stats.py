@@ -26,8 +26,8 @@ from combat.monsters.catalog import (
     tier_module_name,
 )
 from rules.numbers import ability_modifier
-from model.creatures.combatants import ExtendedCombatantData
-from model.creatures.monster_abilities import (
+from engine.creatures.combatants import ExtendedCombatantData
+from engine.creatures.monster_abilities import (
     MeleeAttack,
     MonsterAbility,
     Multiattack,

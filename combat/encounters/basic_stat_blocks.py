@@ -1,4 +1,4 @@
-from model.creatures.combatants import BasicCombatantData
+from engine.creatures.combatants import BasicCombatantData
 from rules.abilities import Ability
 
 

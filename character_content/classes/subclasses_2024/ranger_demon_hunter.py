@@ -7,7 +7,7 @@ from character_content.classes.base_classes.ranger_base import (
     RangerMulticlassBuilder,
     RangerCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import RangerSubclass
 from rules.abilities import Skill
 from character_content.features.class_features.ranger import ranger_features
@@ -18,7 +18,7 @@ from character_content.features.subclass_features.ranger.ranger_demon_hunter_fea
     DemonHunterSpecialization,
 )
 from character_content.spells import spell_classes as Spells
-from model.content.spell_list import SpellClass, SpellPick
+from engine.spells.spell_list import SpellClass, SpellPick
 
 # Demon Hunter Spells table, the specialization columns: (column, Ranger
 # level) -> spell.

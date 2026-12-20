@@ -62,7 +62,7 @@ from character_content.items import armor, weapons
 #   DwarfWarcraft, Earthen, ElfWarcraft, Forsaken, GnomeWarcraft (also Mechagnome),
 #   Goblin, Haranir, HumanWarcraft, OrcWarcraft, Pandaren, Tauren, Troll, Vulpera, Worgen
 from character_content.species import dwarf
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 
 # Your class's skill choices are a plain list of Skill members (see `skills=`
 # below) - character_content/features/class_features/class_proficiencies.py's

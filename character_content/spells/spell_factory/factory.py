@@ -2,14 +2,14 @@ import json
 from typing import Any, Optional
 
 from rules.abilities import Ability
-from model.content.class_spell import ClassSpell
+from engine.spells.class_spell import ClassSpell
 from .data_spell import DataSpell
-from model.content.spell import Spell
+from engine.spells.spell import Spell
 
 
 class SpellFactory:
     """Factory for every spell: a spell written as a class
-    (character_content/spells/spell_classes, see model/content/class_spell.py)
+    (character_content/spells/spell_classes, see engine/spells/class_spell.py)
     if it has one, otherwise its scraped JSON record.
 
     Every spell the sources have is a class since S.4 (see

@@ -7,15 +7,15 @@ from character_content.classes.base_classes.wizard_base import (
     WizardMulticlassBuilder,
     WizardCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import WizardSubclass
 from rules.abilities import Skill
 from character_content.features.subclass_features.wizard import (
     wizard_transmuter_features,
 )
-from model.character_sources import SpellSource
+from engine.character.character_sources import SpellSource
 from character_content.spells import lists
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

@@ -1,4 +1,4 @@
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
 from rules.creatures import CreatureSize
 from rules.sourcebooks import Sourcebook

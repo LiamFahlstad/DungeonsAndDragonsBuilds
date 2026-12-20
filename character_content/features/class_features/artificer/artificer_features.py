@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
@@ -8,9 +8,9 @@ from model.content.feature import (
 )
 from combat_effects.combat_effect import CombatEffect
 from rules.numbers import MAX_ABILITY_MODIFIER, MAX_LEVEL
-from model.view import CharacterView
-from model.content.feature_text import compress_level_progression
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
+    compress_level_progression,
     Block,
     Facts,
     Option,

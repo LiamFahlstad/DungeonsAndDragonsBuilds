@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 
 from character_content.features.character_feats.general_feats import (
     Athlete,

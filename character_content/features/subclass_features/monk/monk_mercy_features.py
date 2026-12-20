@@ -11,7 +11,7 @@ from combat_effects.combat_effect import (
 )
 from combat_effects.modifiers import AttackKind
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -19,12 +19,12 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
-from model.content.improvements import SkillProficiency
+from engine.features.improvements import SkillProficiency
 from character_content.items.weapons import WeaponDamageRolls
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,

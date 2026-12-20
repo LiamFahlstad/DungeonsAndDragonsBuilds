@@ -5,7 +5,7 @@ sheet names its subclasses.
 
 import pytest
 
-from model.character import Character
+from engine.character.character import Character
 from builds.test_characters.multiclass_test import MulticlassTestCharacterBuilder
 from builds.test_characters.spell_slot_test_paladin4_wizard3 import (
     SpellSlotTestPaladin4Wizard3CharacterBuilder,
@@ -18,7 +18,7 @@ from builds.test_characters.spell_slot_test_wizard5 import (
 )
 from rules.abilities import Ability
 from rules.classes import CharacterClass
-from model.class_levels import ClassLevels
+from engine.character.class_levels import ClassLevels
 from presentation.character_sheet_writers import get_output_folder
 
 A = Ability

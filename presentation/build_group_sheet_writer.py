@@ -1,7 +1,7 @@
 import pathlib
 from typing import Optional
 
-from model.character import Character
+from engine.character.character import Character
 from presentation import html
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 from presentation.feature_cards import render_feature_description, write_feature_card

@@ -23,9 +23,9 @@ from dataclasses import dataclass
 import attr
 
 from rules.conditions import Condition
-from model.character import Character
+from engine.character.character import Character
 from combat_effects.gates import CombatGates
-from model.content.feature import Feature
+from engine.features.feature import Feature
 from combat_effects.modifiers import (
     D20Mode,
     D20Test,

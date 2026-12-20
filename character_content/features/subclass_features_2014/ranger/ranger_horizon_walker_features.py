@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -8,9 +8,9 @@ from model.content.feature import (
     FeatureDice,
 )
 from rules.classes import CharacterClass
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 from character_content.spells import spell_classes as Spells
 
 

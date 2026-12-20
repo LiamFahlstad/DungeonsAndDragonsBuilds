@@ -19,8 +19,8 @@ import pytest
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.creatures.combatants import DamageTypeEntry
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.combatants import DamageTypeEntry
+from engine.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import (
     QApplication,

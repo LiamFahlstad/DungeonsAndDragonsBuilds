@@ -20,9 +20,9 @@ from rules.abilities import Ability, Skill
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.creatures.combatants import Alignment, MonsterType
-from model.creatures.monster_abilities import MonsterAbility
-from model.creatures.monster_ability_text import keyword_source
+from engine.creatures.combatants import Alignment, MonsterType
+from engine.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_ability_text import keyword_source
 
 # Each enum by the lower-cased text a stat block writes it as: an ability by
 # its abbreviation ("str"), the rest by their name ("sleight of hand").
@@ -341,7 +341,7 @@ def format_ability_list(
 
     Given the monster (its raw dict) and which of its sections these are,
     each ability also gets the fields its name and text give (recharge=5,
-    casts=(MonsterCast("Fear"),), ...: model/creatures/monster_ability_text.py)
+    casts=(MonsterCast("Fear"),), ...: engine/creatures/monster_ability_text.py)
     and the combat effects its text gives (combat_effects=(CombatEffect(...),):
     combat/fight/monster_effect_text.py), which the combat UI reads instead
     of the text."""

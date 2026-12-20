@@ -24,11 +24,11 @@ def pytest_cmdline_main(config):
         config.option.dist = "no"
 
 
-from model.ability_scores import StandardArrayAbilityScores
-from model.ledger.armor_class import ArmorClass
-from model.ledger.carrying_capacity import CarryingCapacity
-from model.ledger.skills import Skills
-from model.ledger.saving_throws import SavingThrows
+from engine.character.ability_scores import StandardArrayAbilityScores
+from engine.ledger.armor_class import ArmorClass
+from engine.ledger.carrying_capacity import CarryingCapacity
+from engine.ledger.skills import Skills
+from engine.ledger.saving_throws import SavingThrows
 
 
 @pytest.fixture
@@ -79,12 +79,12 @@ def make_sources():
 
     make_sources(armor_training=[ArmorType.SHIELD]) adds that training.
     """
-    from model.content.improvements import GrantArmorTraining
+    from engine.features.improvements import GrantArmorTraining
     from rules.classes import CharacterClass
     from rules.creatures import CreatureSize
-    from model.ability_scores import AbilityScores
-    from model.character_sources import CharacterSources
-    from model.class_levels import ClassLevels
+    from engine.character.ability_scores import AbilityScores
+    from engine.character.character_sources import CharacterSources
+    from engine.character.class_levels import ClassLevels
 
     def _make(
         strength=10,
@@ -122,7 +122,7 @@ def make_sources():
 def make_character(make_sources):
     """Factory for a bare, finished Character: make_sources(...) built as is.
     To grant it something first, use make_sources."""
-    from model.character import Character
+    from engine.character.character import Character
 
     def _make(**kwargs):
         return Character(make_sources(**kwargs))

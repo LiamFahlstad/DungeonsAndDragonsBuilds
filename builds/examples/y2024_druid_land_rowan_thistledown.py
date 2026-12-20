@@ -59,7 +59,7 @@ from character_content.features.class_features.druid import druid_features
 from character_content.items import armor
 from character_content.items import items
 from character_content.species import human
-from model.ability_scores import AbilityScores
+from engine.character.ability_scores import AbilityScores
 from character_content.tool_proficiencies.proficiencies import HerbalismKit
 from character_content.spells import spell_classes as Spells
 

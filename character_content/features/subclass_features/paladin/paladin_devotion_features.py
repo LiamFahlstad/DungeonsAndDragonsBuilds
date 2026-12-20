@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -8,8 +8,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 from combat_effects.combat_effect import CombatCondition, CombatEffect
 from combat_effects.modifiers import D20Bonus, D20Test
 

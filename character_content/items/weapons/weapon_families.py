@@ -1,5 +1,5 @@
 from rules.abilities import Ability
-from model.content.weapon import AbstractWeapon
+from engine.items.weapon import AbstractWeapon
 from rules.weapons import (
     WeaponMastery,
     WeaponProperty,

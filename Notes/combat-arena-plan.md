@@ -887,7 +887,7 @@ mastery (`CombatPush(10, up_to=True, largest=Large)`, its "move it at the
 table" note gone; its row only moves, so the dialog takes that as
 something to apply), and the Unarmed Strike's Shove as two rows under
 every player's Unarmed Strike, "Unarmed Strike: Shove (push)" and "...
-(Prone)" (model/content/unarmed_strike_effects.py: a Strength save, DC 8 +
+(Prone)" (engine/items/unarmed_strike_effects.py: a Strength save, DC 8 +
 the Unarmed Strike's ability modifier + Proficiency Bonus, so a Monk's
 Martial Arts Dexterity counts). The combat-effects skill's rubric has
 `push`.
@@ -935,7 +935,7 @@ apart, past its 5 ft. range."): a teleporting grappler, a pushed creature,
 a creature the GM moves away. A grappler given an incapacitating
 condition lets go of everyone it holds. Taking Grappled off by hand is the
 grappler releasing it. The Unarmed Strike has a third row, "Unarmed
-Strike: Grapple" (model/content/unarmed_strike_effects.py: the Shove's DC,
+Strike: Grapple" (engine/items/unarmed_strike_effects.py: the Shove's DC,
 Grappled, the escape DC in its note).
 
 - Not done: the Grappled creature's "Disadvantage on attack rolls against

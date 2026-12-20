@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.conditions import Condition
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -10,10 +10,10 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import ConditionImmunity, SavingThrowBonus
-from model.view import CharacterView
-from model.ledger.ledger_writer import LedgerWriter
-from model.content.feature_text import (
+from engine.features.improvements import ConditionImmunity, SavingThrowBonus
+from engine.character.view import CharacterView
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

@@ -9,17 +9,17 @@ import pytest
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
-from model.ledger.ability_increases import AbilityIncreases
-from model.ability_scores import (
+from engine.ledger.ability_increases import AbilityIncreases
+from engine.character.ability_scores import (
     AbilityScores,
     StandardArrayAbilityScores,
     PointBuyAbilityScores,
 )
-from model.ledger.armor_class import UNARMORED_ARMOR_CLASS, ArmorClassFormula
-from model.class_levels import ClassLevels
-from model.ledger.hit_points import HitPoints
+from engine.ledger.armor_class import UNARMORED_ARMOR_CLASS, ArmorClassFormula
+from engine.character.class_levels import ClassLevels
+from engine.ledger.hit_points import HitPoints
 from tests._fake_view import FakeView
-from model.records.sourced_value import SourcedValue
+from engine.records.sourced_value import SourcedValue
 
 
 class TestAbilityScores:

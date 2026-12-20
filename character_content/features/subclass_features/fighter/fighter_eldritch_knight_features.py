@@ -1,18 +1,18 @@
-from model.content.combat_adjustments import AddNote, Adjustment, Applies
+from engine.features.combat_adjustments import AddNote, Adjustment, Applies
 from character_content.features.class_features.fighter.fighter_features import (
     ActionSurge,
 )
 from rules.abilities import Ability
 from combat_effects.combat_effect import CombatEffect
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
     RegainedOn,
     FeatureTarget,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from character_content.features.subclass_features.third_caster_spellcasting import (
     spellcasting_table,
 )

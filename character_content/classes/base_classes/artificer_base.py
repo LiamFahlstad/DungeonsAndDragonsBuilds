@@ -3,7 +3,7 @@ from typing import Annotated, Optional
 import attr
 
 from rules.armor import ArmorType
-from model.grants import Grants
+from engine.character.grants import Grants
 from character_content.classes.base_classes import class_builder
 from rules.classes import CharacterClass
 from rules.abilities import Skill
@@ -14,9 +14,9 @@ from character_content.features.character_feats import (
 from character_content.features.class_features.artificer import artificer_features
 from character_content.items import armor, weapons
 from character_content.items import packs
-from model.character_sources import SpellSource
+from engine.character.character_sources import SpellSource
 from character_content.spells import lists
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 # Artificer is a half-caster whose spell slots never exceed 5th level.
 

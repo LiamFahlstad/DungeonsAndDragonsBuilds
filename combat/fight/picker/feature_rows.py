@@ -3,10 +3,10 @@ combat effects describe (and its extensions'), or for one not described,
 what its text says; with the uses left of what each spends."""
 
 from combat.effects.firings import Uses
-from model.content.combat_adjustments import EffectSource, adjusted
+from engine.features.combat_adjustments import EffectSource, adjusted
 from combat_effects.combat_effect import CombatEffect, EffectRoll
-from model.character import Character
-from model.content.feature import Feature
+from engine.character.character import Character
+from engine.features.feature import Feature
 from presentation.creature_stat_blocks import feature_description
 
 from ..saves import EffectOption, known_save_dc, known_spell_attack_bonus, OptionKind
@@ -146,7 +146,7 @@ def described_feature_options(
     parent: Feature | None = None,
 ) -> list[EffectOption]:
     """What one use a feature describes fills in (and the ways the character's
-    features add: variants, model/content/combat_adjustments.py). What it leaves unset is the
+    features add: variants, engine/features/combat_adjustments.py). What it leaves unset is the
     feature's own: its DC, action, duration and uses, or for an extension
     without them, its parent's (Radiance of the Dawn spends a use of Channel
     Divinity). A use that casts a spell takes that spell's effect under its

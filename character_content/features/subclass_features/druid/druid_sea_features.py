@@ -2,8 +2,8 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.content.combat_adjustments import PARENT, AddBadgeModifiers, Adjustment
-from model.content.feature import (
+from engine.features.combat_adjustments import PARENT, AddBadgeModifiers, Adjustment
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -20,8 +20,8 @@ from combat_effects.combat_effect import (
 )
 from combat_effects.modifiers import EndEvent, EndsWhen, Movement, Resistance
 from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

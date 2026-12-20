@@ -12,7 +12,7 @@ from combat_effects.combat_effect import (
 )
 from combat_effects.modifiers import D20Mode, D20Test, RollMode
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -23,8 +23,8 @@ from model.content.feature import (
     TimeUnit,
 )
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table, dc_formula
 from rules.dice import Dice, Die
 
 

@@ -5,10 +5,10 @@ from character_content.classes.base_classes.class_builder import (
     MulticlassBuilder,
     StarterClassBuilder,
 )
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 from builds.starting_equipment import set_starting_equipment
-from model.inventory import Bought, Inventory
+from engine.character.inventory import Bought, Inventory
 from character_content.items import (
     armor as armor_types,
     items as item_types,

@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -7,8 +7,8 @@ from model.content.feature import (
     TimeUnit,
 )
 from character_content.items.weapons import WeaponDamageRolls
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,

@@ -1,4 +1,4 @@
-from model.content.item import ItemRarity, ItemCategory, Item
+from engine.items.item import ItemRarity, ItemCategory, Item
 from .adventuring_gear import (
     Costume,
     Candle,

@@ -1,10 +1,10 @@
-from model.content.feature import Feature, FeatureActivation, FeatureTarget
-from model.content.improvements import GrantArmorTraining, GrantWeaponProficiency
+from engine.features.feature import Feature, FeatureActivation, FeatureTarget
+from engine.features.improvements import GrantArmorTraining, GrantWeaponProficiency
 from character_content.items.weapons import WeaponProficiency
 from rules.armor import ArmorType
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph
 
 
 class BonusProficiencies(Feature):

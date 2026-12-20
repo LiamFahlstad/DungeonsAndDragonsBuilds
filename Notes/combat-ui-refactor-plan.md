@@ -555,7 +555,7 @@ there today (2026-11-23):
     the registry of campaigns).
   - `combat/Rules.py` sounds like `rules/numbers.py` (the rules constants
     CLAUDE.md means), and `combat/Combatants.py` has the name of
-    `model/creatures/combatants.py`.
+    `engine/creatures/combatants.py`.
   - `CombatUIQt/rest.py` and `CombatUIQt/rests_mixin.py` sit beside
     `Fight/rests.py`.
 - **Runtime code in `Tools/`.** `Tools/monster_effect_text.py` reads a
@@ -812,7 +812,7 @@ ratchets like 10.0's:
   `Arena/lasting.py` (areas that stay on the map) to
   `Arena/lasting_areas.py`, so "lasting" always says what lasts. It waits
   until no effects-plan step has those files open, like 9a's splits.
-- `model/content/summons.py` (`SummonSpec`, what a feature summons) is the
+- `engine/spells/summons.py` (`SummonSpec`, what a feature summons) is the
   third module called Summons, beside the `combat/Summons.py` that 10b
   merges and `Fight/summons.py`. `model/`'s modules are PascalCase and
   named after their main class (`CombatEffect.py`, `Weapon.py`), so it

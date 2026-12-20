@@ -1,7 +1,7 @@
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.abilities import Ability
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -11,10 +11,10 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import DamageResistance, GrantSense
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.features.improvements import DamageResistance, GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from rules.numbers import save_dc
 
 SPEED = 30  # Given by your species

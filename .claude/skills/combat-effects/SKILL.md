@@ -45,7 +45,7 @@ draft gets sent back:
 ## Where they live
 
 In the spell's **class**, `character_content/spells/spell_classes/<level>.py`
-(`cantrips.py`, `level1.py`, ...; see `model/content/class_spell.py`):
+(`cantrips.py`, `level1.py`, ...; see `engine/spells/class_spell.py`):
 
 ```python
 class Fireball(ClassSpell):
@@ -135,7 +135,7 @@ directly; then run `check` and the tests below.
 ## Features
 
 A feature's effects live in its class's `combat_effects(self, character)`
-(`model/content/feature.py` has the contract). There is no draft or `add`
+(`engine/features/feature.py` has the contract). There is no draft or `add`
 for features: write the method by hand, then `check` and
 `./run_tests.sh -q tests/combat/picker/test_feature_combat_effects.py tests/combat/picker/test_picker_rows.py`.
 Work party by party: `features --campaign <name>` lists what's left, with
@@ -186,7 +186,7 @@ The rubric above applies; on top of it:
   and marks its targets (Sacred Weapon, Rage) gives a `CombatCondition`
   named after the feature, with its `modifiers` when the model has them.
 - **Weapon Mastery** isn't a feature's row: each mastery property is
-  written once, in `model/content/weapon_mastery_effects.py`, and the picker
+  written once, in `engine/items/weapon_mastery_effects.py`, and the picker
   adds its row ("Longsword: Sap", `after=` the weapon) under each weapon
   its wielder has the mastery of. A feature that grants masteries (Weapon
   Mastery) gives `[]`. Nothing yet changes a mastery's row or a weapon's
@@ -205,7 +205,7 @@ The rubric above applies; on top of it:
 
 ### Adjustments (one feature changing another's effect)
 
-`model/content/combat_adjustments.py` (its docstring has the design; plan
+`engine/features/combat_adjustments.py` (its docstring has the design; plan
 Phase 10). A feature returns `(Adjustment(applies, changes), ...)`:
 
 - **`applies`**: `PARENT` (the feature it's granted onto with `extends=`:

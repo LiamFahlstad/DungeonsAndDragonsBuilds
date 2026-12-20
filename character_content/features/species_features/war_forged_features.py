@@ -1,15 +1,15 @@
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.abilities import Skill
-from model.content.feature import Feature
-from model.content.improvements import (
+from engine.features.feature import Feature
+from engine.features.improvements import (
     ArmorClassBonus,
     DamageResistance,
     SkillProficiencyChoice,
 )
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts
 from combat_effects.gates import CreatureType
 
 SPEED = 30  # Given by your species

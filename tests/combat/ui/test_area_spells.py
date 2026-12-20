@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from model.content.feature import FeatureTarget
+from engine.features.feature import FeatureTarget
 from tests._combat_ui import make_ui
 
 

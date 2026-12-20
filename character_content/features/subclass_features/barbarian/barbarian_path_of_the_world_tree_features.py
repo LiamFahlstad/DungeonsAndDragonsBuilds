@@ -1,16 +1,16 @@
 from rules.classes import CharacterClass
 from rules.abilities import Ability
-from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
 from character_content.features.class_features.barbarian.barbarian_features import (
     get_rage_damage_bonus,
 )
-from model.view import CharacterView
-from model.content.feature_text import (
-    Block,
-    Facts,
-    Paragraph,
-    dc_formula,
-)
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 from rules.numbers import save_dc
 
 

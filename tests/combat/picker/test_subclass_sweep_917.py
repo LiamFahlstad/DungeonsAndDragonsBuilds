@@ -72,7 +72,7 @@ from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.character import Character
+from engine.character.character import Character
 from combat_effects.area import CombatAreaShape
 from combat_effects.modifiers import (
     AtTurnStart,

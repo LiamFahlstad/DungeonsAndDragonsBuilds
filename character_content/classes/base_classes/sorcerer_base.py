@@ -3,7 +3,7 @@ from typing import Annotated, Optional
 import attr
 
 from character_content.classes.base_classes import class_builder
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill
 from character_content.features.character_feats import (
@@ -13,9 +13,9 @@ from character_content.features.character_feats import (
 from character_content.items import weapons
 from character_content.items import packs
 from character_content.features.class_features.sorcerer import sorcerer_features
-from model.character_sources import SpellSource
+from engine.character.character_sources import SpellSource
 from character_content.spells import lists
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

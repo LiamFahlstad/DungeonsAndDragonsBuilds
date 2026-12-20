@@ -9,7 +9,7 @@ from combat.encounters.config import (
     split_taking_part,
 )
 from utils.wording import title_from_id
-from model.creatures.combatants import BasicCombatantData
+from engine.creatures.combatants import BasicCombatantData
 
 
 @dataclass

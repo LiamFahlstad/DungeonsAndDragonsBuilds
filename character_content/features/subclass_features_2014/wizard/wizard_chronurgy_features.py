@@ -1,5 +1,5 @@
 from rules.abilities import Ability
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     Feature,
     FeatureUses,
@@ -10,8 +10,8 @@ from model.content.feature import (
     TimeUnit,
 )
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 
 
 class ChronalShift(Feature):

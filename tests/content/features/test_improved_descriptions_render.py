@@ -14,9 +14,9 @@ from character_content.spells import lists
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from model.content.feature import Feature
-from model.content.spell_list import choice_list
-from model.content.fighting_style import FightingStyle
+from engine.features.feature import Feature
+from engine.spells.spell_list import choice_list
+from engine.features.fighting_style import FightingStyle
 from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT

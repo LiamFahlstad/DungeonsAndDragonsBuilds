@@ -7,11 +7,11 @@ from character_content.classes.base_classes.ranger_base import (
     RangerMulticlassBuilder,
     RangerCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import RangerSubclass
 from rules.abilities import Skill
 from character_content.features.subclass_features.ranger import ranger_hunter_features
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

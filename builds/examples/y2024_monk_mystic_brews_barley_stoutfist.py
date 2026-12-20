@@ -36,7 +36,7 @@ from character_content.features.character_feats import (
     origin_feats,
 )
 from character_content.species import human
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 
 
 def get_starter_class_builder():

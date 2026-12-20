@@ -30,8 +30,8 @@ from character_content.features.subclass_features.monk import monk_shadow_featur
 from character_content.features.class_features.paladin import paladin_features
 from character_content.features.class_features.spell_slots import CasterType, SpellSlots
 from character_content.features.combat_features.fighting_styles import Defense
-from model.content.feature import Feature
-from model.content.improvements import (
+from engine.features.feature import Feature
+from engine.features.improvements import (
     AbilityScoreBonus,
     GrantArmorTraining,
     GrantSense,
@@ -67,10 +67,10 @@ from rules.damage import DamageType
 from rules.dice import DiceRollCondition
 from rules.creatures import Sense
 from run_character_creator import BuildSelector, ExampleSelector
-from model.content.effect import Effect
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.effect import Effect
+from engine.ledger.ledger_writer import LedgerWriter
 from tests._grants import grant
-from model.character import Character
+from engine.character.character import Character
 from character_content.spells import spell_classes as Spells
 from tests._paths import REPO_ROOT
 
@@ -539,7 +539,7 @@ def test_dropped_gear_does_not_leave_bonuses_on_weapons():
 
 # ── Guard: apply() gets a write-only record ──────────────────────────────────
 # An effect can't read a stat that other effects may still change, because
-# apply() never sees one: it gets a LedgerWriter (model/ledger/ledger_writer.py), which can
+# apply() never sees one: it gets a LedgerWriter (engine/ledger/ledger_writer.py), which can
 # only record. A read inside any apply() fails every build that uses it
 # (tests/builds/test_all_builds.py builds them all), so there is nothing to allow-list
 # and nothing to instrument - only the shape of the record to pin down.
@@ -573,9 +573,9 @@ def test_evaluation_passes_apply_the_write_only_record(name):
     assert received and all(type(r) is LedgerWriter for r in received)
 
 
-# Folders that may name `_ledger`: the Model owns it, and tests may inspect it.
+# Folders that may name `_ledger`: the engine owns it, and tests may inspect it.
 # The rest aren't project code.
-_LEDGER_OWNERS = {"model", "tests", ".claude", "Output", "SourceTexts"}
+_LEDGER_OWNERS = {"engine", "tests", ".claude", "Output", "SourceTexts"}
 
 
 @pytest.mark.xdist_group("repo_scan")

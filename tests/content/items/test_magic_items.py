@@ -4,7 +4,7 @@ Magic items whose effects are computed (DMG text).
 
 from character_content.items import items, weapons
 from rules.abilities import Ability
-from model.character import Character
+from engine.character.character import Character
 
 
 class TestBracersOfArchery:

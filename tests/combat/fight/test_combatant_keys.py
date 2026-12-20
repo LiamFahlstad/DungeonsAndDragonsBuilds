@@ -27,7 +27,7 @@ from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
-from model.creatures.combatants import ExtendedCombatantData
+from engine.creatures.combatants import ExtendedCombatantData
 from tests._snapshot_helpers import BUILD_PARAMS, build
 from tests._paths import REPO_ROOT
 

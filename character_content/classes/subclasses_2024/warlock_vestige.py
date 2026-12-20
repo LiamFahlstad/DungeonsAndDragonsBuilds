@@ -7,7 +7,7 @@ from character_content.classes.base_classes.warlock_base import (
     WarlockMulticlassBuilder,
     WarlockCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.abilities import Skill
 from rules.classes import WarlockSubclass, WarlockVestigeDomain, WarlockVestigeType
 from character_content.features.subclass_features.warlock import (
@@ -16,7 +16,7 @@ from character_content.features.subclass_features.warlock import (
 from character_content.features.subclass_features.warlock.warlock_vestige_features import (
     VESTIGE_DOMAIN_SPELLS,
 )
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 def _add_domain_spells(data: Grants, domain: WarlockVestigeDomain, level: int) -> None:

@@ -1,9 +1,9 @@
-from model.content.improvements import (
+from engine.features.improvements import (
     AbilityScoreBonus,
     InitiativeRollCondition,
     SkillBonus,
 )
-from model.content.item_improvements import (
+from engine.items.item_improvements import (
     AddItemDescription,
     Reskin,
     SetItemHomebrew,
@@ -14,7 +14,7 @@ from character_content.items.items import ItemRarity
 from rules.abilities import Ability, Skill
 from rules.dice import DiceRollCondition
 
-from model.content.weapon import AbstractWeapon
+from engine.items.weapon import AbstractWeapon
 from rules.weapons import (
     WeaponDamageRolls,
     WeaponDamageTypes,

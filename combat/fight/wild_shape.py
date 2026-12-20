@@ -39,10 +39,10 @@ from character_content.features.subclass_features.druid.druid_moon_features impo
 from combat.effects.active_effects import FEATURE, describe
 from rules.abilities import Ability, Skill
 from rules.numbers import ability_modifier
-from model.character import Character
-from model.content.class_spell import ClassSpell
-from model.creatures.combatants import CreatureForm, ExtendedCombatantData
-from model.ledger.skills import DEFAULT_SKILL_ABILITIES
+from engine.character.character import Character
+from engine.spells.class_spell import ClassSpell
+from engine.creatures.combatants import CreatureForm, ExtendedCombatantData
+from engine.ledger.skills import DEFAULT_SKILL_ABILITIES
 from presentation.creature_stat_blocks import render_stat_block
 
 from .new_combatant import AC_WITHOUT_SHIELD_KEY, stat_block_statistics

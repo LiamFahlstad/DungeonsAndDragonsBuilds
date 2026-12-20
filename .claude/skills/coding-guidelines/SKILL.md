@@ -9,7 +9,7 @@ These are the rules for all code in this repo, written by every agent and the ma
 
 **The measure:** can a newcomer read a module top to bottom, understand it, and change it without tripping over something hidden? Fewer lines is not the goal. More code is fine when it is plainer. Where two principles pull against each other, **readable beats short** and **standard beats clever**.
 
-The examples come from the `model/creatures/monster_abilities/` cleanup ([its plan](../../../Notes/monster-abilities-cleanup-plan.md)) and the `combat/` cleanup ([its plan](../../../Notes/combat-clean-code-plan.md)), where these principles were worked out.
+The examples come from the `engine/creatures/monster_abilities/` cleanup ([its plan](../../../Notes/monster-abilities-cleanup-plan.md)) and the `combat/` cleanup ([its plan](../../../Notes/combat-clean-code-plan.md)), where these principles were worked out.
 
 ## How they apply
 
@@ -25,7 +25,7 @@ The examples come from the `model/creatures/monster_abilities/` cleanup ([its pl
 
 If the language or a well-known library already does it, use that. Don't rebuild it with reflection or conventions: program logic never inspects our own types (no `getattr`/`hasattr` on them, no `vars()` walks, no MRO or module-path sniffing), because a rule found by reflection is one nobody can see or check (P5).
 - *Smell:* `inspect.signature`, `typing.get_type_hints`, `vars(self)`, `__dict__`, a hand-written `__eq__`/`__repr__`/`__hash__` that a dataclass would generate, `raise NotImplementedError` standing in for `abc`.
-- *Treatment:* dataclasses (or attrs), `dataclasses.replace`, `dataclasses.fields`, `abc.ABC` with `@abstractmethod`, `enum`. Use what the package already uses (attrs in `model/`, mostly dataclasses in `combat/`); don't convert existing types only for consistency.
+- *Treatment:* dataclasses (or attrs), `dataclasses.replace`, `dataclasses.fields`, `abc.ABC` with `@abstractmethod`, `enum`. Use what the package already uses (attrs in `engine/` and `combat_effects/`, mostly dataclasses in `combat/`); don't convert existing types only for consistency.
 - *Example:* `ability_arguments()` read every `__init__` signature to build `replace()`, `==` and `repr`. Making every monster ability a dataclass deleted it.
 
 ### P2. One fact, one field
@@ -47,7 +47,7 @@ A field or parameter has one type. "Sometimes a number, sometimes prose" or "an 
 When several values travel together, they get a type with named fields. A function returns one thing: two results get a small record with named fields.
 - *Smell:* `tuple[int | None, int | None, int | None]` read as `x[0]`; `dict[str, Any]` with known keys; a function returning a tuple that callers unpack by position.
 - *Treatment:* a frozen dataclass (`AttackDistances(reach_ft, range_ft, long_range_ft)`), or a TypedDict where the dict has to stay (logs, JSON).
-- *Example:* `AttackDistances` in `model/creatures/monster_abilities/attacks.py`.
+- *Example:* `AttackDistances` in `engine/creatures/monster_abilities/attacks.py`.
 
 ### P5. Let the type checker see the rules
 
@@ -68,7 +68,7 @@ An object is complete before anything reads it. A base class never calls an over
 Text is written in one place from typed values, with helpers named for what they write. A fragment never carries punctuation or spacing for its neighbour.
 - *Smell:* a field that "has to start with a space"; `f" {x}" if x else ""` repeated; `"+" + str(n)` (which gives "+-1"); `str.replace` to patch text the code itself wrote; parsing back text the code generated.
 - *Treatment:* a module of small pure text functions with a docstring example each (`utils/wording.py`: `joined`, `and_list`, `a_or_an`, `if_clause`, `plural`, `name_with_note`; stat blocks' `stat_block_text.py`: `signed`, `dice_with_average`); list the parts and join them.
-- *Example:* `model/creatures/monster_abilities/stat_block_text.py`.
+- *Example:* `engine/creatures/monster_abilities/stat_block_text.py`.
 
 ### P8. Fail loudly at the boundary
 
@@ -115,7 +115,7 @@ A rule of the game or of the code is written once, and everything that needs it 
 
 Every module belongs to a layer, and imports only point down (`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
 - *Smell:* content importing `Combat`; a Qt import in `combat/fight/`, `combat/effects/` or `combat/arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
-- *Treatment:* move the code to its layer; the lower layer owns the interface (a Protocol such as `model/view.py`'s `CharacterView`) and the higher one implements it; rules return results and the UI draws them.
+- *Treatment:* move the code to its layer; the lower layer owns the interface (a Protocol such as `engine/character/view.py`'s `CharacterView`) and the higher one implements it; rules return results and the UI draws them.
 - *Example:* `combat/effects/` and `combat/arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
 
 ### P15. Rules are fields, not parsed text
@@ -159,7 +159,7 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | `next(` with a generator and a condition | P12 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `model/` or `character_content/` | P14 |
+| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `engine/`, `combat_effects/` or `character_content/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | a rulebook number outside `rules/numbers.py` | Repo conventions |
@@ -192,7 +192,7 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 
 Rules about this codebase rather than clean code in general.
 - **Rulebook numbers** get a name in `rules/numbers.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
-- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`model/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
+- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`engine/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
 - **Module and folder names follow PEP 8:** every module and package folder is lowercase, words joined by `_` (`combat/combat_ui_qt/use_cast/`, `builds/character_builder.py`, `y2024_bard_valor_clover.py`, `run_combat_simulator.py`). An acronym is one word (`ui`, `dnd2024`, `wikidot`), and so is "subclass". Classes stay PascalCase, so an import says which one it gets (`from builds.character_builder import CharacterBuilder`). Folders without Python (`Notes/`, `SourceTexts/`) are not packages and keep their own names. `tests/codebase/test_module_names.py` enforces it, and `rename_modules.py` (below) renames a module that breaks it.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
 - **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

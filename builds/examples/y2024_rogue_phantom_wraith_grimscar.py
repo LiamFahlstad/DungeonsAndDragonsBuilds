@@ -41,7 +41,7 @@ from character_content.tool_proficiencies.proficiencies import (
     ThievesTools as ThievesToolsProficiency,
 )
 from character_content.species import elf
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 
 
 def get_starter_class_builder():

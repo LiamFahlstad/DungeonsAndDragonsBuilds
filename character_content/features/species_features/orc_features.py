@@ -1,5 +1,5 @@
 from rules.creatures import CreatureSize, Sense
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -11,11 +11,11 @@ from combat_effects.combat_effect import CombatEffect, CombatHitPoints
 from combat_effects.standard_action_effects import take_actions
 from combat_effects.standard_action import StandardAction
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.improvements import GrantSense
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts
 from rules.dice import Dice
 
 SPEED = 30  # Given by your species

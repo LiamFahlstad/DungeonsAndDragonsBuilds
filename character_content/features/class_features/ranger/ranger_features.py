@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -7,15 +7,15 @@ from model.content.feature import (
     RegainedOn,
 )
 from combat_effects.combat_effect import CombatEffect
-from model.content.improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
+from engine.features.improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
 from rules.armor import ArmorType
 from rules.creatures import Sense
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from character_content.features.class_features.spellcasting_table import (
     spellcasting_table,
 )

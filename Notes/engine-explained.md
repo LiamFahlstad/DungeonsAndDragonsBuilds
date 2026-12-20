@@ -20,28 +20,29 @@ about each one.
 
 | Engine name | Plain name | What it is | File |
 |---|---|---|---|
-| `CharacterSources` | **the bag** | Everything the character has: name, ability scores, class levels, features, spells, gear. You can add to it while building. In builders it's called `sources`. | [model/character_sources.py](../model/character_sources.py) |
-| `Grants` | **the label gun** | What level and species builders put features and spells into the bag through. It sticks a label on each one: "Wizard, level 3" or "Elf, species". In builders it's called `data`. | [model/grants.py](../model/grants.py) |
-| `GrantStamp` | **the label** | Level, kind (species/class/...), and who granted it. | [model/records/grant_stamp.py](../model/records/grant_stamp.py) |
-| `Effect` | **anything that changes stats** | A feature, armor, weapon, item or fighting style. It has a `name` and one method: `apply(ledger_writer)`. | [model/content/effect.py](../model/content/effect.py) |
-| `LedgerWriter` | **the pen** | A **write-only** pen given to each `Effect`, labeled with that effect's name. It can only write things down ("+10 speed", "proficient in Stealth"). It can't read anything back. | [model/ledger/ledger_writer.py](../model/ledger/ledger_writer.py) |
-| `Ledger` | **the notebook** | What the pens wrote, split into sections: `skills`, `speed`, `armor_class`, `senses`, and so on. Each section is a small class in `model/ledger/`. **Private to `Character`**: nobody else sees it. | [model/ledger/ledger.py](../model/ledger/ledger.py) |
-| `Character` | **the clerk** | Holds the bag and the notebook. It answers every question ("what's my AC?"). Read-only once it's made. | [model/character.py](../model/character.py) |
-| `Formula` | **a "work it out later" note** | `lambda character: ...`, written into the notebook and worked out when someone asks. | [model/view.py](../model/view.py) |
-| `CharacterView` | **the questions you may ask the clerk** | The read-only interface that formulas and feature descriptions get. | [model/view.py](../model/view.py) |
-| `CharacterImprovement` | **a reusable "write this down" snippet** | Small ready-made effects (`SkillProficiency`, `GrantSense`, `SpeedBonus`, ...) that features are put together from. Content records almost everything through these, not through the pen directly. | [model/content/improvements.py](../model/content/improvements.py) |
+| `CharacterSources` | **the bag** | Everything the character has: name, ability scores, class levels, features, spells, gear. You can add to it while building. In builders it's called `sources`. | [engine/character/character_sources.py](../engine/character/character_sources.py) |
+| `Grants` | **the label gun** | What level and species builders put features and spells into the bag through. It sticks a label on each one: "Wizard, level 3" or "Elf, species". In builders it's called `data`. | [engine/character/grants.py](../engine/character/grants.py) |
+| `GrantStamp` | **the label** | Level, kind (species/class/...), and who granted it. | [engine/records/grant_stamp.py](../engine/records/grant_stamp.py) |
+| `Effect` | **anything that changes stats** | A feature, armor, weapon, item or fighting style. It has a `name` and one method: `apply(ledger_writer)`. | [engine/features/effect.py](../engine/features/effect.py) |
+| `LedgerWriter` | **the pen** | A **write-only** pen given to each `Effect`, labeled with that effect's name. It can only write things down ("+10 speed", "proficient in Stealth"). It can't read anything back. | [engine/ledger/ledger_writer.py](../engine/ledger/ledger_writer.py) |
+| `Ledger` | **the notebook** | What the pens wrote, split into sections: `skills`, `speed`, `armor_class`, `senses`, and so on. Each section is a small class in `engine/ledger/`. **Private to `Character`**: nobody else sees it. | [engine/ledger/ledger.py](../engine/ledger/ledger.py) |
+| `Character` | **the clerk** | Holds the bag and the notebook. It answers every question ("what's my AC?"). Read-only once it's made. | [engine/character/character.py](../engine/character/character.py) |
+| `Formula` | **a "work it out later" note** | `lambda character: ...`, written into the notebook and worked out when someone asks. | [engine/character/view.py](../engine/character/view.py) |
+| `CharacterView` | **the questions you may ask the clerk** | The read-only interface that formulas and feature descriptions get. | [engine/character/view.py](../engine/character/view.py) |
+| `CharacterImprovement` | **a reusable "write this down" snippet** | Small ready-made effects (`SkillProficiency`, `GrantSense`, `SpeedBonus`, ...) that features are put together from. Content records almost everything through these, not through the pen directly. | [engine/features/improvements.py](../engine/features/improvements.py) |
 
-The `model/` folder shows the three phases below:
+The `engine/` folder shows the three phases below:
 
 ```
-model/
-  CharacterSources.py, Grants.py, FeatureGrants.py,     1. build: the bag and how things go in
-  ClassLevels.py, Spells.py, Inventory.py, AbilityScores.py
-  Ledger/                                                2. evaluate: the notebook, its sections, the pen
-  Character.py, View.py                                  3. ask: the clerk and its questions
-  Content/                                               base classes content is made of (Effect, Feature, ...)
-  Records/                                               small shared records (GrantStamp, SourcedValue, ...)
-  Creatures/                                             stat blocks for companions and wild shapes
+engine/
+  character/  character_sources.py, grants.py,           1. build: the bag and how things go in
+              feature_grants.py, class_levels.py,
+              known_spells.py, inventory.py, ability_scores.py
+  ledger/                                                2. evaluate: the notebook, its sections, the pen
+  character/  character.py, view.py                      3. ask: the clerk and its questions
+  features/, spells/, items/                             base classes content is made of (Effect, Feature, Spell, Weapon, ...)
+  records/                                               small shared records (GrantStamp, SourcedValue, ...)
+  creatures/                                             stat blocks for companions and wild shapes
 ```
 
 ## The three phases
@@ -158,7 +159,7 @@ Tests enforce this, all in
 - `test_effects_can_only_record` fails if `LedgerWriter` gets any method that
   isn't `add_`/`set_`/`register_`.
 - `test_nothing_outside_the_model_reaches_into_the_record` fails if any code
-  outside `model/` (and `tests/`) touches `_ledger`.
+  outside `engine/` (and `tests/`) touches `_ledger`.
 
 Almost every "why is it built like this?" question comes back to this rule:
 
@@ -175,11 +176,11 @@ Almost every "why is it built like this?" question comes back to this rule:
 
 | Piece | What it does | File |
 |---|---|---|
-| `FeatureGrant` / `ExtensionTree` | A feature is granted either **plainly** (it gets its own card) or as an **extension** of another feature (a rider shown on the parent's card). `ExtensionTree` matches each extension to its parent after everything is granted. `IfParentMissing` says what to do when the parent isn't there: raise an error, drop the extension, or show it on its own. | [model/feature_grants.py](../model/feature_grants.py) |
-| `SpellGrant` / `resolve_spells` | Spells are a separate list in the bag. "Replace spell X with Y" is recorded as a note and applied when the spells are read. | [model/spells.py](../model/spells.py) |
-| `ClassLevels` | Levels per class, which class was taken at each character level, and the subclasses. | [model/class_levels.py](../model/class_levels.py) |
-| `Inventory` | Armor, weapons, items and gold, in labeled entries. | [model/inventory.py](../model/inventory.py) |
-| `Bonuses` | A shared helper: a list of flat bonuses plus formula bonuses, each with a label. Speed, AC, HP, initiative, skills and saves all use it. | [model/ledger/bonuses.py](../model/ledger/bonuses.py) |
+| `FeatureGrant` / `ExtensionTree` | A feature is granted either **plainly** (it gets its own card) or as an **extension** of another feature (a rider shown on the parent's card). `ExtensionTree` matches each extension to its parent after everything is granted. `IfParentMissing` says what to do when the parent isn't there: raise an error, drop the extension, or show it on its own. | [engine/character/feature_grants.py](../engine/character/feature_grants.py) |
+| `SpellGrant` / `resolve_spells` | Spells are a separate list in the bag. "Replace spell X with Y" is recorded as a note and applied when the spells are read. | [engine/character/known_spells.py](../engine/character/known_spells.py) |
+| `ClassLevels` | Levels per class, which class was taken at each character level, and the subclasses. | [engine/character/class_levels.py](../engine/character/class_levels.py) |
+| `Inventory` | Armor, weapons, items and gold, in labeled entries. | [engine/character/inventory.py](../engine/character/inventory.py) |
+| `Bonuses` | A shared helper: a list of flat bonuses plus formula bonuses, each with a label. Speed, AC, HP, initiative, skills and saves all use it. | [engine/ledger/bonuses.py](../engine/ledger/bonuses.py) |
 
 ## Names that still need care
 
@@ -203,7 +204,7 @@ Almost every "why is it built like this?" question comes back to this rule:
 | show a number in a feature's text | Override `get_description(self, character)`. `character` is a `CharacterView`, so you can read anything there |
 | add a rider to an existing feature | `data.add_feature(Child(), extends=Parent)` |
 | add a fighting style | Subclass `FightingStyle` and set `name = "..."`, matching the start of its description |
-| track a brand-new kind of stat | 1. Add a notebook section in `model/ledger/`. 2. Add it in `Ledger.__init__`. 3. Add a `LedgerWriter.add_...` method. 4. Add a `Character` query. 5. Add a `CharacterView` entry if content needs to read it. 6. Usually add an Improvement too. The layering test checks the new section automatically |
+| track a brand-new kind of stat | 1. Add a notebook section in `engine/ledger/`. 2. Add it in `Ledger.__init__`. 3. Add a `LedgerWriter.add_...` method. 4. Add a `Character` query. 5. Add a `CharacterView` entry if content needs to read it. 6. Usually add an Improvement too. The layering test checks the new section automatically |
 | test a single effect | Use the `make_sources` fixture: `sources = make_sources(dexterity=16)`, then `sources.add_effect(SkillBonus(...))`, then `Character(sources).get_skill_bonus(...)`. A bare Improvement is listed under "Other" |
 
 ---
@@ -229,10 +230,10 @@ them:
 |---|---|
 | Private ledger, no seal *(part 12)* | `ledger` became `_ledger`. `Recorder`, `@records` and `SealedError` are gone, and `Character` gained the listing queries the sheet needed. |
 | Duplicate methods *(part 12 + after)* | `get_level_for_class`, `get_spell_slots`, `get_spell_casting_ability` and `get_base_speed` are gone. `CharacterView` reads the `base_speed` property. |
-| Privacy test covers everything *(after part 12)* | `test_nothing_outside_the_model_reaches_into_the_record` scans every folder except `model/` and `tests/`, not just `character_content/`. |
+| Privacy test covers everything *(after part 12)* | `test_nothing_outside_the_model_reaches_into_the_record` scans every folder except `engine/` and `tests/`, not just `character_content/`. |
 | S1: clear names | `Effects` → `LedgerWriter`, so `Effect` and the pen are no longer one letter apart. `Ledger` and `LedgerWriter` each have their own file. Builders call a `CharacterSources` `sources`, so `data` always means a `Grants`. |
 | S3: automatic labels | Each effect gets its own `LedgerWriter`, labeled with `effect.name`. The `source`/`reason` parameters are gone from the pen and from the Improvements (87 call sites). `add_carrying_capacity_bonus` no longer has its arguments backwards. Speed, AC, HP, initiative and saving-throw bonuses are now labeled too. Fighting styles got a `name`. Every rendered page is byte-identical to before. |
-| S5: `model/ledger/` | The 17 notebook sections, `Bonuses`, `Ledger` and `LedgerWriter` moved into `model/ledger/`. The layering rule for sections now finds them from the folder, so a new section is checked automatically. |
+| S5: `engine/ledger/` | The 17 notebook sections, `Bonuses`, `Ledger` and `LedgerWriter` moved into `engine/ledger/`. The layering rule for sections now finds them from the folder, so a new section is checked automatically. |
 | Parameter name | `apply(self, effects: LedgerWriter)` became `apply(self, ledger_writer: LedgerWriter)` everywhere (189 methods), so the name says what it is. Lists of effects (the tests' `_in_every_order`, `apply_order`) keep the name `effects`. |
 
 ## Considered and rejected: S4, record through the pen directly

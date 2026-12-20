@@ -1,27 +1,17 @@
-"""Cantrips as classes (model/content/class_spell.py),
+"""Cantrips as classes (engine/spells/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 character_content/spells/spell_class_converter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from model.content.class_spell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from model.content.spell_enums import (
+from engine.spells.class_spell import ClassSpell, RecordStamp, SpellRules
+from engine.spells.spell_enums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from model.content.spell_fields import (
-    Area,
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
+from engine.spells.spell_fields import Area, CastingTime, Components, Duration, Range
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
@@ -47,9 +37,9 @@ from combat_effects.combat_effect import (
 from combat_effects.action_type import ActionType
 from combat_effects.modifiers import D20Mode, D20Test, Note, RollMode
 from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
-from model.content.feature import FeatureTarget
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
-from model.view import CharacterView
+from engine.features.feature import FeatureTarget
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.character.view import CharacterView
 
 
 class ChillTouch(ClassSpell):

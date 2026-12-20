@@ -1,4 +1,4 @@
-"""Level 1 spells as classes (model/content/class_spell.py),
+"""Level 1 spells as classes (engine/spells/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 character_content/spells/spell_class_converter.py; edit them by hand from
 then on: each class is its spell's one source."""
@@ -10,7 +10,7 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from combat_effects.action_type import ActionType
-from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
+from engine.spells.class_spell import ClassSpell, RecordStamp, SpellRules
 from combat_effects.area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -54,17 +54,17 @@ from combat_effects.modifiers import (
     WhenHit,
 )
 from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
-from model.content.feature import FeatureTarget
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
-from model.content.spell_enums import (
+from engine.features.feature import FeatureTarget
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.spells.spell_enums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from model.content.spell_fields import Area, CastingTime, Components, Duration, Range
-from model.view import CharacterView
+from engine.spells.spell_fields import Area, CastingTime, Components, Duration, Range
+from engine.character.view import CharacterView
 
 
 class AbsorbElements(ClassSpell):

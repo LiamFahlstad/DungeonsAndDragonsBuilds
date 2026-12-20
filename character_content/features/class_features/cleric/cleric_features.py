@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,7 +9,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import (
+from engine.features.improvements import (
     SkillBonus,
     GrantArmorTraining,
     GrantWeaponProficiency,
@@ -29,7 +29,7 @@ from combat_effects.combat_effect import (
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.gates import CombatGates, CreatureType
 from character_content.items.weapons import WeaponProficiency
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from character_content.features.class_features.spellcasting_table import (
     spellcasting_table,
 )
@@ -58,11 +58,11 @@ CLERIC_PREPARED_SPELLS = (
     21,
     22,
 )
-from model.character_sources import SpellSource
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.ledger.ledger_writer import LedgerWriter
-from model.content.spell_list import SpellPick
+from engine.character.character_sources import SpellSource
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.spells.spell_list import SpellPick
 
 
 class Spellcasting(Feature):

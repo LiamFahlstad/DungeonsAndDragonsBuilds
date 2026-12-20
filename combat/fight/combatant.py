@@ -36,9 +36,9 @@ from typing import Any, Required, TypedDict
 from combat.logs.combatant_origin import FROM_KEY
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
-from model.character import Character
-from model.creatures.combatants import Alignment, DamageTypeEntry, MonsterType
-from model.creatures.monster_abilities import MonsterAbility
+from engine.character.character import Character
+from engine.creatures.combatants import Alignment, DamageTypeEntry, MonsterType
+from engine.creatures.monster_abilities import MonsterAbility
 
 # What a combatant adds to its initiative roll beyond its Dexterity modifier
 # (Alert's Proficiency Bonus, a stat block's stated Initiative); absent: none.

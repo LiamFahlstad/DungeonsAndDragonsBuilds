@@ -4,11 +4,11 @@ from rules.dice import Dice
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.modifiers import Movement
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import Feature
-from model.content.improvements import DamageResistance, GrantSense
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts
+from engine.features.feature import Feature
+from engine.features.improvements import DamageResistance, GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species

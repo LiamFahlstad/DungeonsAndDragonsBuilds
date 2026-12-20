@@ -34,11 +34,11 @@ from rules.abilities import Ability
 from combat_effects.combat_effect import HALF_DAMAGE, CombatEffect
 from combat_effects.modifiers import Evasion, modifier_from_dict, modifier_to_dict
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.creatures.monster_abilities import MonsterAbility, Regeneration
-from model.view import CharacterView
+from engine.creatures.monster_abilities import MonsterAbility, Regeneration
+from engine.character.view import CharacterView
 from tests._combat_ui import make_ui
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 
 # A blank character, for features whose combat effects read nothing
 # of the character.

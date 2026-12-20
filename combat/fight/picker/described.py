@@ -20,7 +20,7 @@ from combat_effects.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.creatures.monster_abilities import AttackDistances
+from engine.creatures.monster_abilities import AttackDistances
 
 from ..monster_actions import DamageRoll, MonsterAction
 from ..saves import (

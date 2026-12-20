@@ -630,7 +630,7 @@ of commits, against this plan.
   - [x] 3a `core/` becomes `rules/`, `core/definitions.py` split (2026-12-20)
   - [x] 3b `rules/odds.py` and `rules/reference.py` (2026-12-20)
 - [x] Step 4. `combat_effects/` (2026-12-20)
-- [ ] Step 5. `engine/`
+- [x] Step 5. `engine/` (2026-12-20)
 - [ ] Step 6. `content/`
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
 - [ ] Step 8. `campaigns/` and the simulator's own names
@@ -811,3 +811,17 @@ out (Step 0).
     `sys.path`, so `import combat_effects` found the script, not the package.
     It is `effects.py` now, its mentions rewritten (the shared logs under
     their lock). No other script shares a top-level package's name.
+12. **Step 5 as built** (2026-12-20). `model/` is `engine/`, split as the
+    target layout says; `ledger/`, `creatures/` and `records/` moved whole
+    (`records/tools.py` became `tool_proficiency.py`), `spells.py` became
+    `character/known_spells.py`. The map names those three subfolders, not
+    `model` itself: `model/` scatters, and the tool learned that a scattered
+    folder's name is rewritten only where it stands alone, so
+    `model/content/` can't turn into a nonexistent `engine/content/`; a folder
+    that moves whole now takes every path under it along in text
+    (`model/ledger/x.py`, `` `model/ledger` ``). `test_layering.py`'s `model`
+    layer is `engine`; the engine-import test now imports every module under
+    `engine/` (it globbed `model/*.py`, so it would have passed on nothing);
+    `review-house-rules`' engine folders, the comments, the agent and skill
+    docs and `engine-explained.md`'s sketch say `engine/`. Plans in `Notes/`
+    keep `model/` where it's history, and `tests/model/` waits for Step 10.

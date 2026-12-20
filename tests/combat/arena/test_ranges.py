@@ -40,7 +40,7 @@ from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from combat_effects.modifiers import AttackKind
-from model.creatures.monster_abilities import (
+from engine.creatures.monster_abilities import (
     AttackDistances,
     MeleeAttack,
     MeleeOrRangedAttack,

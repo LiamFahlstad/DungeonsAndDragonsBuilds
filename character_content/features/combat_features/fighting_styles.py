@@ -4,17 +4,17 @@ from typing import Annotated
 from rules.abilities import Ability
 from rules.creatures import Sense
 from rules.weapons import WeaponProperty, WeaponTraits
-from model.content.improvements import (
+from engine.features.improvements import (
     ArmorClassBonus,
     GrantSense,
     WeaponAttackBonus,
     WeaponDamageBonus,
 )
-from model.content.feature_text import Block, Facts, Paragraph, Table
-from model.content.fighting_style import FightingStyle
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.feature_text import Block, Facts, Paragraph, Table
+from engine.features.fighting_style import FightingStyle
+from engine.ledger.ledger_writer import LedgerWriter
 from character_content.spells import lists
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 class FightStyleModifier(FightingStyle):

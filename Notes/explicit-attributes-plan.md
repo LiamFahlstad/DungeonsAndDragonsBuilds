@@ -203,11 +203,11 @@ one turned up:
 
 | Where | Reads | Explicit home |
 |---|---|---|
-| `model/creatures/monster_abilities.py` `extract_dc_from_text`, `DcMonsterAbility.extract_dc`; `dialogs_mixin._ability_dc` | "DC 12" in a monster ability's description, for the More Info dialog's save-chance table (and a log's dict's) | the ability's `combat_effects` (Phase 4.3 wrote the DC there); a casting ability's stat block `spell_save_dc` |
-| `model/content/feature.py` `_DURATION_RE`, `FeatureActivation.duration_to_seconds` | a feature's `duration="1 Minute"` card text, for its badge's timer | a `FeatureDuration(amount, unit)` |
-| `model/content/feature.py` `_RANGE_SHAPE_RE` | a feature's `range="30-Foot Cone"`, split into range and shape for the card | `range=` and `range_shape=` written apart |
-| `model/creatures/monster_stat_text.py` `read_spellcasting` (authoring) | "spell save DC 17" in actions and traits only | the same, in every section: a Vampire's Charm (a bonus action) gave its stat block no `spell_save_dc` |
-| `model/creatures/monster_ability_text.py` `_CASTS` (authoring) | "casts Fear" but not "casts the Sleep spell" | the same, both wordings |
+| `engine/creatures/monster_abilities.py` `extract_dc_from_text`, `DcMonsterAbility.extract_dc`; `dialogs_mixin._ability_dc` | "DC 12" in a monster ability's description, for the More Info dialog's save-chance table (and a log's dict's) | the ability's `combat_effects` (Phase 4.3 wrote the DC there); a casting ability's stat block `spell_save_dc` |
+| `engine/features/feature.py` `_DURATION_RE`, `FeatureActivation.duration_to_seconds` | a feature's `duration="1 Minute"` card text, for its badge's timer | a `FeatureDuration(amount, unit)` |
+| `engine/features/feature.py` `_RANGE_SHAPE_RE` | a feature's `range="30-Foot Cone"`, split into range and shape for the card | `range=` and `range_shape=` written apart |
+| `engine/creatures/monster_stat_text.py` `read_spellcasting` (authoring) | "spell save DC 17" in actions and traits only | the same, in every section: a Vampire's Charm (a bonus action) gave its stat block no `spell_save_dc` |
+| `engine/creatures/monster_ability_text.py` `_CASTS` (authoring) | "casts Fear" but not "casts the Sleep spell" | the same, both wordings |
 
 Everything else outside `combat/` is display (`Html.py`'s damage-type
 colours and tag stripping, `FeatureCards._LEVEL_LABEL`), validation (the
@@ -226,7 +226,7 @@ readers, `scrapers/`, `combat/tools/`).
   reads "casts the Sleep spell", and the fields they add are inserted into
   the files.
 - **6.2** `FeatureDuration(amount, unit, up_to=False, or_until="")` in
-  `model/content/feature.py`. Its `text` is the card's ("1 Minute", "Up to
+  `engine/features/feature.py`. Its `text` is the card's ("1 Minute", "Up to
   10 Minutes", "1 Minute or Until Incapacitated") and `seconds` the badge
   timer's. `FeatureActivation.duration` takes it or a plain string (no
   timer: "Until Start of Next Turn", "Proficiency Bonus Hours"). A one-off
@@ -459,7 +459,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     `spell_save_dc` and `spell_attack_bonus` (None / False by default).
     `combatant_from_stat_block` puts them on the combat dict, and Wild
     Shape takes a form's (its `passive_perception` is the Druid's).
-  - *Readers:* `model/creatures/monster_stat_text.py` (`read_stat_block`)
+  - *Readers:* `engine/creatures/monster_stat_text.py` (`read_stat_block`)
     holds the regexes that were in `speeds.py`, `senses.py` and `saves.py`.
     It's used by `generate_monsters.py`, which now writes the fields after
     the `speed_special_rules` and `senses` lines (only the ones the text
@@ -485,7 +485,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     shown senses to match the field.
 
 - **R14. Phase 4.2 (2026-11-19).**
-  - *Fields* (`model/creatures/monster_abilities.py`, keyword-only on
+  - *Fields* (`engine/creatures/monster_abilities.py`, keyword-only on
     `MonsterAbility`): `recharge`, `per_day`, `legendary_cost` (1),
     `at_turn_start`, `casts` (`MonsterCast(spell, level, per_day)`),
     `uses_ability` and `moves_first`. Three differ from the plan:
@@ -496,7 +496,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     and it makes one Rend attack": the row's note says to move it first).
     `ability_field(ability, name)` reads one from an ability or its log
     dict.
-  - *Readers:* `model/creatures/monster_ability_text.py` (`read_ability`)
+  - *Readers:* `engine/creatures/monster_ability_text.py` (`read_ability`)
     holds the regexes that were in `monster_actions.py` (`_RECHARGE`,
     `_PER_DAY`, `_LEGENDARY_COST`, `_START_OF_TURN`) and `effect_options.py`
     (`_CASTS`, `_LIST_ITEM`, `_AT_LEVEL`, `_FOLLOWING`, `_SPELL_LIST`,
@@ -709,7 +709,7 @@ Phase 5), the five "later" ones (R12), and group F.
     `combat_ui_more_info.json` (Arcanaloth live and from a log, Shadow
     Demon, Swarm of Bats, Sphinx of Valor, as above).
   - *6.2, durations.* `FeatureDuration(amount, unit, up_to, or_until)` and
-    `TimeUnit` in `model/content/feature.py`; `FeatureActivation.duration`
+    `TimeUnit` in `engine/features/feature.py`; `FeatureActivation.duration`
     is one or plain text, `duration_text` the card's tag and
     `duration_to_seconds()` its `seconds` or None. A one-off AST-guided
     script rewrote 107 durations in 90 files; 42 wordings stay text

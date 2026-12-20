@@ -16,7 +16,7 @@ import random
 import pytest
 
 from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
-from model.creatures.monster_abilities import MeleeAttack, MonsterAbility
+from engine.creatures.monster_abilities import MeleeAttack, MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QPushButton, QTreeWidget
 

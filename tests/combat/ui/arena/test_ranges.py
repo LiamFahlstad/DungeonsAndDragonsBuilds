@@ -20,7 +20,7 @@ from combat.fight.saves import OptionKind
 from combat.fight.monster_actions import DamageRoll, MonsterAction
 from combat.fight.saves import CustomEffect, EffectOption
 from rules.damage import DamageType
-from model.creatures.monster_abilities import AttackDistances
+from engine.creatures.monster_abilities import AttackDistances
 from tests._combat_ui import make_ui
 
 PIERCING = DamageType.PIERCING.value

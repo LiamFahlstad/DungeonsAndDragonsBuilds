@@ -24,7 +24,7 @@ from character_content.features.class_features.class_proficiencies import (
 )
 from character_content.features.class_features.druid import druid_features
 from character_content.features.class_features.monk import monk_features
-from model.content.improvements import (
+from engine.features.improvements import (
     GrantArmorTraining,
     InitiativeRollCondition,
     SavingThrowAdvantage,
@@ -42,7 +42,7 @@ from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
 from run_character_creator import BuildSelector, ExampleSelector
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
-from model.character import Character
+from engine.character.character import Character
 from tests._paths import REPO_ROOT
 
 ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}

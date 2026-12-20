@@ -1,5 +1,5 @@
 from rules.classes import CharacterClass
-from model.content.feature import (
+from engine.features.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -8,8 +8,8 @@ from model.content.feature import (
     FeatureTarget,
 )
 from rules.numbers import MAX_ABILITY_MODIFIER, save_dc
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph
 
 
 class BonusProficiency(Feature):

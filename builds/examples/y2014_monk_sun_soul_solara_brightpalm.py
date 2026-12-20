@@ -18,7 +18,7 @@ from character_content.classes.subclasses_2014.monk_sun_soul import (
 from rules.abilities import Ability, Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.species import human
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 from character_content.tool_proficiencies.proficiencies import Horn
 
 

@@ -45,7 +45,7 @@ from character_content.features.character_feats import (
     origin_feats,
 )
 from character_content.species import gnome
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 from character_content.tool_proficiencies.proficiencies import HerbalismKit
 from character_content.spells import spell_classes as Spells
 

@@ -10,7 +10,7 @@ display, as `str(dice)`. Notes/dice-object-plan.md has the whole plan.
     Dice.parse("1d8 - 1")     # text, at a boundary
 
 Content keeps writing dice as text: an attrs field with
-`converter=Dice.coerce` (the combat model, model/content/Combat*.py) turns
+`converter=Dice.coerce` (the combat model, combat_effects/) turns
 the text into a `Dice` as the object is built.
 """
 

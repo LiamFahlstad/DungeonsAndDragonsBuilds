@@ -39,7 +39,7 @@ from combat.arena.arena import ArenaSettings, at_0_hp, footprint
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground
 from combat_effects.area import AreaCover
-from model.creatures.combatants import Visibility
+from engine.creatures.combatants import Visibility
 
 # The degrees of cover from the least protective, None for none.
 _ORDER = (None, AreaCover.HALF, AreaCover.THREE_QUARTERS, AreaCover.TOTAL)

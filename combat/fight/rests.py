@@ -7,7 +7,7 @@ asks for the heals (combat/combat_ui_qt/rest.py)."""
 
 from combat.effects.always_on import features_of
 from combat.fight.new_combatant import max_pact_slots
-from model.content.feature import RegainedOn
+from engine.features.feature import RegainedOn
 
 from .health import DEAD, Regained, death_state, regain_hit_points
 

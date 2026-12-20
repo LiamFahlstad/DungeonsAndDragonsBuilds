@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -7,9 +7,9 @@ from model.content.feature import (
     FeatureTarget,
 )
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph
 from character_content.spells import spell_classes as Spells
 
 

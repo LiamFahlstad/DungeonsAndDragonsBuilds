@@ -14,9 +14,9 @@ armor) applies, in no particular order, then requirements are validated.
 from rules.dice import Dice, DiceRollCondition
 import pytest
 
-from model.character import Character
-from model.grants import Grants
-from model.class_levels import ClassLevels
+from engine.character.character import Character
+from engine.character.grants import Grants
+from engine.character.class_levels import ClassLevels
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass, DruidLandType
@@ -51,7 +51,7 @@ from character_content.features.subclass_features.druid import druid_land_featur
 
 from character_content.classes.subclasses_2024 import artificer_battle_smith, druid_land
 from character_content.features.class_features.ranger import ranger_features
-from model.content.improvements import GrantSense, SavingThrowProficiency
+from engine.features.improvements import GrantSense, SavingThrowProficiency
 from character_content.features.subclass_features.bard import bard_dance_features
 from character_content.features.subclass_features.monk import monk_shadow_features
 from character_content.features.subclass_features.paladin import (
@@ -69,7 +69,7 @@ from tests._grants import (
     apply_level,
     cleric_with_channel_divinity,
 )
-from model.character_sources import CharacterSources
+from engine.character.character_sources import CharacterSources
 from character_content.spells import spell_classes as Spells
 
 # ---------------------------------------------------------------------------
@@ -500,7 +500,7 @@ class TestBladesingerTrainingInWarAndSongWeaponProficiency:
         data = BuildSelector.get_build(
             "Y2024_Wizard_Bladesinger_IlyanaBladesong"
         ).build()
-        from model.content.weapon import is_proficient_with
+        from engine.items.weapon import is_proficient_with
         from character_content.items.weapons.martial_melee import Scimitar
 
         # Scimitar: Martial Melee, Finesse + Light (no Two-Handed/Heavy), so a
@@ -635,7 +635,7 @@ class TestBladesingerWeaponProficiencyScope:
     )
     def test_martial_melee_not_heavy_or_two_handed(self, weapon_name, expected):
         from character_content.items.weapons import martial_melee
-        from model.content.weapon import weapon_matches_proficiency
+        from engine.items.weapon import weapon_matches_proficiency
         from rules.weapons import WeaponProficiency
 
         weapon = getattr(martial_melee, weapon_name)()
@@ -648,7 +648,7 @@ class TestBladesingerWeaponProficiencyScope:
 
     def test_does_not_cover_martial_ranged(self):
         from character_content.items.weapons import ranged
-        from model.content.weapon import weapon_matches_proficiency
+        from engine.items.weapon import weapon_matches_proficiency
         from rules.weapons import WeaponProficiency
 
         # Hand Crossbow is Light, but ranged - not a Melee Martial weapon.

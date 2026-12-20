@@ -24,7 +24,7 @@ close one.
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `model/creatures/combatants.py:245`, `model/creatures/monster_stat_text.py:121`, `combat/fight/monster_actions.py:33`, `combat/fight/monster_actions.py:220`, `combat/arena/arena.py:678`, `combat/combat_ui_qt/dialogs_mixin.py:626`, `presentation/creature_stat_blocks.py:315`, `combat/WildShape.py:51`
+- **Where:** `engine/creatures/combatants.py:245`, `engine/creatures/monster_stat_text.py:121`, `combat/fight/monster_actions.py:33`, `combat/fight/monster_actions.py:220`, `combat/arena/arena.py:678`, `combat/combat_ui_qt/dialogs_mixin.py:626`, `presentation/creature_stat_blocks.py:315`, `combat/WildShape.py:51`
 
 What: ExtendedCombatantData's ability lists (traits, actions, bonus_actions, reactions, legendary_actions, lair_actions, mythic_actions) are written out as string tuples in each place that walks them: Combatants.__attrs_post_init__ (setattr None -> []), MonsterStatText.SPELLCASTING_SECTIONS, monster_actions.ACTION_SECTIONS and ABILITY_SECTIONS, arena._STAT_BLOCK_SECTIONS, dialogs_mixin._MONSTER_ABILITY_SECTIONS (with titles), CreatureStatBlocks (getattr(monster, attribute_name) over (name, label) pairs, also for the three damage_* lists at :292) and WildShape._STAT_BLOCK_KEYS. Some are deliberate subsets (the turn panel shows no traits; reach only reads attacks), but nothing says which are subsets and which are meant to be all of them.
 
@@ -58,7 +58,7 @@ Fix: one small frozen record per action that carries data (DamageLogged(hp_delta
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `combat_effects/area.py:191`, `combat_effects/gates.py:234`, `combat_effects/modifiers.py:902`, `combat_effects/modifiers.py:859`, `combat_effects/triggers.py:258`, `combat_effects/combat_effect.py:844`, `model/creatures/monster_abilities.py:162`
+- **Where:** `combat_effects/area.py:191`, `combat_effects/gates.py:234`, `combat_effects/modifiers.py:902`, `combat_effects/modifiers.py:859`, `combat_effects/triggers.py:258`, `combat_effects/combat_effect.py:844`, `engine/creatures/monster_abilities.py:162`
 
 What: each combat model class writes its own 'fields not at their default, enums as values' encoder: CombatArea.to_dict and _gate_to_dict turn a tuple into [item.value ...] (so a tuple of anything but enums breaks), modifier_to_dict also knows Dice, CombatTrigger.to_dict knows neither Dice nor nested records, CombatEffect._compact knows all of them, MonsterAbilities._plain knows MonsterCast. Exceptions are keyed by field-name strings (`field.name != "gives"`, `!= "event"`, `== "combat_effects"`, `== "cantrip"`). On the way back, modifier_from_dict validates through hand-written _PLAIN/_ENUMS/_ENUM_LISTS tables that map ~50 field names to types, a second copy of the attrs annotations (MonsterAbility.from_dict already uses typing.get_type_hints instead).
 
@@ -74,7 +74,7 @@ Fix: one shared encoder in one module (CombatEffect._compact's rules: Dice -> st
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `presentation/spell_cards.py:38`, `presentation/spell_cards.py:4`, `presentation/feature_cards.py:25`, `model/records/grant_stamp.py:43`
+- **Where:** `presentation/spell_cards.py:38`, `presentation/spell_cards.py:4`, `presentation/feature_cards.py:25`, `engine/records/grant_stamp.py:43`
 
 What: _subclass_label finds 'Light Domain Cleric' by scanning the character's subclass features, matching each origin against FeatureCards._LEVEL_LABEL (imported across modules though private) and checking `match.group(1).endswith(class_name)`; failing that, it turns GrantStamp.granted_by (the class as text) back into a CharacterClass with try/except ValueError and builds '<subclass> <class>'. Feature cards use the same regex to rewrite origins (_label_for).
 
@@ -323,9 +323,9 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `model/creatures/combatants.py:37`, `combat_effects/gates.py:34`, `combat/fight/gates.py:45`
+- **Where:** `engine/creatures/combatants.py:37`, `combat_effects/gates.py:34`, `combat/fight/gates.py:45`
 
-What: model/creatures/combatants.py's MonsterType (str, Enum) and combat_effects/gates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
+What: engine/creatures/combatants.py's MonsterType (str, Enum) and combat_effects/gates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
 
 Why fragile: adding a type to one and not the other (a 2014-only type, a homebrew one) makes creature_type_of raise ValueError for every monster of that type, at the first save gate checked against it. P13: one rule, one place.
 
@@ -366,7 +366,7 @@ Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules c
 - **Area:** combat-simulator
 - **Where:** `combat/effects/always_on.py:79`, `combat/fight/attack_action.py:29`, `combat/fight/auras.py:72`
 
-combat_modifiers, attacks_per_attack_action and aura (model/content/feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
+combat_modifiers, attacks_per_attack_action and aura (engine/features/feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
 
 **History**
 - 2026-12-02 claude-main-session: found
@@ -409,7 +409,7 @@ Fix: type mode as DiceRollCondition everywhere (RollPlan.mode, FormValues.mode, 
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `model/content/feature.py:45`, `model/content/feature.py:175`, `combat/fight/rests.py:38`, `combat/combat_ui_qt/rest.py:115`
+- **Where:** `engine/features/feature.py:45`, `engine/features/feature.py:175`, `combat/fight/rests.py:38`, `combat/combat_ui_qt/rest.py:115`
 
 What: FeatureUses.regain_all_on is display text ('long rest' 211 times, 'short or long rest' 40, also '1d4 long rests', 'Wild Shape use') and regain_x_on is (count, text). regained_on_from_uses turns the text into a RegainedOn by substring search ('short' in cadence -> SHORT_REST, 'initiative' -> INITIATIVE_ROLL), and the combat UI's short rest matches regain_x_on[1] against the log note it happens to write: rests.regain_feature_uses(..., rest="short rest") compares `partial[1] == rest`, with rest.py passing note="short rest".
 
@@ -426,7 +426,7 @@ Fix: give FeatureUses a RegainedOn (regain_all_on: RegainedOn | None, regain_x_o
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
 - **Area:** equipment-inventory
-- **Where:** `model/content/weapon.py:68`, `model/content/armor.py:46`, `model/content/item.py:56`, `model/content/item.py:76`
+- **Where:** `engine/items/weapon.py:68`, `engine/items/armor.py:46`, `engine/items/item.py:56`, `engine/items/item.py:76`
 
 What: AbstractWeapon.__init__ and AbstractArmor.__init__ each set seven Item defaults themselves (description_text, weight, value, is_homebrew = False, rarity, requires_attunement, character_improvements), run base_stats() and the item improvements, and only then call Item.__init__ with self.name, self.weight, self.value, ..., which assigns them all again and runs Feature.__init__. Item.__init__ only declares character_improvements (annotation, no value) because the subclasses need it before Item.__init__ exists, so add_character_improvement raises AttributeError on a plain Item. Item's own default is is_homebrew=True while the weapon/armor default is False.
 
@@ -443,25 +443,25 @@ Fix: Item.__init__ first with the defaults (including character_improvements = [
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** untyped-param
 - **Area:** equipment-inventory
-- **Where:** `model/content/improvements.py:786`, `model/content/improvements.py:806`, `model/content/improvements.py:857`
+- **Where:** `engine/features/improvements.py:786`, `engine/features/improvements.py:806`, `engine/features/improvements.py:857`
 
 What: the base `def apply(self, item, /) -> None` leaves item bare, and SetItemName, AddItemDescription, SetItemDescription, SetItemValue, SetItemHomebrew and Reskin assign item.name, item.description_text, item.value, item.is_homebrew on it. The base docstring lists the attribute names it relies on as text. (The engine-simplification plan's step 15 named this override mismatch; the base is still untyped.)
 
 Why fragile: an assignment through an untyped parameter is worse than a read: a typo (`item.descripton_text = ...`) or a rename of description_text on Item creates a new attribute silently, and the card keeps the old text. Nothing fails.
 
-Fix: type it. model/content/item.py already imports Improvements, so use a small Protocol in Improvements.py (class Improvable(Protocol): name: str; description_text: str; value: float | None; is_homebrew: bool) for the base and these six, or a TYPE_CHECKING import of Item; WeaponImprovement/ArmorImprovement keep their narrower AbstractWeapon/AbstractArmor.
+Fix: type it. engine/items/item.py already imports Improvements, so use a small Protocol in Improvements.py (class Improvable(Protocol): name: str; description_text: str; value: float | None; is_homebrew: bool) for the base and these six, or a TYPE_CHECKING import of Item; WeaponImprovement/ArmorImprovement keep their narrower AbstractWeapon/AbstractArmor.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 equipment-inventory: marked in-progress
 - 2026-12-05 equipment-inventory: marked fixed; ItemImprovement is Generic[ItemT] (contravariant, bound Item via TYPE_CHECKING); the six generic ones are ItemImprovement[Item] with apply(item: Item, /); Item.add_improvement takes ItemImprovement[Self], add_weapon/armor_improvement take ItemImprovement[AbstractWeapon/AbstractArmor]. CharacterContent base classes follow-up logged separately.
-- 2026-12-05 main session (Claude Opus 5.5): Follow-up: the TYPE_CHECKING import of Item (test_layering forbids it) removed by moving ItemImprovement into model/content/item.py and SetItemName..Reskin into new model/content/item_improvements.py
+- 2026-12-05 main session (Claude Opus 5.5): Follow-up: the TYPE_CHECKING import of Item (test_layering forbids it) removed by moving ItemImprovement into engine/items/item.py and SetItemName..Reskin into new engine/items/item_improvements.py
 
 ### CS-011 · CombatAdjustments types the sheet and the feature as object or a bare Iterable, and AdjustContext.character is never read
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** untyped-param
 - **Area:** character-engine-dev
-- **Where:** `model/content/combat_adjustments.py:167`, `model/content/combat_adjustments.py:482`, `model/content/combat_adjustments.py:520`, `model/content/combat_adjustments.py:123`
+- **Where:** `engine/features/combat_adjustments.py:167`, `engine/features/combat_adjustments.py:482`, `engine/features/combat_adjustments.py:520`, `engine/features/combat_adjustments.py:123`
 
 What: AdjustContext.character is `object` and no Change reads it (only context.source and context.by are used); EffectSource.feature is `object | None`; the _Sheet Protocol says iter_features_with_extensions() -> Iterable and extensions_of(self, feature) -> list, so every feature adjusted() walks is Unknown, and Applies.match(self, source, adjuster, sheet, effect) leaves adjuster and sheet bare.
 
@@ -564,7 +564,7 @@ Fix: an ability_modifier_of(char, ability) next to save_modifier in combat/fight
 - **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `model/content/weapon_mastery_effects.py:135`, `model/content/unarmed_strike_effects.py:66`, `rules/numbers.py:103`
+- **Where:** `engine/items/weapon_mastery_effects.py:135`, `engine/items/unarmed_strike_effects.py:66`, `rules/numbers.py:103`
 
 What: rules/numbers.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in model/content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
 
@@ -617,7 +617,7 @@ Fix: delete add_boxes, the BOXES_/RESET_/CURRENT_ constants, boxes_to_html and _
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `presentation/weapon_cards.py:360`, `presentation/character_sheet_writers.py:549`, `presentation/character_sheet_writers.py:563`, `model/content/weapon.py:373`, `presentation/html.py:1153`
+- **Where:** `presentation/weapon_cards.py:360`, `presentation/character_sheet_writers.py:549`, `presentation/character_sheet_writers.py:563`, `engine/items/weapon.py:373`, `presentation/html.py:1153`
 
 What: the weapon card's 'Hit % by AC' table, the save-DC failure table and the spell-attack table each build their own rows: the weapon and spell-attack tables each define the ('Normal', NEUTRAL), ('Adv.', ADVANTAGE), ('Disadv.', DISADVANTAGE) list, `range(10, 26)` is in Weapon.calculate_hit_probabilities and again in the spell table, and all three write the `round(pct / 5) * 5` bucket into data-pct, which has to match the data-pct="100"..."0" selectors in Html.py's CSS.
 
@@ -628,7 +628,7 @@ Fix: Presentation helpers `hit_table_html(rows: list[tuple[str, list[float]]], a
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 character-engine-dev: marked in-progress
-- 2026-12-05 character-engine-dev: marked fixed; HIT_TABLE_ACS/HIT_TABLE_ROLL_MODES/hit_probabilities() in model/content/weapon.py; Html.pct_cell + ROLL_MODE_LABELS + PCT_BUCKET_SIZE beside the CSS; weapon card and spell tables use them; tests/presentation/test_hit_tables.py pins bucket vs CSS
+- 2026-12-05 character-engine-dev: marked fixed; HIT_TABLE_ACS/HIT_TABLE_ROLL_MODES/hit_probabilities() in engine/items/weapon.py; Html.pct_cell + ROLL_MODE_LABELS + PCT_BUCKET_SIZE beside the CSS; weapon card and spell tables use them; tests/presentation/test_hit_tables.py pins bucket vs CSS
 
 ### CS-022 · Slot tables are indexed by level - 1, so a caster at level 0 silently gets the level-20 row
 - **Status:** fixed · 2026-12-05 · uncommitted
@@ -651,7 +651,7 @@ Fix: one `_row(table, level)` helper that returns all zeros for level < 1 and ra
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
 - **Area:** combat-simulator
-- **Where:** `model/creatures/combatants.py:139`, `combat/PlayerCombatant.py:47`
+- **Where:** `engine/creatures/combatants.py:139`, `combat/PlayerCombatant.py:47`
 
 What: as_dict(self, character=None) has no callers (the as_dict calls in EncounterDifficulty.py are on a different class), its `character` parameter is never used, and it builds a combatant dict that differs from the real one in combat/PlayerCombatant.py: no '<name> (<type>)' naming, conditions as enums instead of their values, no death-save keys, no initiative_group/hidden flags.
 
@@ -685,7 +685,7 @@ Fix: plain loops or a named helper: `def _first_row_named(self, name) -> QTreeWi
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** clever-not-simple
 - **Area:** character-engine-dev
-- **Where:** `model/character.py:404`
+- **Where:** `engine/character/character.py:404`
 
 What: _validate_sources starts with the bare expressions `self._extensions` and `self.spells`, evaluated only so that building the extension tree and resolving the spell grants raise if something is wrong (a missing parent, an unknown spell); the docstring mentions the checks but the lines say nothing.
 
@@ -1057,7 +1057,7 @@ side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way
 - **Status:** fixed · 2026-12-14 · e617d2c1
 - **Kind:** other
 - **Area:** character-engine-dev
-- **Where:** `model/character.py:95`, `combat/fight/summoning.py:333`, `combat/encounters/campaign.py`
+- **Where:** `engine/character/character.py:95`, `combat/fight/summoning.py:333`, `combat/encounters/campaign.py`
 
 A finished Character always has a name (_validate_sources requires it), but the property is Optional[str] because CharacterSources holds sources Optional while a build is in progress. Once Campaign.players was typed list[Character], pyright flagged each reader: Combat handles it with 'or ""' (summoning.py:333), a loud check (Campaign.member_names) or an 'is None' test (CurseOfTheLich/players.py). Fix: a validated Character exposes its name as str (the other _required sources too), so readers need no None handling.
 
@@ -1071,7 +1071,7 @@ A finished Character always has a name (_validate_sources requires it), but the 
 - **Status:** fixed · 2026-12-14 · 712eacb1
 - **Kind:** two-shapes
 - **Area:** character-engine-dev
-- **Where:** `model/content/feature.py:283`
+- **Where:** `engine/features/feature.py:283`
 
 What: the dataclass field is annotated ActionType | Literal['action', 'bonus_action', 'reaction'] | None so features can write action_type="action"; __post_init__ converts the text to the member. Readers therefore see a union pyright can't narrow: combat/fight/picker/costs.py's feature_action_cost converts again with ActionType(...) only for the type checker. Why fragile: the declared type says text may reach readers; a reader that trusts it compares text, one that trusts the runtime compares members, and pyright can't tell which is right. Fix: an attrs field with converter=ActionType (or an InitVar), so the attribute's type is ActionType | None while the constructor still takes the text; then drop the conversion in costs.py.
 

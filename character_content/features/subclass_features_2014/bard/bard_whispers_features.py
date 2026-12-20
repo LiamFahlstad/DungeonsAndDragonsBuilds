@@ -1,6 +1,6 @@
 from rules.classes import CharacterClass
 from rules.abilities import Ability
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     FeatureUses,
     Feature,
@@ -11,8 +11,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 
 PSYCHIC_BLADES_DICE = FeatureDice(
     "Psychic Damage",

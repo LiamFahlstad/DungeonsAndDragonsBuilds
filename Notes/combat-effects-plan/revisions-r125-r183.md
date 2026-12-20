@@ -187,7 +187,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   own end-of-turn save). The three with a trigger were already built
   (6.3, 6.5, 6.7). No `feature-combat-effects` run was needed for eight.
 - **R143. A mastery is the weapon's, not a feature's** (6.9). The eight
-  properties are written once, in `model/content/weapon_mastery_effects.py`
+  properties are written once, in `engine/items/weapon_mastery_effects.py`
   (`mastery_effects(weapon, character)`, Qt-free, the 2024 Player's
   Handbook text as `MASTERY_RULES`: the Rules Glossary has no entry), and
   the picker adds the row under each weapon its wielder has the mastery of
@@ -681,7 +681,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   only the GM can play out. Tests: `tests/combat/picker/test_items.py`.
 - **R180. Adjustments as data** (2026-11-28, Phase 10, Decision 26).
   `Feature.adjust_combat_effect` is replaced by `combat_adjustments`, in
-  `model/content/combat_adjustments.py` (the design is Phase 10's section).
+  `engine/features/combat_adjustments.py` (the design is Phase 10's section).
   Better than the plan's Q-less hook in four ways: a rider says `PARENT`
   instead of its parent's name; spells match on their school, list, level
   and slot from the `EffectSource` the picker builds; the three phases let
@@ -728,7 +728,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   Constellations and Full of Stars (`extends=StarryForm`) extensions of an
   extension, which `ExtensionTree` couldn't find by type (it looked among
   plain features only) and the sheet didn't nest. `_find_parent`
-  (`model/feature_grants.py`) now falls back to the extensions when no plain
+  (`engine/character/feature_grants.py`) now falls back to the extensions when no plain
   feature is of the type, and the sheet's cards nest an extension's own
   extensions (`presentation/feature_cards._write_extension_blocks`,
   `FeatureOrder.ordered_descendants` for the per-level pages). Eleven

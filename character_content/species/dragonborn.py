@@ -1,5 +1,5 @@
 from rules.sourcebooks import Sourcebook
-from model.grants import Grants
+from engine.character.grants import Grants
 from character_content.features.species_features import dragonborn_features
 from character_content.species.species_builder import SpeciesBuilder
 

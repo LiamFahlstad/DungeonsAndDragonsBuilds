@@ -6,9 +6,9 @@ from dataclasses import dataclass
 
 from combat.definitions import ActionCost
 from combat_effects.action_type import ActionType
-from model.content.feature import Feature
-from model.content.spell_enums import CastingTimeType
-from model.content.spell import Spell
+from engine.features.feature import Feature
+from engine.spells.spell_enums import CastingTimeType
+from engine.spells.spell import Spell
 
 # The action a feature's activation (or a CombatEffect's action_type) takes,
 # as the fight counts it. No action at all has none.

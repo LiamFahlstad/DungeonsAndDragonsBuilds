@@ -7,13 +7,13 @@ from character_content.classes.base_classes.cleric_base import (
     ClericMulticlassBuilder,
     ClericCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import ClericSubclass
 from rules.abilities import Skill
 from character_content.features.subclass_features.cleric import cleric_grave_features
 from character_content.features.class_features.cleric import cleric_features
 from character_content.spells import spell_classes as Spells
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

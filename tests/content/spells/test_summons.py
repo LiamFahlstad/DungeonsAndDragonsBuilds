@@ -1,4 +1,4 @@
-"""SummonSpec (model/content/summons.py) and the Feature hooks that return it:
+"""SummonSpec (engine/spells/summons.py) and the Feature hooks that return it:
 the dataclass defaults, and the two companion features' specs (Drake
 Companion, Reanimated Companion) built with each of their choices and checked
 against their rules text."""
@@ -17,8 +17,8 @@ from character_content.features.subclass_features_2014.ranger.ranger_drakewarden
 )
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from model.content.feature import Feature
-from model.content.summons import (
+from engine.features.feature import Feature
+from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

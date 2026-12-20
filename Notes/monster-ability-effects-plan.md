@@ -36,7 +36,7 @@ hit forces, a variant row), and never restates what they can.
 ### The duplication
 
 `MonsterAbility.combat_effects`
-([MonsterAbilities.py:62](../model/creatures/monster_abilities.py)) is what
+([MonsterAbilities.py:62](../engine/creatures/monster_abilities.py)) is what
 the fight reads; the fight never reads the description (explicit-attributes
 plan, Phase 4.3). The structured attack classes build only their
 `description` from their fields, so every hand-written one also carries a
@@ -64,7 +64,7 @@ hand-edited).
 ### Code that exists because the effect may not match the fields
 
 - `own_reach_and_range` and `stated_reach_and_range`
-  ([MonsterAbilities.py:189-222](../model/creatures/monster_abilities.py)):
+  ([MonsterAbilities.py:189-222](../engine/creatures/monster_abilities.py)):
   fall back to a structured attack's own `reach_ft`/`range_ft` when its
   effect states none. Used by `combat/arena/arena.py:689` and
   `combat/fight/monster_actions.py:188, 286`.

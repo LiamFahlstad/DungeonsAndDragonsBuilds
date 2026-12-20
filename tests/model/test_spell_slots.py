@@ -14,10 +14,10 @@ import pytest
 from character_content.features.class_features.spell_slots import CasterType, SpellSlots
 from rules.classes import CharacterClass
 from rules.spellcasting import calculate_slot_progression, calculate_spell_slots
-from model.ability_scores import AbilityScores
-from model.character import Character
-from model.character_sources import CharacterSources
-from model.class_levels import ClassLevels
+from engine.character.ability_scores import AbilityScores
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
+from engine.character.class_levels import ClassLevels
 
 FULL, HALF, THIRD, WARLOCK = (
     CasterType.FULL_CASTER,

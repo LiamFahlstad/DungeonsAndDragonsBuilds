@@ -4,7 +4,7 @@ Usage (from the repo root):
     python .claude/skills/verify-agent-work/verify.py                        # changed files + static checks
     python .claude/skills/verify-agent-work/verify.py --claimed a.py b.py    # also compare against an agent's claimed file list
     python .claude/skills/verify-agent-work/verify.py --tests                # also run the test suite (quiet, stop on first failure)
-    python .claude/skills/verify-agent-work/verify.py --off-limits model/content/feature.py model/ledger
+    python .claude/skills/verify-agent-work/verify.py --off-limits engine/features/feature.py engine/ledger
                                                                             # FAIL if the agent touched files it was told not to
     python .claude/skills/verify-agent-work/verify.py --root .claude/worktrees/agent-x   # check an isolated agent's worktree
 
@@ -36,7 +36,9 @@ AGENT_MEMORY = ".claude/agent-memory/"
 
 def git(*args: str, cwd: Path | None = None) -> str:
     # cwd defaults at call time, so --root (which rebinds ROOT) is honoured.
-    return subprocess.run(["git", *args], cwd=cwd or ROOT, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(
+        ["git", *args], cwd=cwd or ROOT, capture_output=True, text=True, check=True
+    ).stdout
 
 
 def changed_files() -> list[str]:
@@ -104,7 +106,10 @@ def check_undefined_names(py_files: list[str]) -> bool:
         print("  nothing to check")
         return True
     result = subprocess.run(
-        [sys.executable, "-m", "pyflakes", *py_files], cwd=ROOT, capture_output=True, text=True
+        [sys.executable, "-m", "pyflakes", *py_files],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
     problems = [line for line in result.stdout.splitlines() if "undefined name" in line]
     for line in problems:
@@ -143,13 +148,15 @@ def check_worktrees() -> bool:
         lines = block.splitlines()
         if not lines or not lines[0].startswith("worktree "):
             continue
-        path = Path(lines[0][len("worktree "):])
+        path = Path(lines[0][len("worktree ") :])
         if path.resolve() == ROOT:
             continue
         count = len(git("status", "--porcelain", cwd=path).splitlines())
         if count:
             dirty = True
-            print(f"  {path}: {count} uncommitted change(s) - make sure they belong to that agent")
+            print(
+                f"  {path}: {count} uncommitted change(s) - make sure they belong to that agent"
+            )
     if not dirty:
         print("  no other worktree has uncommitted changes")
     return True
@@ -161,11 +168,27 @@ def run_tests() -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--claimed", nargs="*", default=None, help="file paths an agent reported changing")
-    parser.add_argument("--tests", action="store_true", help="also run ./run_tests.sh -q -x")
-    parser.add_argument("--off-limits", nargs="*", default=None, help="files/folders the agent was told not to touch")
-    parser.add_argument("--root", help="repo or worktree to inspect (default: this repo)")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--claimed",
+        nargs="*",
+        default=None,
+        help="file paths an agent reported changing",
+    )
+    parser.add_argument(
+        "--tests", action="store_true", help="also run ./run_tests.sh -q -x"
+    )
+    parser.add_argument(
+        "--off-limits",
+        nargs="*",
+        default=None,
+        help="files/folders the agent was told not to touch",
+    )
+    parser.add_argument(
+        "--root", help="repo or worktree to inspect (default: this repo)"
+    )
     args = parser.parse_args()
 
     global ROOT
@@ -182,7 +205,9 @@ def main() -> int:
     for path in changed:
         print(f"  {path}")
     if memory:
-        section(f"Agent memory changed ({len(memory)}) - review: git diff -- {AGENT_MEMORY}")
+        section(
+            f"Agent memory changed ({len(memory)}) - review: git diff -- {AGENT_MEMORY}"
+        )
         for path in memory:
             print(f"  {path}")
 

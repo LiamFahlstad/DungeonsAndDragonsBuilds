@@ -10,7 +10,7 @@ grapple's range"."""
 
 from rules.creatures import CreatureSize
 from combat_effects.combat_effect import CombatEffect, EffectRoll
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 
 from combat.arena.grapples import (
     GRAPPLER_KEY,

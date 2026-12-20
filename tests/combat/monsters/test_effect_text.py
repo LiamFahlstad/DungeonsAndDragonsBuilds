@@ -37,12 +37,9 @@ from combat_effects.combat_effect import (
     TurnOf,
 )
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.creatures.combatants import ExtendedCombatantData
-from model.creatures.monster_abilities import (
-    MonsterAbility,
-    MonsterCast,
-)
-from model.content.summons import SummonContext
+from engine.creatures.combatants import ExtendedCombatantData
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.spells.summons import SummonContext
 from tests._snapshot_helpers import build
 
 

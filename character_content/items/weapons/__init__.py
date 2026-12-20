@@ -19,7 +19,7 @@ from .improvements import (
     AddExtraDamage,
     SetWeaponAbility,
 )
-from model.content.weapon import AbstractWeapon, is_proficient_with
+from engine.items.weapon import AbstractWeapon, is_proficient_with
 from character_content.items.weapons.unarmed import UnarmedStrike
 from .weapon_families import (
     SwordLight,

@@ -61,10 +61,10 @@ from combat_effects.modifiers import (
     Speed,
 )
 from combat_effects.triggers import TriggerEvent
-from model.view import CharacterView
+from engine.character.view import CharacterView
 from tests._combat_ui import make_ui
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 
 # ---------------------------------------------------------------------------
 # What each says

@@ -4,7 +4,7 @@ from rules.conditions import Condition
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatHitPoints
 from combat_effects.modifiers import AttackKind, ExtraDamageOnHit, Note
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -15,12 +15,12 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import ConditionImmunity
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import ConditionImmunity
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.dice import Dice
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table, dc_formula
 
 
 class CircleSporesSpells(Feature):

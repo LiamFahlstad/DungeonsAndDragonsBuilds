@@ -11,13 +11,13 @@ from combat_effects.combat_effect import (
     EffectRoll,
 )
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.creatures.combatants import Alignment, ExtendedCombatantData, MonsterType
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.combatants import Alignment, ExtendedCombatantData, MonsterType
+from engine.creatures.monster_abilities import MonsterAbility
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from model.content.feature_text import StatBlock
-from model.view import CharacterView
+from engine.features.feature_text import StatBlock
+from engine.character.view import CharacterView
 
 _PRIMAL_BOND_TRAIT = MonsterAbility(
     name="Primal Bond",

@@ -19,7 +19,7 @@ from rules.conditions import Condition
 from rules.damage import DamageType
 from combat_effects import rules_conditions
 from combat_effects.modifiers import ArmorClass
-from model.creatures.combatants import Visibility
+from engine.creatures.combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
 
 FIRE = DamageType.FIRE.value

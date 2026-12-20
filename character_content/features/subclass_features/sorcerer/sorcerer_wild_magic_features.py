@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -6,8 +6,8 @@ from model.content.feature import (
     FeatureTarget,
     FeatureUses,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 
 
 class WildMagicSurge(Feature):

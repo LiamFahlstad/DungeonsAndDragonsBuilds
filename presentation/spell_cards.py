@@ -1,15 +1,15 @@
 from typing import Optional, TextIO
 
 from presentation import html
-from model.feature_labels import LEVEL_LABEL
+from engine.features.feature_labels import LEVEL_LABEL
 from presentation.feature_cards import improved_description_to_html
 
-from model.content.spell import Spell
+from engine.spells.spell import Spell
 from rules.classes import CharacterClass
-from model.character import Character
-from model.character_sources import SpellSource
-from model.records.grant_stamp import GrantKind
-from model.spells import SpellGrant
+from engine.character.character import Character
+from engine.character.character_sources import SpellSource
+from engine.records.grant_stamp import GrantKind
+from engine.character.known_spells import SpellGrant
 
 
 def spell_source_label(grant: SpellGrant, character: Character) -> str:

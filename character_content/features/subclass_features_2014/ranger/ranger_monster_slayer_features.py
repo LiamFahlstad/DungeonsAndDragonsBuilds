@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -8,8 +8,8 @@ from model.content.feature import (
 )
 from rules.abilities import Ability
 from rules.numbers import MAX_ABILITY_MODIFIER, save_dc
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table, dc_formula
 
 
 class MonsterSlayerMagic(Feature):

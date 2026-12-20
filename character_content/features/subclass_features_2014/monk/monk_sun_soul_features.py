@@ -1,6 +1,11 @@
-from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from rules.abilities import Ability
 
 

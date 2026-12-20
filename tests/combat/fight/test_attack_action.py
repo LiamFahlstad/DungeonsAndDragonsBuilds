@@ -48,11 +48,11 @@ from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import CustomEffect
 from combat.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
-from model.content.feature import Feature
-from model.view import CharacterView
+from engine.features.feature import Feature
+from engine.character.view import CharacterView
 from tests._combat_ui import make_ui
-from model.character import Character
-from model.character_sources import CharacterSources
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
 
 ACTION = ActionCost.ACTION
 # These features' counts and rows don't read the character.

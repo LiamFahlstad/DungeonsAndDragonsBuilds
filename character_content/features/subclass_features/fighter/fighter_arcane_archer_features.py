@@ -7,7 +7,7 @@ from character_content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -20,13 +20,13 @@ from model.content.feature import (
 )
 from combat_effects.combat_effect import CombatEffect, CombatRegain
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.improvements import SkillProficiencyChoice
-from model.ledger.ledger_writer import LedgerWriter
-from model.character_sources import SpellSource
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.spell_list import SpellList, SpellPick
-from model.content.feature_text import (
+from engine.features.improvements import SkillProficiencyChoice
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.character_sources import SpellSource
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.spells.spell_list import SpellList, SpellPick
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

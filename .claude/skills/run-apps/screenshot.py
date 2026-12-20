@@ -163,7 +163,7 @@ def find_summon(ui, label: str):
     "Summon Drake Companion", any case)."""
     from combat.combat_ui_qt.summons_mixin import _summon_label
     from combat.fight.summoning import feature_summons
-    from model.character import Character
+    from engine.character.character import Character
 
     wanted = label.strip().lower().removeprefix("summon ").strip()
     known = []

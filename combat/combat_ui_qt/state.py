@@ -53,8 +53,8 @@ from combat.encounters.scenario import CombatScenario
 from combat.fight.summoning import SummonOption
 from combat_effects.area import AreaTiming
 from combat_effects.combat_effect import CombatPush
-from model.content.feature import Feature
-from model.creatures.combatants import BasicCombatantData
+from engine.features.feature import Feature
+from engine.creatures.combatants import BasicCombatantData
 
 from combat.fight.attack_rolls import AttackRoll
 from combat.fight.monster_actions import MonsterAction

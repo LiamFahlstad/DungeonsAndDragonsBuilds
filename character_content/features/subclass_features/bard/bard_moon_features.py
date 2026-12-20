@@ -1,20 +1,16 @@
 from rules.creatures import Language
 from rules.abilities import Skill
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
     FeatureUses,
     RegainedOn,
 )
-from model.content.improvements import GrantLanguage, SkillProficiencyChoice
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import (
-    Block,
-    Facts,
-    Paragraph,
-)
+from engine.features.improvements import GrantLanguage, SkillProficiencyChoice
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 
 
 class MoonsInspiration(Feature):

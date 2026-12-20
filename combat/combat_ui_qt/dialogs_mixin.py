@@ -27,12 +27,12 @@ from rules.abilities import Skill, Ability
 from combat.definitions import ConditionRule
 from rules.damage import DamageType
 from utils.wording import enum_text
-from model.character import Character
+from engine.character.character import Character
 from combat_effects.combat_effect import EffectRoll
-from model.content.weapon import AbstractWeapon
-from model.creatures.combatants import DamageTypeEntry
+from engine.items.weapon import AbstractWeapon
+from engine.creatures.combatants import DamageTypeEntry
 from presentation.creature_stat_blocks import feature_description
-from model.creatures.monster_abilities import (
+from engine.creatures.monster_abilities import (
     AttackAbility,
     MonsterAbility,
     SavingThrowEffect,

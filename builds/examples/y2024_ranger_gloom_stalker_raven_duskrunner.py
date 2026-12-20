@@ -18,7 +18,7 @@ from character_content.features.combat_features import fighting_styles
 from character_content.items import weapons
 from character_content.features.species_features import dragonborn_features
 from character_content.species import dragonborn
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 from character_content.spells import spell_classes as Spells
 
 

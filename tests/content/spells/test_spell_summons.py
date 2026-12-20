@@ -9,9 +9,9 @@ import pytest
 
 from character_content.spells.spell_factory import ClassSpell, SpellFactory
 from rules.abilities import Ability
-from model.content.spell import Spell
-from model.content.summons import SummonContext, SummonSpec
-from model.view import CharacterView
+from engine.spells.spell import Spell
+from engine.spells.summons import SummonContext, SummonSpec
+from engine.character.view import CharacterView
 from tests._snapshot_helpers import build
 
 # Any build will do: Spell.summons hands the character to nothing yet.

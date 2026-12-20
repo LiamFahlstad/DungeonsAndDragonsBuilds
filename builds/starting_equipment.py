@@ -1,6 +1,6 @@
 """A character's Starting Equipment (and the gold left over after buying it),
 worked out from the starting class's default gear and the build's choices.
-Lives in the builder layer, not in model/inventory.py, because it has to
+Lives in the builder layer, not in engine/character/inventory.py, because it has to
 tell weapons from armor and make an Unarmed Strike - the model package never
 imports character_content at runtime."""
 
@@ -13,10 +13,10 @@ from character_content.items import (
     weapons as weapon_types,
 )
 from rules.classes import CharacterClass
-from model.inventory import EquipmentEntry, Inventory
-from model.content.weapon import AbstractWeapon
-from model.content.armor import AbstractArmor
-from model.content.item import Item
+from engine.character.inventory import EquipmentEntry, Inventory
+from engine.items.weapon import AbstractWeapon
+from engine.items.armor import AbstractArmor
+from engine.items.item import Item
 
 
 def _entry_value(entry: EquipmentEntry) -> float:

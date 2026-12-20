@@ -1,5 +1,5 @@
 from rules.sourcebooks import Sourcebook
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.abilities import Skill
 from character_content.features.character_feats import origin_feats
 from character_content.features.species_features import human_features

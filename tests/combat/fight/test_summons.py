@@ -22,8 +22,8 @@ from combat.fight.summons import (
 from combat.fight.new_combatant import combatant_from_character
 from combat.logs.player_log import SessionType, log_ref
 from combat.fight.summoning import CHOICE_KEY, create, feature_summons
-from model.character import Character
-from model.content.summons import SummonContext
+from engine.character.character import Character
+from engine.spells.summons import SummonContext
 from tests._snapshot_helpers import build
 
 DRAKE = "Hanna's Drake Companion"

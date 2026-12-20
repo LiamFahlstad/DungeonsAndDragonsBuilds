@@ -23,8 +23,8 @@ from typing import Callable, Sequence
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
-from model.content.feature import Feature
-from model.content.improvements import (
+from engine.features.feature import Feature
+from engine.features.improvements import (
     GrantArmorTraining,
     GrantToolProficiency,
     GrantWeaponProficiency,
@@ -33,7 +33,7 @@ from model.content.improvements import (
 )
 from character_content.items.weapons import WeaponProficiency
 from character_content.tool_proficiencies import proficiencies as Tools
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 
 # Every class's two saving throw proficiencies, granted by ClassProficiencies
 # only for the starting class (multiclassing grants none - PHB "Multiclassing").

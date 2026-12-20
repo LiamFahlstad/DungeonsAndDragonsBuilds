@@ -1,4 +1,4 @@
-from model.content.item import Item, ItemCategory, ItemRarity
+from engine.items.item import Item, ItemCategory, ItemRarity
 
 
 class BasicPoison(Item):

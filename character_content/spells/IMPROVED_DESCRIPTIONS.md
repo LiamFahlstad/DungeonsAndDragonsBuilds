@@ -3,7 +3,7 @@
 A spell's rules laid out for reading at a glance, shown on its card in place
 of the source text. The spell-side counterpart of
 `Feature.get_improved_description()`; it uses the same blocks
-(`model/content/feature_text.py`) and the same renderer, so spell and feature
+(`engine/features/feature_text.py`) and the same renderer, so spell and feature
 cards read alike.
 
 ## Where they live
@@ -20,7 +20,7 @@ checking an improved description against it.
 ## Spells written as classes
 
 Every spell is a Python class in `character_content/spells/spell_classes/`
-(`cantrips.py`, `level1.py`, ...; base `model/content/class_spell.py`), which
+(`cantrips.py`, `level1.py`, ...; base `engine/spells/class_spell.py`), which
 the factory uses instead of the JSON. A spell's improved description is its
 class's `improved_description` property, written with the blocks as Python
 (`Facts(...)`, `Option(...)`).

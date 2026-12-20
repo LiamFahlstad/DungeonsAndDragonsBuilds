@@ -1,5 +1,5 @@
 from rules.abilities import Ability
-from model.content.improvements import (
+from engine.features.improvements import (
     GrantWeaponProficiency,
     AbilityScoreBonus,
     ArmorClassBonus,
@@ -7,7 +7,7 @@ from model.content.improvements import (
     WeaponDamageBonus,
 )
 from rules.weapons import WeaponProficiency, WeaponTraits
-from model.content.item import Item, ItemCategory, ItemRarity
+from engine.items.item import Item, ItemCategory, ItemRarity
 
 
 class NightVisionGoggles(Item):

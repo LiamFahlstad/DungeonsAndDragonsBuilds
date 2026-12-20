@@ -1,5 +1,5 @@
 from rules.creatures import Sense
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -7,13 +7,13 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import GrantOrExtendSense
+from engine.features.improvements import GrantOrExtendSense
 from character_content.items.weapons import WeaponDamageRolls
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.abilities import Ability
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 from character_content.spells import spell_classes as Spells
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {

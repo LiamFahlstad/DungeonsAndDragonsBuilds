@@ -13,7 +13,7 @@ You are an expert on this D&D 5e character sheet builder's feature system. Your 
 
 ## The mechanism (read this before touching anything)
 
-`Feature` (`model/content/feature.py`) `__init__` takes four relevant optional kwargs, all defaulting to `None`:
+`Feature` (`engine/features/feature.py`) `__init__` takes four relevant optional kwargs, all defaulting to `None`:
 
 - `action_type: Literal["action", "bonus_action", "reaction"] | None` — renders a small colored chip next to the feature name: `Action` (blue), `Bonus Action` (green), `Reaction` (orange).
 - `duration: str | None` — renders a purple chip reading `Duration: <your string>`. Free text, not an enum — write it yourself.

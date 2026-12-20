@@ -1,11 +1,11 @@
 from rules.damage import DamageType
 from rules.abilities import Skill
 from rules.numbers import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
-from model.content.feature import Feature, FeatureUses, RegainedOn
-from model.content.improvements import DamageResistance, SkillProficiencyChoice
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts
+from engine.features.feature import Feature, FeatureUses, RegainedOn
+from engine.features.improvements import DamageResistance, SkillProficiencyChoice
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts
 
 SPEED = 30  # Given by your species
 

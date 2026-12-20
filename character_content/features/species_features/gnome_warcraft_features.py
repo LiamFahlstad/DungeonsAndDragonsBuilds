@@ -12,7 +12,7 @@ from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from combat_effects.combat_effect import CombatEffect, CombatHitPoints
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -20,11 +20,11 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.feature_text import Block, Facts, Paragraph
-from model.content.improvements import DamageResistance, GrantToolProficiency
-from model.ledger.ledger_writer import LedgerWriter
-from model.records.tools import ToolProficiency
-from model.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
+from engine.features.improvements import DamageResistance, GrantToolProficiency
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.records.tool_proficiency import ToolProficiency
+from engine.character.view import CharacterView
 from combat_effects.gates import CreatureType
 
 SPEED = 30  # Given by your species

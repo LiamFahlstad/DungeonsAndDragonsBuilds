@@ -32,7 +32,7 @@ from character_content.items import armor, weapons
 from character_content.species import dwarf
 from character_content.tool_proficiencies.proficiencies import CooksUtensils
 from rules.abilities import Ability, Skill
-from model.ability_scores import PointBuyAbilityScores
+from engine.character.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 
 

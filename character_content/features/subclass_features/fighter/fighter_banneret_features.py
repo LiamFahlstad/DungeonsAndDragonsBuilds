@@ -1,11 +1,16 @@
 from rules.conditions import Condition
-from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from model.content.improvements import ConditionImmunity
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
+from engine.features.improvements import ConditionImmunity
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.abilities import Ability
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option
 from character_content.spells import spell_classes as Spells
 
 

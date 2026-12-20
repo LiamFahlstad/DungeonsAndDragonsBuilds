@@ -7,14 +7,14 @@ from character_content.classes.base_classes.paladin_base import (
     PaladinMulticlassBuilder,
     PaladinCustomStarterClassArgs,
 )
-from model.grants import Grants
+from engine.character.grants import Grants
 from rules.classes import PaladinSubclass2014
 from rules.abilities import Skill
 from character_content.features.subclass_features_2014.paladin import (
     paladin_crown_features,
 )
 from character_content.spells import spell_classes as Spells
-from model.content.spell_list import SpellPick
+from engine.spells.spell_list import SpellPick
 
 
 @attr.dataclass

@@ -16,7 +16,7 @@ from rules.abilities import Ability, Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.items import armor, weapons
 from character_content.species import dwarf
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 from character_content.tool_proficiencies.proficiencies import (
     SmithsTools,
     ThievesTools,

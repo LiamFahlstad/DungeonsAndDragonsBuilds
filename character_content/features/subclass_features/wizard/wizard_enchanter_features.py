@@ -1,6 +1,6 @@
 from rules.abilities import Ability, Skill
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -10,10 +10,10 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import SkillBonus, SkillProficiencyChoice
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from engine.features.improvements import SkillBonus, SkillProficiencyChoice
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
 
 
 class EnchantingConversationalist(Feature):

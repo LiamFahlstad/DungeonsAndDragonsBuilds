@@ -1,4 +1,4 @@
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,8 +9,8 @@ from model.content.feature import (
     TimeUnit,
 )
 from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

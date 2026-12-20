@@ -2,15 +2,15 @@ from abc import abstractmethod
 from typing import Optional
 
 from rules.abilities import Ability
-from model.content.item import ItemImprovement
-from model.content.weapon import AbstractWeapon
+from engine.items.item import ItemImprovement
+from engine.items.weapon import AbstractWeapon
 from rules.weapons import WeaponProperty, WeaponDamageRolls, WeaponDamageTypes
-from model.content.extra_damage import ExtraDamage
+from engine.features.extra_damage import ExtraDamage
 
 # ──────────────────────────────────────────────────────────────────────────────
 # WeaponImprovement: composable modifiers applied to a weapon at construction
 # time (e.g. a magic weapon variant, or a homebrew reskin). Mirrors
-# model.content.improvements.CharacterImprovement, but its apply() mutates the weapon
+# engine.features.improvements.CharacterImprovement, but its apply() mutates the weapon
 # instance instead of the character stat block, since these improvements
 # (attack/damage bonuses, damage die/type, properties, flavor text) are
 # properties of the weapon itself, not of the wielder.

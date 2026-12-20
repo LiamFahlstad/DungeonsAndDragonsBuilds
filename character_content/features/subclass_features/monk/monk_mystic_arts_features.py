@@ -1,8 +1,13 @@
 from rules.abilities import Ability
-from model.content.feature import Feature, FeatureActivation, RegainedOn, FeatureTarget
+from engine.features.feature import (
+    Feature,
+    FeatureActivation,
+    RegainedOn,
+    FeatureTarget,
+)
 from character_content.items.weapons import WeaponDamageRolls
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,

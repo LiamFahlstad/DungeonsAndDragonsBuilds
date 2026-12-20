@@ -1,4 +1,4 @@
-"""model/view.py: the one Protocol the Model is written against
+"""engine/character/view.py: the one Protocol the Model is written against
 (Notes/engine-simplification-plan.md, section 2b).
 
 CharacterView is everything a formula may read:
@@ -9,7 +9,7 @@ CharacterView is everything a formula may read:
   a stat in the middle of evaluation.
 - It exposes answers, never a part.
 
-Every build's content is the model/content base classes the Character's
+Every build's content is the engine's base classes the Character's
 fields name (features, armor, weapons, items, fighting styles).
 """
 
@@ -23,17 +23,17 @@ from builds.test_characters.spell_slot_test_paladin5 import (
 )
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from model.view import CharacterView, T
-from model.content.feature import Feature
+from engine.character.view import CharacterView, T
+from engine.features.feature import Feature
 from character_content.items.weapons import Longsword
 from rules.weapons import WeaponTraits
-from model.ledger.bonuses import Bonuses
-from model.ledger.ledger import Ledger
-from model.ledger.ledger_writer import LedgerWriter
-from model.content.armor import AbstractArmor
-from model.content.fighting_style import FightingStyle
-from model.content.item import Item
-from model.content.weapon import AbstractWeapon
+from engine.ledger.bonuses import Bonuses
+from engine.ledger.ledger import Ledger
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.items.armor import AbstractArmor
+from engine.features.fighting_style import FightingStyle
+from engine.items.item import Item
+from engine.items.weapon import AbstractWeapon
 from tests._snapshot_helpers import ALL_BUILDS
 
 MEMBERS = sorted(
@@ -103,13 +103,13 @@ def test_stat_view_exposes_answers_not_parts(name):
     assert not any(t in PART_TYPES for t in candidates), name
 
 
-# ── The content a Character holds: the model/content base classes ─────────────
+# ── The content a Character holds: the engine's base classes ──────────────────
 
 
 @pytest.mark.parametrize("name", sorted(ALL_BUILDS))
 def test_content_is_the_model_content_classes(name):
     """Python doesn't check annotations at runtime: every build must hand the
-    Character the model/content classes its fields name."""
+    Character the engine classes its fields name."""
     data = ALL_BUILDS[name]().build()
     problems = []
     for feature in data.iter_features_with_extensions():

@@ -1,11 +1,11 @@
-"""A Grants scope for tests: builders grant through one (model/grants.py), so
+"""A Grants scope for tests: builders grant through one (engine/character/grants.py), so
 a test granting a feature or spell to bare CharacterSources does too."""
 
 from rules.abilities import Ability
-from model.character import Character
-from model.character_sources import CharacterSources
-from model.grants import Grants
-from model.records.grant_stamp import GrantKind
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
+from engine.character.grants import Grants
+from engine.records.grant_stamp import GrantKind
 
 
 def grant(

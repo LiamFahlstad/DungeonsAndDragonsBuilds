@@ -5,7 +5,7 @@ from typing import Callable
 import combat.encounters.config as EncounterConfig
 from combat.encounters.scenario import CombatScenario
 from utils.wording import title_from_id
-from model.character import Character
+from engine.character.character import Character
 
 
 @dataclass

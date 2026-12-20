@@ -1,10 +1,10 @@
 from rules.abilities import Ability, Skill
-from model.content.feature import Feature
-from model.content.improvements import AbilityScoreBonus, SkillProficiencyChoice
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.feature import Feature
+from engine.features.improvements import AbilityScoreBonus, SkillProficiencyChoice
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_SCORE
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 
 
 class FreeBackgroundAbilityBonus(Feature):

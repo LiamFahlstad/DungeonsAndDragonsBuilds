@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 from builds.character_builder import is_build_class  # noqa: E402
 from rules.abilities import Ability  # noqa: E402
 from rules.classes import CharacterClass  # noqa: E402
-from model.records.grant_stamp import GrantKind  # noqa: E402
+from engine.records.grant_stamp import GrantKind  # noqa: E402
 
 # 2024 PHB: multiclassing into these grants one skill (Bard: also an instrument),
 # which ClassProficiencies.MulticlassProficiencies doesn't model.

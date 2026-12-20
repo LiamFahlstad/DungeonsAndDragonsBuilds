@@ -1,6 +1,6 @@
 from rules.classes import CharacterClass
 from rules.abilities import Ability
-from model.content.feature import (
+from engine.features.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -11,9 +11,9 @@ from model.content.feature import (
 from character_content.features.class_features.barbarian.barbarian_features import (
     get_rage_damage_bonus,
 )
-from model.spells import FeatureSpell
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph
+from engine.character.known_spells import FeatureSpell
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph
 from character_content.spells import spell_classes as Spells
 
 

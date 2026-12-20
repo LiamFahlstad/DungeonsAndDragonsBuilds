@@ -23,17 +23,17 @@ from rules.dice import Dice
 from rules.weapons import WeaponDamageRolls
 from combat_effects.combat_effect import EffectRoll, WeaponAttack
 from combat_effects.triggers import TriggerAim, TriggerEvent
-from model.content.unarmed_strike_effects import (
+from engine.items.unarmed_strike_effects import (
     UNARMED_STRIKE_RULES,
     unarmed_strike_effects,
 )
-from model.content.weapon import AbstractWeapon, BonusPart
-from model.content.weapon_mastery_effects import (
+from engine.items.weapon import AbstractWeapon, BonusPart
+from engine.items.weapon_mastery_effects import (
     MASTERY_RULES,
     mastery_effects,
     mastery_note,
 )
-from model.character import Character
+from engine.character.character import Character
 
 from ..attack_action import attack_action_cost
 from ..monster_actions import DamageRoll
@@ -58,7 +58,7 @@ def _shove_options(
     char: dict, weapon: AbstractWeapon, sheet: Character
 ) -> list[EffectOption]:
     """An Unarmed Strike's Grapple and Shove, a row for each choice
-    (model/content/unarmed_strike_effects.py): "Unarmed Strike: Shove (push)"
+    (engine/items/unarmed_strike_effects.py): "Unarmed Strike: Shove (push)"
     moves its target 5 feet on the battle map, and the Grapple's target
     names its grappler. Each is one of the
     Attack action's attacks, costing the Action as the weapon's row does."""
@@ -82,7 +82,7 @@ def _mastery_options(
     char: dict, weapon: AbstractWeapon, sheet: Character
 ) -> list[EffectOption]:
     """The row of the weapon's mastery property, if char has its mastery
-    (model/content/weapon_mastery_effects.py): "Longsword: Sap", which the
+    (engine/items/weapon_mastery_effects.py): "Longsword: Sap", which the
     simulator applies or asks about as the weapon hits or misses. It
     spends nothing: the attack did. Its summary says when, as a monster's
     rider's does ("on a hit, deals damage")."""

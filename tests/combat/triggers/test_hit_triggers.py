@@ -18,9 +18,9 @@ from dataclasses import replace
 import attr
 import pytest
 
-from model.creatures.combatants import DamageTypeEntry
+from engine.creatures.combatants import DamageTypeEntry
 
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from builds.characters.y2024_monk_elements_kivi_jatti import (

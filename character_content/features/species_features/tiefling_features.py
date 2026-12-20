@@ -1,11 +1,11 @@
-from model.content.spell_list import SpellClass
+from engine.spells.spell_list import SpellClass
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
-from model.content.feature import Feature
-from model.content.improvements import DamageResistance, GrantSense
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph, Table
+from engine.features.feature import Feature
+from engine.features.improvements import DamageResistance, GrantSense
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph, Table
 from combat_effects.combat_effect import CombatEffect
 
 SPEED = 30  # Given by your species

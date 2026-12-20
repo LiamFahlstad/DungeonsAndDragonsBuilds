@@ -23,13 +23,13 @@ REPO = Path(__file__).resolve().parent.parent
 import character_content.features.class_features as ClassFeatures
 import character_content.features.subclass_features as SubClassFeatures
 import character_content.features.subclass_features_2014 as SubClassFeatures2014
-from model.content.feature import Feature
+from engine.features.feature import Feature
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from model.ability_scores import AbilityScores
-from model.character import Character
-from model.character_sources import CharacterSources
-from model.class_levels import ClassLevels
+from engine.character.ability_scores import AbilityScores
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
+from engine.character.class_levels import ClassLevels
 from presentation import html
 from presentation.feature_cards import FEATURE_CARD_CSS, write_feature_card
 

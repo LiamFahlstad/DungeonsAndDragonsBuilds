@@ -1,6 +1,6 @@
 from rules.dice import Dice, Die
 from rules.classes import CharacterClass
-from model.content.feature import (
+from engine.features.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -10,8 +10,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 from character_content.features.class_features.barbarian.barbarian_features import (
     get_rage_damage_bonus,
 )

@@ -35,16 +35,16 @@ SKIPPED_DIRS = {
 }
 
 # Module (dotted prefix) -> layer. The longest matching prefix wins, so a
-# file can sit in a different layer than its folder (model.records).
+# file can sit in a different layer than its folder (engine.records).
 LAYER_OF = {
     "utils": "helpers",
     "rules": "rules",
     # What a spell, feature use or monster ability does in a fight, as data:
     # read by content and the simulator, knowing neither.
     "combat_effects": "combat_effects",
-    "model": "model",
-    # Plain records the whole Model shares; they import only rules/.
-    "model.records": "records",
+    "engine": "engine",
+    # Plain records the whole engine shares; they import only rules/.
+    "engine.records": "records",
     "character_content": "content",
     # The monster catalog: stat blocks that builds use for wild shapes and
     # companions. Data, not the combat engine.
@@ -79,7 +79,7 @@ _BELOW_BUILDS = {
     "helpers",
     "combat_effects",
     "records",
-    "model",
+    "engine",
     "content",
     "creatures",
 }
@@ -92,14 +92,14 @@ MAY_IMPORT = {
     "rules": {"helpers", "rules"},
     "combat_effects": {"helpers", "rules", "combat_effects"},
     "records": {"helpers", "rules", "records"},
-    "model": {"rules", "helpers", "combat_effects", "records", "model"},
-    "content": {"rules", "helpers", "combat_effects", "records", "model", "content"},
+    "engine": {"rules", "helpers", "combat_effects", "records", "engine"},
+    "content": {"rules", "helpers", "combat_effects", "records", "engine", "content"},
     "creatures": {
         "rules",
         "helpers",
         "combat_effects",
         "records",
-        "model",
+        "engine",
         "creatures",
     },
     "builds": _BELOW_BUILDS | {"builds", "presentation"},
@@ -151,7 +151,7 @@ CAST_ALLOWLIST: set[str] = set()
 AS_ALLOWLIST: set[str] = set()
 
 # Content that reads a character (features, items, tools, invocations)
-# reads it through model.view.CharacterView, never the concrete Character.
+# reads it through engine.character.view.CharacterView, never the concrete Character.
 CONTENT_READERS = (
     "character_content/features/",
     "character_content/items/",
@@ -180,7 +180,7 @@ def _parse(path: Path) -> ast.AST:
 
 
 def _module_name(relative_path: str) -> str:
-    """The dotted name of a project file: model/ledger/skills.py is model.ledger.skills,
+    """The dotted name of a project file: engine/ledger/skills.py is engine.ledger.skills,
     and a package's __init__.py is the package itself."""
     parts = relative_path.removesuffix(".py").split("/")
     if parts[-1] == "__init__":
@@ -303,24 +303,24 @@ def test_content_reads_character_through_view():
         imported = _imported_modules(
             _parse(path), _module_name(name), is_package=name.endswith("__init__.py")
         )
-        if "model.character" in imported:
+        if "engine.character.character" in imported:
             offenders.add(name)
     _check_allowlist(
-        offenders, CHARACTER_IMPORT_ALLOWLIST, "model.character in content"
+        offenders, CHARACTER_IMPORT_ALLOWLIST, "engine.character.character in content"
     )
 
 
-# The Ledger's parts record facts typed with rules/ and model.records types
+# The Ledger's parts record facts typed with rules/ and engine.records types
 # only - never a content object - so they need no content type to name. Every
-# module in model/ledger/ is a part, except the Ledger that holds them and the
+# module in engine/ledger/ is a part, except the Ledger that holds them and the
 # LedgerWriter that writes into it.
-LEDGER_DIR = REPO / "model" / "ledger"
+LEDGER_DIR = REPO / "engine" / "ledger"
 NOT_LEDGER_PARTS = {"ledger", "ledger_writer"}
 LEDGER_PART_MAY_IMPORT = (
     "rules",
-    "model.records",
-    "model.view",
-    "model.ledger.bonuses",
+    "engine.records",
+    "engine.character.view",
+    "engine.ledger.bonuses",
 )
 
 
@@ -337,7 +337,7 @@ def test_ledger_parts_record_facts_only():
     parts = _ledger_parts()
     assert "skills" in parts and "bonuses" in parts, parts
     for part in parts:
-        name = f"model/ledger/{part}.py"
+        name = f"engine/ledger/{part}.py"
         path = REPO / name
         imported = _imported_modules(_parse(path), _module_name(name), is_package=False)
         for module in imported:

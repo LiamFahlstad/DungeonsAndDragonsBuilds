@@ -1,6 +1,6 @@
 ---
 name: test-bughunter
-description: Use to write pytest tests for this D&D 5e engine AND hunt for bugs while doing it — engine/builder logic (stat blocks, spell slots, HP/AC, multiclassing, fighting styles, equipment/gold, CharacterBuilder/Character) and rules data tables (armor, weapons, class tables). Give it an area ("test model/inventory.py", "cover SpellSlots multiclassing", "audit fighting_styles.py"). Expected values come from the D&D rules, never from the code's own output; confirmed bugs become strict xfail tests plus a report — it never edits engine code. Not for writing features/builds (character-engine-dev) or combat encounters (combat-simulator).
+description: Use to write pytest tests for this D&D 5e engine AND hunt for bugs while doing it — engine/builder logic (stat blocks, spell slots, HP/AC, multiclassing, fighting styles, equipment/gold, CharacterBuilder/Character) and rules data tables (armor, weapons, class tables). Give it an area ("test engine/character/inventory.py", "cover SpellSlots multiclassing", "audit fighting_styles.py"). Expected values come from the D&D rules, never from the code's own output; confirmed bugs become strict xfail tests plus a report — it never edits engine code. Not for writing features/builds (character-engine-dev) or combat encounters (combat-simulator).
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 memory: project
@@ -84,14 +84,14 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 
 | Area | File | Key entry points |
 |---|---|---|
-| Build pipeline | `builds/character_builder.py`, `model/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
+| Build pipeline | `builds/character_builder.py`, `engine/character/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
 | Class assembly | `character_content/classes/base_classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
-| Derived stats | `model/character.py` | proficiency, skill/save modifiers, HP, AC, DC, spell slots |
-| Sub-blocks (parts) | `model/{AbilityScores,Skills,SavingThrows,HitPoints,...}.py` | standard array, point buy, expertise, HP formula |
+| Derived stats | `engine/character/character.py` | proficiency, skill/save modifiers, HP, AC, DC, spell slots |
+| Sub-blocks (parts) | `engine/ledger/{skills,saving_throws,hit_points,...}.py`, `engine/character/ability_scores.py` | standard array, point buy, expertise, HP formula |
 | Spell slots | `character_content/features/class_features/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
-| Improvements | `model/content/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
+| Improvements | `engine/features/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
 | Fighting styles | `character_content/features/combat_features/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
-| Equipment | `model/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
+| Equipment | `engine/character/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
 | Items | `character_content/items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
 | Rules enums | `rules/` (`abilities.py`, `classes.py`, `species.py`, `damage.py`, ...) | enums, hit dice |
 

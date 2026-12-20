@@ -60,7 +60,7 @@ Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dr
 ### DI-018 · Senses can't express 'gain Darkvision N, or +M if you already have it' with N != M, nor Darkvision unimpeded by magical Darkness
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `model/ledger/senses.py:39`, `character_content/features/character_feats/origin_feats.py:1809`, `character_content/features/character_feats/origin_feats.py:1759`
+- **Where:** `engine/ledger/senses.py:39`, `character_content/features/character_feats/origin_feats.py:1809`, `character_content/features/character_feats/origin_feats.py:1759`
 
 Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have Darkvision, its range increases by 30 feet.' GrantOrExtendSense/add_sense_or_extension uses one amount for both cases, so ShadowPact records GrantSense(DARKVISION, 60): a character with 60 ft Darkvision shows 60 instead of 90 (the card states the +30). Suggested fix: an extension_feet argument, range = max(range_feet, best plain grant + extension_feet). Separately, Infernal Pact's Darkvision 'is unimpeded by magical Darkness' (like Devil's Sight); a sense has only a range, so the senses line shows a plain 'Darkvision 30 ft.' and only the card says it sees through magical Darkness.
 
@@ -76,7 +76,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 
 **History**
 - 2026-10-28 character-engine-dev: found
-- 2026-10-28 main-session: code-reviewer: wider than Fey Sentinel/Tormentor. _DragonmarkFeat.free_cast_spells (OriginFeats.py:1734) gates the level-3 Spells of the Mark spell the same way (Detection, Finding, Healing, Hospitality, Scribing, Storm, Warding); passing a higher character_level stamps the grant at that level's page instead. Fix in model/grants.py (level-aware grant), then drop character_level from these feats.
+- 2026-10-28 main-session: code-reviewer: wider than Fey Sentinel/Tormentor. _DragonmarkFeat.free_cast_spells (OriginFeats.py:1734) gates the level-3 Spells of the Mark spell the same way (Detection, Finding, Healing, Hospitality, Scribing, Storm, Warding); passing a higher character_level stamps the grant at that level's page instead. Fix in engine/character/grants.py (level-aware grant), then drop character_level from these feats.
 - 2026-10-28 main-session: Feats now declare spells via granted_spells() (FeatureSpell). A level-aware grant could be a FeatureSpell field (e.g. from_character_level) resolved in Character._feature_spell_grants, once the character level at read time is available there.
 
 ### DI-022 · Dragonmark/Planar Pact feats: Shadow Weaver use box, duplicated base-class init, no tests
@@ -274,7 +274,7 @@ Ranger Demon Hunter's Improved Spectral Sight (level 18) says 'This feature repl
 ### DI-091 · No Swim/Climb/Fly Speed in the ledger: special movement modes are card text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `model/ledger/ledger.py`, `character_content/features/character_feats/origin_feats.py`
+- **Where:** `engine/ledger/ledger.py`, `character_content/features/character_feats/origin_feats.py`
 
 SpeedBonus only raises walking speed and CharacterView has no speed query besides base_speed. Features granting a Swim/Climb/Fly Speed (e.g. OriginFeats.ChildOfTheSea's 'Swim Speed equal to your Speed') can only state it on the card, so the sheet's speed block never lists them. Fix: a movement-mode grant in Speed (mode, value or 'equal to Speed' formula) read by the sheet.
 
@@ -347,7 +347,7 @@ Step 28 counts sight in attack rolls and triggers' 'you can see it', but a spell
 ### DI-102 · Combat UI: the GM's Heavily Obscured and Darkness visibility states aren't read by the battle map's sight
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `model/creatures/combatants.py Visibility`, `combat/arena/senses.py sees`
+- **Where:** `engine/creatures/combatants.py Visibility`, `combat/arena/senses.py sees`
 
 Since step 28 the Invisible visibility state is the Invisible condition (DI-068), but a creature the GM marks 'Heavily Obscured' or 'Darkness' in the visibility combo is still seen by everyone on the map; only painted Darkness and kept areas hide it. Fix: count those states as its cells being DARKNESS (Darkness) or FOG (Heavily Obscured) in sees, or drop them from the combo in favour of the map.
 
@@ -378,7 +378,7 @@ Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'La
 ### DI-107 · Combat UI: monster abilities that recharge after a rest aren't spent (no per_day)
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `model/creatures/monster_ability_text.py read_costs; combat/monsters/cr_0/monsters.py, CR_5/monsters.py`
+- **Where:** `engine/creatures/monster_ability_text.py read_costs; combat/monsters/cr_0/monsters.py, CR_5/monsters.py`
 
 Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge after a Short or Long Rest)' in their name (Fell Glare, Fey Step, Healing Touch: the CR 0 spirits' forms; Phantasms). read_costs takes only 'Recharge N-6' and 'N/Day', so they get neither recharge nor per_day and the turn column never marks them spent. Within one fight they are once per fight: per_day=1 would track them. Found writing Phase 4.2 of Notes/explicit-attributes-plan.md; left as before (parity).
 
@@ -540,7 +540,7 @@ FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows an
 ### DI-166 · Monster sheets always print 3 legendary-action boxes; no field for a monster's legendary action uses
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `presentation/monster_sheet_writer.py:657`, `model/creatures/combatants.py:201`
+- **Where:** `presentation/monster_sheet_writer.py:657`, `engine/creatures/combatants.py:201`
 
 ExtendedCombatantData has legendary_actions (the options) but no count of uses per round; the count lives only in description text. MonsterSheetWriter draws LEGENDARY_ACTIONS_PER_ROUND (3) boxes for every monster with legendary actions. Scenario: HaraldCursed (CR 7) has 1 legendary action per round, but Output/MonsterSheets/cursed_harald/harald.html shows 3 boxes. Fix: add a legendary_action_uses field (default 3) to ExtendedCombatantData and draw that many boxes (also usable by the combat UI).
 
@@ -716,7 +716,7 @@ Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (A
 **History**
 - 2026-10-28 main-session: found
 - 2026-10-28 main-session: marked in-progress; Starting: unified feature spell-grant hook in the engine
-- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (model/spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/model/test_spell_grants.py.
+- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (engine/character/known_spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/model/test_spell_grants.py.
 - 2026-10-28 main-session: Committed in 5b7d6912
 
 ### DI-014 · tag_report.py misses usage_tags set as a class attribute
@@ -1121,7 +1121,7 @@ Unconscious.md: 'When this condition ends, you remain Prone.' Unconscious now gi
 ### DI-068 · Combat UI: Invisible is a visibility state, so the Invisible condition's rules never reach the attack notes
 - **Status:** fixed · 2026-11-18 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `combat/effects/modifiers.py:44 held_conditions, model/creatures/combatants.py:71 Visibility.INVISIBLE`
+- **Where:** `combat/effects/modifiers.py:44 held_conditions, engine/creatures/combatants.py:71 Visibility.INVISIBLE`
 
 The GM marks a creature Invisible through the visibility combo (char['visibility_states']), and the spells add an 'Invisibility'/'Greater Invisibility' badge; held_conditions only reads char['conditions'] and matches 'Invisible' or 'Invisible ...'. So attack_plan never shows Invisible.md's 'Attack rolls against you have Disadvantage, and your attack rolls have Advantage. If a creature can somehow see you, you don't gain this benefit against that creature.' for the usual way a creature becomes Invisible. Fix: have held_conditions also read the Invisible visibility state (or the UI add the condition with it).
 
@@ -1228,7 +1228,7 @@ A target with a Bless badge typed by hand (Custom Condition) that is then Blesse
 ### DI-080 · A magic weapon didn't count its kind's Weapon Mastery
 - **Status:** fixed · 2026-11-12 · uncommitted
 - **Area:** character-engine
-- **Where:** `model/content/weapon.py:has_mastery`
+- **Where:** `engine/items/weapon.py:has_mastery`
 
 has_mastery compared exact types (type(self) is type(mastery)), so a magic weapon that subclasses its kind (Halfling's Trick, a Shortsword) wasn't mastered by a Shortsword mastery: Thum's sheet showed Vex unchecked on it. Found in combat-effects step 6.9.
 
@@ -1417,7 +1417,7 @@ Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot ra
 ### DI-111 · test_imports_point_down and test_with_the_setting_off_a_recharge_is_a_reminder failed on HEAD since Phase 4.2 (R14)
 - **Status:** fixed
 - **Area:** combat-simulator
-- **Where:** `model/creatures/monster_ability_text.py`, `tests/combat/fight/test_table_rolls.py`
+- **Where:** `engine/creatures/monster_ability_text.py`, `tests/combat/fight/test_table_rolls.py`
 
 MonsterAbilityText.py (Model layer) imported CharacterContent lazily for its spell list; spell_name_in_list moved to combat/tools/monster_effect_text.py and read_ability takes spell_named as required. The recharge test's BREATH dict had no recharge field, which the fight reads since R14; it has recharge=5 now.
 
@@ -1591,9 +1591,9 @@ Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.fin
 ### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); model/content/combat_adjustments.py; tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
+- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); engine/features/combat_adjustments.py; tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
 
-Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). model/content/combat_adjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
+Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). engine/features/combat_adjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
 
 **History**
 - 2026-11-29 main-session: found
@@ -1625,13 +1625,13 @@ save_plan moved to combat/effects/roll_plans.py in 5e710eb2; the test still impo
 ### DI-134 · tests/codebase/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `model/content/combat_adjustments.py`, `tests/codebase/test_layering.py`
+- **Where:** `engine/features/combat_adjustments.py`, `tests/codebase/test_layering.py`
 
-On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (model/content/combat_adjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (engine/features/combat_adjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
 
 **History**
 - 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to model/content/spell_enums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
+- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to engine/spells/spell_enums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
 - 2026-12-04 claude-main-session: marked fixed; The typing.cast part: the six tests' cast(CharacterView, None) is a blank Character(CharacterSources()), a real CharacterView (their features read nothing of it). tests/codebase/test_layering.py passes in full; pyright clean on the six files.
 
 ### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
@@ -1741,7 +1741,7 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 ### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
 - **Status:** fixed · 2026-12-11 · 25e42b07
 - **Area:** character-engine-dev
-- **Where:** `model/content/feature.py:503`, `combat/fight/rests.py`
+- **Where:** `engine/features/feature.py:503`, `combat/fight/rests.py`
 
 Feature.regained_on() defaults to None, and the combat rests (combat/fight/rests.py regain_feature_uses, combat/combat_ui_qt/rest.py) only refill a feature whose regained_on returns a cadence. A feature that sets uses=FeatureUses(..., regain_all=RegainedOn.LONG_REST) but doesn't also override regained_on is never refilled by a Short or Long Rest in the combat UI.
 
@@ -1757,7 +1757,7 @@ The cadence is now typed (CS-007), so the duplication is also a smell: uses.rega
 ### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
 - **Status:** fixed · 2026-12-11 · bffff5ee
 - **Area:** combat-simulator
-- **Where:** `model/creatures/monster_ability_text.py:43`
+- **Where:** `engine/creatures/monster_ability_text.py:43`
 
 _START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A named homebrew boss written in prose ('Harald regains 10 Hit Points at the start of each of his turns') gets no at_turn_start, and test_every_abilitys_fields_say_what_its_text_says fails if the field is set by hand. Workaround used in HaraldCursed (CR_8 homebrew): 'the clan leader's turns'. Fix: also accept his/her/their and '<Proper Name>'s'.
 
@@ -1792,37 +1792,37 @@ test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder
 ### DI-150 · A structured attack with a negative attack bonus writes '+-1' in its stat-block text
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `model/creatures/monster_abilities.py:332`, `model/creatures/monster_abilities.py:371`, `model/creatures/monster_abilities.py:419`
+- **Where:** `engine/creatures/monster_abilities.py:332`, `engine/creatures/monster_abilities.py:371`, `engine/creatures/monster_abilities.py:419`
 
 MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/monster-abilities-cleanup-plan.md.
 
 **History**
 - 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the model/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: MonsterAbilities.py is now the engine/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 4: AttackAbility writes the bonus with StatBlockText.signed; test_an_attack_writes_a_negative_bonus_with_its_own_sign
 
 ### DI-151 · MonsterAbility.replace() keeps a derived at_turn_start / uses_ability from the old arguments
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `model/creatures/monster_abilities.py:604`, `model/creatures/monster_abilities.py:967`
+- **Where:** `engine/creatures/monster_abilities.py:604`, `engine/creatures/monster_abilities.py:967`
 
 Regeneration and NamedAttackAction fill at_turn_start / uses_ability after super().__init__ when not given, then store them as if they were arguments. replace() passes them back explicitly, so Regeneration(hp=5).replace(hp=10).at_turn_start still says 5 Hit Points, and NamedAttackAction(attack_name='Bite').replace(attack_name='Claw').uses_ability is still 'Bite'. Fix: a derived option is not an argument (Step 6 of Notes/monster-abilities-cleanup-plan.md).
 
 **History**
 - 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the model/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: MonsterAbilities.py is now the engine/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 6: derived_options (at_turn_start, uses_ability) aren't arguments, so replace() works them out again; LegendaryResistance and Rampage build their name from per_day itself. test_what_an_ability_works_out_is_worked_out_again_by_replace
 
 ### DI-152 · LegendaryResistance(uses=N) and Rampage(uses_per_day=N) leave per_day None unless it is passed again
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `model/creatures/monster_abilities.py:553`, `model/creatures/monster_abilities.py:665`
+- **Where:** `engine/creatures/monster_abilities.py:553`, `engine/creatures/monster_abilities.py:665`
 
 The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays None unless the caller also writes per_day=3, so every catalog entry states the count twice (uses=3, per_day=3) and a hand-written one that forgets it is never spent. Fix: derive per_day from the count (Step 6 of Notes/monster-abilities-cleanup-plan.md).
 
 **History**
 - 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the model/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: MonsterAbilities.py is now the engine/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 6: derived_options (at_turn_start, uses_ability) aren't arguments, so replace() works them out again; LegendaryResistance and Rampage build their name from per_day itself. test_what_an_ability_works_out_is_worked_out_again_by_replace
 
 ### DI-154 · combat-ui-explore and run-apps screenshot crash: prepare_log no longer takes sheets=
@@ -1891,7 +1891,7 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 - **Area:** character-engine-dev
 - **Where:** `character_content/features/species_features/forsaken_features.py`, `character_content/features/species_features/gnome_warcraft_features.py`, `character_content/features/species_features/dracthyr_features.py`, `combat/fight/gates.py:37`
 
-species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (model/content/feature.py:340), which combat/fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
+species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (engine/features/feature.py:340), which combat/fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
 
 **History**
 - 2026-12-15 test-bughunter: found

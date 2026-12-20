@@ -5,7 +5,7 @@ from .improvements import (
     SetStrengthRequirement,
     SetStealthDisadvantage,
 )
-from model.content.armor import AbstractArmor
+from engine.items.armor import AbstractArmor
 from .standard import (
     PaddedArmor,
     LeatherArmor,

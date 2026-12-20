@@ -27,7 +27,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from model.creatures.monster_abilities import MonsterAbility, SpeciesTrait  # noqa: E402
+from engine.creatures.monster_abilities import (
+    MonsterAbility,
+    SpeciesTrait,
+)  # noqa: E402
 from combat.tools.monster_stats import (  # noqa: E402
     Match,
     build_continuous_stats,
@@ -51,15 +54,49 @@ from combat.monsters.catalog import cr_folders, tier_module_name  # noqa: E402
 # NPC), right after `monster_type_note`. The fields read from the
 # speed and senses text (FIELDS_AFTER: speed_swim_ft, darkvision_ft, spell_save_dc, ...) come
 # right after their text's line, only the ones it gives.
-OPTIONAL_FIELDS = {"description", "species", *(n for names in FIELDS_AFTER.values() for n in names)}
+OPTIONAL_FIELDS = {
+    "description",
+    "species",
+    *(n for names in FIELDS_AFTER.values() for n in names),
+}
 FIELD_ORDER = [
-    "combatant_type", "description", "hp", "ac", "temp_hp", "conditions", "ability_scores", "saving_throws",
-    "spell_slots", "cr", "monster_type", "monster_type_note", "species", "alignment", "size", "ac_note",
-    "hp_formula", "speed_ground_ft", "speed_fly_ft", "speed_climb_ft", "speed_special_rules",
+    "combatant_type",
+    "description",
+    "hp",
+    "ac",
+    "temp_hp",
+    "conditions",
+    "ability_scores",
+    "saving_throws",
+    "spell_slots",
+    "cr",
+    "monster_type",
+    "monster_type_note",
+    "species",
+    "alignment",
+    "size",
+    "ac_note",
+    "hp_formula",
+    "speed_ground_ft",
+    "speed_fly_ft",
+    "speed_climb_ft",
+    "speed_special_rules",
     *FIELDS_AFTER["speed_special_rules"],
-    "skills", "damage_vulnerabilities", "damage_resistances", "damage_immunities",
-    "condition_immunities", "senses", *FIELDS_AFTER["senses"], "languages", "traits", "actions",
-    "bonus_actions", "reactions", "legendary_actions", "legendary_resistances", "lair_actions",
+    "skills",
+    "damage_vulnerabilities",
+    "damage_resistances",
+    "damage_immunities",
+    "condition_immunities",
+    "senses",
+    *FIELDS_AFTER["senses"],
+    "languages",
+    "traits",
+    "actions",
+    "bonus_actions",
+    "reactions",
+    "legendary_actions",
+    "legendary_resistances",
+    "lair_actions",
     "mythic_actions",
 ]
 
@@ -73,7 +110,10 @@ def homebrew_classes() -> dict[str, tuple[type, Path]]:
             continue
         module = importlib.import_module(tier_module_name(folder, path.stem))
         for cls in stat_block_classes(module):
-            found[cls().combatant_type] = (cls, path)  # pyright: ignore[reportCallIssue]
+            found[cls().combatant_type] = (
+                cls,
+                path,
+            )  # pyright: ignore[reportCallIssue]
     return found
 
 
@@ -82,7 +122,11 @@ def init_keywords(cls: type, path: Path) -> list[str]:
     for node in tree.body:
         if isinstance(node, ast.ClassDef) and node.name == cls.__name__:
             for call in ast.walk(node):
-                if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == "__init__":
+                if (
+                    isinstance(call, ast.Call)
+                    and isinstance(call.func, ast.Attribute)
+                    and call.func.attr == "__init__"
+                ):
                     return [k.arg for k in call.keywords if k.arg]
     return []
 
@@ -103,7 +147,9 @@ def field_problems(keywords: list[str]) -> list[str]:
         problems.append("missing " + ", ".join(missing))
     known = [k for k in keywords if k in FIELD_ORDER]
     if known != sorted(known, key=FIELD_ORDER.index):
-        first = next(a for a, b in zip(known, sorted(known, key=FIELD_ORDER.index)) if a != b)
+        first = next(
+            a for a, b in zip(known, sorted(known, key=FIELD_ORDER.index)) if a != b
+        )
         problems.append(f"out of order from {first!r}")
     return problems
 
@@ -117,8 +163,12 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
     # Official monsters are reference data, not ours to rebalance: report, never fail.
     failed |= is_homebrew and not in_band
     outcome = "FAIL" if is_homebrew else "info"
-    verdict = "OK" if in_band else f"{outcome} too {'strong' if score > BAND[1] else 'weak'}"
-    lines.append(f"  score       {score:.2f}   {verdict} (target {BAND[0]:.2f}-{BAND[1]:.2f}, {k} scored attrs)")
+    verdict = (
+        "OK" if in_band else f"{outcome} too {'strong' if score > BAND[1] else 'weak'}"
+    )
+    lines.append(
+        f"  score       {score:.2f}   {verdict} (target {BAND[0]:.2f}-{BAND[1]:.2f}, {k} scored attrs)"
+    )
 
     implied = implied_cr(m, attr_tiers, cr_nums)
     if implied.value is None:
@@ -129,7 +179,11 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
         lines.append(f"  implied CR  {implied.text}   delta {delta:+.2f}  {note}")
 
     # dmg/dpr are shown by monster_score.py but never scored, so they are never "what to tune".
-    scored = [(r.attribute.label, r.z) for r in result.readings if r.z is not None and r.attribute.scored]
+    scored = [
+        (r.attribute.label, r.z)
+        for r in result.readings
+        if r.z is not None and r.attribute.scored
+    ]
     top = sorted(scored, key=lambda item: abs(item[1]), reverse=True)[:3]
     lines.append("  outliers    " + ", ".join(f"{label} {z:+.1f}" for label, z in top))
 
@@ -138,16 +192,25 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
         instance = cls()  # pyright: ignore[reportCallIssue]
         traits = len(own_abilities(instance.traits))
         total = traits + sum(
-            len(own_abilities(section)) for section in (instance.actions, instance.bonus_actions, instance.reactions)
+            len(own_abilities(section))
+            for section in (
+                instance.actions,
+                instance.bonus_actions,
+                instance.reactions,
+            )
         )
         if total > MAX_ABILITIES:
             failed = True
             note = f"FAIL house rule is at most {MAX_ABILITIES}"
         else:
             note = "OK" if traits else "CHECK prefer at least one trait"
-        lines.append(f"  abilities   {total}/{MAX_ABILITIES}    {note} ({traits} trait{'s' if traits != 1 else ''})")
+        lines.append(
+            f"  abilities   {total}/{MAX_ABILITIES}    {note} ({traits} trait{'s' if traits != 1 else ''})"
+        )
         problems = field_problems(init_keywords(cls, path))
-        lines.append("  fields      " + ("OK" if not problems else "WARN " + "; ".join(problems)))
+        lines.append(
+            "  fields      " + ("OK" if not problems else "WARN " + "; ".join(problems))
+        )
         where = f"{path.relative_to(ROOT).as_posix()}:{cls.__name__}"
     else:
         where = "official" if not is_homebrew else "homebrew (class not found)"
@@ -160,9 +223,15 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("names", nargs="*", help='exact combatant_type, e.g. "Accursed"')
-    parser.add_argument("--all-homebrew", action="store_true", help="check every homebrew monster")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "names", nargs="*", help='exact combatant_type, e.g. "Accursed"'
+    )
+    parser.add_argument(
+        "--all-homebrew", action="store_true", help="check every homebrew monster"
+    )
     args = parser.parse_args()
     if not args.names and not args.all_homebrew:
         parser.error("give monster names or --all-homebrew")
@@ -182,12 +251,17 @@ def main() -> int:
         matches = find_matches(name, data.monsters, data.homebrew)
         if len(matches) != 1:
             listed = ", ".join(match.monster.name for match in matches[:8]) or "none"
-            print(f'"{name}": {len(matches)} matches ({listed}); use the exact combatant_type\n')
+            print(
+                f'"{name}": {len(matches)} matches ({listed}); use the exact combatant_type\n'
+            )
             ok = False
             continue
         targets.append(matches[0])
 
-    results = [check(t.monster, t.homebrew, stats, attr_tiers, cr_nums, classes) for t in targets]
+    results = [
+        check(t.monster, t.homebrew, stats, attr_tiers, cr_nums, classes)
+        for t in targets
+    ]
     if len(results) > 1:
         print(f"{sum(results)}/{len(results)} PASS")
     return 0 if ok and all(results) else 1

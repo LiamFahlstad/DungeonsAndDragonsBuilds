@@ -1,6 +1,6 @@
-from model.content.improvements import CarryingCapacityBonus
+from engine.features.improvements import CarryingCapacityBonus
 
-from model.content.item import Item, ItemCategory, ItemRarity
+from engine.items.item import Item, ItemCategory, ItemRarity
 
 # Carrying gear is what holds the rest, so it takes up no item slots itself.
 

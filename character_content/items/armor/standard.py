@@ -1,7 +1,7 @@
 from rules.armor import ArmorType
 from rules.abilities import Ability
 
-from model.content.armor import AbstractArmor
+from engine.items.armor import AbstractArmor
 
 
 class PaddedArmor(AbstractArmor):

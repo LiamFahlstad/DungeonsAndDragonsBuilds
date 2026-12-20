@@ -1,5 +1,5 @@
 from combat_effects.combat_effect import CombatEffect
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,11 +9,11 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.improvements import SpeedBonus
-from model.ledger.ledger_writer import LedgerWriter
+from engine.features.improvements import SpeedBonus
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
 
 
 class InspiringSmite(Feature):

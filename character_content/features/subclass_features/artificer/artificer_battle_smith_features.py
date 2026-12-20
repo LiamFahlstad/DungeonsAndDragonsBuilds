@@ -5,15 +5,15 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.content.feature import (
+from engine.features.feature import (
     Feature,
     FeatureActivation,
     FeatureDice,
     FeatureUses,
     RegainedOn,
 )
-from model.content.improvements import GrantWeaponProficiency
-from model.creatures.combatants import (
+from engine.features.improvements import GrantWeaponProficiency
+from engine.creatures.combatants import (
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
@@ -24,11 +24,11 @@ from combat_effects.combat_effect import (
     CombatHitPoints,
     EffectRoll,
 )
-from model.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility
 from rules.dice import Die, Dice
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import (
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
     Block,
     Facts,
     Option,
@@ -36,7 +36,7 @@ from model.content.feature_text import (
     StatBlock,
     Table,
 )
-from model.content.summons import (
+from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
     SummonLifetime,

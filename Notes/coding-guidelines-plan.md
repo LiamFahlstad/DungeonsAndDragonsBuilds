@@ -275,7 +275,7 @@ New rows:
   the AC rules and the UI do. P16's example: Effects Step 9 already made
   `set_duration` work on the stored list, so the example says what went
   wrong and what it does now. Repo conventions: the engine's write-only
-  record is `LedgerWriter` (`model/ledger/ledger_writer.py`), no longer
+  record is `LedgerWriter` (`engine/ledger/ledger_writer.py`), no longer
   named `Effects`. Step 7: `subagent-protocol` and the combat clean-code
   plan's Principles section also said "P1-P12", and now say P1-P16; the
   combat plan's Decisions and Revisions keep "P1-P12" as history.

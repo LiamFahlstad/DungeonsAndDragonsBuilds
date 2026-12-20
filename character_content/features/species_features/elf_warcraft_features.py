@@ -6,14 +6,14 @@ from rules.abilities import Ability, Skill
 from rules.creatures import CreatureSize
 from combat_effects.action_type import ActionType
 from combat_effects.combat_effect import CombatEffect
-from model.content.feature import Feature
-from model.content.feature_text import Block, Facts, Paragraph, Table
-from model.content.improvements import SkillProficiency
-from model.content.spell_list import SpellClass
+from engine.features.feature import Feature
+from engine.features.feature_text import Block, Facts, Paragraph, Table
+from engine.features.improvements import SkillProficiency
+from engine.spells.spell_list import SpellClass
 from combat_effects.standard_action import StandardAction
 from combat_effects.standard_action_effects import take_actions
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

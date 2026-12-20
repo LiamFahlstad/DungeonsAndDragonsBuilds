@@ -1,9 +1,9 @@
 from rules.classes import CharacterClass
-from model.content.feature import Feature
+from engine.features.feature import Feature
 from rules.spellcasting import CasterType
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Paragraph
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Paragraph
 
 
 class SpellSlots(Feature):

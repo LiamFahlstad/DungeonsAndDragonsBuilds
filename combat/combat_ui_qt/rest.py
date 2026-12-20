@@ -42,7 +42,7 @@ from combat.fight.rests import (
     regain_pact_slots,
 )
 from rules.conditions import Condition
-from model.content.feature import RegainedOn
+from engine.features.feature import RegainedOn
 from utils.qt_messages import install_qt_message_handler
 
 from .app import CombatAppQt

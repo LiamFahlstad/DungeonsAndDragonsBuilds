@@ -157,11 +157,11 @@ and badges only (`modifiers_on`,
 [combat/effects/modifiers.py:181](../../combat/effects/modifiers.py#L181)). A
 feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `combat_adjustments` (then `adjust_combat_effect`) and `movement` only
-([model/content/feature.py:399-430](../../model/content/feature.py#L399-L430)).
+([engine/features/feature.py:399-430](../../engine/features/feature.py#L399-L430)).
 Monster traits are the same: the structured `MagicResistance`,
 `PackTactics`, `Regeneration`, `SunlightSensitivity`, `Rampage`,
 `NimbleEscape`, `TinySwarm`, `SiegeMonster` and `Illumination` classes
-exist in `model/creatures/monster_abilities.py`, but no file in
+exist in `engine/creatures/monster_abilities.py`, but no file in
 `combat/fight`, `combat/effects`, `combat/combat_ui_qt` or `combat/arena`
 reads them (Flyby and Pounce are read by name).
 

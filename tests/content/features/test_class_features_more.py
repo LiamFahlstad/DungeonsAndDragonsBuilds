@@ -38,11 +38,11 @@ from character_content.features.class_features.rogue import rogue_features
 from character_content.features.class_features.sorcerer import sorcerer_features
 from character_content.features.class_features.warlock import warlock_features
 from character_content.features.class_features.wizard import wizard_features
-from model.content.feature import RegainedOn
-from model.content.improvements import SkillProficiency
+from engine.features.feature import RegainedOn
+from engine.features.improvements import SkillProficiency
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from model.character import Character
+from engine.character.character import Character
 
 
 def apply_features(character, features):

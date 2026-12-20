@@ -1,7 +1,7 @@
 from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
 from rules.armor import ArmorType
-from model.content.feature import (
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,7 +9,7 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.improvements import (
+from engine.features.improvements import (
     AbilityScoreBonus,
     InitiativeRollCondition,
     MultiAbilityArmorClass,
@@ -30,11 +30,17 @@ from combat_effects.modifiers import (
     Resistance,
     RollMode,
 )
-from model.ledger.ledger_writer import LedgerWriter
-from model.content.feature_text import compress_level_progression
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.features.feature_text import (
+    compress_level_progression,
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+)
 from rules.numbers import ALL_LEVELS
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.character.view import CharacterView
 
 
 class Rage(Feature):

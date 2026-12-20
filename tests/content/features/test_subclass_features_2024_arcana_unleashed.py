@@ -53,9 +53,9 @@ from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass, WarlockVestigeDomain, WarlockVestigeType
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.character import Character
-from model.character_sources import CharacterSources
-from model.content.feature import ActionType, RegainedOn
+from engine.character.character import Character
+from engine.character.character_sources import CharacterSources
+from engine.features.feature import ActionType, RegainedOn
 from tests._grants import apply_features, apply_level, cleric_with_channel_divinity
 from character_content.spells import spell_classes as Spells
 
@@ -495,7 +495,7 @@ def _annotation_levels(builder_class, field_name):
     annotation names (Annotated[SpellPick, Lists.CONJURATION.up_to(3)])."""
     import typing
 
-    from model.content.spell_list import choice_list
+    from engine.spells.spell_list import choice_list
 
     hints = typing.get_type_hints(builder_class, include_extras=True)
     spell_list = choice_list(hints[field_name])
@@ -829,7 +829,7 @@ def test_conversationalist_bonus_is_intelligence_modifier_min_one(
 
 def test_conversationalist_bonus_tracks_intelligence_changes(make_sources):
     # The bonus is a formula: rebuilding after an INT change must change it.
-    from model.ability_scores import AbilityScores
+    from engine.character.ability_scores import AbilityScores
 
     sources = make_sources(intelligence=10, levels={CharacterClass.WIZARD: 3})
     sources.add_effect(

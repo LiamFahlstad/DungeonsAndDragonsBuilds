@@ -3,11 +3,11 @@ from typing import Annotated
 import attr
 
 from character_content.spells import lists
-from model.character_sources import SpellSource
-from model.content.spell_list import SpellClass, SpellPick
-from model.spells import FeatureSpell
-from model.grants import Grants
-from model.content.feature import (
+from engine.character.character_sources import SpellSource
+from engine.spells.spell_list import SpellClass, SpellPick
+from engine.character.known_spells import FeatureSpell
+from engine.character.grants import Grants
+from engine.features.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -15,7 +15,7 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.improvements import (
+from engine.features.improvements import (
     AbilityScoreBonus,
     DamageResistance,
     ElementalResistance,
@@ -35,7 +35,7 @@ from rules.abilities import Ability, Skill
 from rules.damage import DamageType
 from rules.creatures import Language, Sense
 from character_content.items.weapons import WeaponProficiency
-from model.ledger.ledger_writer import LedgerWriter
+from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import (
     save_dc,
     ALL_LEVELS,
@@ -46,9 +46,9 @@ from rules.numbers import (
     MAX_PROFICIENCY_BONUS,
     proficiency_bonus,
 )
-from model.view import CharacterView
-from model.content.feature_text import compress_level_progression
-from model.content.feature_text import (
+from engine.character.view import CharacterView
+from engine.features.feature_text import (
+    compress_level_progression,
     Block,
     Facts,
     Option,
@@ -67,7 +67,7 @@ from combat_effects.modifiers import (
     Speed,
 )
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from model.content.unarmed_strike_effects import GRAPPLE, unarmed_strike_rows
+from engine.items.unarmed_strike_effects import GRAPPLE, unarmed_strike_rows
 from combat_effects.standard_action_effects import take_actions
 from combat_effects.standard_action import StandardAction
 from rules.dice import Die, Dice

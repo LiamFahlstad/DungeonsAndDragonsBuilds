@@ -1,12 +1,8 @@
-from model.content.feature import (
-    Feature,
-    FeatureActivation,
-    FeatureTarget,
-)
-from model.content.improvements import InitiativeBonus
-from model.ledger.ledger_writer import LedgerWriter
-from model.view import CharacterView
-from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from engine.features.feature import Feature, FeatureActivation, FeatureTarget
+from engine.features.improvements import InitiativeBonus
+from engine.ledger.ledger_writer import LedgerWriter
+from engine.character.view import CharacterView
+from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
 
 
 class FancyFootwork(Feature):

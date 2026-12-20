@@ -1,5 +1,5 @@
 """The stat-block phrases the structured monster abilities write
-(model/creatures/monster_abilities/stat_block_text.py)."""
+(engine/creatures/monster_abilities/stat_block_text.py)."""
 
 import pytest
 
@@ -7,7 +7,7 @@ from rules.damage import DamageType
 from rules.dice import Dice
 from utils.wording import joined, name_with_note, plural
 from combat_effects.combat_effect import CombatDamage
-from model.creatures.monster_abilities.stat_block_text import (
+from engine.creatures.monster_abilities.stat_block_text import (
     damage_text,
     dice_with_average,
     range_text,

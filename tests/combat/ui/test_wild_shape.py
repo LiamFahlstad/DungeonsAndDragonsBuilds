@@ -27,7 +27,7 @@ from combat.fight.new_combatant import combatant_from_character
 from combat.encounters.scenario import CombatScenario
 from combat.combat_ui_qt.rest import _restore_feature_uses
 from combat.fight.rests import SHORT_REST_CADENCES
-from model.content.feature import RegainedOn
+from engine.features.feature import RegainedOn
 from combat.fight.wild_shape import wild_shape_uses_left
 from combat.fight.wild_shape import (
     _saving_throws,

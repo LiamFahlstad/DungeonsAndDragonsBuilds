@@ -50,7 +50,7 @@ from character_content.features.subclass_features.ranger.ranger_demon_hunter_fea
 )
 from character_content.items import weapons
 from character_content.species import elf
-from model.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import StandardArrayAbilityScores
 from character_content.spells import spell_classes as Spells
 
 
