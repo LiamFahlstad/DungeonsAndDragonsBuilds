@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.content.feature import (
     Feature,
     FeatureActivation,

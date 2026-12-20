@@ -23,12 +23,7 @@ drags along (combat/arena/grapples.py). Nothing here imports Combat."""
 
 from rules.abilities import Ability
 from rules.conditions import Condition
-from model.content.combat_effect import (
-    CombatCondition,
-    CombatEffect,
-    CombatPush,
-    EffectRoll,
-)
+from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatPush, EffectRoll
 from model.content.weapon import AbstractWeapon
 from model.view import CharacterView
 from rules.numbers import save_dc

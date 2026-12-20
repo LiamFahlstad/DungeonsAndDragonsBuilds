@@ -4,7 +4,7 @@ without the modifiers, so they come back when the modifiers end. Qt-free.
 """
 
 from rules.creatures import CreatureSize
-from model.content.combat_modifiers import HitPointMaximum, Size, Speed
+from combat_effects.modifiers import HitPointMaximum, Size, Speed
 
 from .modifiers import counted_once
 

@@ -13,8 +13,8 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.combat_effect import CombatEffect, CombatRegain
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect, CombatRegain
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.improvements import (
     GrantLanguage,
     SkillBonus,

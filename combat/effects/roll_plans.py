@@ -27,7 +27,7 @@ from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.dice import DiceRollCondition, Dice
 from utils.wording import if_clause
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     AttackerDistance,
     AttacksAgainst,
     AutoFail,

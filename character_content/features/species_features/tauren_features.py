@@ -5,9 +5,9 @@ from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.numbers import save_dc
-from model.content.combat_effect import CombatEffect, CombatPush
-from model.content.combat_modifiers import AttackKind
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect, CombatPush
+from combat_effects.modifiers import AttackKind
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import (
     Feature,
     FeatureActivation,

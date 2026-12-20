@@ -37,7 +37,7 @@ from .rolls_mixin import RollsMixin
 from .settings import ARENA_VIEW_KEY, CombatSettings, open_settings_store
 from .spells_mixin import SpellsMixin
 from combat.fight.stats import _default_stats
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import DEFAULT_ATTACK_BONUS, DEFAULT_SAVE_DC
 from .styles import QSS
 from .summons_mixin import SummonsMixin

@@ -4,13 +4,13 @@ from typing import Optional
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.dice import Die, Dice
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.creatures.combatants import Alignment, ExtendedCombatantData, MonsterType
 from model.creatures.monster_abilities import MonsterAbility
 from rules.abilities import Ability

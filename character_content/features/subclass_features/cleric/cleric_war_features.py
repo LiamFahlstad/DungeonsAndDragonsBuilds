@@ -9,7 +9,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.improvements import DamageResistance
 from model.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER

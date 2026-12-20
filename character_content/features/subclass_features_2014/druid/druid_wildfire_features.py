@@ -7,8 +7,8 @@ from model.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.creatures.monster_abilities import MonsterAbility
 from rules.dice import Die, Dice
 from rules.classes import CharacterClass

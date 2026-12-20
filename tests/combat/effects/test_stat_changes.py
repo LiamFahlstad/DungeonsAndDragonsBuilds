@@ -68,9 +68,9 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.combat_modifiers import (
+from combat_effects.combat_effect import CombatEffect, TurnEdge, TurnOf
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import (
     ArmorClass,
     ArmorClassBase,
     ArmorClassMinimum,
@@ -923,7 +923,7 @@ def test_the_card_shows_speed_and_size_in_use(fight):
 
 
 def test_the_current_turn_has_no_start():
-    from model.content.combat_effect import CombatCondition, TurnEdge, TurnOf
+    from combat_effects.combat_effect import CombatCondition, TurnEdge, TurnOf
 
     with pytest.raises(ValueError, match="already started"):
         CombatCondition("Halt", until=(TurnEdge.START, TurnOf.CURRENT))
@@ -936,7 +936,7 @@ def test_the_current_turn_has_no_start():
 def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
     """2024 Rogue: "your Speed is 0 until the end of the current turn"."""
     from character_content.features.class_features.rogue.rogue_features import SteadyAim
-    from model.content.combat_effect import TurnEdge, TurnOf
+    from combat_effects.combat_effect import TurnEdge, TurnOf
 
     (row,) = SteadyAim().combat_effects(None)  # type: ignore[arg-type]
     (condition,) = row.conditions
@@ -948,7 +948,7 @@ def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
 def test_sentinels_halt_sets_speed_0_for_the_rest_of_the_turn():
     """Halt: "the creature's Speed becomes 0 for the rest of the current turn"."""
     from character_content.features.character_feats.general_feats import Sentinel
-    from model.content.combat_effect import TurnEdge, TurnOf
+    from combat_effects.combat_effect import TurnEdge, TurnOf
 
     feat = Sentinel(4, Ability.DEXTERITY)
     (row,) = feat.combat_effects(None)  # type: ignore[arg-type]

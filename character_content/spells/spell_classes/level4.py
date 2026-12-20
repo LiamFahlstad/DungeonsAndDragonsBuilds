@@ -7,10 +7,10 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.action_type import ActionType
+from combat_effects.action_type import ActionType
 from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
-from model.content.combat_area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from model.content.combat_effect import (
+from combat_effects.area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -19,7 +19,7 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import Movement, Note, Resistance, WhenHit
+from combat_effects.modifiers import Movement, Note, Resistance, WhenHit
 from model.content.feature import FeatureTarget
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 from model.content.spell_enums import CastingTimeType, DurationType, RangeType, School

@@ -47,12 +47,11 @@ from combat.monsters.cr_5.monsters import HillGiant
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.content.combat_effect import CombatCondition, CombatEffect
-from model.content.combat_modifiers import AttackKind, ExtraDamageOnHit
-from model.content.combat_triggers import CombatTrigger, TriggerEvent, trigger_problems
+from combat_effects.combat_effect import CombatCondition, CombatEffect, TurnEdge, TurnOf
+from combat_effects.modifiers import AttackKind, ExtraDamageOnHit
+from combat_effects.triggers import CombatTrigger, TriggerEvent, trigger_problems
 from tests._combat_ui import make_ui
 from combat.effects.active_effects import UntilTurn
-from model.content.combat_effect import TurnEdge, TurnOf
 
 TUMBLE = CombatTrigger(
     TriggerEvent.HIT, needs_damage=True, largest_target=CreatureSize.LARGE

@@ -5,7 +5,7 @@ modes as text (active_effects.py), read back with saved_mode. Qt-free."""
 
 from rules.dice import DiceRollCondition
 from utils.wording import and_list
-from model.content.combat_modifiers import RollMode
+from combat_effects.modifiers import RollMode
 
 NEUTRAL = DiceRollCondition.NEUTRAL
 ADVANTAGE = DiceRollCondition.ADVANTAGE

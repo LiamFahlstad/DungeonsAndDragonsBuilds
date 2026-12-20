@@ -1,6 +1,6 @@
 from rules.dice import DiceRollCondition
 from rules.abilities import Skill
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import Feature, FeatureTarget
 from model.content.improvements import InitiativeRollCondition, SkillRollCondition
 from model.ledger.ledger_writer import LedgerWriter

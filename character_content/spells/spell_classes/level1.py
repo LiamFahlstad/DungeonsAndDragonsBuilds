@@ -9,10 +9,10 @@ from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.content.action_type import ActionType
+from combat_effects.action_type import ActionType
 from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
-from model.content.combat_area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from model.content.combat_effect import (
+from combat_effects.area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -25,14 +25,14 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_gates import (
+from combat_effects.gates import (
     CombatGates,
     CreatureType,
     GateSide,
     SaveGate,
     SaveGateResult,
 )
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     ArmorClass,
     ArmorClassBase,
     AtTurnStart,
@@ -53,7 +53,7 @@ from model.content.combat_modifiers import (
     Vision,
     WhenHit,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
 from model.content.feature import FeatureTarget
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 from model.content.spell_enums import (

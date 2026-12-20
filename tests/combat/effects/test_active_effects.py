@@ -47,7 +47,7 @@ from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import _ENCOUNTERS, make_ui
 from combat.effects.roll_modes import NEUTRAL
 from combat.effects.active_effects import ForSeconds, UntilTurn
-from model.content.combat_effect import TurnEdge, TurnOf
+from combat_effects.combat_effect import TurnEdge, TurnOf
 
 SAVE = {
     "ability": "WIS",

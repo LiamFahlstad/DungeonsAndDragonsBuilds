@@ -19,7 +19,7 @@ from rules.abilities import Ability
 from character_content.features.subclass_features.third_caster_spellcasting import (
     spellcasting_table,
 )
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 
 
 class Spellcasting(Feature):

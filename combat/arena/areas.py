@@ -51,8 +51,7 @@ from combat.arena.arena import ArenaSettings, footprint
 from combat.arena.cover import reaches
 from combat.arena.geometry import Cell
 from utils.wording import joined
-from model.content.combat_area import CombatArea
-from model.content.combat_area import CombatAreaShape as AreaShape
+from combat_effects.area import CombatArea, CombatAreaShape as AreaShape
 
 _EPSILON = 1e-9
 
@@ -71,7 +70,7 @@ class AreaOfEffect:
     Line's width (a Wall's thickness), whether a Sphere, Cylinder or Cube
     starts at the source rather than at a point (Cones, Lines and
     Emanations always do), and whether a Wall is a ring. The shape is the
-    model's CombatAreaShape (model/content/combat_area.py); a spell's or a
+    model's CombatAreaShape (combat_effects/area.py); a spell's or a
     feature's CombatArea gives one with area_of."""
 
     shape: AreaShape

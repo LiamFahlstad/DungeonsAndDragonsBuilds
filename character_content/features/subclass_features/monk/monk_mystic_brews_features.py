@@ -8,8 +8,8 @@ from character_content.tool_proficiencies.proficiencies import BrewersSupplies
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -21,7 +21,7 @@ from model.content.feature import Feature, FeatureActivation, ActionType, Featur
 from model.content.improvements import GrantToolProficiency, SkillProficiencyChoice
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
-from model.content.combat_modifiers import Movement
+from combat_effects.modifiers import Movement
 from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from rules.numbers import save_dc
 

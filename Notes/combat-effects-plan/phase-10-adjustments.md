@@ -59,7 +59,7 @@ it changed. The subclass sweep (9.16) showed what was wrong with it:
   `with_dice` adds both per slot level, so Disciple of Life's Cure Wounds
   is "2d8 + 3" with "2d8 + 1" more per slot level; amounts are summed by
   parsing them (`_plus`), never by appending text.
-- `combat_effects.py check` checks each party feature's adjustments build,
+- `effects.py check` checks each party feature's adjustments build,
   and that one applying to its parent is granted as an extension.
 
 **Built (R180, 2026-11-28).** The six hooks are adjustments now (Combat

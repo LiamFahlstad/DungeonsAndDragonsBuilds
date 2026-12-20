@@ -38,8 +38,8 @@ from combat.fight.monster_effect_text import read_distances, read_effects
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
-from model.content.combat_modifiers import AttackKind
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from combat_effects.modifiers import AttackKind
 from model.creatures.monster_abilities import (
     AttackDistances,
     MeleeAttack,

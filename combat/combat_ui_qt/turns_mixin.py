@@ -26,7 +26,7 @@ from combat.fight.fight import (
     unit_label,
 )
 from combat.logs.player_log import has_round_events
-from model.content.combat_modifiers import AtTurnEnd, AtTurnStart
+from combat_effects.modifiers import AtTurnEnd, AtTurnStart
 
 from combat.effects.outcomes import InitiativeOutcome
 from combat.fight.summoning import follows_owner, numbered, place_after_owners

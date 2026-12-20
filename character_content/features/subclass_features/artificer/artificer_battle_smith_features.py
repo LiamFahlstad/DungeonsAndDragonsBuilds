@@ -18,7 +18,7 @@ from model.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,

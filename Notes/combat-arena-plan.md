@@ -370,7 +370,7 @@ c`) over every rule in `RULES`, so a new rule is tested by being registered.
 ### Step 2: arena state (`combat/arena/arena.py`, new)
 
 First fix DI-084 (the conditions' Speed 0 as `Speed(set_to=0)` in
-`model/content/rules_conditions.py`), which the reach depends on.
+`combat_effects/rules_conditions.py`), which the reach depends on.
 
 Then `ArenaSettings`, `footprint`, `occupied`, `distance_ft`,
 `walking_speed_ft`, `reachable`, `place_new`, `place_beside`.
@@ -605,7 +605,7 @@ when concentration ends.
 
 The user: "in the combat ui I want to add actions like "dodge", "dash",
 "disengage", etc." The standard actions are Use / Cast rows
-(model/content/standard_actions.py, combat-effects-plan R168); two of them
+(combat_effects/standard_action_effects.py, combat-effects-plan R168); two of them
 are about moving, so the map counts them.
 
 - `arena.py`: `DASHES_KEY` ("dashes", how many Dash actions this turn),
@@ -664,7 +664,7 @@ and the Rules Glossary's Difficult Terrain were already counted in
 `reachable` and refused on a drop (steps 2 and 6); what was missing was
 everything that changes them.
 
-- `Movement` (model/content/combat_modifiers.py), one modifier with a field
+- `Movement` (combat_effects/modifiers.py), one modifier with a field
   per rule: `past_larger` (Halfling Nimbleness), `through_creatures` and
   `through_objects` (Incorporeal Movement: walls and blocking objects are
   Difficult Terrain to it, and a move can end inside one),
@@ -862,7 +862,7 @@ yourself if it is Large or smaller". Step 17 made a push a move of its own
 (Alt as a token is dropped); now a pick that pushes does it on Apply.
 
 *Built (R19):* `CombatPush(feet, up_to, toward, largest)` and
-`CombatEffect.push` (model/content/combat_effect.py, kept by `to_dict` /
+`CombatEffect.push` (combat_effects/combat_effect.py, kept by `to_dict` /
 `from_dict`), carried by `EffectOption.push` and `CustomEffect.push`; a
 row's summary says it ("DC 14 STR  pushed 5 ft."). combat/arena/pushes.py
 works out where each target ends (`push_destination`, Decision 32), which
@@ -1211,7 +1211,7 @@ exports it); `hovers` ("hover" in the speed text, or a Movement's);
 `mode_of`, the speed it moves by (`char["moving_by"]`, none for its Speed,
 a creature that only flies by its Fly Speed); `altitude_ft`
 (`char["altitude_ft"]`, while it's set to fly); `fall_reason` and
-`falling_dice`. Movement (model/content/combat_modifiers.py) gained
+`falling_dice`. Movement (combat_effects/modifiers.py) gained
 `fly_ft`, `flies` (equal to its Speed), `swim_ft`, `swims` and `hovers`,
 and the Fly spell its badge: `Movement(fly_ft=60, hovers=True)`, one
 target and one more a slot level, its falling in a note. arena.py:
@@ -1337,7 +1337,7 @@ None; why; obscured) and `Sight` (each of an attack's two). The Qt-free
 rules above (Decisions 50, 53), `sense_ranges` (a stat block's senses
 text, a sheet's Senses, badges' `Vision`), `area_obscures` (a kept area's
 text: DEEP_DARKNESS, DARKNESS, FOG), `obscured_cells`.
-model/content/combat_modifiers.py: `Vision(darkvision_ft, blindsight_ft,
+combat_effects/modifiers.py: `Vision(darkvision_ft, blindsight_ft,
 truesight_ft, sees_invisible, outlined)`, given by the Darkvision spell's
 new effect, See Invisibility's badge and Faerie Fire's (with its
 `AttacksAgainst(Advantage, when="the attacker can see it")`, which was a
@@ -1900,7 +1900,7 @@ Taken in step 28 (2026-11-18), for the user to overrule:
 54. **An area is fields, not text** (the user, 2026-11-19, answering Q10;
     Notes/explicit-attributes-plan.md, Phase 3). A spell's area is
     `SpellRules.area` and a feature's use's is `CombatEffect.area`, a
-    `CombatArea` (model/content/combat_area.py): its shape and size, how far
+    `CombatArea` (combat_effects/area.py): its shape and size, how far
     its point may be, when a kept area acts, how it's moved, what it hides
     and a wall's ring, damaging side and terrain. The bar starts from it and
     a kept record keeps it as "rules"; nothing reads the rules text while a

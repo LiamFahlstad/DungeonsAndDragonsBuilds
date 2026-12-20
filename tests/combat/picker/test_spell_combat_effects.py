@@ -1,4 +1,4 @@
-"""Spells' combat effects - model/content/combat_effect.py's CombatEffect, in a
+"""Spells' combat effects - combat_effects/combat_effect.py's CombatEffect, in a
 spell's class (character_content/spells/spell_classes; every spell is one) - and how
 the combat UI's Custom Effect picker fills its form from them instead of
 reading the spell's text.
@@ -23,7 +23,7 @@ from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
 from rules.dice import coerce_steps
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -620,7 +620,7 @@ def test_targets_self_round_trips_and_is_noted_in_the_row():
 
 
 def test_targets_round_trip_and_count_up_with_the_slot():
-    from model.content.combat_effect import CombatTargets
+    from combat_effects.combat_effect import CombatTargets
 
     effect = CombatEffect(targets=CombatTargets(3, upcast=1))
     assert effect.to_dict() == {"targets": {"count": 3, "upcast": 1}}
@@ -633,14 +633,14 @@ def test_targets_round_trip_and_count_up_with_the_slot():
 
 @pytest.mark.parametrize("count, upcast", [(0, 0), (1, -1), (True, 0)])
 def test_targets_are_checked(count, upcast):
-    from model.content.combat_effect import CombatTargets
+    from combat_effects.combat_effect import CombatTargets
 
     with pytest.raises(ValueError):
         CombatTargets(count, upcast=upcast)
 
 
 def test_a_use_on_its_user_has_no_targets_to_count():
-    from model.content.combat_effect import CombatTargets
+    from combat_effects.combat_effect import CombatTargets
 
     with pytest.raises(ValueError, match="no targets to count"):
         CombatEffect(targets_self=True, targets=CombatTargets(1))

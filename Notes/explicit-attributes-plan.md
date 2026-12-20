@@ -17,7 +17,7 @@ would like to have that as explicit attributes instead."
 
 **Principle.** A rule the simulator acts on is a field. Text is parsed at
 most once, when the content is authored or generated (a scraper, the
-monster generator, `combat_effects.py draft`), where a person or a golden
+monster generator, `effects.py draft`), where a person or a golden
 test reviews the result. The fight never parses text at runtime. A regex
 that reads *what the GM types*, or formats a log line, is not rules text
 and stays.
@@ -32,7 +32,7 @@ About 160 `re.` calls in `combat/`. Sorted by what they read:
 | | `Arena/areas.py` `spell_range_ft(spell.range)` (callers: `arena_mixin.py`, `effect_options.py`) | "150 feet", "Touch" | `SpellRules.range` is already `Range(RangeType.FOOT, 150)`; `Spell.range_spec` / `range_feet` |
 | | `attack_rolls.py` `armor_without_shield` | a player's "18 (with Shield) and 16 (without Shield)" | the sheet knows both ACs: an `ac_without_shield` key on the player's combat dict |
 | B. Text we wrote ourselves | `Effects/triggers.py` `settle_when` (`_WHEN_WITHIN`, `_WHEN_SEES`) | `CombatTrigger.when` = "you can see it within 60 feet" | `within_ft: int \| None`, `sees: bool` on `CombatTrigger` (precedent: its `others_within_ft`), `when` keeps only what's left for the GM |
-| | `Effects/modifiers.py` `settled_by_distance` (`_WITHIN_FEET`, `_FARTHER_THAN_FEET`) | a modifier's `when` = "the attacker is within 5 feet of it" (`RulesConditions.py`) | `within_ft` / `farther_than_ft` on the modifier (`model/content/combat_modifiers.py`) |
+| | `Effects/modifiers.py` `settled_by_distance` (`_WITHIN_FEET`, `_FARTHER_THAN_FEET`) | a modifier's `when` = "the attacker is within 5 feet of it" (`RulesConditions.py`) | `within_ft` / `farther_than_ft` on the modifier (`combat_effects/modifiers.py`) |
 | C. Spell/feature map data | `Arena/areas.py` `parse_area`, `point_range_ft`, `wall_ring_ft`, `damaging_side_ft` (about 20 regexes) | "20-foot-radius Sphere", "within 60 feet of you", walls, rings, panels | a `CombatArea` (below) |
 | | `Arena/lasting.py` `area_timing`, `move_rule`, `wall_terrain` | "enters the area", "ends its turn there", "move the sphere up to 30 feet as a Bonus Action", "barrier", "provides Three-Quarters Cover" | fields on `CombatArea` |
 | | `Arena/senses.py` `area_obscures` | "Heavily Obscured", "Darkvision can't see through" | `CombatArea.obscures` |
@@ -90,7 +90,7 @@ clearest case of the pattern the user means.
 - **2.2** The modifier `when` in `RulesConditions.py` (Prone, Paralyzed,
   Unconscious): `within_ft` / `farther_than_ft` on the modifier. Delete
   `_WITHIN_FEET` and `_FARTHER_THAN_FEET`.
-- **2.3** `combat_effects.py check` flags a `when` that still says "within
+- **2.3** `effects.py check` flags a `when` that still says "within
   N feet" or "you can see", so new content uses the fields. Update the
   `combat-effects` skill's Triggers section
   .
@@ -105,7 +105,7 @@ area?"), which suggested waiting until the reading went wrong often enough.
 The user's request settles it: yes.
 
 - **3.1** Move `AreaOfEffect` out of `combat/arena/areas.py` into
-  `model/content/combat_area.py` (`Model` must not import from `Combat`),
+  `combat_effects/area.py` (`Model` must not import from `Combat`),
   as `CombatArea`: `shape`, `size_ft`, `width_ft`, `from_source`,
   `point_within_ft`, and the wall fields (`ring_ft`, `side_ft`, `panels`,
   `thick_ft`). Then add the lasting-area fields: `timing: frozenset`
@@ -121,7 +121,7 @@ The user's request settles it: yes.
   and `point_range_ft` over every spell class, and write `area=` into each
   class whose reading finds one (215 spells today). Review a sample, plus
   every wall and every spell flagged in DI-096. Then move the parsers into
-  `combat_effects.py draft` (a new `areas` subcommand), so a newly scraped
+  `effects.py draft` (a new `areas` subcommand), so a newly scraped
   spell still gets a drafted area to review.
 - **3.4** The runtime reads only the fields: `arena_mixin.py`'s area, range,
   timing and move lookups, `lasting.py`, `senses.area_obscures` and
@@ -191,7 +191,7 @@ when nothing needs it. That is the combat-effects plan's content rollout
 - **5.2** When coverage reaches every spell and party feature, delete
   `EffectText`. An undescribed source then gets a plain manual row (the
   GM fills in the dialog), and the readers move into
-  `combat_effects.py draft`.
+  `effects.py draft`.
 
 ## Phase 6: text reads outside `combat/` (group H)
 
@@ -302,7 +302,7 @@ entries.
 
 ## Revisions
 
-- **R1. The model.** `model/content/combat_area.py`: `CombatArea` (flat:
+- **R1. The model.** `combat_effects/area.py`: `CombatArea` (flat:
   shape, size, width, from source, point, `acts`, move, `obscures`, and a
   Wall's ring, side and terrain, checked to be a Wall's only) with
   `CombatAreaShape`, `AreaTiming`, `AreaCover`, `AreaSight`. The shape enum
@@ -313,7 +313,7 @@ entries.
   has the bar's `ring`); `area_of(rules)` gives one.
 - **R2. The readers moved, they weren't deleted.** Every regex from
   `areas.py`, `lasting.py` and `senses.py` (area, point, ring, side,
-  timing, move, wall terrain, sight) is in `model/content/combat_area_text.py`
+  timing, move, wall terrain, sight) is in `combat_effects/area_text.py`
   (`read_combat_area`), used where content is written: the converter drafts
   a new spell's `area=` with it, and a one-off run wrote it into the 212
   spell classes whose text states one. Nothing in `combat/arena` reads
@@ -432,7 +432,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     into the same `when` text as before (`attacker_distance_text`), so
     the notes read as they did. `_WITHIN_FEET` and `_FARTHER_THAN_FEET` are
     deleted.
-  - *2.3:* `trigger_problems` (run by `combat_effects.py check`) flags a
+  - *2.3:* `trigger_problems` (run by `effects.py check`) flags a
     trigger's or a `WhenHit`'s `when` that says "within N feet" or "you
     can see it". The `combat-effects` skill's Triggers section says to use
     the fields instead. Picker goldens changed only in those four rows'
@@ -449,7 +449,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
   AC is still read from the sheet's sentence by `attack_rolls` and
   `damage_mixin`, so R10's "`ac` is now only shown" isn't quite true) and
   `WildShape._MATERIAL_COST` (a spell's costly Material component).
-  `model/content/combat_area_text.py` is outside `combat/` and authoring-time,
+  `combat_effects/area_text.py` is outside `combat/` and authoring-time,
   so it isn't listed.
 
 - **R13. Phase 4.1 (2026-11-19).**

@@ -18,13 +18,13 @@ from model.creatures.monster_abilities import (
     SavingThrowEffect,
 )
 from rules.species import Species
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
 )
-from model.content.combat_area import CombatArea, CombatAreaShape
+from combat_effects.area import CombatArea, CombatAreaShape
 
 
 class TheCrownWithoutAKing(ExtendedCombatantData):

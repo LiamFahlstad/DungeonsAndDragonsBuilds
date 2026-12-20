@@ -123,7 +123,7 @@ Past that point nobody parses it. Amounts are `Dice`.
   `str(dice)` only for display.
 - *Example:* `CombatDamage("2d6 + 3", ...)` turns its text into a `Dice` as
   it is built. Sight is a `SightGate` field
-  (`model/content/combat_modifiers.py`), not matched `when` text.
+  (`combat_effects/modifiers.py`), not matched `when` text.
 
 Overlaps P3 and P7. P3 is about one type per value, P7 about writing text;
 P15 is about reading it. The skill says so in one line.

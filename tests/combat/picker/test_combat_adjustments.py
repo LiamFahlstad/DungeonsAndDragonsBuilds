@@ -32,7 +32,7 @@ from character_content.spells.spell_factory import ClassSpell
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.action_type import ActionType
+from combat_effects.action_type import ActionType
 from combat.fight.picker.feature_rows import feature_options
 from model.content.combat_adjustments import (
     PARENT,
@@ -46,13 +46,13 @@ from model.content.combat_adjustments import (
     adjusted,
     adjusted_effects,
 )
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
 )
-from model.content.combat_modifiers import ConditionImmunity, D20Mode, Speed
+from combat_effects.modifiers import ConditionImmunity, D20Mode, Speed
 from model.content.feature import Feature
 from tests._fake_view import FakeView
 

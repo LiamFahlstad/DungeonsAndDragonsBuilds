@@ -6,7 +6,7 @@ from model.content.feature import (
     ActionType,
     RegainedOn,
 )
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from rules.numbers import MAX_ABILITY_MODIFIER, MAX_LEVEL
 from model.view import CharacterView
 from model.content.feature_text import compress_level_progression

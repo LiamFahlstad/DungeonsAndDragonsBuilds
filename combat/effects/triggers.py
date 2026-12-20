@@ -25,20 +25,15 @@ from dataclasses import replace
 from combat.definitions import ActionCost
 from rules.conditions import Condition
 from utils.wording import a_or_an
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     AttackKind,
     AtTurnEnd,
     AtTurnStart,
     WhenHit,
     WhoseTurn,
 )
-from model.content.combat_triggers import (
-    TriggerAim,
-    TriggerEvent,
-    asked_text,
-    size_fits,
-)
-from model.content.rules_conditions import conditions_with
+from combat_effects.triggers import TriggerAim, TriggerEvent, asked_text, size_fits
+from combat_effects.rules_conditions import conditions_with
 
 from .active_effects import ActiveEffect
 from .firings import Firing, HitFiring, TriggerMode, TriggerRow

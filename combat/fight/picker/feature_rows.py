@@ -4,7 +4,7 @@ what its text says; with the uses left of what each spends."""
 
 from combat.effects.firings import Uses
 from model.content.combat_adjustments import EffectSource, adjusted
-from model.content.combat_effect import CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatEffect, EffectRoll
 from model.character import Character
 from model.content.feature import Feature
 from presentation.creature_stat_blocks import feature_description

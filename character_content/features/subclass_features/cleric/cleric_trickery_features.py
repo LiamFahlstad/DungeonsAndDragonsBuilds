@@ -6,7 +6,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 

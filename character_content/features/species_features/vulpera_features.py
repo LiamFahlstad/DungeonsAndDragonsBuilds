@@ -1,9 +1,9 @@
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.combat_effect import CombatEffect
-from model.content.combat_modifiers import Movement
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.modifiers import Movement
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import Feature
 from model.content.improvements import DamageResistance, GrantSense
 from model.ledger.ledger_writer import LedgerWriter

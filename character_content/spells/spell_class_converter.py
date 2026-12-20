@@ -75,8 +75,8 @@ from model.content.spell_fields import (  # noqa: E402
 from rules.classes import CharacterClass  # noqa: E402
 from rules.conditions import Condition  # noqa: E402
 from rules.dice import Dice  # noqa: E402
-from model.content.combat_area_text import read_combat_area  # noqa: E402
-from model.content.combat_effect import CombatEffect  # noqa: E402
+from combat_effects.area_text import read_combat_area  # noqa: E402
+from combat_effects.combat_effect import CombatEffect  # noqa: E402
 
 PACKAGE = "character_content.spells.spell_classes"
 CLASSES_DIR = ROOT.joinpath(*PACKAGE.split("."))
@@ -98,24 +98,24 @@ _IMPORTS = {
     "Components": "model.content.spell_fields",
     "Duration": "model.content.spell_fields",
     "Range": "model.content.spell_fields",
-    "ActionType": "model.content.action_type",
-    "AreaCover": "model.content.combat_area",
-    "AreaSight": "model.content.combat_area",
-    "AreaTiming": "model.content.combat_area",
-    "CombatArea": "model.content.combat_area",
-    "CombatAreaShape": "model.content.combat_area",
-    "CombatCondition": "model.content.combat_effect",
-    "CombatDamage": "model.content.combat_effect",
-    "CombatEffect": "model.content.combat_effect",
-    "CombatHitPoints": "model.content.combat_effect",
-    "CombatInstances": "model.content.combat_effect",
-    "CombatTargets": "model.content.combat_effect",
-    "EffectRoll": "model.content.combat_effect",
-    "TurnEdge": "model.content.combat_effect",
-    "TurnOf": "model.content.combat_effect",
+    "ActionType": "combat_effects.action_type",
+    "AreaCover": "combat_effects.area",
+    "AreaSight": "combat_effects.area",
+    "AreaTiming": "combat_effects.area",
+    "CombatArea": "combat_effects.area",
+    "CombatAreaShape": "combat_effects.area",
+    "CombatCondition": "combat_effects.combat_effect",
+    "CombatDamage": "combat_effects.combat_effect",
+    "CombatEffect": "combat_effects.combat_effect",
+    "CombatHitPoints": "combat_effects.combat_effect",
+    "CombatInstances": "combat_effects.combat_effect",
+    "CombatTargets": "combat_effects.combat_effect",
+    "EffectRoll": "combat_effects.combat_effect",
+    "TurnEdge": "combat_effects.combat_effect",
+    "TurnOf": "combat_effects.combat_effect",
     # A badge's modifiers (CombatCondition.modifiers).
     **{
-        name: "model.content.combat_modifiers"
+        name: "combat_effects.modifiers"
         for name in (
             "ArmorClass",
             "ArmorClassBase",
@@ -147,9 +147,9 @@ _IMPORTS = {
             "WhoseTurn",
         )
     },
-    "CombatTrigger": "model.content.combat_triggers",
-    "TriggerAim": "model.content.combat_triggers",
-    "TriggerEvent": "model.content.combat_triggers",
+    "CombatTrigger": "combat_effects.triggers",
+    "TriggerAim": "combat_effects.triggers",
+    "TriggerEvent": "combat_effects.triggers",
     "FeatureTarget": "model.content.feature",
     "Block": "model.content.feature_text",
     "Facts": "model.content.feature_text",

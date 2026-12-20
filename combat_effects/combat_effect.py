@@ -41,7 +41,7 @@ effects, one picker row each. Several attacks or darts from one use
 Smite's extra 1d8 against a Fiend or an Undead) has a `when`.
 
 A row used when something happens in the fight (Hill's Tumble, as its owner
-hits) says so in its `trigger` (model/content/combat_triggers.py); the row
+hits) says so in its `trigger` (combat_effects/triggers.py); the row
 stays in the picker for use by hand.
 """
 
@@ -55,11 +55,11 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.dice import Dice, coerce_steps
-from model.content.action_type import ActionType
-from model.content.standard_action import StandardAction
-from model.content.combat_area import CombatArea
-from model.content.combat_gates import CombatGates
-from model.content.combat_modifiers import (
+from combat_effects.action_type import ActionType
+from combat_effects.standard_action import StandardAction
+from combat_effects.area import CombatArea
+from combat_effects.gates import CombatGates
+from combat_effects.modifiers import (
     MODIFIER_CLASSES,
     AttackKind,
     HasConditions,
@@ -68,14 +68,14 @@ from model.content.combat_modifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from model.content.combat_triggers import (
+from combat_effects.triggers import (
     OWN_ATTACK_EVENTS,
     TRIGGER_KEYS,
     CombatTrigger,
     TriggerAim,
     TriggerEvent,
 )
-from model.content.rules_conditions import rules_condition
+from combat_effects.rules_conditions import rules_condition
 
 # The character levels a cantrip's dice grow at.
 CANTRIP_LEVELS = (5, 11, 17)
@@ -207,9 +207,9 @@ class CombatCondition:
 
     A badge (Bless, Shield of Faith) can say what it does to the target's
     rolls, AC and damage while it has it, in `modifiers`
-    (model/content/combat_modifiers.py): Bless's D20Bonus, Shield of Faith's
+    (combat_effects/modifiers.py): Bless's D20Bonus, Shield of Faith's
     ArmorClass. A rules condition has its rules already
-    (model/content/rules_conditions.py), so it takes none."""
+    (combat_effects/rules_conditions.py), so it takes none."""
 
     name: str
     until: tuple[TurnEdge, TurnOf] | None = None
@@ -566,7 +566,7 @@ class CombatEffect:
     # Each target its conditions would land on is moved straight away from
     # its user (or toward it), on the battle map: Thunderwave's 10 feet.
     push: CombatPush | None = None
-    # Its area of effect on the battle map (model/content/combat_area.py):
+    # Its area of effect on the battle map (combat_effects/area.py):
     # a feature's use (Radiance of the Dawn's 30-foot Emanation), or a
     # spell's row whose area isn't its spell's (SpellRules.area). None: its
     # spell's, or none.
@@ -585,7 +585,7 @@ class CombatEffect:
     range_ft: int | None = None
     long_range_ft: int | None = None
     # Who it works on, and how a target's save goes by what the target is
-    # (model/content/combat_gates.py, plan step 9.10): Hold Person's
+    # (combat_effects/gates.py, plan step 9.10): Hold Person's
     # Humanoids only, Shatter's Disadvantage for a Construct. None: anyone,
     # as the dialog rolls it.
     gates: CombatGates | None = None

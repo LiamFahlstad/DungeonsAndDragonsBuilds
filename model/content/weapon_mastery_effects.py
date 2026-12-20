@@ -26,23 +26,9 @@ from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.weapons import WeaponMastery
 from model.content.weapon import AbstractWeapon
-from model.content.combat_effect import (
-    CombatCondition,
-    CombatDamage,
-    CombatEffect,
-    CombatPush,
-    EffectRoll,
-    TurnEdge,
-    TurnOf,
-)
-from model.content.combat_modifiers import (
-    AttacksAgainst,
-    D20Mode,
-    D20Test,
-    RollMode,
-    Speed,
-)
-from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from combat_effects.combat_effect import CombatCondition, CombatDamage, CombatEffect, CombatPush, EffectRoll, TurnEdge, TurnOf
+from combat_effects.modifiers import AttacksAgainst, D20Mode, D20Test, RollMode, Speed
+from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
 from model.view import CharacterView
 from rules.dice import Dice
 from rules.numbers import save_dc

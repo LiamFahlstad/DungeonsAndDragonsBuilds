@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from typing import Callable, ClassVar, Optional
 
 from rules.classes import CharacterClass
-from model.content.combat_area import CombatArea
+from combat_effects.area import CombatArea
 from model.content.feature_tags import FeatureTarget, UsageTag
 from model.content.spell_enums import School
 from model.content.spell import Spell
@@ -69,7 +69,7 @@ class SpellRules:
     # "Dunamancy" or "Dunamancy:Graviturgy" (Evocation (Dunamancy:Graviturgy)).
     school_note: str = ""
     # Its area of effect on the battle map, and what that does while it
-    # lasts (model/content/combat_area.py); None for a spell without one. A
+    # lasts (combat_effects/area.py); None for a spell without one. A
     # row of combat_effects() whose area differs says its own.
     area: Optional[CombatArea] = None
 

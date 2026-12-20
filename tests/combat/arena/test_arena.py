@@ -11,7 +11,7 @@ from combat.arena.movement import walking_speed_ft
 from combat.arena.geometry import Cell
 from combat.effects.active_effects import give_modifiers
 from rules.creatures import CreatureSize
-from model.content.combat_modifiers import Size, Speed
+from combat_effects.modifiers import Size, Speed
 
 SETTINGS = ArenaSettings()
 RULE = SETTINGS.distance_rule

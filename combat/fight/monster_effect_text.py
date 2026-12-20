@@ -37,8 +37,8 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.combat_area_text import read_combat_area
-from model.content.combat_effect import (
+from combat_effects.area_text import read_combat_area
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -47,7 +47,7 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.creatures.monster_abilities import AttackDistances, MonsterAbility
 from model.creatures.monster_ability_text import name_alone, read_ability
 

@@ -13,7 +13,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Light
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import OptionKind
 from combat.fight.monster_actions import DamageRoll, MonsterAction
 from combat.fight.saves import CustomEffect, EffectOption

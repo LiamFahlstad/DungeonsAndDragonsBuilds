@@ -11,16 +11,16 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
     WeaponAttack,
 )
-from model.content.combat_modifiers import ConditionImmunity
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import ConditionImmunity
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import (
     RegainedOn,
     ActionType,

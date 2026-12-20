@@ -25,17 +25,17 @@ from combat.effects.sides import on_party_side
 from rules.abilities import Ability
 from rules.dice import DiceRollCondition, combine_roll_conditions, Dice
 from rules.numbers import SAVE_DC_BASE
-from model.content.combat_area import CombatArea
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea
+from combat_effects.combat_effect import (
     CombatPush,
     CombatRegain,
     EffectRoll,
     HalfDamage,
     RepeatSave,
 )
-from model.content.combat_gates import CombatGates
-from model.content.combat_modifiers import Evasion, Modifier
-from model.content.combat_triggers import CombatTrigger
+from combat_effects.gates import CombatGates
+from combat_effects.modifiers import Evasion, Modifier
+from combat_effects.triggers import CombatTrigger
 from model.creatures.monster_abilities import AttackDistances
 
 from .amounts import AmountError, parse_damage
@@ -66,7 +66,7 @@ class OptionKind(StrEnum):
     SPELL = "spell"
     FEATURE = "feature"
     # One of the actions every creature can take
-    # (model/content/standard_actions.py: Dodge, Dash, Help, ...).
+    # (combat_effects/standard_action_effects.py: Dodge, Dash, Help, ...).
     STANDARD_ACTION = "standard action"
 
 
@@ -323,7 +323,7 @@ class EffectOption:
     # battle map (CombatEffect.push: Thunderwave's 10 feet away).
     push: CombatPush | None = None
     # Its area of effect on the battle map and what that does while it lasts
-    # (model/content/combat_area.py): its CombatEffect's, else its spell's
+    # (combat_effects/area.py): its CombatEffect's, else its spell's
     # SpellRules.area. None: it has none, and the area bar starts from the
     # last area used.
     area: CombatArea | None = None

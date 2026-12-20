@@ -10,7 +10,7 @@ from model.creatures.combatants import (
     MonsterType,
 )
 from model.creatures.monster_abilities import MonsterAbility
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,

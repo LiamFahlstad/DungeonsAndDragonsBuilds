@@ -16,7 +16,7 @@ from character_content.features.class_features.barbarian.barbarian_features impo
     get_rage_damage_bonus,
 )
 from rules.damage import DamageType
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -25,8 +25,8 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import D20Mode, D20Test, RollMode
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import D20Mode, D20Test, RollMode
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 
 
 class DivineFury(Feature):

@@ -11,7 +11,7 @@ from model.content.spell_enums import RangeType
 from model.content.spell import Spell
 
 from ..monster_actions import monster_action_range
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll
 from ..saves import EffectOption, OptionKind
 from .spell_rows import spell_named
 

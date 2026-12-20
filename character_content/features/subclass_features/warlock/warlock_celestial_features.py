@@ -7,7 +7,7 @@ from model.content.combat_adjustments import (
 )
 from rules.damage import DamageType
 from rules.classes import CharacterClass
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,

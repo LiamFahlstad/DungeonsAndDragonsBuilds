@@ -2,31 +2,31 @@
 features': what a spell's or feature's combat_effects() returns, which the
 combat UI's Custom Effect picker fills its form from. They are written in Python, in the spell's class
 (character_content/spells/spell_classes): a list of CombatEffect objects
-(model/content/combat_effect.py), one per way to cast the spell, or [] for a
+(combat_effects/combat_effect.py), one per way to cast the spell, or [] for a
 spell with nothing to apply. Every spell is a class; `add` turns a spell
 scraped since (a JSON record without a class) into one to give it its
 effects (character_content/spells/spell_class_converter.py).
 
 Usage (from the repo root):
-    python .claude/skills/combat-effects/combat_effects.py check
+    python .claude/skills/combat-effects/effects.py check
         # every class's effects follow the rubric's checks (exit 1 if not)
-    python .claude/skills/combat-effects/combat_effects.py todo [--level N] [--class Wizard] [--campaign time_loop_pr] [--name X ...]
+    python .claude/skills/combat-effects/effects.py todo [--level N] [--class Wizard] [--campaign time_loop_pr] [--name X ...]
         # spells without combat effects, and where each one's go
-    python .claude/skills/combat-effects/combat_effects.py draft [filters as todo] --out <scratch>/draft.py
+    python .claude/skills/combat-effects/effects.py draft [filters as todo] --out <scratch>/draft.py
         # a draft per spell without effects, read from its text, as Python, and a review sheet on stdout
-    python .claude/skills/combat-effects/combat_effects.py add <scratch>/draft.py [--force]
+    python .claude/skills/combat-effects/effects.py add <scratch>/draft.py [--force]
         # check the reviewed EFFECTS and write each into its spell's class (made from its JSON if need be)
-    python .claude/skills/combat-effects/combat_effects.py compare [filters as todo] [--all]
+    python .claude/skills/combat-effects/effects.py compare [filters as todo] [--all]
         # where each spell's effects and the text reading disagree (only the disagreements unless --all)
-    python .claude/skills/combat-effects/combat_effects.py features --campaign curse_of_the_lich [--member Edmund] [--all]
+    python .claude/skills/combat-effects/effects.py features --campaign curse_of_the_lich [--member Edmund] [--all]
         # each party member's features still read from their text, and where each one's class is
-    python .claude/skills/combat-effects/combat_effects.py coverage
+    python .claude/skills/combat-effects/effects.py coverage
         # one line per campaign: its spells and features described so far, and their triggers
-    python .claude/skills/combat-effects/combat_effects.py triggers --campaign curse_of_the_lich [--all]
+    python .claude/skills/combat-effects/effects.py triggers --campaign curse_of_the_lich [--all]
         # party features whose text has a Trigger fact but no row with a trigger and no reason (Feature.untriggered); exit 1 if any
-    python .claude/skills/combat-effects/combat_effects.py notes [--min 3]
+    python .claude/skills/combat-effects/effects.py notes [--min 3]
         # notes written for three or more spells or features: a field the model may be missing
-    python .claude/skills/combat-effects/combat_effects.py stats [--campaign curse_of_the_lich]
+    python .claude/skills/combat-effects/effects.py stats [--campaign curse_of_the_lich]
         # notes naming AC, a defense, Speed, the Hit Point maximum or size, and whether a modifier counts it
 
 A draft is a starting point, never an entry: the text reading it comes from is
@@ -61,8 +61,8 @@ from combat.fight.picker.spell_rows import spell_option  # noqa: E402
 from rules.abilities import Ability  # noqa: E402
 from rules.conditions import Condition  # noqa: E402
 from model.content.combat_adjustments import Adjustment  # noqa: E402
-from model.content.combat_effect import CombatEffect  # noqa: E402
-from model.content.combat_triggers import trigger_problems  # noqa: E402
+from combat_effects.combat_effect import CombatEffect  # noqa: E402
+from combat_effects.triggers import trigger_problems  # noqa: E402
 from model.content.feature_text import Facts, Option  # noqa: E402
 
 
@@ -329,10 +329,10 @@ def draft_source(entry: list) -> tuple[str, str | None]:
     return converter.source_of(effects), None
 
 
-_DRAFT_HEAD = '''"""Combat effects drafted from each spell's text by combat_effects.py
+_DRAFT_HEAD = '''"""Combat effects drafted from each spell's text by effects.py
 draft: a starting point, never an entry. Review every effect against the
 spell's full description (the review sheet) and the skill's rubric, then
-    python .claude/skills/combat-effects/combat_effects.py add <this file>
+    python .claude/skills/combat-effects/effects.py add <this file>
 which writes each spell's list into its class's combat_effects().
 """
 '''

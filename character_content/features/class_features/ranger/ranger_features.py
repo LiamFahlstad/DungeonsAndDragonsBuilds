@@ -6,7 +6,7 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
 from rules.armor import ArmorType
 from rules.creatures import Sense

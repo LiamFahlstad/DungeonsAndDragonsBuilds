@@ -25,19 +25,15 @@ from model.content.spell_fields import (
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_area import (
+from combat_effects.area import (
     AreaCover,
     AreaSight,
     AreaTiming,
     CombatArea,
     CombatAreaShape,
 )
-from model.content.combat_effect import CombatCondition, CombatEffect
-from model.content.combat_modifiers import (
-    ConditionImmunity,
-    HitPointMaximum,
-    Resistance,
-)
+from combat_effects.combat_effect import CombatCondition, CombatEffect
+from combat_effects.modifiers import ConditionImmunity, HitPointMaximum, Resistance
 from model.content.feature import FeatureTarget
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 from model.view import CharacterView

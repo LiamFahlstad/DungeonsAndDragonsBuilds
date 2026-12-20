@@ -41,9 +41,9 @@ from combat.effects.hits import hit_plan
 from combat.effects.modifiers import rolled_modifiers
 from combat.effects.stats_in_use import hit_point_maximum, hit_point_maximum_notes
 from rules.dice import Dice
-from model.content.combat_effect import RepeatSave
-from model.content.combat_modifiers import HitPointMaximum, Modifier
-from model.content.standard_actions import HIDDEN
+from combat_effects.combat_effect import RepeatSave
+from combat_effects.modifiers import HitPointMaximum, Modifier
+from combat_effects.standard_action_effects import HIDDEN
 
 from .attack_rolls import SHIELD_OFF, has_shield, is_shield_off
 from .badge_text import (

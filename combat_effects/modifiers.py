@@ -1,7 +1,7 @@
 """What something a creature has does to the rolls made by or against it, its
 Armor Class and the damage it takes, while it has it: the vocabulary of lasting
 effects (Notes/combat-effects-plan/, Phase 3). The rules conditions are
-written in it (model/content/rules_conditions.py); spells and features will be
+written in it (combat_effects/rules_conditions.py); spells and features will be
 too. The combat simulator reads it (combat/effects/), so content never imports
 Combat. A badge's triggers (AtTurnStart, AtTurnEnd: what it does as a turn
 starts or ends) are in the same list, as they are what it does too.
@@ -36,7 +36,7 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.standard_action import StandardAction
+from combat_effects.standard_action import StandardAction
 
 
 class D20Test(StrEnum):

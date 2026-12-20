@@ -31,7 +31,7 @@ from combat.fight.cascade import (
     holder_of,
     start_concentration,
 )
-from model.content.combat_modifiers import EndEvent
+from combat_effects.modifiers import EndEvent
 from .state import CombatWindowState
 from .steps import run_step
 from .undo import undoable

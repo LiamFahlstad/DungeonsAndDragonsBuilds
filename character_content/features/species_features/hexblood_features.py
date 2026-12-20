@@ -11,7 +11,7 @@ from model.content.improvements import GrantSense
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph
-from model.content.combat_gates import CreatureType
+from combat_effects.gates import CreatureType
 
 SPEED = 30  # Given by your species
 

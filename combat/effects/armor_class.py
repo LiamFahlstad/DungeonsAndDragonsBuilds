@@ -2,7 +2,7 @@
 cover), and what changed it, for its card. Qt-free.
 """
 
-from model.content.combat_modifiers import ArmorClass, ArmorClassBase, ArmorClassMinimum
+from combat_effects.modifiers import ArmorClass, ArmorClassBase, ArmorClassMinimum
 
 from .ability_scores import ability_modifier_of
 from .modifiers import COVER_RULES, counted_once, cover

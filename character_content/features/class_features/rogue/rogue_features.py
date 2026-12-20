@@ -18,10 +18,24 @@ from rules.abilities import Ability, Skill
 from rules.damage import DamageType
 from rules.creatures import Language
 from rules.classes import CharacterClass
-from model.content.combat_effect import HALF_DAMAGE, CombatDamage, CombatEffect
-from model.content.combat_modifiers import AttackKind, Modifier
-from model.content.combat_modifiers import Evasion as EvasionModifier
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import (
+    HALF_DAMAGE,
+    CombatDamage,
+    CombatEffect,
+    CombatCondition,
+    TurnEdge,
+    TurnOf,
+)
+from combat_effects.modifiers import (
+    AttackKind,
+    Modifier,
+    Evasion as EvasionModifier,
+    D20Mode,
+    D20Test,
+    RollMode,
+    Speed,
+)
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import (
@@ -32,10 +46,8 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from model.content.combat_effect import CombatCondition, TurnEdge, TurnOf
-from model.content.combat_modifiers import D20Mode, D20Test, RollMode, Speed
-from model.content.standard_actions import dash, disengage, hide
-from model.content.standard_action import StandardAction
+from combat_effects.standard_action_effects import dash, disengage, hide
+from combat_effects.standard_action import StandardAction
 from rules.dice import Dice, Die
 from rules.numbers import save_dc
 

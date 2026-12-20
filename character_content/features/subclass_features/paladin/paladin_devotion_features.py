@@ -10,8 +10,8 @@ from model.content.feature import (
 )
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
-from model.content.combat_effect import CombatCondition, CombatEffect
-from model.content.combat_modifiers import D20Bonus, D20Test
+from combat_effects.combat_effect import CombatCondition, CombatEffect
+from combat_effects.modifiers import D20Bonus, D20Test
 
 
 class OathOfDevotionSpells(Feature):

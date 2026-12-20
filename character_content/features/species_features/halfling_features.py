@@ -2,13 +2,7 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from model.content.feature import Feature
 from model.view import CharacterView
-from model.content.combat_modifiers import (
-    D20Mode,
-    D20Test,
-    Modifier,
-    Movement,
-    RollMode,
-)
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, Movement, RollMode
 from model.content.feature_text import Block, Facts
 
 SPEED = 30  # Given by your species

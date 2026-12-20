@@ -16,12 +16,12 @@ from model.content.improvements import (
 from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

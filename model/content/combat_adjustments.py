@@ -52,13 +52,9 @@ from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.action_type import ActionType
-from model.content.combat_effect import (
-    CombatCondition,
-    CombatDamage,
-    CombatEffect,
-)
-from model.content.combat_modifiers import Modifier
+from combat_effects.action_type import ActionType
+from combat_effects.combat_effect import CombatCondition, CombatDamage, CombatEffect
+from combat_effects.modifiers import Modifier
 from model.content.spell_enums import School
 from model.view import CharacterView
 

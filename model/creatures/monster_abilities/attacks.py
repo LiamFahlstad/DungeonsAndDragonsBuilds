@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar, Optional
 
 from utils.wording import joined
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,

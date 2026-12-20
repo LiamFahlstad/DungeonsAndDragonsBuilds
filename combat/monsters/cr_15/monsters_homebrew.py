@@ -15,8 +15,8 @@ from model.creatures.monster_abilities import (
     NamedAttackAction,
 )
 from rules.abilities import Ability
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import CombatDamage, CombatEffect
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import CombatDamage, CombatEffect
 
 
 class TheHeadlessDragon(ExtendedCombatantData):

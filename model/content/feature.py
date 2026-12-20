@@ -7,11 +7,11 @@ import attr
 from rules.classes import CharacterClass
 from rules.dice import Dice, coerce_steps, step_at
 from rules.numbers import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
-from model.content.action_type import ActionType
+from combat_effects.action_type import ActionType
 from model.content.combat_adjustments import Adjustment
-from model.content.combat_effect import CombatEffect
-from model.content.combat_gates import CreatureType
-from model.content.combat_modifiers import Aura, Modifier, Movement
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.gates import CreatureType
+from combat_effects.modifiers import Aura, Modifier, Movement
 from model.content.effect import Effect
 from model.content.feature_tags import FeatureTarget, UsageTag
 from model.content.feature_text import Block, StatBlock
@@ -324,7 +324,7 @@ class Feature(Effect):
     # has no row with a CombatTrigger, when it's something the combat
     # simulator can't see or check: "falling isn't simulated". Empty for a
     # feature without a Trigger fact, or with a triggered row
-    # (combat_effects.py triggers lists the rest; plan step 6.8).
+    # (effects.py triggers lists the rest; plan step 6.8).
     untriggered = ""
 
     # The turn's actions using this feature gives back to its owner, which
@@ -429,7 +429,7 @@ class Feature(Effect):
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect] | None:
         """Override to say what using this feature does in a fight, for the
-        combat simulator's Custom Effect picker (model/content/combat_effect.py
+        combat simulator's Custom Effect picker (combat_effects/combat_effect.py
         has the fields): one CombatEffect per way to use it, with the roll,
         damage, condition and cost worked out for `character`. Return [] for
         a feature with nothing to apply to a target in a fight (one that only
@@ -467,7 +467,7 @@ class Feature(Effect):
         """Override when this feature, always on, changes how `character`
         moves among other creatures or over the ground, which the combat
         UI's battle map counts (Halfling Nimbleness:
-        Movement(past_larger=True); model/content/combat_modifiers.py's
+        Movement(past_larger=True); combat_effects/modifiers.py's
         Movement has the rules it can say). A feature that does it only
         while it's used (a form, a Bonus Action) gives the Movement on its
         badge in combat_effects() instead. Return None (default) for
@@ -476,7 +476,7 @@ class Feature(Effect):
 
     def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         """Override when this feature, always on, changes a roll the combat
-        simulator makes for `character` (model/content/combat_modifiers.py),
+        simulator makes for `character` (combat_effects/modifiers.py),
         as a badge's modifiers do while it's on: Brave's Advantage on saves
         to avoid or end Frightened, War Caster's on Concentration saves
         (Notes/combat-effects-plan/, step 9.2). The fight reads them
@@ -504,7 +504,7 @@ class Feature(Effect):
         """Override when this feature, always on, is an aura around
         `character` that gives its allies within it modifiers, as their
         distance from it on the battle map says (Aura of Protection:
-        model/content/combat_modifiers.py's Aura; combat/fight/auras.py, plan
+        combat_effects/modifiers.py's Aura; combat/fight/auras.py, plan
         step 9.4). Returns None (default) for features that aren't."""
         return None
 

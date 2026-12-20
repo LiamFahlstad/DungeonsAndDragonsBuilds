@@ -86,7 +86,7 @@ Good practices this setup follows:
 | `monster-balancer` | dnd-monster-balancer | sonnet | Bulk: iterate per monster until `check_monster.py` passes |
 | `monster-ability-converter` | dnd-monster-ability-refactor | sonnet | Bulk: rubric conversion, verified by exact text equality |
 | `spell-improved-descriptions` | dnd-spell-improved-descriptions | sonnet | Bulk: restructure many spells' rules text into blocks |
-| `spell-combat-effects` | spell-mechanics (new, 2026-11-07) | sonnet | Bulk: a rubric per field; `combat_effects.py check`/`compare` verify each entry |
+| `spell-combat-effects` | spell-mechanics (new, 2026-11-07) | sonnet | Bulk: a rubric per field; `effects.py check`/`compare` verify each entry |
 | `feature-combat-effects` | (new, 2026-11-10) | opus | Judgment per feature (rows, `[]`, or a hook on another's effect), no draft to check against; picker goldens show each row |
 | `feature-card-tagger` | dnd-feature-action-tags | haiku | Bulk tagging; `tag_report.py check` validates it |
 

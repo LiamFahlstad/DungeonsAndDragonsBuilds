@@ -26,15 +26,15 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_area import AreaTiming, CombatArea, CombatAreaShape
-from model.content.combat_gates import (
+from combat_effects.area import AreaTiming, CombatArea, CombatAreaShape
+from combat_effects.gates import (
     CombatGates,
     CreatureType,
     GateSide,
     SaveGate,
     SaveGateResult,
 )
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -44,9 +44,9 @@ from model.content.combat_effect import (
     TurnOf,
     WeaponAttack,
 )
-from model.content.action_type import ActionType
-from model.content.combat_modifiers import D20Mode, D20Test, Note, RollMode
-from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from combat_effects.action_type import ActionType
+from combat_effects.modifiers import D20Mode, D20Test, Note, RollMode
+from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
 from model.content.feature import FeatureTarget
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 from model.view import CharacterView

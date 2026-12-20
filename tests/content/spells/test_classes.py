@@ -42,7 +42,7 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -591,7 +591,7 @@ def test_a_classs_combat_effects_method_is_replaced_or_added():
     assert "def summons(self):" in text
     assert text.count("def combat_effects(") == 2
     # What the new code names is imported now, and SPELLS is unchanged.
-    assert "from model.content.combat_effect import" in text
+    assert "from combat_effects.combat_effect import" in text
     assert text.rstrip().endswith("SPELLS = [HasNone, HasOne]")
     namespace: dict = {}
     exec(text, namespace)

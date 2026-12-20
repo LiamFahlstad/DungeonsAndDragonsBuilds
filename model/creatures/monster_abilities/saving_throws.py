@@ -5,8 +5,8 @@ from typing import Optional
 
 from rules.abilities import Ability
 from utils.wording import joined
-from model.content.combat_area import CombatArea
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,

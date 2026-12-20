@@ -1,7 +1,7 @@
 from rules.abilities import Ability
 from rules.classes import CharacterClass
-from model.content.combat_effect import CombatEffect, CombatHitPoints
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect, CombatHitPoints
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
 from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView

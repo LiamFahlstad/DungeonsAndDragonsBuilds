@@ -3,9 +3,9 @@ from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.dice import Die, Dice
 from rules.numbers import proficiency_bonus
-from model.content.combat_effect import CombatDamage, CombatEffect
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatDamage, CombatEffect
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import (
     Feature,
     FeatureDice,
@@ -17,7 +17,7 @@ from model.content.feature_text import Block, Facts
 from model.content.improvements import DamageResistance, GrantSense
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
-from model.content.combat_gates import CreatureType
+from combat_effects.gates import CreatureType
 
 SPEED = 30  # Given by your species
 # "Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when

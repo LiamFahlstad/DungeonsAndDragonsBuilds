@@ -33,21 +33,10 @@ Actions). Nothing here imports Combat."""
 
 from rules.abilities import Ability
 from rules.conditions import Condition
-from model.content.action_type import ActionType
-from model.content.standard_action import StandardAction
-from model.content.combat_effect import (
-    CombatCondition,
-    CombatEffect,
-    TurnEdge,
-    TurnOf,
-)
-from model.content.combat_modifiers import (
-    AttacksAgainst,
-    D20Mode,
-    D20Test,
-    Note,
-    RollMode,
-)
+from combat_effects.action_type import ActionType
+from combat_effects.standard_action import StandardAction
+from combat_effects.combat_effect import CombatCondition, CombatEffect, TurnEdge, TurnOf
+from combat_effects.modifiers import AttacksAgainst, D20Mode, D20Test, Note, RollMode
 
 # The badge a successful Hide gives (with the Invisible condition).
 HIDDEN = "Hidden"

@@ -10,7 +10,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.combat_gates import CreatureType
+from combat_effects.gates import CreatureType
 from model.content.improvements import DamageResistance
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView

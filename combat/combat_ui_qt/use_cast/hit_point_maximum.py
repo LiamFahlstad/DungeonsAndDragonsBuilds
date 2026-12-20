@@ -2,7 +2,7 @@
 
 from combat.fight.saves import EffectOption
 from rules.dice import Dice
-from model.content.combat_modifiers import HitPointMaximum
+from combat_effects.modifiers import HitPointMaximum
 
 
 def rolled_maximum(option: EffectOption) -> Dice | None:

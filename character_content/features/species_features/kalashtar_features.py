@@ -1,6 +1,6 @@
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.feature import (
     Feature,
     FeatureActivation,
@@ -13,7 +13,7 @@ from model.content.improvements import DamageResistance, SavingThrowAdvantage
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts
-from model.content.combat_gates import CreatureType
+from combat_effects.gates import CreatureType
 
 SPEED = 30  # Given by your species
 

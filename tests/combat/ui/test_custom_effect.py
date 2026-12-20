@@ -40,7 +40,7 @@ from combat.effects.active_effects import CUSTOM, SPELL, active_effects
 from combat.effects.active_effects import repeat_saves, timed_effects, timers
 from combat.effects.roll_plans import RollPlan
 from combat.fight.attack_rolls import AttackRoll
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll, TurnEdge, TurnOf
 from combat.fight.saves import (
     CustomEffect,
     EffectOption,
@@ -64,7 +64,6 @@ from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reop
 from tests._combat_ui import described
 from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 from combat.effects.active_effects import ForSeconds, UntilTurn
-from model.content.combat_effect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
 
@@ -3065,7 +3064,7 @@ def test_the_dialog_fits_with_eight_targets(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# A feature described by its own combat_effects() (model/content/combat_effect.py)
+# A feature described by its own combat_effects() (combat_effects/combat_effect.py)
 # fills the form, and Apply spends it as Enable Feature would
 
 

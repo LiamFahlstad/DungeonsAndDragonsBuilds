@@ -15,15 +15,15 @@ from model.content.feature import (
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import D20Mode, D20Test, RollMode, Size, Speed
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import D20Mode, D20Test, RollMode, Size, Speed
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType

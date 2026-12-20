@@ -5,7 +5,7 @@ from rules.creatures import Sense
 from model.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from model.view import CharacterView
-from model.content.combat_modifiers import Movement
+from combat_effects.modifiers import Movement
 from model.content.feature_text import Block, Facts, Option, Paragraph
 
 SPEED = 35  # Given by your species

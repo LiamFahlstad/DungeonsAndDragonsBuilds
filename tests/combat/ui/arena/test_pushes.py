@@ -22,7 +22,7 @@ from combat.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
-from model.content.combat_effect import CombatPush
+from combat_effects.combat_effect import CombatPush
 from model.content.unarmed_strike_effects import SHOVE_PRONE, SHOVE_PUSH
 from tests._combat_ui import make_ui
 

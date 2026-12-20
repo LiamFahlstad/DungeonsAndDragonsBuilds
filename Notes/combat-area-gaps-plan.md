@@ -15,7 +15,7 @@ not the whole suite.
 ## Goal
 
 DI-105 lists seven things that spells' areas do but
-`model/content/combat_area.py` has no field for. They turned up while R9 of
+`combat_effects/area.py` has no field for. They turned up while R9 of
 the explicit-attributes plan wrote areas from the rules. Each one is now
 either missing from the spell or written as something close to it but
 wrong. This plan adds the fields, has the battle map (`combat/arena/`)

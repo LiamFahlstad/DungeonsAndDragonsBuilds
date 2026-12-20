@@ -28,7 +28,7 @@ from combat.definitions import ConditionRule
 from rules.damage import DamageType
 from utils.wording import enum_text
 from model.character import Character
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll
 from model.content.weapon import AbstractWeapon
 from model.creatures.combatants import DamageTypeEntry
 from presentation.creature_stat_blocks import feature_description

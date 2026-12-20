@@ -26,7 +26,7 @@ import attr
 
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
-from model.content.combat_modifiers import AttackKind, WhenHit
+from combat_effects.modifiers import AttackKind, WhenHit
 
 
 class TriggerEvent(StrEnum):

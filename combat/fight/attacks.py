@@ -15,8 +15,8 @@ from combat.effects.firings import HitFiring
 from combat.effects.hits import hit_notes, makes_critical_hit, reduced_damage
 from combat.effects.outcomes import AttackOutcome, still_hits
 from combat.effects.roll_plans import used_up_by_attack
-from model.content.combat_effect import HALF_DAMAGE
-from model.content.combat_modifiers import EndEvent
+from combat_effects.combat_effect import HALF_DAMAGE
+from combat_effects.modifiers import EndEvent
 
 from .attack_rolls import (
     AttackRoll,

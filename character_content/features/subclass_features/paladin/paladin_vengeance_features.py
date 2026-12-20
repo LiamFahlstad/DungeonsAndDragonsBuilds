@@ -12,8 +12,8 @@ from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
 from rules.abilities import Ability
 from rules.conditions import Condition
-from model.content.combat_effect import CombatCondition, CombatEffect, EffectRoll
-from model.content.combat_modifiers import (
+from combat_effects.combat_effect import CombatCondition, CombatEffect, EffectRoll
+from combat_effects.modifiers import (
     AtTurnStart,
     AttacksAgainst,
     EndEvent,

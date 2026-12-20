@@ -26,7 +26,7 @@ from combat.fight.monster_actions import (
 from combat.monsters.cr_0.monsters import GoblinWarrior, Stirge
 from combat.fight.monster_effect_text import read_effects
 from rules.damage import DamageType
-from model.content.combat_effect import CombatDamage
+from combat_effects.combat_effect import CombatDamage
 from model.creatures.combatants import BasicCombatantData
 from model.creatures.monster_abilities import (
     MeleeAttack,

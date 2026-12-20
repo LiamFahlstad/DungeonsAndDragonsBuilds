@@ -7,7 +7,7 @@ which reads values back out of stat-block text. Keep the two apart."""
 from typing import Optional
 
 from rules.dice import Dice
-from model.content.combat_effect import CombatDamage
+from combat_effects.combat_effect import CombatDamage
 
 
 def dice_with_average(dice: Dice) -> str:

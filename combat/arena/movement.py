@@ -17,8 +17,8 @@ from combat.arena.arena import are_allies, out_of_the_fight, size_rank
 from combat.arena.speeds import SpeedMode, field_speeds, movements, speed_of_mode
 from combat.effects.stats_in_use import size_in_use, speed_in_use
 from rules.creatures import CreatureSize
-from model.content.combat_modifiers import Movement
-from model.content.standard_action import StandardAction
+from combat_effects.modifiers import Movement
+from combat_effects.standard_action import StandardAction
 
 # How far it has moved this turn (remaining_ft).
 MOVED_KEY = "moved_ft"

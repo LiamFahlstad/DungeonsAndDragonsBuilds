@@ -19,7 +19,7 @@ from combat.definitions import Action
 from combat.monsters.cr_2.monsters import Ogre
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.combat_effect import CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatEffect, EffectRoll
 from tests._combat_ui import make_ui
 
 FOCUS = "Monk's Focus"

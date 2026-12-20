@@ -33,9 +33,9 @@ from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.triggers import attack_roll_firings
 from combat.fight.monster_effect_text import read_effects
 from combat.monsters.cr_2.monsters import Ogre
-from model.content.combat_effect import CombatEffect
-from model.content.combat_modifiers import AttackKind
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.modifiers import AttackKind
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
 
 FLARE = "Warding Flare"

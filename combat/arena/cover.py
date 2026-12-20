@@ -38,7 +38,7 @@ from typing import AbstractSet, Iterable
 from combat.arena.arena import ArenaSettings, at_0_hp, footprint
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground
-from model.content.combat_area import AreaCover
+from combat_effects.area import AreaCover
 from model.creatures.combatants import Visibility
 
 # The degrees of cover from the least protective, None for none.

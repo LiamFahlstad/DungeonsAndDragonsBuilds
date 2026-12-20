@@ -40,9 +40,9 @@ from combat.effects.firings import OpportunityAttack
 from combat.effects.modifiers import has_condition
 from rules.conditions import Condition
 from utils.wording import and_list
-from model.content.combat_area import AreaTiming
-from model.content.combat_effect import CombatPush
-from model.content.standard_action import StandardAction
+from combat_effects.area import AreaTiming
+from combat_effects.combat_effect import CombatPush
+from combat_effects.standard_action import StandardAction
 
 from .cascade import remove_condition
 from .picker.effect_options import opportunity_attack_row

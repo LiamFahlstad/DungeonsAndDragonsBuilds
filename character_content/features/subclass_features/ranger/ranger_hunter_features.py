@@ -1,5 +1,5 @@
 from rules.damage import DamageType
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -8,9 +8,8 @@ from model.content.combat_effect import (
     TurnOf,
     WeaponAttack,
 )
-from model.content.combat_modifiers import Resistance
-from model.content.combat_modifiers import AttackKind
-from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from combat_effects.modifiers import Resistance, AttackKind
+from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph

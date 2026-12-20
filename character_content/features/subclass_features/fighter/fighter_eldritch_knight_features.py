@@ -3,7 +3,7 @@ from character_content.features.class_features.fighter.fighter_features import (
     ActionSurge,
 )
 from rules.abilities import Ability
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import (
     Feature,
     FeatureActivation,

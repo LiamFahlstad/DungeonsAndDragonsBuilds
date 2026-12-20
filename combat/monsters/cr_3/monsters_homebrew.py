@@ -17,19 +17,17 @@ from model.creatures.monster_abilities import (
     SavingThrowEffect,
 )
 from rules.species import Species
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatDamage,
     CombatEffect,
     EffectRoll,
-)
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.combat_effect import (
     CombatCondition,
     CombatHitPoints,
     TurnEdge,
     TurnOf,
 )
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 
 
 class CantorOfTheBlackChoir(ExtendedCombatantData):

@@ -4,7 +4,7 @@ Part of the [combat effects plan](README.md).
 
 Better solutions found while building, numbered R1 onwards across four files: [R1-R65](revisions-r001-r065.md), [R66-R124](revisions-r066-r124.md), [R125-R183](revisions-r125-r183.md), [R184 onwards](revisions-r184-on.md). New revisions go at the end of the last one.
 
-- **R1. `CombatEffect` stays in `model/content/combat_effect.py`**, not a new
+- **R1. `CombatEffect` stays in `combat_effects/combat_effect.py`**, not a new
   `model/content/Combat/` package with a shim.
 - **R2. No `Amount` wrapper:** scaling fields on `CombatDamage`, and
   `CombatHitPoints` for healing and temp HP.
@@ -94,7 +94,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   reads them; `Components.material` is the place to parse them from.
 - **R21. A combat effect's `roll` and `until` are enums too** (2026-11-09):
   `EffectRoll` (SAVE, ATTACK, NONE) and `until=(TurnEdge, TurnOf)`, in
-  `model/content/combat_effect.py`. They are `StrEnum`s, so the JSON, old logs
+  `combat_effects/combat_effect.py`. They are `StrEnum`s, so the JSON, old logs
   and every `== "save"` / `("end", "target")` comparison are unchanged; text
   is still accepted and kept as the member. Left as they were, on purpose:
   dice stay text ("2d8", "1d4 + 1": not a closed set, and already checked by
@@ -191,9 +191,9 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   second source of the same `(source, modifier)` pairs, and nothing that
   reads them changes. (In the end 3.1 gave the records no `modifiers` key;
   3.3 adds it, see R28.) What the plan didn't foresee:
-  - **The table is its own module**, `model/content/rules_conditions.py`
+  - **The table is its own module**, `combat_effects/rules_conditions.py`
     (`CONDITION_RULES`, one entry per glossary sentence), beside the
-    vocabulary in `model/content/combat_modifiers.py` (R1).
+    vocabulary in `combat_effects/modifiers.py` (R1).
   - **More modifier types than the plan's list**, each one a sentence the
     conditions say: `AutoFail` (STR and DEX saves), `CriticalHitsAgainst`,
     `ConditionImmunity` (Petrified's Poisoned), `HasConditions` (Paralyzed
@@ -329,7 +329,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 - **R36. A modifier as JSON is its type's name and its non-default fields**
   (`{"type": "D20Bonus", "tests": ["attack roll", "saving throw"],
   "amount": "1d4"}`), enums as their values: `modifier_to_dict` /
-  `modifier_from_dict` in `model/content/combat_modifiers.py`, strict as
+  `modifier_from_dict` in `combat_effects/modifiers.py`, strict as
   step 1.2 (an unknown type or key, a bool for a number, a missing field:
   `ValueError` naming where). `CombatCondition.modifiers` uses it in
   `to_dict` / `from_dict`, and older data without it reads as `()`. A
@@ -466,7 +466,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   duration (DI-073).
 
 - **R48. Triggers are modifiers** (3.5, 2026-11-10): `AtTurnStart` and
-  `AtTurnEnd` are in `model/content/combat_modifiers.py`, in a badge's
+  `AtTurnEnd` are in `combat_effects/modifiers.py`, in a badge's
   `CombatCondition.modifiers`, not a `triggers` key of their own. R28 kept
   room for a key; but the modifiers list already goes everywhere a trigger
   must (`to_dict`/`from_dict`, `give_modifiers`, `badge_modifiers`, Cast
@@ -549,7 +549,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   holder needs no Concentration (`unlink_concentration`).
 - **R57. One skill, two agents** (4.1/4.2, 2026-11-10). The skill is
   `combat-effects` (`.claude/skills/combat-effects/`, script
-  `combat_effects.py`), as Q2 said. The agents are `spell-combat-effects`
+  `effects.py`), as Q2 said. The agents are `spell-combat-effects`
   (the old spell-mechanics agent, sonnet: a draft and `compare` check each
   spell) and `feature-combat-effects` (opus: a feature has no draft or text
   reading to compare with, and deciding rows, `[]` or a hook is judgment),

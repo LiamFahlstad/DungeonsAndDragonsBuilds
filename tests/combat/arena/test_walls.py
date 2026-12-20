@@ -40,8 +40,8 @@ from combat.arena.lasting import (
 from combat.arena.terrain import Ground, MapObject, Spot
 from combat.fight.picker.spell_rows import spell_named
 from rules.creatures import CreatureSize
-from model.content.combat_area import AreaCover, AreaTiming, CombatArea
-from model.content.combat_area_text import parse_area as read_area
+from combat_effects.area import AreaCover, AreaTiming, CombatArea
+from combat_effects.area_text import parse_area as read_area
 
 SETTINGS = ArenaSettings()  # 24 x 16 cells of 5 ft., Manhattan
 WALL_OF_FIRE = AreaOfEffect(AreaShape.WALL, 60, 1)

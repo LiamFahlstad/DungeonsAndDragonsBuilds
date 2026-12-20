@@ -21,8 +21,8 @@ from combat.monsters.cr_7.monsters_homebrew import HaraldCursed
 from rules.damage import DamageType
 from rules.species import Species
 from rules.dice import Dice
-from model.content.combat_effect import CombatHitPoints
-from model.content.combat_triggers import TriggerEvent
+from combat_effects.combat_effect import CombatHitPoints
+from combat_effects.triggers import TriggerEvent
 from model.creatures.combatants import DamageTypeEntry, ExtendedCombatantData
 from model.creatures.monster_abilities import (
     AdrenalineRush,

@@ -33,6 +33,7 @@ FOLDERS = (
     "presentation",
     "character_content",
     "rules",
+    "combat_effects",
     "utils",
     "builds",
 )
@@ -40,7 +41,7 @@ SKIPPED = ("combat/tools/",)
 
 # Modules that read text only where content is written: what each reads.
 AUTHORING: dict[str, str] = {
-    "model/content/combat_area_text.py": (
+    "combat_effects/area_text.py": (
         "a spell's or feature's area, drafted into its class by the converter"
         " (Phase 3)"
     ),
@@ -104,8 +105,8 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("presentation/monster_sheet_writer.py", "_STAT_BLOCK_LABEL"): "log",
     # Validation
     ("combat/encounters/config.py", "ID_PATTERN"): "validation",
-    # combat_effects.py check: a trigger's `when` that should be a field.
-    ("model/content/combat_triggers.py", "_FIELD_IN_WHEN"): "validation",
+    # effects.py check: a trigger's `when` that should be a field.
+    ("combat_effects/triggers.py", "_FIELD_IN_WHEN"): "validation",
     # Phase 5: EffectText, an undescribed spell's or feature's text. Frozen.
     # Its damage reading, which a monster's attacks no longer use (Phase
     # 4.3: combat/fight/monster_effect_text.py wrote their effects).

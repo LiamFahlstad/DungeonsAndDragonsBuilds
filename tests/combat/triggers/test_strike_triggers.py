@@ -52,16 +52,15 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_effect import EffectRoll
-from model.content.combat_modifiers import (
+from combat_effects.combat_effect import EffectRoll, CombatPush
+from combat_effects.modifiers import (
     AttackKind,
     AttacksAgainst,
     AtTurnStart,
     RollMode,
     Speed,
 )
-from model.content.combat_effect import CombatPush
-from model.content.combat_triggers import TriggerEvent
+from combat_effects.triggers import TriggerEvent
 from model.view import CharacterView
 from tests._combat_ui import make_ui
 from model.character import Character

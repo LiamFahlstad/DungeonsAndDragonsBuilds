@@ -10,7 +10,7 @@ from character_content.features.class_features.druid.wild_shape_forms import (
     WildShapeBoost,
 )
 from rules.classes import CharacterClass
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table

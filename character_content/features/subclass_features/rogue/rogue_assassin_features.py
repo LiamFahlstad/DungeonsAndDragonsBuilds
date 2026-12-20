@@ -1,8 +1,8 @@
 from rules.dice import DiceRollCondition
 from character_content.features.class_features.rogue.rogue_features import SteadyAim
 from model.content.combat_adjustments import Adjustment, Applies, DropModifier
-from model.content.combat_effect import CombatEffect
-from model.content.combat_modifiers import Speed
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.modifiers import Speed
 from model.content.feature import Feature, FeatureTarget
 from model.content.improvements import InitiativeRollCondition
 from model.ledger.ledger_writer import LedgerWriter

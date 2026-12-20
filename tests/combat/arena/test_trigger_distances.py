@@ -14,9 +14,9 @@ from combat.effects.active_effects import give_modifiers
 from combat.effects.firings import TriggerMode, TriggerRow
 from combat.effects.outcomes import AttackOutcome, DamageOutcome, KnockoutOutcome
 from combat.effects.triggers import badge_hit_firings, outcome_firings
-from model.content.combat_modifiers import AttackKind, WhenHit
-from model.content.combat_triggers import CombatTrigger, TriggerEvent, trigger_problems
-from model.content.combat_effect import CombatEffect
+from combat_effects.modifiers import AttackKind, WhenHit
+from combat_effects.triggers import CombatTrigger, TriggerEvent, trigger_problems
+from combat_effects.combat_effect import CombatEffect
 
 TAKES_DAMAGE = TriggerEvent.TAKES_DAMAGE
 

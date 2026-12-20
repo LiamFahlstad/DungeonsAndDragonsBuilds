@@ -12,7 +12,7 @@ from combat.effects.active_effects import active_effects, find_effect
 from combat.effects.active_effects import timed_effects, timers
 from tests._combat_ui import make_ui, open_dialog
 from combat.effects.active_effects import ForSeconds, UntilTurn
-from model.content.combat_effect import TurnEdge, TurnOf
+from combat_effects.combat_effect import TurnEdge, TurnOf
 
 UNTIL_START_OF_SOURCE = UntilTurn(TurnEdge.START, TurnOf.SOURCE)
 UNTIL_END_OF_SOURCE = UntilTurn(TurnEdge.END, TurnOf.SOURCE)

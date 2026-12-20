@@ -81,11 +81,11 @@ top). The full suite runs later, when the user asks.
   `tests/codebase/test_roll_sites.py` keeps principle 13 for new code (8.7).
 - **Phase 9:** per step, the tests of the sources it changes, with
   expected values from their rules text (not the code's output),
-  `combat_effects.py check`, and the picker goldens' diff read before
+  `effects.py check`, and the picker goldens' diff read before
   `UPDATE_SNAPSHOTS=1`. A step that adds a field follows the checklist
   below. 9.2, 9.4 and 9.5 also run `test_effect_modifiers.py`, to show
   the badges' modifiers didn't change. After a step,
-  `combat_effects.py coverage` gives the new counts for "Coverage".
+  `effects.py coverage` gives the new counts for "Coverage".
   9.2: `tests/combat/effects/test_always_on_modifiers.py` (the gates' JSON form and
   refusals; each feature and Magic Resistance from its rules text; the
   dialog's, a repeat and a Concentration save in the window), plus

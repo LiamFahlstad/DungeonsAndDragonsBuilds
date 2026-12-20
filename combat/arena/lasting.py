@@ -24,7 +24,7 @@ with the entry, as plain JSON:
 Clicking an area on the map selects it: its key says which.
 
 What the area does while it lasts is its pick's CombatArea
-(model/content/combat_area.py), kept as "rules" (None for a pick without
+(combat_effects/area.py), kept as "rules" (None for a pick without
 one): never read from "about", which is only shown. A record saved before
 "rules", "key", "pick" and "about" were kept gets them where a fight is
 read back (combat/fight/log.py's upgrade_kept_areas), so every record read
@@ -66,9 +66,8 @@ from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, MapObject, Terrain
 from combat.definitions import ActionCost
 from utils.wording import a_or_an, plural
-from model.content.action_type import ActionType
-from model.content.combat_area import DEFAULT_TIMING as _DEFAULT_ACTS
-from model.content.combat_area import AreaTiming, CombatArea
+from combat_effects.action_type import ActionType
+from combat_effects.area import DEFAULT_TIMING as _DEFAULT_ACTS, AreaTiming, CombatArea
 
 AREA_KEY = "area"
 ACTIVE_SPELLS_KEY = "active_spells"

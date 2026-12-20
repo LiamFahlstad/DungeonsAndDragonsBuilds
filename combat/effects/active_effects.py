@@ -54,8 +54,8 @@ from typing import Literal, NotRequired, TypedDict
 from rules.abilities import Ability
 from rules.dice import DiceRollCondition
 from rules.numbers import SECONDS_PER_ROUND
-from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf
-from model.content.combat_modifiers import Modifier, RollMode, modifier_to_dict
+from combat_effects.combat_effect import CombatEffect, TurnEdge, TurnOf
+from combat_effects.modifiers import Modifier, RollMode, modifier_to_dict
 
 KEY = "active_effects"
 

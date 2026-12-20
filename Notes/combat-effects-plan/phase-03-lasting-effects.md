@@ -27,7 +27,7 @@ conditions become data in the same vocabulary. Modifiers count in the rolls
 the simulator makes; for typed totals they're reminders (Decision 4). Start
 with a vertical slice: Restrained, Bless, Shield of Faith, Rage, Hunter's
 Mark, Heroism. The modifier types go in a sibling module,
-`model/content/combat_modifiers.py` (R1); the interpreter in a new Qt-free
+`combat_effects/modifiers.py` (R1); the interpreter in a new Qt-free
 `combat/effects/` (R5).
 
 | # | Step | Done when |

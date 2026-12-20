@@ -1,4 +1,4 @@
-"""The standard actions in the combat UI (model/content/standard_actions.py):
+"""The standard actions in the combat UI (combat_effects/standard_action_effects.py):
 the Use / Cast picker's "Standard Actions" rows for every combatant, applied
 through the real dialog, and what each does afterwards in the fight.
 
@@ -15,7 +15,7 @@ import random
 
 import pytest
 
-from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.creatures.monster_abilities import MeleeAttack, MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QPushButton, QTreeWidget
@@ -41,8 +41,12 @@ from combat.effects.roll_plans import attack_plan, save_plan
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.encounter_log import TURN_PREFIX
 from combat.logs.player_log import is_round_key
-from model.content.standard_actions import HIDDEN, STANDARD_ACTION_RULES, take_actions
-from model.content.standard_action import StandardAction
+from combat_effects.standard_action_effects import (
+    HIDDEN,
+    STANDARD_ACTION_RULES,
+    take_actions,
+)
+from combat_effects.standard_action import StandardAction
 from character_content.features.character_feats.epic_boon import BoonOfSpeed
 from character_content.features.character_feats.general_feats import (
     ElusiveBrawler,
@@ -65,7 +69,7 @@ from character_content.features.subclass_features_2014.monk.monk_drunken_master_
 )
 from rules.abilities import Ability
 from rules.damage import DamageType
-from model.content.combat_triggers import TriggerEvent
+from combat_effects.triggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
 from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 

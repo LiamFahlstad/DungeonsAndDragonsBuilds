@@ -3,14 +3,14 @@ from character_content.features.class_features.monk.monk_features import (
 )
 from rules.damage import DamageType
 from rules.abilities import Skill
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
     CombatTargets,
 )
-from model.content.combat_modifiers import AttackKind
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import AttackKind
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import (
     Feature,
     FeatureUses,

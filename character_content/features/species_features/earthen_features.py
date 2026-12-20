@@ -3,8 +3,8 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
-from model.content.combat_effect import CombatEffect
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.feature import (
     Feature,
     FeatureActivation,

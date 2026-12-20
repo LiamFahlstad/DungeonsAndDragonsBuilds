@@ -123,7 +123,7 @@ Every module belongs to a layer, and imports only point down (`tests/codebase/te
 A rule the code acts on is a typed field. Text is parsed at most once, where it enters: content as written, a log or JSON file, what the GM types, a scraper or generator, where a person or a golden test reviews the result. Past that point nobody parses it. Amounts are `Dice`. (P3 is about one type per value and P7 about writing text; this is about reading it.)
 - *Smell:* a regex or `in` test on rules text at runtime; splitting on `"d"` or `" + "`; a `when` string compared against known phrases.
 - *Treatment:* a field on the content object, filled by the author or the generator; `Dice.parse` or a field converter at the boundary; `str(dice)` only for display.
-- *Example:* `CombatDamage("2d6 + 3", ...)` turns its text into a `Dice` as it is built (`converter=Dice.coerce`). Sight is a `SightGate` field (`model/content/combat_modifiers.py`), not matched `when` text.
+- *Example:* `CombatDamage("2d6 + 3", ...)` turns its text into a `Dice` as it is built (`converter=Dice.coerce`). Sight is a `SightGate` field (`combat_effects/modifiers.py`), not matched `when` text.
 
 ### P16. Readers don't change state; values don't change
 

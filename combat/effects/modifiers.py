@@ -4,7 +4,7 @@ modifiers come from four places:
 
 - its "conditions", names, each a rules condition ("Restrained"), the same
   under a longer custom name ("Restrained by vines"), or a badge, which has no
-  rules of its own (model/content/rules_conditions.py); the Invisible
+  rules of its own (combat_effects/rules_conditions.py); the Invisible
   visibility state is the Invisible condition too;
 - its cover (its "visibility_states"), the most protective one;
 - its lasting effects (active_effects.py): what a badge it has says it gives
@@ -24,7 +24,7 @@ from attr import evolve
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.dice import Dice
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     ArmorClass,
     AttackerDistance,
     ConditionImmunity,
@@ -36,12 +36,12 @@ from model.content.combat_modifiers import (
     WhenHit,
     modifier_from_dict,
 )
-from model.content.rules_conditions import (  # rules_condition: re-exported
+from combat_effects.rules_conditions import (
     CONDITION_RULES,
     conditions_given_by,
     rules_condition,
 )
-from model.content.standard_action import StandardAction
+from combat_effects.standard_action import StandardAction
 from model.creatures.combatants import Visibility
 
 from .active_effects import ActiveEffect, active_effects

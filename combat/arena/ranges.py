@@ -55,7 +55,7 @@ from combat.arena.reach import MELEE_REACH_FT, REACH_WEAPON_FT
 from combat.arena.senses import sees
 from combat.effects.sight import NO_SIGHT, Sight
 from rules.weapons import WeaponProperty
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.weapon import AbstractWeapon
 from model.creatures.monster_abilities import AttackDistances
 

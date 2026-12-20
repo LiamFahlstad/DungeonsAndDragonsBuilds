@@ -36,8 +36,8 @@ from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.combat_effect import CombatCondition, CombatEffect
-from model.content.combat_modifiers import (
+from combat_effects.combat_effect import CombatCondition, CombatEffect
+from combat_effects.modifiers import (
     ArmorClass,
     AttacksAgainst,
     AutoFail,

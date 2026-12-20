@@ -32,7 +32,7 @@ from combat.fight.picker.row_line import (
     unknown_number_notes,
 )
 from combat.fight.picker.spell_rows import spell_option
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll, TurnEdge, TurnOf
 from combat.fight.saves import EffectOption, read_damage, AmountKind, OptionKind
 from combat.monsters.cr_1.monsters import Ghoul
 from combat.monsters.cr_21.monsters import Lich
@@ -46,7 +46,6 @@ from rules.weapons import WeaponDamageRolls, WeaponDamageTypes
 from model.content.extra_damage import ExtraDamage
 from tests._combat_ui import described
 from combat.effects.active_effects import UntilTurn
-from model.content.combat_effect import TurnEdge, TurnOf
 
 # A monster whose Spellcasting says its numbers, as a reloaded fight has it.
 CASTER = {

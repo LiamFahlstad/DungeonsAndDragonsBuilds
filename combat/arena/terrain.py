@@ -38,7 +38,7 @@ from typing import TypeVar
 
 from combat.arena.geometry import Cell
 from utils.wording import name_with_note
-from model.content.combat_area import AreaCover
+from combat_effects.area import AreaCover
 
 
 class Ground(StrEnum):

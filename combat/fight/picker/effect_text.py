@@ -17,7 +17,7 @@ from combat.effects.active_effects import UntilTurn
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.dice import Dice
-from model.content.combat_effect import TurnEdge, TurnOf
+from combat_effects.combat_effect import TurnEdge, TurnOf
 
 from ..monster_actions import DAMAGE, DAMAGE_TYPE_NAMES, DamageRoll, JOINED
 

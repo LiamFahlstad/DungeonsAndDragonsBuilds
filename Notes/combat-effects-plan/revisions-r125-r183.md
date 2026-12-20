@@ -167,7 +167,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   reason travels with the feature, and an agent writing its
   `combat_effects()` sees it. It isn't shown in the picker: the row's
   notes already say when to pick it by hand.
-- **R141. `combat_effects.py triggers --campaign X`** lists the party's
+- **R141. `effects.py triggers --campaign X`** lists the party's
   features (each class once, extensions too) whose improved description
   has a fact whose key starts with "Trigger" (an option's too: "Hill's
   Tumble: Trigger") and that have neither a row with a trigger nor
@@ -381,7 +381,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 
 - **R168. The standard actions, in one place** (2026-11-15, the user: "add
   actions like dodge, dash, disengage, etc. Consolidate the rules").
-  `model/content/standard_actions.py` has each action's Rules Glossary text
+  `combat_effects/standard_action_effects.py` has each action's Rules Glossary text
   and its effect: Dodge, Dash and Disengage badges, Help on an enemy
   (`AttacksAgainst(ADVANTAGE, once=True, by_allies=True)`: the new
   `by_allies`, the reverse of `by_caster`, counts only for an attacker
@@ -527,7 +527,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   counts only for its own attacker's rows: Fire Shield's flames, answering
   an Ogre's Critical Hit on Edmund, were doubled too, so `picked_effect`
   takes the row's owner and ignores a hit someone else made; (2) the
-  `combat_effects.py check` rule against a distance in a `when`
+  `effects.py check` rule against a distance in a `when`
   (`_FIELD_IN_WHEN`) now lets "within 5 feet of the target" through, a
   third creature's distance no field says (Sneak Attack's ally); (3) a
   test whose party member now has a strike to ask about opened the real
@@ -746,7 +746,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   targets that fail, so ending the vibrations is a row with no roll and the
   save a `USES` row after it (now in the skill's rubric). Physician's Touch
   and Power of the Wilds stay `None` (Phase 10's `AddConditions`; 9.4 and a
-  no-armor gate). `combat_effects.py` (`check`, `draft`, `add`) was broken
+  no-armor gate). `effects.py` (`check`, `draft`, `add`) was broken
   by ae0f82cf's spell-class API (DI-128) and builds its name index from
   `ClassSpell.all_classes()` now.
 
@@ -754,7 +754,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   (2026-11-29, step 9.10). The plan's sketch was a `creature_types` field
   and a `D20Mode` with a `when` on the save; built instead as one field,
   `CombatEffect.gates: CombatGates | None`
-  (`model/content/combat_gates.py`), holding `creature_types` (only these
+  (`combat_effects/gates.py`), holding `creature_types` (only these
   are affected) and `saves`, a `SaveGate` per sentence that changes the
   save. A gate `gives` Advantage, Disadvantage, `SUCCEEDS`, `FAILS` or
   `NO_SAVE`, and holds when its tests all do: `creature_types`,

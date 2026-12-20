@@ -31,7 +31,7 @@ rubric for every field.
   not its `rules`, its improved description or other methods.
 - **Never edit** the source spell JSON (`spells_<source>.json`),
   `spell_classes/__init__.py`, `spell_class_converter.py`,
-  `model/content/combat_effect.py`, `combat/fight/picker/` or any test. If the
+  `combat_effects/combat_effect.py`, `combat/fight/picker/` or any test. If the
   model can't say something a spell needs, put it in `notes` and report it
   under Concerns.
 - Don't replace effects a spell already has (`--force`) unless your task

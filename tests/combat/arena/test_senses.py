@@ -19,8 +19,8 @@ from combat.effects.active_effects import give_modifiers
 from combat.effects.modifiers import has_condition
 from combat.effects.roll_plans import attack_plan
 from combat.effects.sight import UNKNOWN, Seen, Sight
-from model.content.combat_area import AreaSight, CombatArea, CombatAreaShape
-from model.content.combat_area_text import read_obscures
+from combat_effects.area import AreaSight, CombatArea, CombatAreaShape
+from combat_effects.area_text import read_obscures
 from combat.effects.firings import TriggerMode, TriggerRow
 from combat.effects.outcomes import DamageOutcome
 from combat.effects.triggers import outcome_firings
@@ -29,14 +29,14 @@ from builds.examples.y2014_barbarian_ancestral_guardian_kodiak_stonewatch import
 )
 from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     AttacksAgainst,
     Modifier,
     RollMode,
     SightGate,
     Vision,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.creatures.combatants import Visibility
 from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 

@@ -24,7 +24,7 @@ modifier is gone. The Hit Point maximum is worked out the same way
 (`hit_point_maximum`, R84); only current HP is written, as the badge is
 given and as it ends (7.4).
 
-## Vocabulary (in `model/content/combat_modifiers.py`)
+## Vocabulary (in `combat_effects/modifiers.py`)
 
 | Modifier | Examples | What the simulator does with it |
 |---|---|---|
@@ -70,7 +70,7 @@ what the GM hides today (R27's known-AC notes take the bonus off).
 | 7.3 | **Done** (R94-R98). `Speed` and `Size`: shown on the card; `Size` read by the Phase 6 gates. Haste, Longstrider, Enlarge/Reduce, Large Form described. | An Enlarged Medium creature is Large to Hill's Tumble's gate (asks) and a Reduced Large one Medium; Haste shows "Speed 60 ft. (30 ×2 Haste)"; both go when the badge ends |
 | 7.4 | **Done** (R84-R89). `HitPointMaximum`: giving it raises `max_hp` and current HP by the same amount (Aid: "a creature's Hit Point maximum and current Hit Points increase"); ending it lowers `max_hp` and caps current HP at it; the Bloodied check (`damage_mixin`) uses the new maximum. All inside the giving step's undo. (Built without writing `max_hp`: R84.) | Aid +5 on a creature at 20/30 gives 25/35; taking Aid off at 33/35 leaves 30/30, at 10/35 leaves 10/30; one undo takes back the cast and the HP; a log replays the same |
 | 7.5 | **Done** (R90-R93). The card and player view show the stats in use with their sources (Q20 done). | Shield of Faith's card reads "AC 17 (15 +2 Shield of Faith)"; a Resistances line names Rage; the player view's AC notes unchanged |
-| 7.6 | **Done** (R106, R107). Content and tooling: the `combat-effects` skill's rubric gets a "stat changes" section (which modifier, a note only when nothing counts it); `combat_effects.py notes` lists rows whose notes say "AC", "Resistance", "Speed", "Hit Point maximum", "size"; then the parties, through `spell-combat-effects` / `feature-combat-effects`. | Curse of the Lich's and Time Loop PR's rows with such a note use a modifier or say why not |
+| 7.6 | **Done** (R106, R107). Content and tooling: the `combat-effects` skill's rubric gets a "stat changes" section (which modifier, a note only when nothing counts it); `effects.py notes` lists rows whose notes say "AC", "Resistance", "Speed", "Hit Point maximum", "size"; then the parties, through `spell-combat-effects` / `feature-combat-effects`. | Curse of the Lich's and Time Loop PR's rows with such a note use a modifier or say why not |
 
 7.1 and 7.2 are the slice to build first: they change the rolls and the
 damage the simulator works out. 7.3 and 7.5 only change what is shown,

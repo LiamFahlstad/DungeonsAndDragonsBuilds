@@ -39,6 +39,9 @@ SKIPPED_DIRS = {
 LAYER_OF = {
     "utils": "helpers",
     "rules": "rules",
+    # What a spell, feature use or monster ability does in a fight, as data:
+    # read by content and the simulator, knowing neither.
+    "combat_effects": "combat_effects",
     "model": "model",
     # Plain records the whole Model shares; they import only rules/.
     "model.records": "records",
@@ -71,7 +74,15 @@ LAYER_OF = {
     "tests": "apps",
 }
 
-_BELOW_BUILDS = {"rules", "helpers", "records", "model", "content", "creatures"}
+_BELOW_BUILDS = {
+    "rules",
+    "helpers",
+    "combat_effects",
+    "records",
+    "model",
+    "content",
+    "creatures",
+}
 
 _BELOW_COMBAT = _BELOW_BUILDS | {"builds", "presentation"}
 
@@ -79,10 +90,18 @@ MAY_IMPORT = {
     # utils/ is the bottom: helpers that know no D&D. rules/ sits on it.
     "helpers": {"helpers"},
     "rules": {"helpers", "rules"},
+    "combat_effects": {"helpers", "rules", "combat_effects"},
     "records": {"helpers", "rules", "records"},
-    "model": {"rules", "helpers", "records", "model"},
-    "content": {"rules", "helpers", "records", "model", "content"},
-    "creatures": {"rules", "helpers", "records", "model", "creatures"},
+    "model": {"rules", "helpers", "combat_effects", "records", "model"},
+    "content": {"rules", "helpers", "combat_effects", "records", "model", "content"},
+    "creatures": {
+        "rules",
+        "helpers",
+        "combat_effects",
+        "records",
+        "model",
+        "creatures",
+    },
     "builds": _BELOW_BUILDS | {"builds", "presentation"},
     "presentation": _BELOW_BUILDS | {"builds", "presentation"},
     "combat_names": _BELOW_COMBAT | {"combat_names"},

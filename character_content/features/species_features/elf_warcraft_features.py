@@ -4,14 +4,14 @@ from enum import Enum
 from character_content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
 from rules.creatures import CreatureSize
-from model.content.action_type import ActionType
-from model.content.combat_effect import CombatEffect
+from combat_effects.action_type import ActionType
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import Feature
 from model.content.feature_text import Block, Facts, Paragraph, Table
 from model.content.improvements import SkillProficiency
 from model.content.spell_list import SpellClass
-from model.content.standard_action import StandardAction
-from model.content.standard_actions import take_actions
+from combat_effects.standard_action import StandardAction
+from combat_effects.standard_action_effects import take_actions
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 

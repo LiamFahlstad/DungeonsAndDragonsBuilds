@@ -3,7 +3,7 @@ from character_content.features.class_features.bard.bard_features import (
     BARDIC_INSPIRATION_DIE,
 )
 from rules.armor import ArmorType
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from model.content.improvements import GrantArmorTraining, GrantWeaponProficiency
 from character_content.items.weapons import WeaponProficiency

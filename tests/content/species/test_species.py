@@ -82,7 +82,7 @@ from model.ability_scores import AbilityScores
 from model.character_sources import CharacterSources
 from model.class_levels import ClassLevels
 from model.content.feature import Feature, RegainedOn
-from model.content.combat_gates import CreatureType
+from combat_effects.gates import CreatureType
 from model.content.improvements import GrantArmorTraining
 from character_content.items import armor
 from character_content.spells import spell_classes as Spells

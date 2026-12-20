@@ -24,9 +24,9 @@ from character_content.spells.spell_factory import SpellFactory
 from combat.definitions import ActionCost
 from combat.fight.picker.spell_rows import spell_options
 from rules.abilities import Ability
-from model.content.action_type import ActionType
-from model.content.combat_effect import CombatPush, EffectRoll
-from model.content.combat_modifiers import Movement
+from combat_effects.action_type import ActionType
+from combat_effects.combat_effect import CombatPush, EffectRoll
+from combat_effects.modifiers import Movement
 from model.view import CharacterView
 from model.character import Character
 from model.character_sources import CharacterSources

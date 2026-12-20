@@ -15,15 +15,15 @@ from character_content.features.class_features.monk.monk_features import (
 from model.spells import FeatureSpell
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
-from model.content.combat_modifiers import EndEvent, EndsWhen
-from model.content.combat_effect import (
+from combat_effects.modifiers import EndEvent, EndsWhen
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatPush,
     EffectRoll,
 )
-from model.content.combat_area import CombatArea, CombatAreaShape
+from combat_effects.area import CombatArea, CombatAreaShape
 from character_content.spells import spell_classes as Spells
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {

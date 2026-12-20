@@ -2,8 +2,8 @@ from rules.classes import DruidLandType, CharacterClass
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,

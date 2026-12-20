@@ -84,10 +84,63 @@
         "combat/data/rules_reference.json": "rules/reference.json"
       },
       "names": {}
+    },
+    "4": {
+      "moves": {
+        "model/content/combat_effect.py": "combat_effects/combat_effect.py",
+        "model/content/combat_area.py": "combat_effects/area.py",
+        "model/content/combat_area_text.py": "combat_effects/area_text.py",
+        "model/content/combat_gates.py": "combat_effects/gates.py",
+        "model/content/combat_modifiers.py": "combat_effects/modifiers.py",
+        "model/content/combat_triggers.py": "combat_effects/triggers.py",
+        "model/content/action_type.py": "combat_effects/action_type.py",
+        "model/content/standard_action.py": "combat_effects/standard_action.py",
+        "model/content/standard_actions.py": "combat_effects/standard_action_effects.py",
+        "model/content/rules_conditions.py": "combat_effects/rules_conditions.py"
+      },
+      "names": {}
+    },
+    "5": {
+      "moves": {
+        "model": "engine",
+        "model/records/tools.py": "engine/records/tool_proficiency.py",
+        "model/spells.py": "engine/character/known_spells.py",
+        "model/character.py": "engine/character/character.py",
+        "model/character_sources.py": "engine/character/character_sources.py",
+        "model/grants.py": "engine/character/grants.py",
+        "model/feature_grants.py": "engine/character/feature_grants.py",
+        "model/class_levels.py": "engine/character/class_levels.py",
+        "model/inventory.py": "engine/character/inventory.py",
+        "model/ability_scores.py": "engine/character/ability_scores.py",
+        "model/view.py": "engine/character/view.py",
+        "model/feature_labels.py": "engine/features/feature_labels.py",
+        "model/content/feature.py": "engine/features/feature.py",
+        "model/content/feature_text.py": "engine/features/feature_text.py",
+        "model/content/feature_tags.py": "engine/features/feature_tags.py",
+        "model/content/effect.py": "engine/features/effect.py",
+        "model/content/improvements.py": "engine/features/improvements.py",
+        "model/content/fighting_style.py": "engine/features/fighting_style.py",
+        "model/content/extra_damage.py": "engine/features/extra_damage.py",
+        "model/content/combat_adjustments.py": "engine/features/combat_adjustments.py",
+        "model/content/spell.py": "engine/spells/spell.py",
+        "model/content/class_spell.py": "engine/spells/class_spell.py",
+        "model/content/spell_fields.py": "engine/spells/spell_fields.py",
+        "model/content/spell_enums.py": "engine/spells/spell_enums.py",
+        "model/content/spell_list.py": "engine/spells/spell_list.py",
+        "model/content/summons.py": "engine/spells/summons.py",
+        "model/content/item.py": "engine/items/item.py",
+        "model/content/item_improvements.py": "engine/items/item_improvements.py",
+        "model/content/weapon.py": "engine/items/weapon.py",
+        "model/content/armor.py": "engine/items/armor.py",
+        "model/content/weapon_mastery_effects.py": "engine/items/weapon_mastery_effects.py",
+        "model/content/unarmed_strike_effects.py": "engine/items/unarmed_strike_effects.py"
+      },
+      "names": {}
     }
   },
   "done": [
     "3a",
-    "3b"
+    "3b",
+    "4"
   ]
 }

@@ -38,7 +38,7 @@ def test_every_usage_tag_is_valid():
 def test_every_party_trigger_is_triggered_or_left_to_the_gm(campaign):
     """Plan step 6.8: a party feature whose text has a Trigger fact has a row
     with a CombatTrigger, or says why not (Feature.untriggered)."""
-    script = SKILLS / "combat-effects" / "combat_effects.py"
+    script = SKILLS / "combat-effects" / "effects.py"
     result = run(str(script), "triggers", "--campaign", campaign)
     assert result.returncode == 0, result.stdout + result.stderr
 

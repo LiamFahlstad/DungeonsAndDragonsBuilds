@@ -4,7 +4,7 @@ new one for the Custom Effect's pick, or moving a kept one again."""
 from dataclasses import dataclass, field
 
 from combat.arena.geometry import Cell
-from model.content.combat_area import CombatArea
+from combat_effects.area import CombatArea
 
 
 @dataclass(frozen=True)

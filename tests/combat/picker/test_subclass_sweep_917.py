@@ -73,8 +73,8 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from model.character import Character
-from model.content.combat_area import CombatAreaShape
-from model.content.combat_modifiers import (
+from combat_effects.area import CombatAreaShape
+from combat_effects.modifiers import (
     AtTurnStart,
     AttackKind,
     AttacksAgainst,
@@ -85,7 +85,7 @@ from model.content.combat_modifiers import (
     RollMode,
     WhoseTurn,
 )
-from model.content.combat_triggers import TriggerAim, TriggerEvent, trigger_problems
+from combat_effects.triggers import TriggerAim, TriggerEvent, trigger_problems
 from tests._grants import grant
 
 

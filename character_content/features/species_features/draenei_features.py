@@ -5,7 +5,7 @@ from character_content.spells import spell_classes as Spells
 from rules.abilities import Ability
 from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
 from model.content.improvements import DamageResistance, GrantSense
 from model.content.spell_list import SpellClass

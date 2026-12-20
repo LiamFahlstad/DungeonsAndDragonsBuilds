@@ -61,8 +61,8 @@ from combat.effects.triggers import outcome_firings
 from combat.monsters.cr_2.monsters import Ogre
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from model.content.combat_effect import CombatEffect
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
 
 # ---------------------------------------------------------------------------

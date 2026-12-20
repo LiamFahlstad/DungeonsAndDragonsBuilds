@@ -2,9 +2,9 @@ from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.dice import Dice
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from model.content.combat_effect import CombatCondition, CombatEffect, CombatHitPoints
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.combat_modifiers import Resistance, Speed, Vision
+from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatHitPoints
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import Resistance, Speed, Vision
 from model.content.feature import (
     Feature,
     FeatureUses,

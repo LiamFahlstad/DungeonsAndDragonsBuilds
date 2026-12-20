@@ -41,9 +41,9 @@ from combat.fight.picker.trigger_rows import triggered_rows
 from combat.monsters.cr_2.monsters import Ogre
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf
-from model.content.combat_modifiers import Resistance
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect, TurnEdge, TurnOf
+from combat_effects.modifiers import Resistance
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
 
 WOULD = TriggerEvent.WOULD_TAKE_DAMAGE

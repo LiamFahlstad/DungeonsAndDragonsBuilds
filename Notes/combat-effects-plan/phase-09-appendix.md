@@ -9,7 +9,7 @@ it's described, marked `[]` or made passive.
 ## A.1 Spells with no combat effects (571)
 
 The picker reads these from their rules text with regexes, so the GM has to
-check every row. `combat_effects.py todo --level N` lists them with where each
+check every row. `effects.py todo --level N` lists them with where each
 one's effects go. Rank counts: 8: 45, 7: 24, 6: 131, 5: 172, 4: 96, 3: 27,
 2: 48, 1: 28.
 

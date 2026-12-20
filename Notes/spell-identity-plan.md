@@ -539,7 +539,7 @@ continue"), except where a revision says otherwise.
     it (a layering exception, matching a row to the ability's `casts` by
     name, two fields for one spell) is a new smell.
 
-  The text is checked instead: `combat_effects.py check`'s feature pass
+  The text is checked instead: `effects.py check`'s feature pass
   (the `combat-effects` skill) reports a use that casts a spell there isn't,
   and the fight finds the spell by name as it always has. Revisit if the
   monster catalog ever moves above content, or monster rows stop naming

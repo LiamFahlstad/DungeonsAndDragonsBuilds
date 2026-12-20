@@ -11,7 +11,7 @@ ranked it by how much it matters at the table. This phase turns that list
 into steps. Each gap is listed under the step that closes it; the long
 name lists are in the Appendix at the end of this plan.
 
-**How it was audited.** `.claude/skills/combat-effects/combat_effects.py`
+**How it was audited.** `.claude/skills/combat-effects/effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a
 dump of every described row's notes and badge modifiers, a walk of every
 `builds/examples` build's features, and counts over `combat/monsters` and
@@ -20,7 +20,7 @@ violation.
 
 **Keeping it current.** When a step lands, take the rows it closed out of
 its tables (or say what's left of them), refresh the counts in "Coverage"
-from `combat_effects.py coverage`, and tick the step in Status. A gap found
+from `effects.py coverage`, and tick the step in Status. A gap found
 later goes in the table of the step that would close it, ranked the same
 way.
 
@@ -126,7 +126,7 @@ which Decision 9 allows.
 | 9.12 | What the bearer adds or chooses later, badge endings and resources | 6 | Field | Bardic Inspiration is asked after its bearer fails a D20 Test the simulator rolls, then spent; Haste's lethargy is given as Haste ends; Spare the Dying makes its target Stable |
 | 9.13 | Monster abilities | 6 | Now (homebrew) / Engine (official) | The homebrew abilities in Appendix A.6 have effects or say why not (`monster-ability-converter`); DI-109, DI-110 fixed; the official ones are left to the runtime reading unless Q47 says otherwise |
 | 9.14 | Positions and the map: areas that change ground or light, moves a target is made to take, the conditions' movement limits | 5 | Engine | Each row in its table is counted from the map or reminded at the moment it applies; planned in the arena and area-gaps plans, not twice |
-| 9.15 | Tooling for the sweep | 5 | Tooling | `combat_effects.py features --examples` lists every example build's features with their state; `notes` finds the repeated rules worded differently; `stats` knows the Dash and Disengage badges |
+| 9.15 | Tooling for the sweep | 5 | Tooling | `effects.py features --examples` lists every example build's features with their state; `notes` finds the repeated rules worded differently; `stats` knows the Dash and Disengage badges |
 | 9.16 | The content sweep: the rest of the spells, features and homebrew abilities, by rank | 8 | Now | Waits for the user's go (Decision 9). Appendix A's rank 7-8 spells and rank 6+ features are described or say which step they wait for; `coverage` shows the new counts. **Subclass sweep started** (the user's go, 2026-11-27): see its tracker in 9.16 |
 | 9.17 | Gaps from the subclass sweep that no step covers (bug and wiring rows **done**, R182) | 6 | Bug / wiring / Field | Each row in its table is built, and the features it names are described |
 
@@ -324,7 +324,7 @@ effects.
 ### 9.10 Gates on saves and immunities, and saves at other times
 
 **Who saves, and how.** **Done** (R183, 2026-11-29): `CombatEffect.gates`
-(`model/content/combat_gates.py`) says who an effect works on
+(`combat_effects/gates.py`) says who an effect works on
 (`creature_types`: the dialog passes over any other type and logs why) and
 how a target's save goes (`SaveGate`: Advantage, Disadvantage, an
 automatic success or failure, or no save for a willing target, by creature

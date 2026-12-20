@@ -31,9 +31,9 @@ from combat.fight.attacks import Reduction, apply_reduction
 from combat.fight.monster_actions import start_of_turn_traits
 from combat.fight.saves import CustomEffect, evades
 from rules.abilities import Ability
-from model.content.combat_effect import HALF_DAMAGE, CombatEffect
-from model.content.combat_modifiers import Evasion, modifier_from_dict, modifier_to_dict
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import HALF_DAMAGE, CombatEffect
+from combat_effects.modifiers import Evasion, modifier_from_dict, modifier_to_dict
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.creatures.monster_abilities import MonsterAbility, Regeneration
 from model.view import CharacterView
 from tests._combat_ui import make_ui

@@ -21,10 +21,10 @@ from typing import Optional
 from rules.damage import DamageType
 from rules.species import Species
 from rules.dice import Dice
-from model.content.combat_effect import CombatEffect, CombatHitPoints
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.standard_action import StandardAction
-from model.content.standard_actions import take_actions
+from combat_effects.combat_effect import CombatEffect, CombatHitPoints
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.standard_action import StandardAction
+from combat_effects.standard_action_effects import take_actions
 from model.creatures.monster_abilities.base import MonsterAbility
 from model.creatures.monster_abilities.stat_block_text import subject
 

@@ -80,7 +80,7 @@ the triggers are what that plan moves next. Until it's done, a step here
 that edits `combat/combat_ui_qt/` or `combat/fight/` checks that plan's
 Status first: two changes never edit one file at once.
 
-### The model (`model/content/combat_effect.py`)
+### The model (`combat_effects/combat_effect.py`)
 
 ```python
 CombatDamage(dice, damage_type, choices=(), upcast="", cantrip=(), add_modifier=False, when="")
@@ -93,7 +93,7 @@ CombatEffect(
     repeat_save=False, attack_bonus=None,
     damage=(), healing=None, temp_hp=None, conditions=(), instances=None,
     action_type=None, concentration=False, spends_use=True, spell=None, notes=(),
-    trigger=None,   # a CombatTrigger (Phase 6, model/content/combat_triggers.py)
+    trigger=None,   # a CombatTrigger (Phase 6, combat_effects/triggers.py)
 )
 Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), removed after the dice plan
 ```

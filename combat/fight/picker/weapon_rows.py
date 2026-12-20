@@ -21,8 +21,8 @@ import attr
 from combat.definitions import ActionCost
 from rules.dice import Dice
 from rules.weapons import WeaponDamageRolls
-from model.content.combat_effect import EffectRoll, WeaponAttack
-from model.content.combat_triggers import TriggerAim, TriggerEvent
+from combat_effects.combat_effect import EffectRoll, WeaponAttack
+from combat_effects.triggers import TriggerAim, TriggerEvent
 from model.content.unarmed_strike_effects import (
     UNARMED_STRIKE_RULES,
     unarmed_strike_effects,

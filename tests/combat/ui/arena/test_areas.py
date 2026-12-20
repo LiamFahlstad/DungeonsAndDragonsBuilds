@@ -28,7 +28,7 @@ from combat.fight.saves import EffectOption, OptionKind
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.monsters.cr_0.monsters import IceMephit
 from combat.monsters.cr_1.monsters import Tiger
-from model.content.combat_area import CombatArea, CombatAreaShape
+from combat_effects.area import CombatArea, CombatAreaShape
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build
 

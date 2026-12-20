@@ -2,8 +2,8 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_effect import CombatCondition, CombatEffect, CombatHitPoints
-from model.content.combat_modifiers import AttackKind, ExtraDamageOnHit, Note
+from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatHitPoints
+from combat_effects.modifiers import AttackKind, ExtraDamageOnHit, Note
 from model.content.feature import (
     Feature,
     FeatureUses,

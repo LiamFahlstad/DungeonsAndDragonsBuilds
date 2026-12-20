@@ -56,8 +56,8 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from model.content.combat_effect import CombatCondition, CombatEffect, TurnEdge, TurnOf
-from model.content.combat_modifiers import (
+from combat_effects.combat_effect import CombatCondition, CombatEffect, TurnEdge, TurnOf
+from combat_effects.modifiers import (
     D20Mode,
     AttackKind,
     D20Test,
@@ -66,10 +66,10 @@ from model.content.combat_modifiers import (
     RollMode,
     Speed,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.unarmed_strike_effects import GRAPPLE, unarmed_strike_rows
-from model.content.standard_actions import take_actions
-from model.content.standard_action import StandardAction
+from combat_effects.standard_action_effects import take_actions
+from combat_effects.standard_action import StandardAction
 from rules.dice import Die, Dice
 from character_content.spells import spell_classes as Spells
 

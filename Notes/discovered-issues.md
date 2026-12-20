@@ -284,7 +284,7 @@ SpeedBonus only raises walking speed and CharacterView has no speed query beside
 ### DI-095 · Pushes and pulls still written only in text, not as CombatEffect.push
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `model/content/combat_effect.py (CombatPush)`
+- **Where:** `combat_effects/combat_effect.py (CombatPush)`
 
 Arena step 21 added CombatEffect.push, which the battle map moves targets by. Filled so far: Thunderwave, the Push mastery, the Unarmed Strike's Shove. Still text only, or with no combat effects at all: spells Thunderous Smite (10 + Prone), Gust (up to 5, Medium or smaller), Thorn Whip and Lightning Lure (pulls up to 10), Dust Devil and Gust of Wind (lasting areas); features Pushing Attack maneuver (up to 15, Large or smaller), Open Hand Technique's Push (up to 15), Forceful Blow (15), Marid's Surge (15 + Prone), Tavern Brawler's Push (5), Shield Bash (5 or Prone), Charger (up to 10), Force Demolisher, Force Ballista (up to 5 from the cannon, not the user), Bloated companion's Dreadful Swipe (up to 10), Wrath of the Sea (up to 15, Large or smaller), Thunderbolt Strike (up to 10, Large or smaller), Tempestuous Magic's 20, Mobile Flourish; Repelling Blast (Eldritch Invocation). For spell-combat-effects and feature-combat-effects.
 
@@ -308,7 +308,7 @@ Step 25 reads a kept wall's terrain from its text (wall_terrain): one it calls a
 - **Area:** feature-combat-effects
 - **Where:** `character_content/features/species_features/aasimar_features.py`, `character_content/features/subclass_features/druid/druid_stars_features.py`
 
-Step 26 lets a Movement give a speed (model/content/combat_modifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by combat/arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
+Step 26 lets a Movement give a speed (combat_effects/modifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by combat/arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
 
 **History**
 - 2026-11-18 main session (arena step 26): found
@@ -357,7 +357,7 @@ Since step 28 the Invisible visibility state is the Invisible condition (DI-068)
 ### DI-105 · CombatArea can't say several things spells' areas do
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `model/content/combat_area.py`
+- **Where:** `combat_effects/area.py`
 
 Found writing explicit areas (explicit-attributes-plan R9). (1) Difficult Terrain outside a Wall: Dark Star, Grave Ground (enemies only), Spike Growth, Storm of Vengeance (turn 5+), Investiture of Ice, Guardian of Nature. (2) An Emanation from a creature other than the caster, or a Large source's 'within N feet of it': Detonate, Conjure Animals, Conjure Elemental, Guardian of Faith are written as a Sphere aimed at it. (3) An area that never acts: empty acts is DEFAULT_TIMING, so Detect Magic's or Hallow's kept area still gets enters/starts prompts. (4) Movement costing more than Difficult Terrain (Wall of Thorns 4 ft per foot, Wall of Sand 3). (5) A zone beside a wall on both sides that acts on entering it (Prismatic Wall's 20-foot blinding). (6) A Cube that blocks movement (Forcecage's box) or one that only dims light by a step (Shadow of Moil). (7) Several aimed copies of one shape (Fire Storm's ten Cubes, Grave Ground's four squares): written as one.
 
@@ -497,12 +497,12 @@ relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag(
 **History**
 - 2026-12-13 code-reviewer: found
 
-### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so combat_effects.py add can't write a gated effect into a module that doesn't import them yet
+### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so effects.py add can't write a gated effect into a module that doesn't import them yet
 - **Status:** open
 - **Area:** spell-combat-effects
 - **Where:** `character_content/spells/spell_class_converter.py (_IMPORTS)`
 
-Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (model.content.combat_gates) to the names the converter imports when an effect uses them.
+Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (combat_effects.gates) to the names the converter imports when an effect uses them.
 
 **History**
 - 2026-12-15 main-session: found
@@ -530,7 +530,7 @@ set_starting_equipment makes an Unarmed Strike only when the class's default_equ
 ### DI-165 · A FAILS_SAVE trigger fires only on the creature that failed, so an ally's reroll reaction can't be a combat_effects row
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `combat/effects/outcomes.py:307`, `model/content/combat_effect.py:691`
+- **Where:** `combat/effects/outcomes.py:307`, `combat_effects/combat_effect.py:691`
 
 FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows answer. CR 1 Curse Channeler's reaction 'Whispered Defiance' (Trigger: Harald fails a saving throw within 60 ft of the channeler and it can see him; Harald rerolls) has no way to be offered when Harald fails a save, and reroll_save requires a FAILS_SAVE trigger, so the reaction is text-only for now. Fix: let a FAILS_SAVE row fire for another creature within within_ft (like REDUCES_TO_ZERO's others_within_ft), rerolling the failer's save.
 
@@ -862,7 +862,7 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 **History**
 - 2026-11-02 main-session: found
 - 2026-11-09 main-session: marked in-progress; Plan step 3.2: conditions as data (combat/effects)
-- 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from model/content/rules_conditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
+- 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from combat_effects/rules_conditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
 
 ### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
 - **Status:** fixed · 2026-12-11 · 69768e41
@@ -1134,7 +1134,7 @@ The GM marks a creature Invisible through the visibility combo (char['visibility
 - **Area:** combat-simulator
 - **Where:** `combat/EncounterLogs.py:73 LogJSONEncoder.default`, `combat/combat_ui_qt/monster_actions.py:124`
 
-Plan step 3.3 gave CombatCondition a modifiers tuple (model/content/combat_modifiers.py types). CombatEffect.to_dict writes each as {'type': 'D20Bonus', ...}; LogJSONEncoder asdict()s a MonsterAbility, so its combat_effects' modifiers lose 'type', and CombatEffect.from_dict (monster_actions.py:124) refuses them ('type None is not one of ...'). No monster ability gives a badge with modifiers yet, so nothing fails today. Fix: in LogJSONEncoder, write a MonsterAbility's combat_effects as [e.to_dict() for e in o.combat_effects] (from_dict reads both forms). Reproduce: CombatEffect.from_dict(dataclasses.asdict(Bless().combat_effects()[0])).
+Plan step 3.3 gave CombatCondition a modifiers tuple (combat_effects/modifiers.py types). CombatEffect.to_dict writes each as {'type': 'D20Bonus', ...}; LogJSONEncoder asdict()s a MonsterAbility, so its combat_effects' modifiers lose 'type', and CombatEffect.from_dict (monster_actions.py:124) refuses them ('type None is not one of ...'). No monster ability gives a badge with modifiers yet, so nothing fails today. Fix: in LogJSONEncoder, write a MonsterAbility's combat_effects as [e.to_dict() for e in o.combat_effects] (from_dict reads both forms). Reproduce: CombatEffect.from_dict(dataclasses.asdict(Bless().combat_effects()[0])).
 
 **History**
 - 2026-11-09 combat-simulator: found
@@ -1145,7 +1145,7 @@ Plan step 3.3 gave CombatCondition a modifiers tuple (model/content/combat_modif
 - **Area:** spell-mechanics
 - **Where:** `character_content/spells/spell_class_converter.py:80 _IMPORTS`
 
-Plan step 3.3: CombatCondition.modifiers holds model.content.combat_modifiers types. source_of() writes them (CombatCondition('Bless', modifiers=(D20Bonus(...),))), but module_with() only adds imports for names in _IMPORTS, so a module without 'from model.content.combat_modifiers import ...' gets no import and add's fresh-import check fails. Level1.py has the import by hand (Bless, Shield of Faith). Fix: add the CombatModifiers names (ArmorClass, AttacksAgainst, AutoFail, D20Bonus, D20Mode, D20Test, Resistance, RollMode, ...) to _IMPORTS, and a rubric line for modifiers in the spell-mechanics skill.
+Plan step 3.3: CombatCondition.modifiers holds combat_effects.modifiers types. source_of() writes them (CombatCondition('Bless', modifiers=(D20Bonus(...),))), but module_with() only adds imports for names in _IMPORTS, so a module without 'from combat_effects.modifiers import ...' gets no import and add's fresh-import check fails. Level1.py has the import by hand (Bless, Shield of Faith). Fix: add the CombatModifiers names (ArmorClass, AttacksAgainst, AutoFail, D20Bonus, D20Mode, D20Test, Resistance, RollMode, ...) to _IMPORTS, and a rubric line for modifiers in the spell-mechanics skill.
 
 **History**
 - 2026-11-09 combat-simulator: found
@@ -1274,7 +1274,7 @@ prepared_log marks only the campaign's party allies (PartyAllies.mark); an encou
 ### DI-084 · speed_in_use ignores the conditions' Speed 0 (Grappled, Restrained, Paralyzed, Petrified, Unconscious)
 - **Status:** fixed · 2026-11-13 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `model/content/rules_conditions.py:30, combat/effects/modifiers.py:655`
+- **Where:** `combat_effects/rules_conditions.py:30, combat/effects/modifiers.py:655`
 
 The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed is 0 and can't increase.')), not as the Speed(set_to=0) modifier Phase 7.3 added, so speed_in_use and _speed_text never see it: speed_in_use({'conditions': ['Grappled']}, 30) is 30, and a Grappled or Restrained creature's card and More Info show its full Speed. 'can't increase' also means a Speed bonus (Longstrider, Haste) must not lift it, which _speed_steps already does for a set_to (the lowest set_to wins and no other step counts). Fix: Speed(set_to=0) beside (or in place of) the Note in RulesConditions for the five conditions. Found while planning the arena (Notes/combat-arena-plan.md), whose movement reach reads speed_in_use.
 
@@ -1285,7 +1285,7 @@ The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed
 ### DI-085 · Combat UI doesn't know where anyone is: rules that depend on distance are noted, never counted
 - **Status:** fixed · 2026-11-18 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `combat/effects/modifiers.py:17, combat/effects/modifiers.py:392, model/content/rules_conditions.py:31`
+- **Where:** `combat/effects/modifiers.py:17, combat/effects/modifiers.py:392, combat_effects/rules_conditions.py:31`
 
 With no positions, every modifier with a distance in its 'when' is only a note for the GM: Paralyzed's and Unconscious's automatic Critical Hits and Prone's Advantage 'within 5 feet' (Disadvantage farther), triggers whose 'when' names a distance (Fire Shield 'within 5 feet', Dark One's Blessing's '10 feet', plan Q63), auras (Spirit Guardians), a spell's range and Opportunity Attacks. A gap, not a bug: the arena (Notes/combat-arena-plan.md, 'Later: using distance in the rules') is what gives the simulator positions; until a rule reads them, nothing changes.
 
@@ -1577,16 +1577,16 @@ Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now
 - 2026-11-29 main-session: Still failing on d518718a (2026-11-29, seen while building plan step 9.10); DI-129 was a duplicate
 - 2026-12-04 claude-main-session: marked fixed; Two code bugs and one stale test. (1) A WhenHit badge that the hit's damage ends (Armor of Agathys, whose EndsWhen(NO_TEMP_HP) fires as the hit strips its Temporary Hit Points) never answered the hit: badge_hit_firings read the bearer's badges after the damage. The damage path now takes them before (combat/effects/hit_badges.py, AttackOutcome.badges_at_hit), so the ogre takes its 5 Cold. (2) Turn Undead's badge, written among its own conditions for its EndsWhen, was counted as a third condition received; a pick's own badge given beside rules conditions isn't counted (effects_given.is_badge_beside_conditions), like the badge give_pick_badge adds. (3) test_the_two_spells_are_described now expects Armor of Agathys' EndsWhen(NO_TEMP_HP), which the spell's text says.
 
-### DI-128 · combat_effects.py check/draft/add crash: SpellFactory._spell_classes no longer exists
+### DI-128 · effects.py check/draft/add crash: SpellFactory._spell_classes no longer exists
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** combat-effects-tooling
-- **Where:** `.claude/skills/combat-effects/combat_effects.py:171`, `.claude/skills/combat-effects/combat_effects.py:356`, `.claude/skills/combat-effects/combat_effects.py:416`
+- **Where:** `.claude/skills/combat-effects/effects.py:171`, `.claude/skills/combat-effects/effects.py:356`, `.claude/skills/combat-effects/effects.py:416`
 
-Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.find/all_classes), 'python .claude/skills/combat-effects/combat_effects.py check' fails with AttributeError: type object 'SpellFactory' has no attribute '_spell_classes'. Lines 171, 356 and 416 still call SpellFactory._spell_classes(). Fix: build the name->class dict from ClassSpell.all_classes() (or use ClassSpell.find). Until then the check step of the combat-effects procedure can't run; feature_problems() alone still works.
+Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.find/all_classes), 'python .claude/skills/combat-effects/effects.py check' fails with AttributeError: type object 'SpellFactory' has no attribute '_spell_classes'. Lines 171, 356 and 416 still call SpellFactory._spell_classes(). Fix: build the name->class dict from ClassSpell.all_classes() (or use ClassSpell.find). Until then the check step of the combat-effects procedure can't run; feature_problems() alone still works.
 
 **History**
 - 2026-11-29 feature-combat-effects: found
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; combat_effects.py builds its name->class dict from ClassSpell.all_classes() (_spell_classes helper); check runs OK.
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; effects.py builds its name->class dict from ClassSpell.all_classes() (_spell_classes helper); check runs OK.
 
 ### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
 - **Status:** fixed · 2026-12-04 · uncommitted
@@ -1835,7 +1835,7 @@ The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays N
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress; Fixing: the two skill scripts stop passing sheets=
-- 2026-12-10 main session (Claude Opus 5.5): marked fixed in a815ed72; Both skill scripts stop passing sheets=; combat_effects.py's party_spec, the same miss, reads config.party
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed in a815ed72; Both skill scripts stop passing sheets=; effects.py's party_spec, the same miss, reads config.party
 
 ### DI-155 · pyright errors in test_fight_damage_dealt: step.logger.texts on a Logger
 - **Status:** fixed · 2026-12-11 · 003235ad
@@ -1861,17 +1861,17 @@ Since 32ed44fc (clean-code loose step 4a) feature_summons returns SummonSource(f
 - 2026-12-13 code-reviewer: found
 - 2026-12-13 main-session: marked fixed; find_summon reads source.feature and source.spec; fixed in 'run-apps screenshot --summon reads SummonSource by field (DI-157)'
 
-### DI-158 · combat_effects.py draft crashes on an upcast Dice: draft_entry tests upcast[index] for truth
+### DI-158 · effects.py draft crashes on an upcast Dice: draft_entry tests upcast[index] for truth
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Area:** spell-combat-effects
-- **Where:** `.claude/skills/combat-effects/combat_effects.py:254`
+- **Where:** `.claude/skills/combat-effects/effects.py:254`
 
-python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (rules/dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
+python .claude/skills/combat-effects/effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (rules/dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
 
 **History**
 - 2026-12-13 main-session: found
-- 2026-12-14 code-reviewer: Also crashes for a cantrip, before the upcast check: 'draft --name "Ray of Frost"' raises AttributeError: 'Dice' object has no attribute 'split' at draft_entry's 'part["dice"].split()[0]' (combat_effects.py:304 at 5409803c, 299 at 2bda19df). Same at both refs, so not the Picker clean-up's.
-- 2026-12-15 main-session: A second crash, before the upcast one: 'draft --name "Color Spray"' raises KeyError: <Ability.CONSTITUTION> at draft_entry's _SHORT_ABILITY[text.ability] (combat_effects.py:248): EffectText.ability is an Ability since 1ff54429, and _SHORT_ABILITY is keyed by short name. Fix: text.ability.value.
+- 2026-12-14 code-reviewer: Also crashes for a cantrip, before the upcast check: 'draft --name "Ray of Frost"' raises AttributeError: 'Dice' object has no attribute 'split' at draft_entry's 'part["dice"].split()[0]' (effects.py:304 at 5409803c, 299 at 2bda19df). Same at both refs, so not the Picker clean-up's.
+- 2026-12-15 main-session: A second crash, before the upcast one: 'draft --name "Color Spray"' raises KeyError: <Ability.CONSTITUTION> at draft_entry's _SHORT_ABILITY[text.ability] (effects.py:248): EffectText.ability is an Ability since 1ff54429, and _SHORT_ABILITY is keyed by short name. Fix: text.ability.value.
 - 2026-12-15 main-session: marked in-progress
 - 2026-12-15 main-session: marked fixed; draft_entry fixed: save_ability is text.ability.value; damage and Hit Point amounts go into the to_dict() data as text (str(Dice)), and an upcast or a gain's upcast is tested 'is not None'. 'draft --level N' runs for every level 0-9, and the level-1 draft file compiles (60 drafts).
 
@@ -1969,7 +1969,7 @@ test_turn_undead_gives_its_badge_with_the_features_card fails on HEAD d518718a (
 
 ## Moved
 
-### DI-072 · model/content/combat_effect.py's _is_rules_condition duplicates combat/effects/modifiers.py's rules_condition (a rules condition's name, or one under a longer name)
+### DI-072 · combat_effects/combat_effect.py's _is_rules_condition duplicates combat/effects/modifiers.py's rules_condition (a rules condition's name, or one under a longer name)
 - **Status:** moved · 2026-12-05 · CS-001
 
 A code smell, not a bug: moved to CS-001 in [code-smells.md](code-smells.md) with its text and history.

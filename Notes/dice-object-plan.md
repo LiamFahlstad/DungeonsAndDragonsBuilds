@@ -43,10 +43,10 @@ authors writing it (Decision D1).
 
 | Where | Field | Uses |
 |---|---|---|
-| [model/content/combat_effect.py](../model/content/combat_effect.py) | `CombatDamage.dice`, `.upcast`, `.cantrip` steps | ~1,200 calls in 78 files |
+| [combat_effects/combat_effect.py](../combat_effects/combat_effect.py) | `CombatDamage.dice`, `.upcast`, `.cantrip` steps | ~1,200 calls in 78 files |
 | same | `CombatHitPoints.dice`, `.upcast` | 67 in 34 files |
 | same | `damage_reduction` (dice or `HALF_DAMAGE`) | a few |
-| [model/content/combat_modifiers.py](../model/content/combat_modifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+2"`), extra-damage amounts, `HitPointMaximum.amount`/`.upcast` | ~36 |
+| [combat_effects/modifiers.py](../combat_effects/modifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+2"`), extra-damage amounts, `HitPointMaximum.amount`/`.upcast` | ~36 |
 | [model/content/feature.py](../model/content/feature.py) | `FeatureDice.progression` steps, `from_function` | 33 in 21 files |
 | [combat/fight/monster_actions.py](../combat/fight/monster_actions.py) | `DamageRoll.dice` | 41 in 18 files |
 | [combat/fight/effect_options.py](../combat/fight/effect_options.py) | `HitPointGain.dice`, `.upcast` | a few |

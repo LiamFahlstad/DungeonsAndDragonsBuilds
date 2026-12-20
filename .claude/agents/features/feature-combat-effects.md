@@ -22,7 +22,7 @@ rubric for every field and its Features section.
 
 0. Read `.claude/agent-memory/feature-combat-effects/MEMORY.md` from disk:
    the copy in your prompt can be hours stale when other runs add lessons.
-1. `python .claude/skills/combat-effects/combat_effects.py features --campaign <name> [--member <name>]`
+1. `python .claude/skills/combat-effects/effects.py features --campaign <name> [--member <name>]`
    lists what your task covers: each feature still read from its text, and
    each extension without effects, with the file and line of its class.
 2. For **every** feature, read its full `get_description()` (and
@@ -39,10 +39,10 @@ rubric for every field and its Features section.
    in for the missing part.
 3. Write `combat_effects(self, character)` in the feature's class, working
    numbers out from `character` (level dice, pools, DCs through
-   `calculate_dc`). Import what you use from `model.content.combat_effect`,
-   `model.content.combat_modifiers` and `rules/` (`rules.abilities`, `rules.conditions`,
+   `calculate_dc`). Import what you use from `combat_effects.combat_effect`,
+   `combat_effects.modifiers` and `rules/` (`rules.abilities`, `rules.conditions`,
    `rules.damage`, ...).
-4. `combat_effects.py check`, then
+4. `effects.py check`, then
    `./run_tests.sh -q tests/combat/picker/test_feature_combat_effects.py tests/combat/picker/test_picker_rows.py`.
    A picker-row golden that changes is a feature now described: read every
    changed row (the `snapshot-diffs` skill) field by field against the
@@ -54,11 +54,11 @@ rubric for every field and its Features section.
   feature classes your task names, their `untriggered` class attribute
   (the skill's Triggers section), and the imports they need.
 - **Never edit** anything else in a feature class (its text, `apply()`,
-  uses, tags, `origin`), `model/content/combat_effect.py`,
-  `model/content/combat_modifiers.py`, `model/content/feature.py`,
+  uses, tags, `origin`), `combat_effects/combat_effect.py`,
+  `combat_effects/modifiers.py`, `model/content/feature.py`,
   `model/content/combat_adjustments.py`, `combat/fight/picker/`, the combat
   UI, spell classes or any test. A note you write for a third feature or
-  spell is a missing field (`combat_effects.py notes`): report it.
+  spell is a missing field (`effects.py notes`): report it.
 - Don't replace effects a feature already has unless your task says to fix
   it.
 - A feature class is shared by every character that has it: check the

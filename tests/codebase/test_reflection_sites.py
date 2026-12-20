@@ -33,6 +33,7 @@ FOLDERS = (
     "presentation",
     "character_content",
     "rules",
+    "combat_effects",
     "utils",
     "builds",
 )

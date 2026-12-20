@@ -18,12 +18,8 @@ from model.content.feature import (
     ActionType,
     RegainedOn,
 )
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import (
-    CombatDamage,
-    CombatEffect,
-    EffectRoll,
-)
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.summons import (
     OnZeroHp,

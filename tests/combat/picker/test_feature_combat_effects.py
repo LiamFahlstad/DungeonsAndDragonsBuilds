@@ -1,4 +1,4 @@
-"""Feature.combat_effects (model/content/combat_effect.py): what a feature says
+"""Feature.combat_effects (combat_effects/combat_effect.py): what a feature says
 using it does in a fight, which the combat UI's Custom Effect picker fills its
 form from. The TimeLoopPR party's features are described first, so every one
 of theirs is checked here. Expected values come from the rules text of each
@@ -44,7 +44,7 @@ from combat.fight.new_combatant import combatant_from_character
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,

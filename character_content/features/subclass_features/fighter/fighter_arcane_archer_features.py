@@ -18,8 +18,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.combat_effect import CombatEffect, CombatRegain
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect, CombatRegain
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.improvements import SkillProficiencyChoice
 from model.ledger.ledger_writer import LedgerWriter
 from model.character_sources import SpellSource

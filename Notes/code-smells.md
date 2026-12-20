@@ -58,7 +58,7 @@ Fix: one small frozen record per action that carries data (DamageLogged(hp_delta
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `model/content/combat_area.py:191`, `model/content/combat_gates.py:234`, `model/content/combat_modifiers.py:902`, `model/content/combat_modifiers.py:859`, `model/content/combat_triggers.py:258`, `model/content/combat_effect.py:844`, `model/creatures/monster_abilities.py:162`
+- **Where:** `combat_effects/area.py:191`, `combat_effects/gates.py:234`, `combat_effects/modifiers.py:902`, `combat_effects/modifiers.py:859`, `combat_effects/triggers.py:258`, `combat_effects/combat_effect.py:844`, `model/creatures/monster_abilities.py:162`
 
 What: each combat model class writes its own 'fields not at their default, enums as values' encoder: CombatArea.to_dict and _gate_to_dict turn a tuple into [item.value ...] (so a tuple of anything but enums breaks), modifier_to_dict also knows Dice, CombatTrigger.to_dict knows neither Dice nor nested records, CombatEffect._compact knows all of them, MonsterAbilities._plain knows MonsterCast. Exceptions are keyed by field-name strings (`field.name != "gives"`, `!= "event"`, `== "combat_effects"`, `== "cantrip"`). On the way back, modifier_from_dict validates through hand-written _PLAIN/_ENUMS/_ENUM_LISTS tables that map ~50 field names to types, a second copy of the attrs annotations (MonsterAbility.from_dict already uses typing.get_type_hints instead).
 
@@ -231,9 +231,9 @@ Fix: give features that take choices a documented example (a `handout_example()`
 
 What: _IMPORTS is a hand-written {class name: module} table of everything generated spell code may name (enums, SpellFields, the combat model, every CombatModifiers class). _names_used keeps only names found in that table, and module_with writes imports for those alone. source_of meanwhile writes each value as `type(value).__name__(...)`, so it knows each class's real module (`type(value).__module__`) when it writes the call.
 
-Why fragile: add a modifier class to model/content/combat_modifiers.py and give it to a spell's combat effects: the converter writes the call but no import. The new module imports (the name is used only inside combat_effects()), so the failure shows as the converter's generic 'the classes don't import'/'combat_effects differ' and all files are rolled back, or, for a hand-run `module_with` with no classes, as a NameError later. Move a class to another module and the table keeps pointing at the old one. The 'Resistance' modifier vs the Resistance cantrip collision is handled by a comment.
+Why fragile: add a modifier class to combat_effects/modifiers.py and give it to a spell's combat effects: the converter writes the call but no import. The new module imports (the name is used only inside combat_effects()), so the failure shows as the converter's generic 'the classes don't import'/'combat_effects differ' and all files are rolled back, or, for a hand-run `module_with` with no classes, as a NameError later. Move a class to another module and the table keeps pointing at the old one. The 'Resistance' modifier vs the Resistance cantrip collision is handled by a comment.
 
-Fix: have source_of record `type(value).__module__` for each class it writes (return the names with the text, or fill a set passed in), and build _IMPORTS for the remaining hand-written names from the modules themselves (every public class of model.content.combat_modifiers, ...), like the Creator's name_to_import does; a test can check every name used in SpellClasses resolves.
+Fix: have source_of record `type(value).__module__` for each class it writes (return the names with the text, or fill a set passed in), and build _IMPORTS for the remaining hand-written names from the modules themselves (every public class of combat_effects.modifiers, ...), like the Creator's name_to_import does; a test can check every name used in SpellClasses resolves.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -323,9 +323,9 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `model/creatures/combatants.py:37`, `model/content/combat_gates.py:34`, `combat/fight/gates.py:45`
+- **Where:** `model/creatures/combatants.py:37`, `combat_effects/gates.py:34`, `combat/fight/gates.py:45`
 
-What: model/creatures/combatants.py's MonsterType (str, Enum) and model/content/combat_gates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
+What: model/creatures/combatants.py's MonsterType (str, Enum) and combat_effects/gates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
 
 Why fragile: adding a type to one and not the other (a 2014-only type, a homebrew one) makes creature_type_of raise ValueError for every monster of that type, at the first save gate checked against it. P13: one rule, one place.
 
@@ -338,7 +338,7 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `combat/definitions.py:80`, `model/content/rules_conditions.py:40`
+- **Where:** `combat/definitions.py:80`, `combat_effects/rules_conditions.py:40`
 
 ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/folder-structure-plan.md Step 4, which only moves.
 
@@ -351,13 +351,13 @@ ConditionRule (combat/definitions.py) stores each condition's Rules Glossary hea
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `model/content/combat_effect.py:93 _is_rules_condition`, `combat/effects/modifiers.py:62 rules_condition`
+- **Where:** `combat_effects/combat_effect.py:93 _is_rules_condition`, `combat/effects/modifiers.py:62 rules_condition`
 
-Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules condition and needs the same name rule the simulator uses, but Model can't import combat, so the rule is written twice. If one changes (e.g. how a longer name is matched), the two disagree. Fix: move rules_condition into model/content/rules_conditions.py (beside CONDITION_RULES) and have both import it; that touches RulesConditions.py, which was off-limits for 3.3.
+Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules condition and needs the same name rule the simulator uses, but Model can't import combat, so the rule is written twice. If one changes (e.g. how a longer name is matched), the two disagree. Fix: move rules_condition into combat_effects/rules_conditions.py (beside CONDITION_RULES) and have both import it; that touches RulesConditions.py, which was off-limits for 3.3.
 
 **History**
 - 2026-11-10 combat-simulator: found
-- 2026-11-21 main session (Claude Opus 5.5): marked fixed; rules_condition moved to model/content/rules_conditions.py; CombatCondition uses it and combat/effects/modifiers.py re-exports it, so existing imports still work
+- 2026-11-21 main session (Claude Opus 5.5): marked fixed; rules_condition moved to combat_effects/rules_conditions.py; CombatCondition uses it and combat/effects/modifiers.py re-exports it, so existing imports still work
 - 2026-12-05 main session (Claude Opus 5.5): moved here from DI-072
 
 ### CS-002 · Feature hooks get None where a CharacterView is declared
@@ -909,7 +909,7 @@ Fix: give each outcome class the three facts as properties or fields: owner, tar
 - **Status:** fixed · 2026-12-09 · uncommitted
 - **Kind:** string-for-name
 - **Area:** combat-simulator
-- **Where:** `combat/effects/modifiers.py:459`, `combat/effects/modifiers.py:507`, `model/content/rules_conditions.py:96`, `character_content/spells/spell_classes/level1.py:1158`
+- **Where:** `combat/effects/modifiers.py:459`, `combat/effects/modifiers.py:507`, `combat_effects/rules_conditions.py:96`, `character_content/spells/spell_classes/level1.py:1158`
 
 What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
 
@@ -1030,14 +1030,14 @@ What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['A
 - **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `model/content/standard_actions.py:50`, `model/content/combat_modifiers.py:448`, `combat/arena/movement.py:52`
+- **Where:** `combat_effects/standard_action_effects.py:50`, `combat_effects/modifiers.py:448`, `combat/arena/movement.py:52`
 
 DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = "" names the action a Movement counts after (Charger's Dash, the Disengage feat). Arena step 4 made both feats and movement._in_force use the DASH/DISENGAGE constants instead of literals, but nothing stops a typo like after="Dashed": the Movement then never counts, silently. Fix: a StandardAction StrEnum in StandardActions.py (values unchanged, so logs and stored text still compare equal), Movement.after: StandardAction | None, and the constants' users moved to it.
 
 **History**
 - 2026-12-09 main session (clean-code Arena step 4): found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked fixed; StandardAction StrEnum in model/content/standard_action.py (its own module, as StandardActions imports CombatModifiers). Movement.after is StandardAction | None, decoded through _ENUMS, and MOVEMENT_AFTER is built from members. take_actions, STANDARD_ACTION_RULES and _action take members, and every user moved off the text constants. CombatCondition keeps a StandardAction as its text, as it does a Condition. HIDDEN stays a text constant: it's a badge, not an action.
+- 2026-12-14 main-session: marked fixed; StandardAction StrEnum in combat_effects/standard_action.py (its own module, as StandardActions imports CombatModifiers). Movement.after is StandardAction | None, decoded through _ENUMS, and MOVEMENT_AFTER is built from members. take_actions, STANDARD_ACTION_RULES and _action take members, and every user moved off the text constants. CombatCondition keeps a StandardAction as its text, as it does a Condition. HIDDEN stays a text constant: it's a badge, not an action.
 - 2026-12-14 main-session: marked fixed in 3f82aafe
 
 ### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does

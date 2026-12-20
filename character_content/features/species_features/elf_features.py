@@ -1,7 +1,7 @@
 from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
 from rules.abilities import Skill
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.feature import Feature
 from model.content.improvements import SkillProficiencyChoice, GrantSense
 from model.ledger.ledger_writer import LedgerWriter

@@ -6,7 +6,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 
 - **R66. A trigger is its own module, and `after=` is checked per source**
   (6.1, 2026-11-11). `TriggerEvent` and `CombatTrigger` are in
-  `model/content/combat_triggers.py`, not `CombatModifiers.py`: a trigger is
+  `combat_effects/triggers.py`, not `CombatModifiers.py`: a trigger is
   not a modifier of a badge, and `CombatModifiers` keeps `AtTurnStart` /
   `AtTurnEnd` as they were (Q46). `CombatTrigger.__post_init__` refuses
   what no row could mean: `largest_target` on an event with no other
@@ -16,7 +16,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `after`, text with spaces around it. An `after` naming no other row can't
   be seen from one row, so `trigger_problems(source, effects)` checks a
   source's rows together (a row's name, or the source's when it has none),
-  and `combat_effects.py check` runs it on every spell and party feature.
+  and `effects.py check` runs it on every spell and party feature.
   As JSON a trigger is its fields not at their default, enums as values
   (`{"event": "hit", "largest_target": "Large", "needs_damage": true}`);
   `from_dict` is strict, a missing key is no trigger, and a log that wrote
@@ -311,7 +311,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   fields use the same words. The player view shows only the speed and
   size in use, as it does the AC.
 - **R98. A spell's badge keeps the spell's name, and Haste ends in a row
-  of its own.** `combat_effects.py check` wants a spell's badge named as
+  of its own.** `effects.py check` wants a spell's badge named as
   the spell, so Enlarge/Reduce's two rows both give "Enlarge/Reduce" with
   their own modifiers (the card says "Enlarge/Reduce +1" or "-1"). Haste's
   "Haste: lethargy" (`spends_use=False`: no slot, no Concentration) gives

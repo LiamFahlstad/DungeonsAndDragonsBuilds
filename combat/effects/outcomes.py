@@ -15,8 +15,8 @@ from typing import ClassVar
 
 from rules.abilities import Ability
 from utils.wording import joined
-from model.content.combat_modifiers import AttackKind
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import AttackKind
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 
 from .hit_badges import HitBadges
 from .stats_in_use import size_in_use

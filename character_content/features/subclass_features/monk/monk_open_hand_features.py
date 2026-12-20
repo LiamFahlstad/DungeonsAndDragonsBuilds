@@ -14,7 +14,7 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -24,8 +24,8 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import AttackKind, Note
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import AttackKind, Note
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.feature import (
     Feature,
     FeatureUses,

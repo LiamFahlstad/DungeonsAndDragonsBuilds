@@ -36,7 +36,7 @@ from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from rules.dice import Dice
 from combat.effects.roll_modes import NEUTRAL
-from model.content.combat_area import AreaCover
+from combat_effects.area import AreaCover
 
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))
 PILLAR = Spot(thing=MapObject("Pillar", blocks=True, cover=AreaCover.THREE_QUARTERS))

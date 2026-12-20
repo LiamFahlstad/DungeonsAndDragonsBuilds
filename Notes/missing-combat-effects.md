@@ -1,12 +1,12 @@
 # Missing combat effects
 
 What the combat effects (`combat_effects()` on spells and features,
-`model/content/combat_effect.py`) don't cover yet. It lists spells, features,
+`combat_effects/combat_effect.py`) don't cover yet. It lists spells, features,
 monster abilities and items with no effects at all, and described ones whose
 rules are only partly applied by the simulator, with the rest left to the GM in
 a note. Companion to [combat-effects-plan/](combat-effects-plan/README.md).
 
-Audited 2026-11-24 with `.claude/skills/combat-effects/combat_effects.py`
+Audited 2026-11-24 with `.claude/skills/combat-effects/effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a dump
 of every described row's notes and badge modifiers, a walk of every
 `builds/examples` build's features, and counts over `combat/monsters` and
@@ -84,7 +84,7 @@ no `todo` for features class by class (plan 4.3). §6 was made by walking every
 ## 3. Spells with no combat effects (571)
 
 The picker reads these from their rules text with regexes, so the GM has to
-check every row. `combat_effects.py todo --level N` lists them with where each
+check every row. `effects.py todo --level N` lists them with where each
 one's effects go. Rank counts: 8: 45, 7: 24, 6: 131, 5: 172, 4: 96, 3: 27,
 2: 48, 1: 28.
 
@@ -802,7 +802,7 @@ blocks having no combat effects.
 
 ## 11. Rules conditions: parts that are only notes
 
-`CONDITION_RULES` ([model/content/rules_conditions.py](../model/content/rules_conditions.py))
+`CONDITION_RULES` ([combat_effects/rules_conditions.py](../combat_effects/rules_conditions.py))
 counts each condition's roll modifiers, Speed 0, auto-fails and Resistance.
 These parts are `Note`s:
 

@@ -21,7 +21,7 @@ differs from its spell's, or a feature's use, in its CombatEffect.area. The
 battle map (combat/arena) works out cells from it; the area bar starts from
 it, and the GM can change the shape there.
 
-model/content/combat_area_text.py drafts one from rules text, for writing a
+combat_effects/area_text.py drafts one from rules text, for writing a
 spell's class: never while a fight runs.
 """
 
@@ -30,7 +30,7 @@ from typing import Any
 
 import attr
 
-from model.content.action_type import ActionType
+from combat_effects.action_type import ActionType
 
 
 class CombatAreaShape(StrEnum):

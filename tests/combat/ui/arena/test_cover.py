@@ -19,7 +19,7 @@ from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from tests._combat_ui import make_ui
-from model.content.combat_area import AreaCover
+from combat_effects.area import AreaCover
 
 FIRE = DamageType.FIRE.value
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))

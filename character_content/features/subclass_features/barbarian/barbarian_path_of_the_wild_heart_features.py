@@ -1,4 +1,4 @@
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import Feature, FeatureActivation, FeatureTarget
 from rules.abilities import Ability
 from model.spells import FeatureSpell

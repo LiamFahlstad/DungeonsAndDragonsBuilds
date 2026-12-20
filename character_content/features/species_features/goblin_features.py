@@ -3,11 +3,11 @@ from rules.creatures import CreatureSize, Sense
 from rules.damage import DamageType
 from rules.dice import Dice
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from model.content.combat_effect import CombatDamage, CombatEffect
-from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.standard_action import StandardAction
-from model.content.standard_actions import take_actions
+from combat_effects.combat_effect import CombatDamage, CombatEffect
+from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.standard_action import StandardAction
+from combat_effects.standard_action_effects import take_actions
 from model.content.feature import (
     ActionType,
     Feature,

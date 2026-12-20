@@ -12,9 +12,9 @@ from enum import StrEnum
 
 from combat.definitions import ActionCost
 from rules.dice import Dice
-from model.content.combat_effect import HalfDamage
-from model.content.combat_modifiers import AttackKind, Trigger
-from model.content.combat_triggers import CombatTrigger, TriggerAim
+from combat_effects.combat_effect import HalfDamage
+from combat_effects.modifiers import AttackKind, Trigger
+from combat_effects.triggers import CombatTrigger, TriggerAim
 
 from .outcomes import TriggerOutcome
 

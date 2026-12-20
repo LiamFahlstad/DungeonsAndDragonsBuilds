@@ -629,7 +629,7 @@ of commits, against this plan.
 - [x] Step 3. `rules/` and `utils/` (2026-12-20)
   - [x] 3a `core/` becomes `rules/`, `core/definitions.py` split (2026-12-20)
   - [x] 3b `rules/odds.py` and `rules/reference.py` (2026-12-20)
-- [ ] Step 4. `combat_effects/`
+- [x] Step 4. `combat_effects/` (2026-12-20)
 - [ ] Step 5. `engine/`
 - [ ] Step 6. `content/`
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
@@ -799,3 +799,15 @@ out (Step 0).
     `monsters_raw.json`. `test_layering.py` now has `utils/` (helpers) at
     the bottom, under `rules/`: `rules/odds.py` writes its report with
     `utils/table_utils.py`, and nothing in `utils/` imports the project.
+11. **Step 4 as built** (2026-12-20). The ten modules moved as planned, all
+    references rewritten by the tool, with no hand edits beyond the tests'
+    lists: `test_layering.py` has a `combat_effects` layer between `rules/`
+    and the engine (it imports only `utils/`, `rules/` and itself), and the
+    text-reader and reflection-site tests scan the new folder. The
+    `ConditionRule` comparison found each condition's rule written twice
+    (glossary text for the dialog, modifiers and Notes for the fight):
+    CS-065, for later. The combat-effects skill's script was named
+    `combat_effects.py`: run as a script, its folder comes first on
+    `sys.path`, so `import combat_effects` found the script, not the package.
+    It is `effects.py` now, its mentions rewritten (the shared logs under
+    their lock). No other script shares a top-level package's name.

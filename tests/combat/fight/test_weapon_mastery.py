@@ -76,7 +76,7 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.weapons import WeaponMastery
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -84,7 +84,7 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     AttacksAgainst,
     D20Mode,
     D20Test,
@@ -93,7 +93,7 @@ from model.content.combat_modifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
 from model.content.weapon_mastery_effects import (
     MASTERY_RULES,
     mastery_effects,

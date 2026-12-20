@@ -5,7 +5,7 @@ column counts them."""
 from dataclasses import dataclass
 
 from combat.definitions import ActionCost
-from model.content.action_type import ActionType
+from combat_effects.action_type import ActionType
 from model.content.feature import Feature
 from model.content.spell_enums import CastingTimeType
 from model.content.spell import Spell

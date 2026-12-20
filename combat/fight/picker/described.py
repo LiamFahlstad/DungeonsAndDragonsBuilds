@@ -11,8 +11,8 @@ import attr
 from combat.definitions import ActionCost
 from combat.effects.active_effects import UntilTurn
 from rules.dice import Dice, step_at
-from model.content.combat_area import CombatArea
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,

@@ -5,7 +5,7 @@ AC and damage from it (combat/effects/); the rest is Notes."""
 
 from rules.abilities import Ability
 from rules.conditions import Condition
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     D20_TESTS,
     AttacksAgainst,
     AutoFail,

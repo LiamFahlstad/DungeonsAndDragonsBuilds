@@ -21,8 +21,8 @@ from model.content.spell_fields import (
     Range,
 )
 from rules.classes import CharacterClass
-from model.content.action_type import ActionType
-from model.content.combat_area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from combat_effects.action_type import ActionType
+from combat_effects.area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from model.content.feature import FeatureTarget
 
 

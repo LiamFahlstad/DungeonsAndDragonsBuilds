@@ -1,4 +1,4 @@
-"""Drafts a CombatArea (model/content/combat_area.py) from rules text: "Each
+"""Drafts a CombatArea (combat_effects/area.py) from rules text: "Each
 creature in a 20-foot-radius Sphere centered on that point", Moonbeam's "take
 a Magic action on later turns to move the Cylinder up to 60 feet", Wall of
 Force's "Nothing can physically pass through the wall".
@@ -17,8 +17,8 @@ import re
 
 import attr
 
-from model.content.action_type import ActionType
-from model.content.combat_area import (
+from combat_effects.action_type import ActionType
+from combat_effects.area import (
     AreaCover,
     AreaSight,
     AreaTiming,

@@ -6,9 +6,9 @@ then on: each class is its spell's one source."""
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
-from model.content.combat_area import AreaCover, AreaTiming, CombatArea, CombatAreaShape
-from model.content.combat_effect import CombatCondition, CombatEffect, EffectRoll
-from model.content.combat_gates import CombatGates, CreatureType
+from combat_effects.area import AreaCover, AreaTiming, CombatArea, CombatAreaShape
+from combat_effects.combat_effect import CombatCondition, CombatEffect, EffectRoll
+from combat_effects.gates import CombatGates, CreatureType
 from model.content.feature import FeatureTarget
 from model.content.feature_text import Block, Facts, Option, Paragraph
 from model.content.spell_enums import CastingTimeType, DurationType, RangeType, School

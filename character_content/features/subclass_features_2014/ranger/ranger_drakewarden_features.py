@@ -15,7 +15,7 @@ from model.content.feature import (
     RegainedOn,
     FeatureDice,
 )
-from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from rules.creatures import CreatureSize
 from model.creatures.combatants import (
     Alignment,

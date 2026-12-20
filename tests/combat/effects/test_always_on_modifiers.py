@@ -58,7 +58,7 @@ from combat.fight.saves import (
 )
 from rules.abilities import Ability
 from rules.conditions import Condition
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     D20Mode,
     D20Test,
     RollMode,

@@ -1,5 +1,5 @@
 """How what a creature has changes its moves on the battle map
-(combat/arena/arena.py's movement_rules; model/content/combat_modifiers.py's
+(combat/arena/arena.py's movement_rules; combat_effects/modifiers.py's
 Movement): Halfling Nimbleness, Incorporeal Movement, a Swarm, Freedom of
 Movement, Speedy and Fairy Trickster's Difficult Terrain after a Dash or a
 Disengage, a Climb Speed equal to its Speed, and the cost of standing up
@@ -32,12 +32,8 @@ from combat.arena.terrain import Ground, Spot
 from combat.effects.active_effects import give_modifiers
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
-from model.content.standard_action import StandardAction
-from model.content.combat_modifiers import (
-    Movement,
-    modifier_from_dict,
-    modifier_to_dict,
-)
+from combat_effects.standard_action import StandardAction
+from combat_effects.modifiers import Movement, modifier_from_dict, modifier_to_dict
 
 CORRIDOR = ArenaSettings(width=10, height=1)
 

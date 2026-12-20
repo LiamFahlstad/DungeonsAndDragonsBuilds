@@ -31,7 +31,7 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -42,16 +42,16 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     AttackKind,
     AttacksAgainst,
     Modifier,
     RollMode,
     Speed,
+    Evasion as EvasionModifier,
 )
-from model.content.combat_modifiers import Evasion as EvasionModifier
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.standard_actions import (
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.standard_action_effects import (
     dash_condition,
     disengage_condition,
     dodge_condition,

@@ -2,8 +2,8 @@ from abc import ABC, abstractmethod
 from typing import Optional
 
 from rules.abilities import Ability
-from model.content.combat_area import CombatArea
-from model.content.combat_effect import CombatEffect
+from combat_effects.area import CombatArea
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature_tags import FeatureTarget
 from model.content.feature_text import Block, Option
 from model.content.summons import SummonSpec
@@ -129,7 +129,7 @@ class Spell(ABC):
         self, character: Optional[CharacterView] = None
     ) -> Optional[list[CombatEffect]]:
         """What casting the spell does in a fight, as Feature.combat_effects
-        says it for a feature (model/content/combat_effect.py): one CombatEffect
+        says it for a feature (combat_effects/combat_effect.py): one CombatEffect
         per way to cast it, [] when it has nothing to apply to a target (Alarm),
         or None (default) when it isn't described yet, so the combat UI reads
         its `description` instead. The caster's numbers (DC, attack bonus,

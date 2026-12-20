@@ -9,7 +9,7 @@ from model.content.combat_adjustments import (
     Rows,
     Spells,
 )
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table

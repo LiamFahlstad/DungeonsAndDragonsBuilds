@@ -14,7 +14,7 @@ from combat.fight.picker.costs import SlotChoice, spell_slot_choices
 from rules.damage import DamageType
 from tests._combat_ui import make_ui
 from combat.effects.active_effects import UntilTurn
-from model.content.combat_effect import TurnEdge, TurnOf
+from combat_effects.combat_effect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
 

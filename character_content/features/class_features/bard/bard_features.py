@@ -9,8 +9,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.combat_effect import CombatCondition, CombatEffect, CombatRegain
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatRegain
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from model.content.improvements import JackOfAllTradesBonus, SkillExpertiseChoice
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass

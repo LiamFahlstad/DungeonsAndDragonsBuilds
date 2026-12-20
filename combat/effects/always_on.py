@@ -24,9 +24,9 @@ import attr
 
 from rules.conditions import Condition
 from model.character import Character
-from model.content.combat_gates import CombatGates
+from combat_effects.gates import CombatGates
 from model.content.feature import Feature
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     D20Mode,
     D20Test,
     Evasion,
@@ -34,7 +34,7 @@ from model.content.combat_modifiers import (
     UNLESS_MODIFIERS,
     RollMode,
 )
-from model.content.rules_conditions import rules_condition
+from combat_effects.rules_conditions import rules_condition
 
 from .judged import RULED_OUT, Judged
 

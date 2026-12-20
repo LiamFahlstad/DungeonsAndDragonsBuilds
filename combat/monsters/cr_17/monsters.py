@@ -31,8 +31,8 @@ from model.creatures.monster_abilities import (
     SavingThrowEffect,
     SiegeMonster,
 )
-from model.content.combat_area import CombatArea, CombatAreaShape
-from model.content.combat_effect import (
+from combat_effects.area import CombatArea, CombatAreaShape
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -40,7 +40,7 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 
 
 class AdultGoldDragon(ExtendedCombatantData):

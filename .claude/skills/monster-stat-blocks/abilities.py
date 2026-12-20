@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from rules.damage import DamageType  # noqa: E402
-from model.content.combat_effect import CombatDamage  # noqa: E402
+from combat_effects.combat_effect import CombatDamage  # noqa: E402
 from model.creatures import monster_abilities  # noqa: E402
 from model.creatures.monster_abilities import (  # noqa: E402
     actions,

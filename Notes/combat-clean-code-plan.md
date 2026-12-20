@@ -651,7 +651,7 @@ Lines as of `d3549fdf`.
 | A9 | The reach numbers twice: `reach_ft`'s 5 and 10 and `_polearm_reach_ft`'s 10 and 5 beside `ranges.MELEE_REACH_FT` and `REACH_WEAPON_FT` | `arena.py:682`, `:690`, `:767`, `ranges.py:46` | P12 | 2 |
 | A10 | `_walk_search` is 115 lines: two nested closures sharing a cache, a `tuple[bool, bool, int, bool] \| None` read as `here[0]` and `here[2]`, and a `(ends, parents)` pair returned | `arena.py:355-469` | P12, P4 | 3 |
 | A11 | Closed sets kept as text constants (terrain's ground, light and cover; speeds' modes), and enums turned back into text: `ENTERS = AreaTiming.ENTERS.value`, `DARKNESS = AreaSight.DARKNESS.value`, `STATES` of `Visibility.X.value`; `MoveRule.action: str` holding an `ActionCost`; `AreaPrompt.when: str` | `terrain.py:39-71`, `speeds.py:36-53`, `lasting.py:377-387`, `:409`, `:460`, `senses.py:53-56`, `cover.py:43-56` | P5, P3 | 4 |
-| A12 | `Movement.after` compared with `"Dash"` and `DISENGAGE` as text | `arena.py:243-250`, `model/content/combat_modifiers.py:448` | P5 | 4 |
+| A12 | `Movement.after` compared with `"Dash"` and `DISENGAGE` as text | `arena.py:243-250`, `combat_effects/modifiers.py:448` | P5 | 4 |
 | A13 | Values that travel together as tuples: `obscured_cells -> dict[Cell, tuple[str, str]]`, `find_area -> tuple[dict, dict] \| None`, `who_is_in`/`entered`'s `(name, (caster, area))` | `senses.py:87`, `lasting.py:229`, `:348-371` | P4 | 5 |
 | A14 | `CoverReading.__bool__` means "gives some cover", read as `if not best` and `best or NO_COVER_READING`; `line_cover`'s `leave_out: set[Cell] = frozenset()  # type: ignore[assignment]` | `cover.py:68`, `:181-183`, `:131` | P12, P5 | 5 |
 | A15 | The kept-area record is a bare `dict` of 17 keys, built in `area_record` and read with `.get` defaults here and in 6 modules outside; old records (no "rules", no "key") are handled wherever they're read: `record_rules` probes `"rules" in record` and imports `SpellFactory` inside the function, `area_key` falls back to names | `lasting.py:107`, `:172-188`, `:222`, `:251-291` | P4, P8, P10 | 6 |
@@ -803,7 +803,7 @@ pass. pyright on `combat/arena` is clean.
 - `Movement.after: ActionType`? It names a standard action taken this turn
   (Dash, Disengage). **Check first** whether `model/` has an enum of the
   standard actions; if not, `StandardAction` `StrEnum` in
-  `model/content/standard_actions.py` with the two feats' `after=` and the
+  `combat_effects/standard_action_effects.py` with the two feats' `after=` and the
   test changed. A `StrEnum` compares equal to its text, so a log or a
   stored `"Dash"` reads the same.
 - **Probe first:** pyright on a `StrEnum` field given a plain `str` literal
@@ -872,7 +872,7 @@ pass; pyright is clean on `Combat`.
   import `CharacterContent`, where the classes are.
 - Polearm Master: `isinstance(feature, PolearmMaster)` and
   `isinstance(weapon, (Quarterstaff, Spear))`.
-- `Vision.ranges() -> dict[Sense, int]` in `model/content/combat_modifiers.py`
+- `Vision.ranges() -> dict[Sense, int]` in `combat_effects/modifiers.py`
   (its three fields by name, written once), read by `sense_ranges`.
 - *Rejected:* a range field on every weapon class (16 classes in content,
   and their `base_stats` convention, for one reader).
@@ -1442,7 +1442,7 @@ them its HTML), `monster_enum_format.py` 412, `create_player_statistics_report.p
 385, `generate_monsters.py` 329, `generate_monster_cr_distributions.py` 312,
 `monster_score.py` 265, `monster_cr_compare.py` 210, `prepare_encounters.py`
 124), and what imports them: the balance-monster skill's `check_monster.py`,
-the combat-effects skill's `combat_effects.py`, and four test files.
+the combat-effects skill's `effects.py`, and four test files.
 **Baseline commit:** `13aabd8a`. **Claimed** 2026-12-13: no uncommitted
 work in these files. The UI plan touches `Tools/` in two steps, both open:
 its 11f (where the reports are written, after its Q15) and its 12f (it
@@ -1485,7 +1485,7 @@ Lines as of `13aabd8a`.
 | T5 | Declared fields read by name: `getattr(instance, field, None)` over `_ACTION_LIKE_FIELDS` (CS-058; one of CS-004's copies) and `getattr(instance, "hp_formula", "")` | `generate_monster_cr_distributions.py:119`, `:211` | P5 | 4 |
 | T6 | `prepare_encounters` reads `empty_log`'s result as text: it maps two texts to "would be ..." texts and finds a broken log by `what.startswith(BROKEN)`, a text it glued an error onto; results are `(id, text)` pairs | `prepare_encounters.py:32`, `:55-58`, `:106-111`, `combat/fight/encounter_log.py:258` | P3, P4, P7 | 5 |
 | T7 | `create_player_statistics_report.main` is 330 lines with four nested functions; HTML glued with `+=`; a home-made `escape` beside `html.escape`; a column's key is a text or a `(dict key, name)` tuple; `player_roster` catches any `Exception` around an attribute read that can't raise; `stats_by_name.get(name) or {}` five times | `create_player_statistics_report.py:37-51`, `:54-381`, `:203` | P12, P1, P3, P8, P7 | 6 |
-| T8 | `generate_monsters.py` does its work in a 60-line `__main__` block; it writes its file header and then patches it with `.replace`; `effect_imports` imports `SpellClassConverter`'s privates (`_names_used`, `_IMPORTS`) inside the function, and the combat-effects skill's script copies the same five lines; `cr_to_tier` turns an unreadable CR into tier 0; `generate_init_file` takes a list it never reads | `generate_monsters.py:197-208`, `:224-242`, `:46-58`, `:253`, `:262-329`, `combat_effects.py:340-347` | P12, P7, P10, P8 | 7 |
+| T8 | `generate_monsters.py` does its work in a 60-line `__main__` block; it writes its file header and then patches it with `.replace`; `effect_imports` imports `SpellClassConverter`'s privates (`_names_used`, `_IMPORTS`) inside the function, and the combat-effects skill's script copies the same five lines; `cr_to_tier` turns an unreadable CR into tier 0; `generate_init_file` takes a list it never reads | `generate_monsters.py:197-208`, `:224-242`, `:46-58`, `:253`, `:262-329`, `effects.py:340-347` | P12, P7, P10, P8 | 7 |
 | T9 | `monster_enum_format.py` keeps six hand-written copies of enums' member names (`_ABILITY_ABBR_TO_ENUM`, `_SKILL_NAME_TO_ENUM`, `_DAMAGE_TYPE_TO_ENUM`, `_CONDITION_NAME_TO_ENUM`, `_CREATURE_TYPE_TO_ENUM`, `_ALIGNMENT_TO_ENUM`); its parsers return 3-, 4- and 5-tuples and `(text, unmapped)` pairs; `monster=None` is untyped; three function-level imports | `monster_enum_format.py:19-84`, `:181-194`, `:231-246`, `:86-175`, `:198`, `:270`, `:315`, `:356-398` | P2, P4, P5, P10 | 8 |
 | T10 | Comments and docstrings carry history and change notes: "(Phase 4.2)", "(Notes/explicit-attributes-plan.md, Phase 4.1)", "the original metric (unchanged)", "Kept exactly as before"; `monster_enum_format`'s header names an `ast.literal_eval` use that no longer exists | `generate_monsters.py:126`, `:140`, `monster_score.py:96-98`, `:121`, `monster_enum_format.py:1-12` | P11 | 9 |
 
@@ -1715,14 +1715,14 @@ script's `--check`; tests; pyright.
 Monsters folder are module constants. `file_header(class_codes)` lists the
 import lines, `MonsterCast` among them when a class casts.
 `SpellClassConverter.effect_import_lines(code, already=...)` is imported at
-the top, and `combat_effects.py`'s `draft_module` calls it too.
+the top, and `effects.py`'s `draft_module` calls it too.
 `cr_to_tier` raises on a CR that is neither `1/<n>` nor an integer (all
 513 raw CRs are one or the other). Verified: the snapshot is
 byte-identical; HEAD's script and the new `main()`, each writing into a
 scratch folder, write identical trees (54 files) and print the same;
 `draft_module` gives the same file at HEAD and now for a probe of drafts;
 the 108 tests and `test_spell_classes` pass (1,484); pyright is clean on
-`combat/tools`, the converter and `combat_effects.py`. The script's
+`combat/tools`, the converter and `effects.py`. The script's
 `draft` command crashes on an upcast `Dice` at HEAD and now, before it
 reaches `draft_module`: logged as DI-158.
 
@@ -2506,7 +2506,7 @@ Not in scope (and why): ...
   summons lost its unused sheets (and `HANNA_BUILD`).
   `ENCOUNTERS.md` no longer offers a plain list.
   It missed three callers in `.claude/skills/` (the run-apps and
-  combat-ui-explore scripts' `sheets=`, `combat_effects.py`'s
+  combat-ui-explore scripts' `sheets=`, `effects.py`'s
   `party_spec`), which a repo-wide search for the old names finds; they
   were fixed after Step 7 (DI-154). A step that removes a name greps
   `.claude/skills/` too.
@@ -2859,7 +2859,7 @@ Not in scope (and why): ...
   1,149: three imports where one was, a move and not new code, with a
   comment as in the dice plan's precedent. Two stale references fixed on the
   way: `sight.py` named `modifiers.attack_plan`, and
-  `model/content/combat_modifiers.py` put `SaveAgainst` in `modifiers.py`
+  `combat_effects/modifiers.py` put `SaveAgainst` in `modifiers.py`
   (it is in `always_on.py`). The living sections of the other plans already
   named no moved function by its old module, and their revisions stay as
   history.

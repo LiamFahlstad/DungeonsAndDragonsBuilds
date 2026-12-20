@@ -20,9 +20,9 @@ from model.content.improvements import (
 from rules.abilities import Ability, Skill
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.combat_effect import CombatCondition, CombatEffect, CombatRegain
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.combat_modifiers import (
+from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatRegain
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.modifiers import (
     D20Mode,
     D20Test,
     Modifier,

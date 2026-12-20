@@ -17,8 +17,8 @@ from combat.fight.public_log import _ATTACK
 from combat.fight.saves import CustomEffect
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content import rules_conditions
-from model.content.combat_modifiers import ArmorClass
+from combat_effects import rules_conditions
+from combat_effects.modifiers import ArmorClass
 from model.creatures.combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
 

@@ -8,7 +8,7 @@ from functools import lru_cache
 from character_content.spells.spell_factory import SpellFactory
 from rules.dice import Dice
 from model.content.combat_adjustments import EffectSource, adjusted
-from model.content.combat_effect import CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatEffect, EffectRoll
 from model.content.spell import Spell
 
 from ..monster_actions import DamageRoll

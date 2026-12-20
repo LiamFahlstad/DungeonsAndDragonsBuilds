@@ -61,7 +61,7 @@ Line numbers refer to the file as of `b193282e`.
 | P19 | `stated_reach_and_range` is a free function about one ability's effects, called from `combat/arena/arena.py` and `combat/fight/monster_actions.py` | 194-207 | 3 |
 
 Not in scope (shared file, logged elsewhere or a deliberate design): `CombatEffect.repeat_save:
-bool | RepeatSave` (also two shapes, but it belongs to `model/content/combat_effect.py`);
+bool | RepeatSave` (also two shapes, but it belongs to `combat_effects/combat_effect.py`);
 DI-107 (rest-recharge `per_day`); DI-146 (start-of-turn reader in `MonsterAbilityText.py`).
 
 ## Target layout

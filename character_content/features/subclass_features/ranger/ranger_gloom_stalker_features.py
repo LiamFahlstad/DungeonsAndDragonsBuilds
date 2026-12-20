@@ -15,7 +15,7 @@ from model.content.improvements import (
 )
 from model.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,

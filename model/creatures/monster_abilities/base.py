@@ -8,7 +8,7 @@ fields itself (its text, its effects) from the others; see MonsterAbility."""
 from dataclasses import KW_ONLY, dataclass, fields
 from typing import Optional
 
-from model.content.combat_effect import CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatEffect, EffectRoll
 from model.creatures.monster_abilities.stat_block_text import range_text
 
 

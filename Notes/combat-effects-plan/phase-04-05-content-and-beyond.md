@@ -17,7 +17,7 @@ Part of the [combat effects plan](README.md).
    level-by-level spell pass waits for Decision 9: not before the engine
    support is in place and the user says go. The pass, ranked, is Phase 9's
    step 9.16.
-4. **Done** (`combat_effects.py coverage`). A coverage line per campaign.
+4. **Done** (`effects.py coverage`). A coverage line per campaign.
 
 ## Phase 5: beyond the dialog (optional)
 

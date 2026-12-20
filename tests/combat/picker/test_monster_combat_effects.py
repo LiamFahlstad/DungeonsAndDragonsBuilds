@@ -34,8 +34,8 @@ from combat.fight.new_combatant import combatant_from_stat_block
 from rules.abilities import Ability
 from rules.damage import DamageType
 from rules.numbers import SAVE_DC_BASE
-from model.content.action_type import ActionType
-from model.content.combat_effect import (
+from combat_effects.action_type import ActionType
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,

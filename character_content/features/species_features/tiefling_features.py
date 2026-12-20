@@ -6,7 +6,7 @@ from model.content.improvements import DamageResistance, GrantSense
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
-from model.content.combat_effect import CombatEffect
+from combat_effects.combat_effect import CombatEffect
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

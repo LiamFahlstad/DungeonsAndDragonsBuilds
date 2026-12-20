@@ -47,7 +47,7 @@ from combat.effects.stats_in_use import hit_point_maximum
 from rules.abilities import Ability
 from rules.damage import DamageType
 from rules.dice import Dice
-from model.content.combat_modifiers import ExtraDamageFrom, HitPointMaximum
+from combat_effects.modifiers import ExtraDamageFrom, HitPointMaximum
 from tests._combat_ui import make_ui, open_dialog
 from tests._ogre_fight import log_lines, typed_hit
 from tests._ogre_fight import party  # noqa: F401  (a fixture)

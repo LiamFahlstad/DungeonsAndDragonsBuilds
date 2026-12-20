@@ -26,8 +26,8 @@ from PyQt6.QtWidgets import (
 
 import combat.logs.player_log as PlayerLog
 from combat.definitions import ActionCost, Phase
-from model.content.combat_modifiers import WhenHit
-from model.content.combat_triggers import TriggerAim
+from combat_effects.modifiers import WhenHit
+from combat_effects.triggers import TriggerAim
 from combat.arena.lasting import AreaPrompt
 from combat.fight.monster_actions import monster_action_range
 from combat.effects.active_effects import ActiveEffect
@@ -74,7 +74,7 @@ from combat.fight.picker.trigger_rows import (
     trigger_option,
     triggered_rows,
 )
-from model.content.combat_effect import EffectRoll
+from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import (
     EffectOption,
     _roll_d20,

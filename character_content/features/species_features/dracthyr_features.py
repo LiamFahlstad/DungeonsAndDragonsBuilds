@@ -1,9 +1,9 @@
 import attr
 
 from rules.creatures import CreatureSize, Sense
-from model.content.combat_effect import CombatCondition, CombatEffect
-from model.content.combat_gates import CreatureType
-from model.content.combat_modifiers import Movement
+from combat_effects.combat_effect import CombatCondition, CombatEffect
+from combat_effects.gates import CreatureType
+from combat_effects.modifiers import Movement
 from model.content.feature import (
     Feature,
     FeatureUses,

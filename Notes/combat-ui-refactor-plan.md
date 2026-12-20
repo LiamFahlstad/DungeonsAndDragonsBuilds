@@ -806,7 +806,7 @@ ratchets like 10.0's:
 - `combat/effects/` holds the *lasting* effects on a combatant: badges,
   their modifiers and their triggers (its `__init__.py` says so).
   Everywhere else "combat effects" means what using a spell or feature
-  does: `model/content/combat_effect.py`, every `combat_effects()` method,
+  does: `combat_effects/combat_effect.py`, every `combat_effects()` method,
   the `combat-effects` skill, and the effects plan's own title. Q17:
   rename it `combat/LastingEffects/` (85 importing files, one commit), and
   `Arena/lasting.py` (areas that stay on the map) to

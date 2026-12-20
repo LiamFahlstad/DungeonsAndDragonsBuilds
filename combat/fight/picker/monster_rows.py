@@ -6,8 +6,8 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
-from model.content.combat_effect import CombatEffect, EffectRoll
-from model.content.combat_triggers import TriggerEvent
+from combat_effects.combat_effect import CombatEffect, EffectRoll
+from combat_effects.triggers import TriggerEvent
 from model.content.spell import Spell
 
 from ..monster_actions import (

@@ -3,15 +3,15 @@ import attr
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content.action_type import ActionType
-from model.content.combat_effect import (
+from combat_effects.action_type import ActionType
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatEffect,
     CombatHitPoints,
     TurnEdge,
     TurnOf,
 )
-from model.content.combat_modifiers import (
+from combat_effects.modifiers import (
     ArmorClass,
     D20Mode,
     D20Test,

@@ -10,16 +10,16 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from model.content.combat_effect import (
+from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatPush,
     EffectRoll,
 )
-from model.content.combat_modifiers import EndEvent, EndsWhen
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
-from model.content.standard_actions import dash_condition, disengage_condition
+from combat_effects.modifiers import EndEvent, EndsWhen
+from combat_effects.triggers import CombatTrigger, TriggerEvent
+from combat_effects.standard_action_effects import dash_condition, disengage_condition
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,

@@ -53,8 +53,8 @@ from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.outcomes import InitiativeOutcome
 from combat.effects.triggers import outcome_firings
 from combat.monsters.cr_2.monsters import Ogre
-from model.content.combat_effect import CombatEffect, CombatRegain
-from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from combat_effects.combat_effect import CombatEffect, CombatRegain
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
 
 FOCUS = "Monk's Focus"

@@ -1,4 +1,4 @@
-"""The rules conditions as data (model/content/rules_conditions.py) and what the
+"""The rules conditions as data (combat_effects/rules_conditions.py) and what the
 combat simulator makes of them (combat/effects/): the roll modes,
 automatic failures, Critical Hits, AC, Resistance and immunities they give.
 Expected values come from the 2024 Rules Glossary's condition entries
@@ -18,8 +18,8 @@ from combat.effects.roll_plans import attack_plan, save_plan
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.damage import DamageType
-from model.content import combat_modifiers, rules_conditions
-from model.content.combat_modifiers import (
+from combat_effects import modifiers, rules_conditions
+from combat_effects.modifiers import (
     ArmorClass,
     AutoFail,
     D20Bonus,
@@ -27,7 +27,7 @@ from model.content.combat_modifiers import (
     D20Test,
     RollMode,
 )
-from model.content.rules_conditions import (
+from combat_effects.rules_conditions import (
     CONDITION_RULES,
     conditions_given_by,
     conditions_with,
@@ -401,13 +401,13 @@ def test_petrified_means_a_poisoned_it_had_does_nothing():
 @pytest.mark.parametrize(
     "capability, field, left_out",
     [
-        (combat_modifiers.DISTANCE_MODIFIERS, "farther_than_ft", ()),
+        (modifiers.DISTANCE_MODIFIERS, "farther_than_ft", ()),
         # WhenHit's within_ft is a trigger's distance, not an attacker's.
-        (combat_modifiers.DISTANCE_MODIFIERS, "within_ft", ("WhenHit",)),
-        (combat_modifiers.MODE_MODIFIERS, "mode", ()),
-        (combat_modifiers.WHEN_MODIFIERS, "when", ()),
-        (combat_modifiers.AMOUNT_MODIFIERS, "amount", ()),
-        (combat_modifiers.UNLESS_MODIFIERS, "unless_conditions", ()),
+        (modifiers.DISTANCE_MODIFIERS, "within_ft", ("WhenHit",)),
+        (modifiers.MODE_MODIFIERS, "mode", ()),
+        (modifiers.WHEN_MODIFIERS, "when", ()),
+        (modifiers.AMOUNT_MODIFIERS, "amount", ()),
+        (modifiers.UNLESS_MODIFIERS, "unless_conditions", ()),
     ],
 )
 def test_each_capability_is_the_modifiers_with_its_field(capability, field, left_out):
@@ -416,7 +416,7 @@ def test_each_capability_is_the_modifiers_with_its_field(capability, field, left
     (Notes/getattr-cleanup-plan.md, step 2.1)."""
     having = {
         kind.__name__
-        for kind in typing.get_args(combat_modifiers.Modifier)
+        for kind in typing.get_args(modifiers.Modifier)
         if field in {f.name for f in attr.fields(kind)}
     }
     assert {kind.__name__ for kind in capability} == having - set(left_out)

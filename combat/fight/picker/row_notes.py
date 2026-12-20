@@ -4,8 +4,8 @@ a hit, a failed save or a drop to 0), who it goes on and works on, and what
 it gives back (described.described_option). Qt-free.
 """
 
-from model.content.combat_effect import CombatEffect, CombatRegain
-from model.content.combat_triggers import TriggerEvent
+from combat_effects.combat_effect import CombatEffect, CombatRegain
+from combat_effects.triggers import TriggerEvent
 
 
 def plus(bonus: int) -> str:

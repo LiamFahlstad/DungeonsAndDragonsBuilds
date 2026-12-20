@@ -1,9 +1,9 @@
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from model.content.combat_effect import CombatEffect
-from model.content.standard_actions import take_actions
-from model.content.standard_action import StandardAction
+from combat_effects.combat_effect import CombatEffect
+from combat_effects.standard_action_effects import take_actions
+from combat_effects.standard_action import StandardAction
 from model.view import CharacterView
-from model.content.combat_modifiers import Movement
+from combat_effects.modifiers import Movement
 from model.content.feature_text import Block, Facts, Option, Paragraph
 
 

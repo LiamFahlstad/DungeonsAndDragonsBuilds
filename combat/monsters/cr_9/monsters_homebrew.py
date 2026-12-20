@@ -14,7 +14,7 @@ from model.creatures.monster_abilities import (
     NamedAttackAction,
 )
 from rules.abilities import Ability
-from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from combat_effects.combat_effect import CombatDamage, CombatEffect, EffectRoll
 
 
 class TheBellSaint(ExtendedCombatantData):

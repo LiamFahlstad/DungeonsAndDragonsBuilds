@@ -38,7 +38,7 @@ from combat.fight.picked import _typed_like_the_hit
 from combat.fight.saves import EffectOption, OptionKind
 from combat.fight.new_combatant import combatant_from_character
 from rules.damage import DamageType
-from model.content.combat_effect import CombatEffect, CombatRegain
+from combat_effects.combat_effect import CombatEffect, CombatRegain
 
 
 def _rurik() -> dict:
@@ -101,7 +101,7 @@ def test_with_no_choices_said_any_type_is_the_weapons():
 
 def test_the_picker_row_keeps_its_damage_choices():
     char = _rurik()
-    from model.content.combat_effect import CombatDamage
+    from combat_effects.combat_effect import CombatDamage
 
     effect = CombatEffect(
         damage=(CombatDamage("1d6", None, (DamageType.NECROTIC, DamageType.RADIANT)),)
