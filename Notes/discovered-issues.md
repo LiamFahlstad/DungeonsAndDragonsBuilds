@@ -726,7 +726,7 @@ Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (A
 **History**
 - 2026-10-28 main-session: found
 - 2026-10-28 main-session: marked in-progress; Starting: unified feature spell-grant hook in the engine
-- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (engine/character/known_spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/model/test_spell_grants.py.
+- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (engine/character/known_spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/engine/test_spell_grants.py.
 - 2026-10-28 main-session: Committed in 5b7d6912
 
 ### DI-014 · tag_report.py misses usage_tags set as a class attribute
@@ -1601,7 +1601,7 @@ Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.fin
 ### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); engine/features/combat_adjustments.py; tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
+- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); engine/features/combat_adjustments.py; tests/combat/lasting_effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
 
 Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). engine/features/combat_adjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
 
@@ -1621,10 +1621,10 @@ Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 co
 - 2026-11-30 main-session: found
 - 2026-12-04 claude-main-session: marked fixed; Stale goldens, not a conversion bug: every missing name (14 across the 11 builds: Mantle of Inspiration, Land's Aid, Quivering Palm, ...) is a feature the extension audit rewired as extends=Parent, and a combatant's "features" / "_feature_objects" hold only the features with a card of their own (the picker lists extensions' rows under their parent). Regenerated those 11 combatants; the diff is only those 14 names. It led to a real bug, logged separately: lookups by name in _feature_objects missed extensions.
 
-### DI-132 · tests/combat/effects/test_combat_modifiers.py can't be collected: it imports save_plan from combat.lasting_effects.modifiers
+### DI-132 · tests/combat/lasting_effects/test_combat_modifiers.py can't be collected: it imports save_plan from combat.lasting_effects.modifiers
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** tests
-- **Where:** `tests/combat/effects/test_combat_modifiers.py:9`
+- **Where:** `tests/combat/lasting_effects/test_combat_modifiers.py:9`
 
 save_plan moved to combat/lasting_effects/roll_plans.py in 5e710eb2; the test still imports it from combat.lasting_effects.modifiers, so the whole file errors at collection on a clean HEAD (b1e29dc6). Fix: import save_plan from combat.lasting_effects.roll_plans.
 
@@ -1637,7 +1637,7 @@ save_plan moved to combat/lasting_effects/roll_plans.py in 5e710eb2; the test st
 - **Area:** character-engine-dev
 - **Where:** `engine/features/combat_adjustments.py`, `tests/codebase/test_layering.py`
 
-On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (engine/features/combat_adjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (engine/features/combat_adjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/lasting_effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
 
 **History**
 - 2026-12-02 claude-main-session: found
@@ -1746,7 +1746,7 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/creator/test_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
+- 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/character_creator/test_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
 
 ### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
 - **Status:** fixed · 2026-12-11 · 25e42b07

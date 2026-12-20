@@ -810,7 +810,7 @@ Modifier = (
 
 # What some modifiers share, by field (Notes/getattr-cleanup-plan.md, step
 # 2.1). Check one with isinstance, which the type checker narrows on, not
-# with getattr. tests/combat/effects/test_combat_modifiers.py holds each to the members of
+# with getattr. tests/combat/lasting_effects/test_combat_modifiers.py holds each to the members of
 # Modifier that have the field.
 # Asks how far the attacker is (Prone's within_ft, ...). WhenHit's within_ft
 # is a trigger's distance, so it isn't one.

@@ -12,8 +12,17 @@ import pytest
 from combat.lasting_effects.armor_class import armor_class_bonus
 from combat.lasting_effects.defenses import immune_to_condition, resists
 from combat.lasting_effects.hits import hit_notes, makes_critical_hit
-from combat.lasting_effects.modifiers import has_condition, held_conditions, rules_condition
-from combat.lasting_effects.roll_modes import ADVANTAGE, combine_modes, DISADVANTAGE, NEUTRAL
+from combat.lasting_effects.modifiers import (
+    has_condition,
+    held_conditions,
+    rules_condition,
+)
+from combat.lasting_effects.roll_modes import (
+    ADVANTAGE,
+    combine_modes,
+    DISADVANTAGE,
+    NEUTRAL,
+)
 from combat.lasting_effects.roll_plans import attack_plan, save_plan
 from rules.abilities import Ability
 from rules.conditions import Condition

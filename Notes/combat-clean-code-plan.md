@@ -2728,7 +2728,7 @@ Not in scope (and why): ...
   left unreflowed are reflowed; the coding-guidelines skill's P7 example
   names `utils/wording.py` for `joined`. Its point that `rows_owner` and
   `sides(...).owner` must agree for every outcome but an attack's is now
-  a test (`tests/combat/effects/test_trigger_outcomes.py`). The two `isinstance(outcome,
+  a test (`tests/combat/lasting_effects/test_trigger_outcomes.py`). The two `isinstance(outcome,
   KnockoutOutcome)` left in `triggers.py` stay: one narrows the type for
   the nearby knockout's fields, the other is the one outcome whose target
   may be dead. The signals (R1's count) are 46.8 per 1,000 lines, down
@@ -2852,7 +2852,7 @@ Not in scope (and why): ...
   `.triggers` was split by hand.
 - 2026-12-08, R3: Step 1 done, with four changes from its design.
   `_plan` stays private: `save_plan`, its only user outside the module, is
-  now in the same module as it. `tests/combat/effects/test_combat_modifiers.py` imported
+  now in the same module as it. `tests/combat/lasting_effects/test_combat_modifiers.py` imported
   `combine_modes` through `modifiers.py`, which had it only because it
   imported it from `roll_modes`, so the test now imports it from
   `roll_modes`. `turn_panel_mixin.py`'s cap in the structure test goes 1,148 →

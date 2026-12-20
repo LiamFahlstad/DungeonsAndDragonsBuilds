@@ -199,7 +199,7 @@ combine two parts (untrained armor, Shield training, `armor_warnings()`). Each p
 state *and* works out its own final values: every resolver takes one argument, a `CharacterView`
 (`engine/character/view.py`) of the finished character, e.g. `HitPoints.total(view)`,
 `Initiative.total(view)`, `Skills.modifier(skill, view)`. A part never names `Character`, so it can
-be unit-tested against a fake view (`tests/_fake_view.py`, `tests/model/test_part_resolvers.py`). Every
+be unit-tested against a fake view (`tests/_fake_view.py`, `tests/engine/test_part_resolvers.py`). Every
 query on `Character` is one line that hands itself to a resolver. No part imports
 `CharacterContent`.
 
@@ -265,7 +265,7 @@ so a builder never relabels a feature it grants. The sheet lists each
 feature on the level page of its stamped level, and orders features with
 `feature_sort_key` (passive last, then name, then kind and source) and extensions by
 grant level, then that key (`sheets/feature_order.py`). Nothing on the sheet depends on the order features were granted in;
-`tests/presentation/test_order_invariance.py` proves it for every build.
+`tests/sheets/test_order_invariance.py` proves it for every build.
 
 ## Feats are taken once
 
@@ -305,12 +305,12 @@ The whole model:
 | `test_part_resolvers.py` | Every part works out its final values from a fake `CharacterView`, with no builder and no `Character` |
 | `test_contracts.py` | `Character` really satisfies `CharacterView` (every member called), `LedgerWriter` has none of it, no member returns a part, and every build's content satisfies the `Sources` Protocols |
 | `test_layering.py` | Every import points down the layers (`Core` → `Utils` helpers → `Model` → `CharacterContent` → `Builds`/presentation → `Combat`), with an allowlist of today's offenders; no `TYPE_CHECKING`, `typing.cast` or `_as(...)` narrowing |
-| `tests/creator/test_roundtrip.py` | The Character Creator loads every build file and generates one that builds to the same stats (builds it can't reproduce yet are strict xfails, with the reason) |
+| `tests/character_creator/test_roundtrip.py` | The Character Creator loads every build file and generates one that builds to the same stats (builds it can't reproduce yet are strict xfails, with the reason) |
 | `test_spell_grants.py` | Spell stamping, duplicate and replacement rules, and order-free spell grants |
 | `test_character_model.py` | The private `Ledger`, `add_effect`, immutable base scores, declared extensions (either order, `if_missing`, errors) and grant stamps |
 | `test_build_snapshots.py` | Every build's stats and every rendered page against golden snapshots |
 
-The feature pipeline in particular, in `tests/model/test_feature_apply_order.py`:
+The feature pipeline in particular, in `tests/engine/test_feature_apply_order.py`:
 
 | Test | Catches |
 |---|---|

@@ -138,8 +138,8 @@ No new types. Only annotations and plain reads.
   plain check.
 
 *Verify:* `tests/combat/fight/test_attack_action.py`, `tests/combat/fight/test_auras.py`,
-`tests/combat/effects/test_always_on_modifiers.py`, `tests/combat/fight/test_save_gates.py`,
-`tests/combat/fight/test_weapon_mastery.py`, `tests/core/test_weapons.py`,
+`tests/combat/lasting_effects/test_always_on_modifiers.py`, `tests/combat/fight/test_save_gates.py`,
+`tests/combat/fight/test_weapon_mastery.py`, `tests/rules/test_weapons.py`,
 `tests/combat/picker/test_picker_rows.py` (no golden change), and one combat UI test file
 for 1.8. Run `./typecheck.sh Combat` before and after: there should be no new
 errors, and a few old ones may be gone.
@@ -178,8 +178,8 @@ errors, and a few old ones may be gone.
   combatant with features and no sheet. Waits on Q7.
 
 *Verify:* `tests/codebase/test_combat_ui_structure.py` (the long-file cap: a typed
-read can take more lines than its probe), `tests/combat/effects/test_combat_modifiers.py`,
-`tests/combat/effects/test_effect_modifiers.py`,
+read can take more lines than its probe), `tests/combat/lasting_effects/test_combat_modifiers.py`,
+`tests/combat/lasting_effects/test_effect_modifiers.py`,
 `tests/combat/arena/test_trigger_distances.py`, `tests/combat/triggers/test_hit_triggers.py`,
 `tests/combat/triggers/test_hit_by_triggers.py`, `tests/combat/triggers/test_before_damage_triggers.py`,
 `tests/combat/fight/test_auras.py`, `tests/combat/picker/test_picker_rows.py` (no golden change).
@@ -266,7 +266,7 @@ doesn't know returns `None` and doesn't raise. The broad `except Exception`
 blocks go, so a real error in a description shows up instead of producing a
 blank tooltip.
 
-*Verify:* `tests/creator/test_roundtrip.py` and the creator's other tests.
+*Verify:* `tests/character_creator/test_roundtrip.py` and the creator's other tests.
 Look at the result with the `run-apps` skill's screenshot of the creator.
 
 ## Phase 6 (optional): field validators instead of name loops
@@ -282,7 +282,7 @@ safety. Only do it if Phases 1-5 leave time. `Combatants.py:246`'s
 `setattr(self, field, [])` becomes `field(default_factory=list)`.
 
 *Verify:* the tests of each model file touched
-(`tests/combat/effects/test_combat_modifiers.py`, the CombatEffect and area tests); error
+(`tests/combat/lasting_effects/test_combat_modifiers.py`, the CombatEffect and area tests); error
 messages may change wording, so update any test that matches the text.
 
 ## Guard test G
@@ -414,7 +414,7 @@ except where a revision says otherwise.
     `None` default, not on their mixins, because `test_long_files_do_not_grow`
     caps `arena_mixin.py` and `dialogs_mixin.py`.
   - *Not done, 1.4:* `CharacterView` must stay answers-only
-    (`tests/model/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
+    (`tests/engine/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
     `weapons` can't go on it. Grappler (`GeneralFeats.py:692`) keeps its probe
     until the view has an answer for it, such as `unarmed_strike()` (Q5).
   - *Not done, `_status_label`:* `_clear_status` runs while a log replays,
@@ -454,7 +454,7 @@ except where a revision says otherwise.
   - *2.1:* Q2's suggestion. `CombatModifiers.py` has `DISTANCE_MODIFIERS`
     (with the `AttackerDistance` union), `MODE_MODIFIERS`,
     `WHEN_MODIFIERS`, `AMOUNT_MODIFIERS` and `UNLESS_MODIFIERS`.
-    `tests/combat/effects/test_combat_modifiers.py::test_each_capability_is_the_modifiers_with_its_field`
+    `tests/combat/lasting_effects/test_combat_modifiers.py::test_each_capability_is_the_modifiers_with_its_field`
     holds each to the members of `Modifier` that have its field.
     `WhenHit` has a `within_ft`, but it's a trigger's distance, so it's left
     out of `DISTANCE_MODIFIERS` on purpose. The attacker-distance functions
@@ -689,9 +689,9 @@ except where a revision says otherwise.
     slot, so a description that raised would close the creator. Every
     feature, item, weapon and fighting style of the 154 builds (5,298, made
     with real arguments) is described without one.
-  - *Checks:* `tests/creator/test_descriptions.py` (new: a feature that
+  - *Checks:* `tests/character_creator/test_descriptions.py` (new: a feature that
     reads its character, one that needs a chosen one, a weapon, a magic
-    weapon, a fighting style, a tool), `tests/creator/test_roundtrip.py`,
+    weapon, a fighting style, a tool), `tests/character_creator/test_roundtrip.py`,
     `test_character_model.py`, `test_contracts.py`, the guard test: pass.
     Pyright: 0 errors in `builds/` and `model/`. The creator's screenshots
     (run-apps skill, Edmund) draw as before.

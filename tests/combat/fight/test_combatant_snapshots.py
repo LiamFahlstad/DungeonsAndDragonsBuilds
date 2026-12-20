@@ -2,7 +2,7 @@
 against tests/snapshots/combatants.json.
 
 The snapshot keeps the dict's plain values (the objects under "_..." keys
-are the Character's own and covered by tests/presentation/test_build_snapshots.py) plus
+are the Character's own and covered by tests/sheets/test_build_snapshots.py) plus
 each weapon's summary line. A change that's meant to change what combat
 shows regenerates it on purpose:
 

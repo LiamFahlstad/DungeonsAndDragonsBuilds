@@ -397,12 +397,12 @@ profile.attack_bonus, profile.damage_bonus, profile.roll_condition
 Nothing in this plan relaxes it. What guarantees it, and what checks it:
 
 - **`Effects` is write-only**, and every value resolves on read. Checked by
-  `tests/model/test_feature_apply_order.py`.
+  `tests/engine/test_feature_apply_order.py`.
 - **Every part documents a commutative merge rule** (first plan, 2c). Checked
-  by `tests/model/test_part_merge_rules.py`.
+  by `tests/engine/test_part_merge_rules.py`.
 - **Extensions are declared and resolved by `ExtensionTree`; spells by
   `resolve_spells`.** Neither depends on grant order. Checked by
-  `tests/presentation/test_order_invariance.py` and `tests/model/test_spell_grants.py`.
+  `tests/sheets/test_order_invariance.py` and `tests/engine/test_spell_grants.py`.
 - **The sheet sorts by a canonical key**, which moves to `sheets/` in
   Step 6. Checked by `test_grant_order_keeps_sheet`, plus the `-m slow`
   matrix.
@@ -462,7 +462,7 @@ refers to the checks in section 4.
     Step 5 has to move the types it imports, so the catalog stops importing
     `combat.definitions`. `Model` may now import the `Utils` helpers (the
     target in 2b); the old test forbade all of `Utils`.
-  - **`tests/creator/test_roundtrip.py`.** 120 of 137 builds round-trip to
+  - **`tests/character_creator/test_roundtrip.py`.** 120 of 137 builds round-trip to
     identical stats, and the whole test takes about 7 s, so it isn't `slow`.
     The 17 others are strict xfails, each with its reason:
     - 5 multiclass builds: the `BuildSpec` has none;
@@ -480,7 +480,7 @@ refers to the checks in section 4.
   anything moves.
 - **Changes:**
   1. **Baseline.** Tag the commit `simplify-baseline` and dump every page once:
-     `SNAPSHOT_DUMP_DIR=<scratchpad>/baseline python -m pytest tests/presentation/test_build_snapshots.py`.
+     `SNAPSHOT_DUMP_DIR=<scratchpad>/baseline python -m pytest tests/sheets/test_build_snapshots.py`.
      The dump goes in the scratchpad, never the repo.
   2. **Layering test.** `tests/codebase/test_layering.py` replaces
      `tests/test_model_layering.py`:
@@ -492,7 +492,7 @@ refers to the checks in section 4.
      (6 files), `Utils` writers → content/Combat, `Recorder.py`'s `cast`, and
      the writer's `_as`. As before, a file that is allowlisted but already
      clean fails the test, so the lists can't go stale.
-  3. **Creator round-trip test.** `tests/creator/test_roundtrip.py`, for every
+  3. **Creator round-trip test.** `tests/character_creator/test_roundtrip.py`, for every
      build `character_creator/loader.py` can read: load → `BuildSpec` →
      `CodeGen` → import the generated module from `tmp_path` → build → compare
      with `build_stats.json`.
@@ -538,7 +538,7 @@ refers to the checks in section 4.
     became the bare name.
   - **Labels.** `"Other"` is `Bonuses.OTHER_SOURCE`, and `"Person"` is
     `CarryingCapacity.PERSON_SOURCE`.
-  - **Tests.** `tests/core/test_rules.py` checks against the PHB tables: proficiency
+  - **Tests.** `tests/rules/test_rules.py` checks against the PHB tables: proficiency
     by level, the modifier for scores 1–30, point-buy costs, the budget and the
     array.
   - **Verified.** A: no golden change. B: 3308 passed, 17 xfailed. C: both UIs
@@ -567,7 +567,7 @@ refers to the checks in section 4.
     imports to `rules.numbers`. Don't leave an alias behind in `Definitions`.
   - **Name the default labels** `"Other"` and `"Person"` in the modules that
     own them.
-- **Tests:** `tests/core/test_rules.py` checks `proficiency_bonus` for levels 1–20
+- **Tests:** `tests/rules/test_rules.py` checks `proficiency_bonus` for levels 1–20
   against the PHB table, `ability_modifier` for scores 1–30, and the
   point-buy cost table. Expected values come from the book, not from the code.
 - **Verify:** A, B, C, D. **Output:** none.
@@ -930,7 +930,7 @@ refers to the checks in section 4.
   - **Tests:**
     - `tests/codebase/test_layering.py` has a new rule: no feature, item, tool or
       invocation module imports `engine.character.character`;
-    - `tests/model/test_contracts.py` calls every `CharacterView` member on a real
+    - `tests/engine/test_contracts.py` calls every `CharacterView` member on a real
       `Character`, including `has_feature`.
   - **Agent docs:** the builds docs now say content reads through
     `CharacterView` and uses `has_feature`; the action-tags, summaries and
@@ -960,7 +960,7 @@ refers to the checks in section 4.
     `CharacterContent` to `character: CharacterView`, and drop the imports of
     `engine.character.character` that become unused. Exclude `.claude/worktrees`, then run
     `format.sh`.
-- **Tests:** `tests/model/test_contracts.py` calls every `CharacterView` member on a
+- **Tests:** `tests/engine/test_contracts.py` calls every `CharacterView` member on a
   real `Character`, checks that `Effects` doesn't satisfy it, and checks that
   no member returns a part. The layering test adds a rule: no file under
   `content/features`, `Items`, `ToolProficiencies` or `Invocations`
@@ -1208,7 +1208,7 @@ refers to the checks in section 4.
       The `apply_features` helpers return a new `Character`. The order tests
       pass `apply_order=`.
     - The cache-invalidation tests are replaced by
-      `TestACharacterIsBuiltFromItsSources` (`tests/model/test_character_model.py`):
+      `TestACharacterIsBuiltFromItsSources` (`tests/engine/test_character_model.py`):
       no mutators and no `inventory`, read-only fields, changing the sources
       afterwards changes nothing, the inventory is copied, and an unset
       required source raises when read.
@@ -1586,7 +1586,7 @@ refers to the checks in section 4.
 
 ```bash
 # A. snapshots unchanged (stats + sheet hashes), unless the step says otherwise
-python -m pytest tests/presentation/test_build_snapshots.py -q && git diff --exit-code tests/snapshots
+python -m pytest tests/sheets/test_build_snapshots.py -q && git diff --exit-code tests/snapshots
 # B. full suite (layering, contracts, order invariance, merge rules, round trip)
 ./run_tests.sh -q
 # C. smoke: every build renders; the apps start
@@ -1598,7 +1598,7 @@ python run_combat_simulator.py      # start and close (Steps 5, 11, 13)
 # E. order matrix: steps touching evaluation or granting (2, 3, 4, 8, 9, 10, 11)
 ./run_tests.sh -m slow -q
 # F. pages byte-identical: steps 6, 8, 9, 10, 11, 14
-SNAPSHOT_DUMP_DIR=<scratchpad>/after python -m pytest tests/presentation/test_build_snapshots.py -q
+SNAPSHOT_DUMP_DIR=<scratchpad>/after python -m pytest tests/sheets/test_build_snapshots.py -q
 diff -r <scratchpad>/baseline <scratchpad>/after
 ```
 

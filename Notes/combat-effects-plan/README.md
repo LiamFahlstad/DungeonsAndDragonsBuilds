@@ -32,7 +32,7 @@ change and move on; the full suite can run later.
 
 - Don't run the whole suite after every step. Run only the few test files the
   step touches (e.g. `./run_tests.sh -q tests/combat/fight/test_extra_damage.py
-  tests/combat/effects/test_active_effects.py`).
+  tests/combat/lasting_effects/test_active_effects.py`).
 - Skip the character-creation tests: sheet snapshots
   (`test_build_snapshots`, `test_order_invariance`, `test_all_builds`), the
   builder, class, subclass, feat, species and spell-slot tests. A combat

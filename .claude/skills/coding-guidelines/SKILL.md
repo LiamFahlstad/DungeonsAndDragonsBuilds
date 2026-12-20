@@ -88,7 +88,7 @@ Shared fields and behaviour live once, in a base that can't be built by accident
 
 A module holds one kind of thing, and its imports point one way. Loose helpers move next to their callers' shared concept (or into a module of their own), not between unrelated classes.
 - *Smell:* one file mixing a base class, reflection, text helpers and several families of subclasses; private (`_name`) helpers imported across modules; a function-level import that dodges an import cycle.
-- *Treatment:* a module per family; pure helpers in their own module; a private name another module needs becomes public under a name for what it gives. A package may re-export its names when its import path is public; inside a codebase, prefer importers that name where a thing lives.
+- *Treatment:* a module per family; pure helpers in their own module; a private name another module needs becomes public under a name for what it gives. A package's `__init__.py` holds only its docstring: importers name the module a thing lives in, so importing one module never imports its whole package (a re-export also turns two sibling packages that use each other's modules into an import cycle).
 - *Example:* `MonsterAbilities.py` (968 lines) became a package of 7 modules. `combat/lasting_effects/modifiers.py` (1,089 lines) became seven modules by job.
 
 ### P11. Docstrings and comments say what, when and why, not history
@@ -159,7 +159,7 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | `next(` with a generator and a condition | P12 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `engine/`, `combat_effects/` or `content/` | P14 |
+| `import PyQt6` under `combat/fight/`, `combat/lasting_effects/` or `combat/arena/`; HTML in `engine/`, `combat_effects/` or `content/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | a rulebook number outside `rules/numbers.py` | Repo conventions |
@@ -192,7 +192,14 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 
 Rules about this codebase rather than clean code in general.
 - **Rulebook numbers** get a name in `rules/numbers.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
-- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`engine/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
+- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`engine/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/engine/test_feature_apply_order.py`, `tests/sheets/test_order_invariance.py` and `tests/engine/test_part_merge_rules.py` check it.
+- **The folder layout** is [ARCHITECTURE.md](../../../ARCHITECTURE.md)'s: top-level folders are layers, and `tests/codebase/test_layering.py` holds their order. Within it:
+  - Content is grouped by the thing, not the kind of file: a class's folder holds its levels, its features and its subclasses, one module per subclass and per species.
+  - A base type lives in `engine/`, its instances in `content/` (every feature subclasses `Feature`, as every build subclasses `CharacterBuilder`).
+  - No module is named `definitions` (say what it defines: `turns`, `statuses`), and none `utils` outside `utils/`.
+  - A class's modules never import its subclasses; the subclass's feature tells the class what it needs (an extension, or a value it grants).
+  - A package's `__init__.py` holds only its docstring (P10); the test lists today's exceptions, and that list only shrinks.
+  - An import cycle is fixed by moving a name down to the layer both sides may import, never by `TYPE_CHECKING` or an import inside a function.
 - **Module and folder names follow PEP 8:** every module and package folder is lowercase, words joined by `_` (`combat/ui/use_cast/`, `building/character_builder.py`, `y2024_bard_valor_clover.py`, `run_combat_simulator.py`). An acronym is one word (`ui`, `dnd2024`, `wikidot`), and so is "subclass". Classes stay PascalCase, so an import says which one it gets (`from building.character_builder import CharacterBuilder`). Folders without Python (`Notes/`, `SourceTexts/`) are not packages and keep their own names. `tests/codebase/test_module_names.py` enforces it, and `rename_modules.py` (below) renames a module that breaks it.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
 - **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

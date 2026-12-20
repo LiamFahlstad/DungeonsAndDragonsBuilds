@@ -166,10 +166,10 @@ one example:
 - Note that these are the opposite direction of `engine/creatures/monster_ability_text.py`
   (which reads fields out of text). Say so in both module docstrings so nobody merges them by
   mistake.
-- Unit tests for each function in a new `tests/model/test_stat_block_text.py` (plain examples).
+- Unit tests for each function in a new `tests/engine/test_stat_block_text.py` (plain examples).
 
 **Verify:** snapshot identical; new tests pass.
-**Status:** done (2026-12-07). Snapshot byte-identical; `tests/model/test_stat_block_text.py`
+**Status:** done (2026-12-07). Snapshot byte-identical; `tests/engine/test_stat_block_text.py`
 15 passed; the 5 baseline files pass; pyright 0 errors. `Attacks.py` and `SavingThrows.py`
 use `damage_text`, `range_text` and `then`; the old private helpers are gone. `signed`,
 `name_with_note` and `subject` have no user yet: Steps 4 and 7 apply them.

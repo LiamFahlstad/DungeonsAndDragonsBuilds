@@ -29,7 +29,7 @@ Other patterns the survey flagged repeatedly:
 **Rendering a build for review:** the snapshot tests can dump every example sheet as HTML:
 
 ```
-SNAPSHOT_DUMP_DIR=<dir> python -m pytest -m "" tests/presentation/test_build_snapshots.py -k <BuildName>
+SNAPSHOT_DUMP_DIR=<dir> python -m pytest -m "" tests/sheets/test_build_snapshots.py -k <BuildName>
 ```
 
 After any fix that changes output, regenerate only the affected hashes with `UPDATE_SNAPSHOTS=1 ... -k <BuildName>` and check `git diff tests/snapshots/sheet_hashes.json` lists only the builds you expected.

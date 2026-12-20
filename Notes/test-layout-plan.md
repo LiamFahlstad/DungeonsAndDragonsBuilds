@@ -101,7 +101,7 @@ plan runs, add it here first.
 | `test_rules.py` | `test_rules.py` |
 | `test_weapons.py` | `test_weapons.py` |
 
-#### `tests/model/` (13)
+#### `tests/engine/` (13)
 
 | Now | Moves to |
 |---|---|
@@ -174,7 +174,7 @@ plan runs, add it here first.
 | `test_all_builds.py` | `test_all_builds.py` |
 | `test_character_builder.py` | `test_character_builder.py` |
 
-#### `tests/creator/` (3)
+#### `tests/character_creator/` (3)
 
 | Now | Moves to |
 |---|---|
@@ -182,7 +182,7 @@ plan runs, add it here first.
 | `test_creator_roundtrip.py` | `test_roundtrip.py` |
 | `test_creator_window_roundtrip.py` | `test_window_roundtrip.py` |
 
-#### `tests/presentation/` (6)
+#### `tests/sheets/` (6)
 
 | Now | Moves to |
 |---|---|
@@ -213,7 +213,7 @@ plan runs, add it here first.
 | `test_arena_trigger_distances.py` | `test_trigger_distances.py` |
 | `test_arena_walls.py` | `test_walls.py` |
 
-#### `tests/combat/effects/` (7)
+#### `tests/combat/lasting_effects/` (7)
 
 | Now | Moves to |
 |---|---|
@@ -501,7 +501,7 @@ planted case. The guidelines and `test-bughunter` say where a test goes.
 Step 1 is safe to do any time. Steps 2 and 3 go together, while no agent is
 editing `tests/`. The best time is now, before Steps 2-4 of
 [sheet-testing-plan.md](sheet-testing-plan.md) add more test files, so they
-land in `tests/presentation/` directly.
+land in `tests/sheets/` directly.
 
 Commit Step 2 apart from Step 3, so the move commit shows only renames.
 

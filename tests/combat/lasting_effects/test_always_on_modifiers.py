@@ -38,7 +38,11 @@ from combat.ui.steps import run_step
 from combat.fight.repeat_saves import roll_repeat
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.lasting_effects.active_effects import repeat_saves
-from combat.lasting_effects.always_on import KEEPS_CONCENTRATION, SaveAgainst, always_on_modifiers
+from combat.lasting_effects.always_on import (
+    KEEPS_CONCENTRATION,
+    SaveAgainst,
+    always_on_modifiers,
+)
 from combat.lasting_effects.modifiers import held_conditions
 from combat.lasting_effects.roll_plans import save_plan
 from combat.fight.saves import (

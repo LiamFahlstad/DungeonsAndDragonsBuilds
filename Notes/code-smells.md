@@ -639,7 +639,7 @@ Fix: Presentation helpers `hit_table_html(rows: list[tuple[str, list[float]]], a
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 character-engine-dev: marked in-progress
-- 2026-12-05 character-engine-dev: marked fixed; HIT_TABLE_ACS/HIT_TABLE_ROLL_MODES/hit_probabilities() in engine/items/weapon.py; Html.pct_cell + ROLL_MODE_LABELS + PCT_BUCKET_SIZE beside the CSS; weapon card and spell tables use them; tests/presentation/test_hit_tables.py pins bucket vs CSS
+- 2026-12-05 character-engine-dev: marked fixed; HIT_TABLE_ACS/HIT_TABLE_ROLL_MODES/hit_probabilities() in engine/items/weapon.py; Html.pct_cell + ROLL_MODE_LABELS + PCT_BUCKET_SIZE beside the CSS; weapon card and spell tables use them; tests/sheets/test_hit_tables.py pins bucket vs CSS
 
 ### CS-022 · Slot tables are indexed by level - 1, so a caster at level 0 silently gets the level-20 row
 - **Status:** fixed · 2026-12-05 · uncommitted

@@ -2,7 +2,7 @@
 # Type-check the repo with pyright (standard mode), using the same
 # pyrightconfig.json the editor's Pylance reads, so both report the same.
 # Usage: ./typecheck.sh            # the whole repo
-#        ./typecheck.sh Model      # one folder
+#        ./typecheck.sh engine     # one folder
 #
 # Excluded (see pyrightconfig.json): web scrapers run by hand (tools/scrapers/,
 # tools/monsters/scrape_monsters.py), whose BeautifulSoup lookups the stubs type

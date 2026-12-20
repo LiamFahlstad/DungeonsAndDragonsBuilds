@@ -223,7 +223,7 @@ same shape. `converting_dataclass` is marked `@dataclass_transform`, with
 without `default=` as required. At runtime it's the same class
 `@dataclass` makes.
 
-Checked with pyright 1.1.411 and Python 3.11 in `tests/core/test_dice.py`'s
+Checked with pyright 1.1.411 and Python 3.11 in `tests/rules/test_dice.py`'s
 `_Damage`, plus a probe on 2026-11-30:
 - `__init__` is `(dice: Dice | str, kind: str, upcast: Dice | str | None = None, cantrip: tuple[tuple[int, Dice | str], ...] = (), ...)`;
 - the fields read back as `Dice`, `Dice | None` and
@@ -268,7 +268,7 @@ is a bug. The one exception is step 6's `d8` to `1d8` on five card tracks
 - Add `rules/dice.py` with `Dice`, `d()`, `parse`, `coerce`,
   `coerce_optional` and the `Converted` descriptor. Add `notation` and
   `average(count)` to `Die`.
-- Add `tests/core/test_dice.py` with:
+- Add `tests/rules/test_dice.py` with:
   - a parse/str round-trip over every dice string in the repo today
     (collect them with a scratch script into a fixture list);
   - merging, `+`, `*`, negation and `with_first_die`;
@@ -439,7 +439,7 @@ D13). What it did:
   `test_hit_triggers`' "every field written" log is the encoder's output
   instead of `dataclasses.asdict`.
 - `Converted`, `converting_dataclass` and `_Missing` are deleted.
-  `tests/core/test_dice.py`'s `_Damage` is an attrs class, checked with
+  `tests/rules/test_dice.py`'s `_Damage` is an attrs class, checked with
   `evolve`, `fields`, freezing, a missing argument, hashing and pickling.
 - Lost: a conversion error no longer starts with the class and field
   (`HitPointMaximum.amount: '2d0' has a d0`), because attrs converters
@@ -593,7 +593,7 @@ as before.
 ## Status
 
 - [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `rules/dice.py`,
-  `Die.notation`, `tests/core/test_dice.py` (491 tests, with the 425 dice
+  `Die.notation`, `tests/rules/test_dice.py` (491 tests, with the 425 dice
   texts in `tests/dice_strings.txt`), and pyright clean on all three files
 - [x] 2. The combat-effect model (2026-11-30): model side only, with the
   runtime moved to step 4. 2,500 tests in the step's files pass, the

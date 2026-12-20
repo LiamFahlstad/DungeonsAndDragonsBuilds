@@ -36,11 +36,28 @@ from combat.fight.new_combatant import (
     AC_WITHOUT_SHIELD_KEY,
     combatant_from_character,
 )
-from combat.lasting_effects.armor_class import armor_class, armor_class_bonus, armor_class_notes, armor_class_text
-from combat.lasting_effects.defenses import defenses_from_modifiers, immune_to_damage, resists, vulnerable_to
+from combat.lasting_effects.armor_class import (
+    armor_class,
+    armor_class_bonus,
+    armor_class_notes,
+    armor_class_text,
+)
+from combat.lasting_effects.defenses import (
+    defenses_from_modifiers,
+    immune_to_damage,
+    resists,
+    vulnerable_to,
+)
 from combat.lasting_effects.modifiers import rolled_modifiers
 from combat.lasting_effects.roll_plans import save_plan
-from combat.lasting_effects.stats_in_use import hit_point_maximum, hit_point_maximum_text, size_in_use, size_text, speed_changes, speed_in_use
+from combat.lasting_effects.stats_in_use import (
+    hit_point_maximum,
+    hit_point_maximum_text,
+    size_in_use,
+    size_text,
+    speed_changes,
+    speed_in_use,
+)
 from combat.ui.dialogs_mixin import _speed_text
 from combat.ui.player_view import _unit_details
 from combat.lasting_effects.firings import TriggerRow, Uses

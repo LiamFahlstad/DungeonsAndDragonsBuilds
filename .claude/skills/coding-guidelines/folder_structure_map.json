@@ -649,6 +649,16 @@
         "scrapers": "tools/scrapers"
       },
       "names": {}
+    },
+    "10a": {
+      "moves": {
+        "tests/core": "tests/rules",
+        "tests/model": "tests/engine",
+        "tests/presentation": "tests/sheets",
+        "tests/creator": "tests/character_creator",
+        "tests/combat/effects": "tests/combat/lasting_effects"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -668,6 +678,7 @@
     "8a",
     "8b",
     "8c",
-    "9"
+    "9",
+    "10a"
   ]
 }

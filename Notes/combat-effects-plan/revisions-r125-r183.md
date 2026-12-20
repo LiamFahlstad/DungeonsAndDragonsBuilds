@@ -468,7 +468,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `roll_effect_save` / `roll_repeat_save` in `combat/fight/saves.py`;
   every long file is at or under its cap. Not built: Grappler, Improved
   Critical, Sunlight Sensitivity (its `when` would note every attack),
-  magic armor (9.8). Tests: `tests/combat/effects/test_always_on_modifiers.py`.
+  magic armor (9.8). Tests: `tests/combat/lasting_effects/test_always_on_modifiers.py`.
 
 - **R171. The Attack action's attacks and Action Surge** (2026-11-26,
   step 9.3, Decision 22). `Feature.attacks_per_attack_action(character)`

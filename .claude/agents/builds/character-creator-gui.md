@@ -24,7 +24,7 @@ You are an expert on the Character Creator UI in this codebase: a PyQt6 app that
 ```
 run_character_creator_ui.py                  — entry point (argparse, --load-build)
   └─ character_creator/ui.py           — CreatorApp (QMainWindow), all editors, QSS theme
-       ├─ model.py     — BuildSpec dataclass: the UI ⇄ file interchange format
+       ├─ build_spec.py — BuildSpec dataclass: the UI ⇄ file interchange format
        ├─ registry.py  — runtime introspection: discovers classes/subclasses/species/feats/equipment
        ├─ code_gen.py   — BuildSpec -> build-file source; validates it in a subprocess
        └─ loader.py    — existing build file -> BuildSpec (AST only, never imports the build)
@@ -73,7 +73,7 @@ Optional params (`X | None` or has a default) get wrapped in `OptionalEditor` (c
 
 - Generated file shape: imports → `get_starter_class_builder()` returning `StarterClassBuilder(...)` → `<Name>CharacterBuilder(CharacterBuilder)`; must match the hand-written builds in `builds/characters/` so `loader.py` can round-trip it.
 - Imports are computed by AST-walking every expression for identifiers and resolving via `registry.name_to_import()`; unknown aliases survive through `spec.extra_imports` (loader's `_carry_unknown_imports`).
-- `builder_class_name()` / `default_file_name()` in `model.py` derive class/file names from the character name.
+- `builder_class_name()` / `default_file_name()` in `build_spec.py` derive class/file names from the character name.
 - Multiclass builds are not supported — loader warns and keeps only the starter class.
 
 ## Running

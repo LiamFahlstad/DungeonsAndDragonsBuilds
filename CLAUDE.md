@@ -1,6 +1,6 @@
 # DungeonsAndDragonsBuilds
 
-A D&D 5e (2024 rules) character engine that renders HTML character sheets, plus a PyQt6 combat simulator and a character-creator-gui GUI. Python 3.11, `attrs`. All commands run from the repo root; [HOWTO.md](HOWTO.md) lists every script and flag.
+A D&D 5e (2024 rules) character engine that renders HTML character sheets, plus a PyQt6 combat simulator and a character-creator-gui GUI. Python 3.11, `attrs`. All commands run from the repo root; [HOWTO.md](HOWTO.md) lists every script and flag, and [ARCHITECTURE.md](ARCHITECTURE.md) the top-level folders (layers), what each may import and where new content goes.
 
 ## Commands
 

@@ -74,7 +74,7 @@ Whoever works on the arena updates it **in the same change** as the code:
 test files after a step (`./run_tests.sh -q tests/test_arena*.py
 tests/test_combat_ui_arena*.py`), and the attack and dialog tests
 (`tests/combat/ui/test_attack_roll.py tests/combat/ui/test_custom_effect.py
-tests/combat/effects/test_effect_modifiers.py`) when a step changes how a roll is made. No step here changes a character sheet, so the
+tests/combat/lasting_effects/test_effect_modifiers.py`) when a step changes how a roll is made. No step here changes a character sheet, so the
 character-creation tests and snapshots don't need to run. No reviewer or
 verification passes per step unless asked.
 
@@ -716,7 +716,7 @@ its roll), a monster's action button (one target) and the Attack roll field
 0 HP). A counted Critical Hit doubles the dice as a natural 20 does.
 
 Tests: `tests/combat/ui/arena/test_within_5_feet.py`, and the distance cases
-in `tests/combat/effects/test_combat_modifiers.py`.
+in `tests/combat/lasting_effects/test_combat_modifiers.py`.
 
 ### Step 17: Teleport and Pushed moves (2026-11-16)
 

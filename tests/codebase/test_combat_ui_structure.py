@@ -334,10 +334,10 @@ def _check_allowlist(found: set, allowlist: set, rule: str, fix: str) -> None:
     assert not stale, f"{rule}: these are gone now, take them off the list: {stale}"
 
 
-# combat/ holds packages and the three modules of names every one of them
-# shares (the fight's phase and action costs, the logged actions, the
-# statuses): no other file is loose in it.
-KEPT_IN_COMBAT = {"turns.py", "logged_actions.py", "statuses.py"}
+# combat/ holds packages, its docstring's __init__.py and the three modules of
+# names every one of them shares (the fight's phase and action costs, the
+# logged actions, the statuses): no other file is loose in it.
+KEPT_IN_COMBAT = {"__init__.py", "turns.py", "logged_actions.py", "statuses.py"}
 LOOSE_IN_COMBAT: set[str] = set()
 
 

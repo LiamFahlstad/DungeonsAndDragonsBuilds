@@ -88,7 +88,7 @@ class Character:
     ):
         """`apply_order`: the order iter_stat_effects() applies in - as listed,
         unless a test reorders them to prove the order doesn't matter
-        (tests/model/test_feature_apply_order.py, tests/presentation/test_order_invariance.py).
+        (tests/engine/test_feature_apply_order.py, tests/sheets/test_order_invariance.py).
         """
         self._sources = sources.copy()
         self._apply_order = apply_order

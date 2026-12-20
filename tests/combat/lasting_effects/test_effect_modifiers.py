@@ -16,7 +16,18 @@ from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QWidget
 
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.lasting_effects.active_effects import KEY, badge_modifiers, ending_conditions, find_effect, give_modifiers, new_effect, remove_effect, says_something, upgrade_old_keys, ForSeconds
+from combat.lasting_effects.active_effects import (
+    KEY,
+    badge_modifiers,
+    ending_conditions,
+    find_effect,
+    give_modifiers,
+    new_effect,
+    remove_effect,
+    says_something,
+    upgrade_old_keys,
+    ForSeconds,
+)
 from combat.lasting_effects.armor_class import armor_class_bonus
 from combat.lasting_effects.defenses import resists
 from combat.lasting_effects.modifiers import modifiers_on

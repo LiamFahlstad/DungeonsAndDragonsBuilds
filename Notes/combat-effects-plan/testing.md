@@ -23,14 +23,14 @@ top). The full suite runs later, when the user asks.
   `UPDATE_SNAPSHOTS=1`.
 - **Phase 3:** rules tests take expected values from the Rules Glossary, and
   the `rules-checker` agent reviews the condition table. 3.1:
-  `tests/combat/effects/test_active_effects.py` (the helpers; the old keys converted; an
+  `tests/combat/lasting_effects/test_active_effects.py` (the helpers; the old keys converted; an
   old-format log and the same log in the new format continued and played
   two turns, compared with each other and with what the old code showed).
-  3.3: `tests/combat/effects/test_effect_modifiers.py` (the JSON form; a condition's
+  3.3: `tests/combat/lasting_effects/test_effect_modifiers.py` (the JSON form; a condition's
   modifiers; Bless, Shield of Faith and cover from their rules text, in the
   plans, the rolls, the log, the dialog's reminders; the badge ending by
   hand, timer and Concentration) and a 3.1 log replaying as a new one in
-  `tests/combat/effects/test_active_effects.py`. 3.4: `tests/combat/fight/test_extra_damage.py` (the
+  `tests/combat/lasting_effects/test_active_effects.py`. 3.4: `tests/combat/fight/test_extra_damage.py` (the
   JSON form and its strict errors; `hit_plan` for the caster, another
   attacker, a weapon attack, one that isn't and one not known, a `when`;
   in the window a hit, a miss, a save effect, a Critical Hit, Resistance to
@@ -38,7 +38,7 @@ top). The full suite runs later, when the user asks.
   player link, the dialog's reminders and its weapon picks; the badge
   ending by hand, timer and Concentration; the same dice without extras)
   and a 3.1 and a 3.3 log's Hunter's Mark adding nothing in
-  `tests/combat/effects/test_active_effects.py`. 3.5: `tests/combat/triggers/test_turn_triggers.py` (the
+  `tests/combat/lasting_effects/test_active_effects.py`. 3.5: `tests/combat/triggers/test_turn_triggers.py` (the
   JSON form and its strict errors; Heroism's and Spirit Guardians' badges
   and the rows they name; `firings` for a bearer's turn, an enemy's, an
   ally's, the caster's, a summon's, a badge on two enemies, a badge off, a
@@ -54,7 +54,7 @@ top). The full suite runs later, when the user asks.
   the hit and what it triggered; one pop-up per Apply; `ask_triggers`
   off. Plus `test_turn_triggers.py`, to show 3.5's triggers didn't change,
   and the picker goldens' diff read before `UPDATE_SNAPSHOTS=1`.
-- **Phase 7:** `tests/combat/effects/test_stat_changes.py` (new). The JSON form and its
+- **Phase 7:** `tests/combat/lasting_effects/test_stat_changes.py` (new). The JSON form and its
   strict errors for each new modifier. Expected values from the rules text
   and the glossary's Combining Game Effects and Damage Resistance and
   Vulnerability: Mage Armor, Barkskin with and without Shield of Faith,
@@ -86,7 +86,7 @@ top). The full suite runs later, when the user asks.
   below. 9.2, 9.4 and 9.5 also run `test_effect_modifiers.py`, to show
   the badges' modifiers didn't change. After a step,
   `effects.py coverage` gives the new counts for "Coverage".
-  9.2: `tests/combat/effects/test_always_on_modifiers.py` (the gates' JSON form and
+  9.2: `tests/combat/lasting_effects/test_always_on_modifiers.py` (the gates' JSON form and
   refusals; each feature and Magic Resistance from its rules text; the
   dialog's, a repeat and a Concentration save in the window), plus
   `test_roll_sites.py` and `test_combat_ui_structure.py`. 9.3:

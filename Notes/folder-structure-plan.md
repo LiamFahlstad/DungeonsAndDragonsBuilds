@@ -646,7 +646,7 @@ of commits, against this plan.
   - [x] 8b The simulator's own names (2026-12-20)
   - [x] 8c `combat/tools/` to `tools/` (2026-12-20)
 - [x] Step 9. `sheets/` and `tools/` (2026-12-20)
-- [ ] Step 10. Keep it that way
+- [x] Step 10. Keep it that way (2026-12-20)
 
 ## Decisions
 
@@ -1027,3 +1027,30 @@ out (Step 0).
     before. Every script under `tools/` imports by absolute module path,
     so `python -m tools.<...>` runs each from the root. Checked: a
     character sheet, the item sheets and a monster sheet render.
+26. **Step 10 as built** (2026-12-20).
+    - The five test folders follow their code: `tests/rules/`,
+      `tests/engine/`, `tests/sheets/`, `tests/character_creator/`,
+      `tests/combat/lasting_effects/` (`tests/content/monsters/` came in 6f).
+      test_test_layout gained a check that each test folder names a code
+      folder, `tests/combat/<x>/` one in `combat/`. Exempt are `codebase/`,
+      `tooling/` and `snapshots/`, and two fight topics, `picker/` and
+      `triggers/` (the test-layout plan's choice). That list may only shrink.
+    - test_layering names `LAYER_ORDER` from the bottom up and fails when
+      `MAY_IMPORT` lets a layer import one above it. Its allowlists were
+      already empty. It now also fails on a package `__init__.py` that
+      imports a project module, `campaigns/__init__.py` excepted. Nine
+      re-exporters are allowlisted: `combat/ui/`, the three item packages,
+      `content/monsters/` and its tiers, the spell packages, and
+      `engine/creatures/monster_abilities/`.
+    - `ARCHITECTURE.md` is new, and CLAUDE.md, README.md and HOWTO.md link
+      to it. Each top-level package now has an `__init__.py` holding only its
+      docstring (what it holds, what it may import). They were namespace
+      packages before; the Creator's registry finds the same classes,
+      subclasses, grants and species.
+    - The coding guidelines state the layout's rules. The "no module named
+      after its folder" rule was not taken: the target layout itself names
+      `content/classes/<class>/<class>.py`, and the naming plan keeps that
+      prefix (Revision 13).
+    - The agents' and skills' docs were searched once more for every old
+      path. The Creator agent's `model.py` and two `CharacterContent`
+      mentions were stale.

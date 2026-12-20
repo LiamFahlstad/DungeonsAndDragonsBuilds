@@ -16,7 +16,14 @@ from PyQt6.QtWidgets import QMessageBox
 
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.lasting_effects.active_effects import SPELL, describe, find_effect, held_by_concentration, link_concentration, unlink_concentration
+from combat.lasting_effects.active_effects import (
+    SPELL,
+    describe,
+    find_effect,
+    held_by_concentration,
+    link_concentration,
+    unlink_concentration,
+)
 from combat.lasting_effects.modifiers import modifiers_on
 from combat.lasting_effects.roll_plans import RollBonus, save_plan
 from rules.abilities import Ability

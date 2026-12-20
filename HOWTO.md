@@ -210,17 +210,19 @@ Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`.
 ./run_tests.sh -k builder -x -q        # filter, stop at first failure, quiet
 ./run_tests.sh tests/content/features/test_feats.py     # one file
 ./run_tests.sh -m slow                 # opt-in full order-invariance matrix
-UPDATE_SNAPSHOTS=1 ./run_tests.sh tests/presentation/test_build_snapshots.py   # accept new golden snapshots (add -k <build> to limit)
-SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/presentation/test_build_snapshots.py   # also dump rendered pages (for diff -r)
+UPDATE_SNAPSHOTS=1 ./run_tests.sh tests/sheets/test_build_snapshots.py   # accept new golden snapshots (add -k <build> to limit)
+SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/sheets/test_build_snapshots.py   # also dump rendered pages (for diff -r)
 ./format.sh            # Black, in place      |  ./format.sh --check   # report only
 ./format_changed.sh    # Black on changed .py files only (FILE... for specific files, --check to report)
 ./format_changed.sh --staged   # format the staged .py files and re-stage them (what the git-commit agent runs)
-./typecheck.sh         # pyright, whole repo  |  ./typecheck.sh Model  # one folder
+./typecheck.sh         # pyright, whole repo  |  ./typecheck.sh engine # one folder
 ```
 
 ---
 
 ## 9. Where things land
+
+Where code goes is [ARCHITECTURE.md](ARCHITECTURE.md)'s; this is where the scripts write.
 
 | Path | Contents |
 |---|---|
@@ -229,6 +231,7 @@ SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/presentation/test_build_snapsho
 | `Output/MonsterSheets/` | Printable monster sheets (`run_monster_sheets.py`) |
 | `campaigns/<C>/player_logs/` | `main_party.json`, where the party has been (plus older `*_long_rest_<timestamp>.json` archives). Local, git-ignored |
 | `campaigns/<C>/encounters.py` | The campaign's party and encounters ([format](campaigns/ENCOUNTERS.md)) |
+| `campaigns/<C>/maps/` | Painted battle maps, one per encounter (the Map Painter) |
 | `campaigns/<C>/combat_logs/` | One log per encounter (`{}` until it's opened), with every event of its fight. Local, git-ignored, like the `*_restarted_*` backups |
 | `campaigns/<C>/player_statistics_report.html` | The campaign's player statistics report (git-ignored, like all `*.html`) |
 | `builds/generated/` | Build files from the Character Creator GUI |

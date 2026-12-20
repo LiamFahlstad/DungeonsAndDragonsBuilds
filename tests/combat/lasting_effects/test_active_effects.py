@@ -14,7 +14,33 @@ from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from combat.encounters.basic_stat_blocks import Tiger
-from combat.lasting_effects.active_effects import CUSTOM, FEATURE, KEY, OLD_KEYS, SPELL, active_effects, describe, drop_repeat_save, duration_entry, effect_for, ending_conditions, find_effect, link_concentration, new_effect, note_origin, remove_effect, repeat_saves, set_duration, set_repeat_save, tick, timed_effects, timers, upgrade_old_keys, ForSeconds, UntilTurn
+from combat.lasting_effects.active_effects import (
+    CUSTOM,
+    FEATURE,
+    KEY,
+    OLD_KEYS,
+    SPELL,
+    active_effects,
+    describe,
+    drop_repeat_save,
+    duration_entry,
+    effect_for,
+    ending_conditions,
+    find_effect,
+    link_concentration,
+    new_effect,
+    note_origin,
+    remove_effect,
+    repeat_saves,
+    set_duration,
+    set_repeat_save,
+    tick,
+    timed_effects,
+    timers,
+    upgrade_old_keys,
+    ForSeconds,
+    UntilTurn,
+)
 from combat.fight.saves import CustomEffect
 from combat.logged_actions import Action
 from combat.fight.encounter_log import PLAYER_FIGHT_STATE_KEY

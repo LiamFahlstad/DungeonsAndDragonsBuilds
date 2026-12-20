@@ -37,16 +37,22 @@ required for the core build engine above.
 | Spell/subclass/monster scrapers (`tools/scrapers/`, `tools/monsters/scrape_monsters.py`) | e.g. `python -m tools.scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
 | Monster power score (CR-relative) | `python tools/monsters/monster_score.py "Air Elemental"` | none |
 
-For every runnable script and flag, see [HOWTO.md](HOWTO.md).
+For every runnable script and flag, see [HOWTO.md](HOWTO.md). For how the code is laid out
+and where things go, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Project layout
 
-- `builds/` — character builders; `builds/characters` are the default builds run by `run_character_creator.py`, `builds/examples` covers every class/subclass combo
-- `content/` — game content (per-class/subclass features, species, feats, items) used by the builders
-- `content/spells/`, `content/classes/warlock/invocations/`, `content/tool_proficiencies/` — game data (spells, eldritch invocations, tools)
-- `combat/` — turn-based combat simulator (Qt UI) and monster stat blocks
-- `tools/scrapers/` — scripts that pull spell/subclass/monster data from external wikis into the JSON files under `content/spells/` and `combat/`
-- `Output/` — generated character sheets (HTML)
+The top-level folders are layers, each importing only those below it;
+[ARCHITECTURE.md](ARCHITECTURE.md) has the full list. In short:
+
+- `rules/`, `combat_effects/`, `engine/`: the rules as values, combat effects as data, and the character engine
+- `content/`: every class, subclass, species, feat, spell, item and monster
+- `building/` and `builds/`: what a build file uses, and the build files (`builds/characters` are the default builds run by `run_character_creator.py`, `builds/examples` covers every class/subclass combo)
+- `sheets/`: the HTML character sheets, cards and stat blocks
+- `character_creator/`: the Character Creator GUI
+- `combat/` and `campaigns/`: the turn-based combat simulator (Qt UI), and the campaigns it plays
+- `tools/`: scripts run by hand (monster tools, scrapers, generators)
+- `Output/`: generated character sheets (HTML)
 
 ## License
 

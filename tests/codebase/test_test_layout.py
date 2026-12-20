@@ -64,3 +64,37 @@ def test_no_test_imports_another_test_file():
     ]
     message = "move what they share into a helper at the top of tests/"
     assert offenders == [], f"{offenders}: {message}"
+
+
+# Test folders that test the repo as a whole, its tooling, or hold golden files,
+# rather than one code folder.
+NOT_A_CODE_FOLDER = {"codebase", "tooling", "snapshots"}
+# Topics of the fight with a test folder of their own (the test-layout plan's
+# choice): the Use / Cast picker (combat/fight/picker/) and the triggers
+# (spread over combat/fight/). This list may only shrink.
+COMBAT_TOPICS = {"picker", "triggers"}
+
+
+def test_each_test_folder_names_a_code_folder():
+    """tests/<x>/ tests the code in <x>/, and tests/combat/<y>/ the code in
+    combat/<y>/: a folder renamed in the code is renamed here too
+    (Notes/folder-structure-plan.md, Step 10)."""
+    stale = []
+    for folder in sorted(TESTS.iterdir()):
+        if not folder.is_dir() or folder.name.startswith(("_", ".")):
+            continue
+        if folder.name in NOT_A_CODE_FOLDER:
+            continue
+        if not (REPO_ROOT / folder.name).is_dir():
+            stale.append(folder.name)
+            continue
+        if folder.name == "combat":
+            stale += [
+                f"combat/{sub.name}"
+                for sub in sorted(folder.iterdir())
+                if sub.is_dir()
+                and not sub.name.startswith(("_", "."))
+                and sub.name not in COMBAT_TOPICS
+                and not (REPO_ROOT / "combat" / sub.name).is_dir()
+            ]
+    assert stale == [], f"{stale}: name each after the code folder it tests"

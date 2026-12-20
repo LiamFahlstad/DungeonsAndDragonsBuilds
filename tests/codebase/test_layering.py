@@ -1,11 +1,16 @@
-"""Imports only point down (Notes/engine-simplification-plan.md, section 2b).
+"""Imports only point down (Notes/engine-simplification-plan.md, section 2b;
+the folders are Notes/folder-structure-plan.md's, ARCHITECTURE.md explains them).
 
 Every project module belongs to a layer (LAYER_OF), and each layer may import
-only the layers listed for it in MAY_IMPORT. On top of that:
+only the layers listed for it in MAY_IMPORT, all of them at or below it in
+LAYER_ORDER. On top of that:
 
 - Nothing uses `if TYPE_CHECKING:`. A circular import gets removed, not hidden.
 - Nothing uses `typing.cast` or the sheet writer's `_as(...)` to get a
   concrete type back: the folder structure should hand out concrete types.
+- A package's `__init__.py` holds only its docstring: it imports no project
+  module (campaigns/__init__.py, the campaign registry, excepted). A
+  re-export makes importing one module of a package import all of it.
 
 Each rule starts with an allowlist of today's offenders. Every refactor step
 that cleans a file removes it from its list: a file that is on a list but
@@ -146,6 +151,31 @@ MAY_IMPORT = {
     "apps": set(LAYER_OF.values()),
 }
 
+# The layers from the bottom up. A layer imports only layers before it here
+# (and itself); siblings such as content and creatures import neither.
+LAYER_ORDER = (
+    "helpers",
+    "rules",
+    "combat_effects",
+    "records",
+    "engine",
+    "content",
+    "creatures",
+    "building",
+    "sheets",
+    "builds",
+    "character_creator",
+    "combat_names",
+    "combat_logs",
+    "lasting_effects",
+    "arena",
+    "encounters",
+    "fight",
+    "combat",
+    "campaigns",
+    "apps",
+)
+
 # (file or folder/, layer it imports but shouldn't) - today's offenders.
 LAYER_ALLOWLIST: set[tuple[str, str]] = set()
 
@@ -234,6 +264,56 @@ def _check_allowlist(offenders: set, allowlist: set, rule: str) -> None:
     assert (
         not stale
     ), f"{rule}: these are clean now, remove them from the allowlist: {stale}"
+
+
+def test_layers_point_down_in_their_order():
+    assert set(LAYER_ORDER) == set(MAY_IMPORT) == set(LAYER_OF.values())
+    upward = {
+        (layer, allowed)
+        for layer, allowed_layers in MAY_IMPORT.items()
+        for allowed in allowed_layers
+        if LAYER_ORDER.index(allowed) > LAYER_ORDER.index(layer)
+    }
+    assert not upward, f"MAY_IMPORT lets these import a layer above them: {upward}"
+
+
+# Package __init__.py files that re-export their modules today (Step 10 of
+# Notes/folder-structure-plan.md); a folder entry covers every __init__.py
+# under it. The list may only shrink.
+INIT_IMPORT_ALLOWLIST: set[str] = {
+    "combat/ui/__init__.py",
+    "content/items/armor/__init__.py",
+    "content/items/gear/__init__.py",
+    "content/items/weapons/__init__.py",
+    "content/monsters/",
+    "content/spells/__init__.py",
+    "content/spells/spell_classes/__init__.py",
+    "content/spells/spell_factory/__init__.py",
+    "engine/creatures/monster_abilities/__init__.py",
+}
+# The one __init__.py that is code by design: the campaign registry.
+INIT_WITH_CODE = ("campaigns/__init__.py",)
+
+
+def test_package_inits_import_no_project_module():
+    offenders = set()
+    for name, path in _project_files():
+        if not name.endswith("__init__.py") or name in INIT_WITH_CODE:
+            continue
+        if name.startswith("tests/"):
+            continue
+        imported = _imported_modules(_parse(path), _module_name(name), is_package=True)
+        if any(_layer(module) is not None for module in imported):
+            folder = next(
+                (
+                    entry
+                    for entry in INIT_IMPORT_ALLOWLIST
+                    if entry.endswith("/") and name.startswith(entry)
+                ),
+                name,
+            )
+            offenders.add(folder)
+    _check_allowlist(offenders, INIT_IMPORT_ALLOWLIST, "__init__.py imports")
 
 
 def test_every_project_file_has_a_layer():
