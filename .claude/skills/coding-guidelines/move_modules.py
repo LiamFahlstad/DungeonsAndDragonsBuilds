@@ -53,6 +53,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Iterable
 
 import libcst as cst
 from libcst.helpers import get_full_name_for_node
@@ -1020,6 +1021,20 @@ class ReferenceRewriter(cst.CSTTransformer):
 # ---------------------------------------------------------------------------- text
 
 
+def mentions_pattern(
+    forms: Iterable[str], open_ended: Iterable[str] = ()
+) -> re.Pattern[str]:
+    """Any of `forms` as a whole path or name: not inside a longer one, so not followed
+    by a name's letters (`core/dice.py` isn't `core/dice.pyc`). A form in `open_ended`
+    (a folder that moves whole, `core/`) may be followed by anything: `core/x/y.py`."""
+    open_ended = set(open_ended)
+    alternatives = [
+        re.escape(form) + ("" if form in open_ended else r"(?![\w-])")
+        for form in sorted(forms, key=len, reverse=True)
+    ]
+    return re.compile(r"(?<![\w.\-])(?:" + "|".join(alternatives) + ")")
+
+
 class TextRewriter:
     """Rewrites module paths in text: `core/dice.py`, `core\\dice.py`, `core.dice`, and a
     folder that moves whole (`core/`)."""
@@ -1039,21 +1054,25 @@ class TextRewriter:
             forms[old] = old
             forms[old.replace("/", "\\")] = old.replace("/", "\\")
             forms[_module_of(old)] = _module_of(old)
+        # A folder that moves whole takes every path under it along. One whose files
+        # scatter is rewritten only where it is named alone (`core/`); a path under it
+        # that no file form caught is left, and listed.
+        scattered = set(_scattered_folders(plan))
+        open_ended: list[str] = []
         for old, new in plan.folder_new.items():
-            forms[old + "/"] = new + "/"
-            forms[old.replace("/", "\\") + "\\"] = new.replace("/", "\\") + "\\"
+            slash, backslash = old + "/", old.replace("/", "\\") + "\\"
+            forms[slash] = new + "/"
+            forms[backslash] = new.replace("/", "\\") + "\\"
+            if old not in scattered:
+                open_ended += [slash, backslash]
             if "/" in old:
+                # `model/ledger` and `model.ledger`; a top folder's bare name is a word.
+                forms[old] = new
                 forms[dotted_of(old)] = dotted_of(new)
         self.forms = forms
-        if forms:
-            alternation = "|".join(
-                re.escape(form) for form in sorted(forms, key=len, reverse=True)
-            )
-            self.pattern: re.Pattern[str] | None = re.compile(
-                rf"(?<![\w.\-]){'(?:' + alternation + ')'}(?![\w-])"
-            )
-        else:
-            self.pattern = None
+        self.pattern: re.Pattern[str] | None = (
+            mentions_pattern(forms, open_ended) if forms else None
+        )
         self.roots = {form.split("/")[0].split("\\")[0].split(".")[0] for form in forms}
 
     def rewrite(self, text: str) -> str:
@@ -1372,11 +1391,7 @@ def leftover_mentions(
         gone.add(folder + "/")
     if not gone:
         return []
-    pattern = re.compile(
-        r"(?<![\w.\-])(?:"
-        + "|".join(re.escape(g) for g in sorted(gone, key=len, reverse=True))
-        + r")(?![\w-])"
-    )
+    pattern = mentions_pattern(gone, [g for g in gone if g.endswith("/")])
     texts = {path: text for path, text in originals.items()}
     for result in results:
         texts.pop(result.old_path, None)

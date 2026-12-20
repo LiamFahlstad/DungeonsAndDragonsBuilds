@@ -115,6 +115,39 @@ def test_a_folder_moves_whole_with_its_untracked_files(tmp_path):
     assert "backed up" in result.stdout
 
 
+def test_paths_under_a_moved_folder_follow_it_and_a_scattered_folder_is_listed(
+    tmp_path,
+):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "model/ledger/parts.py": "X = 1\n",
+            "model/view.py": "Y = 2\n",
+            "notes.md": (
+                "The parts are in model/ledger/, see model/ledger/parts.py and"
+                " `model/ledger`.\nThe rest of model/ is model/view.py and"
+                " model/gone/.\n"
+            ),
+        },
+    )
+    step = {
+        "moves": {
+            "model/ledger": "engine/ledger",
+            "model/view.py": "engine/character/view.py",
+        }
+    }
+    result = run_step(root, step)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    notes = read(root, "notes.md")
+    assert "The parts are in engine/ledger/, see engine/ledger/parts.py and" in notes
+    assert "`engine/ledger`" in notes
+    assert "engine/character/view.py" in notes
+    # model/ scatters: a path under it no file form caught stays, and is listed.
+    assert "model/gone/" in notes
+    assert "notes.md:2" in result.stdout
+
+
 def test_merged_modules_become_one_without_importing_themselves(tmp_path):
     root = make_repo(
         tmp_path / "repo",
