@@ -99,7 +99,7 @@ An import-only check (`python -c "import ..."`) misses runtime errors like a bad
 python -c "
 import core.definitions as Definitions
 from Builds.Examples.Y20xx_<Class>_<Subclass>_<Name> import Y20xx<Class><Subclass><Name>CharacterBuilder
-from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y20xx<Class><Subclass><Name>CharacterBuilder().build(), skill_config=Definitions.SkillConfig.DEFAULT)
 "
 ```

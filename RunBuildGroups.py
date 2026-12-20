@@ -1,7 +1,7 @@
 import argparse
 
 from Combat.Campaigns.CurseOfTheLich.players import get_players_group_not_obmar
-from Presentation.BuildGroupSheetWriter import write_build_group_pages
+from presentation.build_group_sheet_writer import write_build_group_pages
 
 
 def _parse_level_range(value: str) -> tuple[int, int]:

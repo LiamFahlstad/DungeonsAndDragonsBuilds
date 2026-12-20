@@ -25,8 +25,8 @@ from Model.AbilityScores import AbilityScores
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
 from Model.ClassLevels import ClassLevels
-from Presentation import Html
-from Presentation.FeatureCards import FEATURE_CARD_CSS, write_feature_card
+from presentation import html
+from presentation.feature_cards import FEATURE_CARD_CSS, write_feature_card
 
 CLASS_TEXT_DIR = REPO / "SourceTexts" / "ClassTexts"
 SUBCLASS_TEXT_DIR_2024 = REPO / "SourceTexts" / "SubclassTexts2024"
@@ -1510,8 +1510,8 @@ PAGE_CSS = """
 
 
 def _page_shell(title: str, body: str) -> str:
-    style = Html.render_style_block(
-        Html.BASE_CHARACTER_SHEET_CSS, FEATURE_CARD_CSS, PAGE_CSS
+    style = html.render_style_block(
+        html.BASE_CHARACTER_SHEET_CSS, FEATURE_CARD_CSS, PAGE_CSS
     )
     return (
         "<!doctype html>\n<html lang='en'>\n<head>\n<meta charset='utf-8'/>\n"

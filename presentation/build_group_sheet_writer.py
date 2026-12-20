@@ -2,9 +2,9 @@ import pathlib
 from typing import Optional
 
 from Model.Character import Character
-from Presentation import Html
-from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
-from Presentation.FeatureCards import render_feature_description, write_feature_card
+from presentation import html
+from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from presentation.feature_cards import render_feature_description, write_feature_card
 
 
 def _level_label(min_level: Optional[int], max_level: Optional[int]) -> str:
@@ -200,5 +200,5 @@ def _write_items_page(
                 f"<div class='build-group-owner'>{character.character_name}</div>\n"
             )
             file.write("<div class='items-section'>\n")
-            Html.write_item_cards(file, None, combined_rows)
+            html.write_item_cards(file, None, combined_rows)
             file.write("</div>\n")

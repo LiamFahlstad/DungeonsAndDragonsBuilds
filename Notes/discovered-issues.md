@@ -446,17 +446,6 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 - 2026-11-24 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Re-reproduced 2026-12-10 with the issue's probe: live ['Prone', 'Bloodied'], reopened ['Bloodied', 'Prone']. Left for after the clean-code plan's log steps.
 
-### DI-117 · commit_plan.py can't record a case-only rename on Windows
-- **Status:** open
-- **Area:** git-commit
-- **Where:** `.claude/skills/commit-plans/commit_plan.py`
-
-On a case-insensitive filesystem, --path Combat/Campaigns/X/Campaign.py resolves to the renamed campaign.py, so the plan says 'no change against HEAD' and the old-case path's deletion can't be recorded. Also, a file that is a staged rename plus a working-tree edit (RM) blocks apply. Seen 2026-11-24 committing combat-ui-refactor-plan step 10c (commit 0d66e265), which was made by hand in a private index instead. Fix: let 'new' take an explicit --delete PATH compared case-sensitively against HEAD's tree (git ls-tree), and take content for an RM path from the working tree.
-
-**History**
-- 2026-11-24 main session (claude-opus-5-5): found
-- 2026-12-20 main session (claude-opus-5-5): Hit again 2026-12-20 committing the naming plan's Core/ -> core/ (ff28825e): git-commit planned the six Core/*.py deletions through a scratchpad driver that patched worktree_blob/index_blob in memory. Every Step 3 area of Notes/naming-convention-plan.md is a case-only folder rename, so each will hit this until it is fixed.
-
 ### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
 - **Status:** open
 - **Area:** character-engine-dev
@@ -551,7 +540,7 @@ FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows an
 ### DI-166 · Monster sheets always print 3 legendary-action boxes; no field for a monster's legendary action uses
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `Presentation/MonsterSheetWriter.py:657`, `Model/Creatures/Combatants.py:201`
+- **Where:** `presentation/monster_sheet_writer.py:657`, `Model/Creatures/Combatants.py:201`
 
 ExtendedCombatantData has legendary_actions (the options) but no count of uses per round; the count lives only in description text. MonsterSheetWriter draws LEGENDARY_ACTIONS_PER_ROUND (3) boxes for every monster with legendary actions. Scenario: HaraldCursed (CR 7) has 1 legendary action per round, but Output/MonsterSheets/cursed_harald/harald.html shows 3 boxes. Fix: add a legendary_action_uses field (default 3) to ExtendedCombatantData and draw that many boxes (also usable by the combat UI).
 
@@ -1464,6 +1453,18 @@ The script reads Combat/Tools/monster_cr_distributions_template.html (TEMPLATE_H
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; .gitignore now keeps Combat/Tools/monster_cr_distributions_template.html (the filled report stays ignored); the template still has to be committed.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in 91b6a6c7
 
+### DI-117 · commit_plan.py can't record a case-only rename on Windows
+- **Status:** fixed · 2026-12-20 · dee739e5
+- **Area:** git-commit
+- **Where:** `.claude/skills/commit-plans/commit_plan.py`
+
+On a case-insensitive filesystem, --path Combat/Campaigns/X/Campaign.py resolves to the renamed campaign.py, so the plan says 'no change against HEAD' and the old-case path's deletion can't be recorded. Also, a file that is a staged rename plus a working-tree edit (RM) blocks apply. Seen 2026-11-24 committing combat-ui-refactor-plan step 10c (commit 0d66e265), which was made by hand in a private index instead. Fix: let 'new' take an explicit --delete PATH compared case-sensitively against HEAD's tree (git ls-tree), and take content for an RM path from the working tree.
+
+**History**
+- 2026-11-24 main session (claude-opus-5-5): found
+- 2026-12-20 main session (claude-opus-5-5): Hit again 2026-12-20 committing the naming plan's Core/ -> core/ (ff28825e): git-commit planned the six Core/*.py deletions through a scratchpad driver that patched worktree_blob/index_blob in memory. Every Step 3 area of Notes/naming-convention-plan.md is a case-only folder rename, so each will hit this until it is fixed.
+- 2026-12-20 main session (claude-opus-5-5): marked fixed in dee739e5; worktree_blob checks exact case per path part (is_file_exactly), and a path whose staged blob is the HEAD content of a file the same plan deletes (git mv plus an edit) is accepted by evaluate and synced by sync_real_index. Plan a move as --path OLD --path NEW.
+
 ### DI-118 · Deflect Attacks tests patch turn_panel.roll_dice, but the roll moved to Combat/Fight/attacks.py, so they roll real dice and fail at random
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** combat-simulator
@@ -1541,7 +1542,7 @@ Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy
 
 **History**
 - 2026-11-28 feature-combat-effects: found
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: Model/FeatureGrants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (Presentation/FeatureCards._write_extension_blocks, FeatureOrder.ordered_descendants).
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: Model/FeatureGrants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (presentation/feature_cards._write_extension_blocks, FeatureOrder.ordered_descendants).
 
 ### DI-126 · Dance's Inspiring Movement and Tandem Footwork spend Bardic Inspiration but aren't wired as its extensions
 - **Status:** fixed · 2026-11-29 · uncommitted

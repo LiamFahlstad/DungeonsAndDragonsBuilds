@@ -47,7 +47,7 @@ LAYER_OF = {
     # companions. Data, not the combat engine.
     "Combat.Monsters": "creatures",
     "Builds": "builds",
-    "Presentation": "presentation",
+    "presentation": "presentation",
     "Combat": "combat",
     # Entry points and tooling may import anything.
     "RunBuildGroups": "apps",
@@ -169,7 +169,7 @@ def _is_module(dotted: str) -> bool:
 def _imported_modules(tree: ast.AST, own_module: str, is_package: bool) -> set[str]:
     """Every module imported anywhere in the file (also inside functions),
     as a dotted name. `from X import Y` counts as importing X.Y when Y is a
-    module, so `from Presentation import Html` lands in Html's layer."""
+    module, so `from presentation import html` lands in Html's layer."""
     modules = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):

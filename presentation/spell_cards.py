@@ -1,7 +1,7 @@
 from typing import Optional, TextIO
 
-from Presentation import Html
-from Presentation.FeatureCards import _LEVEL_LABEL, improved_description_to_html
+from presentation import html
+from presentation.feature_cards import _LEVEL_LABEL, improved_description_to_html
 
 from Model.Content.Spell import Spell
 from core.definitions import CharacterClass
@@ -239,13 +239,13 @@ def write_spell_to_file(
     elif higher_level_marker in description:
         main_desc, higher_rest = description.split(higher_level_marker, 1)
         main_desc = main_desc.strip()
-        main_desc = Html.bolden_text_html(main_desc).replace("\n", "<br>")
+        main_desc = html.bolden_text_html(main_desc).replace("\n", "<br>")
         higher_rest = higher_rest.strip()
-        higher_rest = Html.bolden_text_html(higher_rest).replace("\n", "<br>")
+        higher_rest = html.bolden_text_html(higher_rest).replace("\n", "<br>")
         higher_level_html = f"<strong>{higher_level_marker}</strong> {higher_rest}"
     else:
         main_desc = description
-        main_desc = Html.bolden_text_html(main_desc).replace("\n", "<br>")
+        main_desc = html.bolden_text_html(main_desc).replace("\n", "<br>")
 
     # ── Level label ──────────────────────────────────────────────────────
     level_label = "Cantrip" if spell.level == 0 else f"Level {spell.level}"
@@ -334,7 +334,7 @@ def write_spell_to_file(
     # Additional ruling (if present) - e.g. a Channel Divinity option
     # that lets this specific character cast the spell without a slot.
     if spell.additional_ruling:
-        ruling_html = Html.bolden_text_html(spell.additional_ruling.strip()).replace(
+        ruling_html = html.bolden_text_html(spell.additional_ruling.strip()).replace(
             "\n", "<br>"
         )
         file.write(

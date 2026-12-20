@@ -9,18 +9,18 @@ from Model.Content.FightingStyle import FightingStyle
 from Model.Content.Feature import Feature
 from CharacterContent.Invocations.InvocationFactory import InvocationFactory
 from CharacterContent.Items import Armor, Items
-from Presentation.ArmorCards import ARMOR_CARD_CSS, write_armors_to_file
+from presentation.armor_cards import ARMOR_CARD_CSS, write_armors_to_file
 from CharacterContent.Items.Weapons import (
     AbstractWeapon,
 )
-from Presentation.WeaponCards import (
+from presentation.weapon_cards import (
     WEAPON_CARD_CSS,
     write_weapons_reference_to_file,
     write_weapons_to_file,
 )
 from Model.Content.Spell import UPCAST_OPTION_NAMES
 from Model.Content.Weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
-from Presentation.SpellCards import (
+from presentation.spell_cards import (
     SPELL_CARD_CSS,
     spell_source_label,
     write_spell_to_file,
@@ -33,16 +33,16 @@ from Model.Character import Character
 from Model.Records.SourcedValue import SourcedValue
 from Model.Spells import SpellGrant
 from Model.Ledger.Skills import Skills
-from Presentation import Html
-from Presentation.CreatureStatBlocks import WILDSHAPE_CARD_CSS
-from Presentation.FeatureCards import (
+from presentation import html
+from presentation.creature_stat_blocks import WILDSHAPE_CARD_CSS
+from presentation.feature_cards import (
     FEATURE_CARD_CSS,
     improved_description_to_html,
     render_feature_description,
     write_extension_card,
     write_feature_card,
 )
-from Presentation.FeatureOrder import (
+from presentation.feature_order import (
     feature_sort_key,
     ordered_descendants,
 )
@@ -107,7 +107,7 @@ class HtmlCharacterSheetWriter:
     def _sort_features_key(character: Character, feat: Feature) -> tuple:
         """Full-sheet order: species, background and origin-feat features
         first, then class and subclass features by level; within that, the
-        sheet's one order (Presentation/FeatureOrder.feature_sort_key)."""
+        sheet's one order (presentation/feature_order.feature_sort_key)."""
         stamp = character.stamp_of(feat)
         passive, *rest = feature_sort_key(character, feat)
         leveled = stamp.kind.is_class_level
@@ -202,17 +202,17 @@ class HtmlCharacterSheetWriter:
         file.write("<div class='status-section'>\n")
         file.write("<div class='status-trackers'>\n")
         file.write(
-            Html.status_tracker_html(
+            html.status_tracker_html(
                 "Inspiration",
                 "<span class='status-marks'>"
                 "<span class='pen-box pen-box-lg'></span></span>",
                 "status-tracker-inspiration",
             )
         )
-        file.write(Html.death_saves_tracker_html())
-        file.write(Html.exhaustion_tracker_html())
+        file.write(html.death_saves_tracker_html())
+        file.write(html.exhaustion_tracker_html())
         file.write("</div>\n")
-        file.write(Html.conditions_grid_html())
+        file.write(html.conditions_grid_html())
         file.write("</div>\n")
 
     def _write_overview(
@@ -246,18 +246,18 @@ class HtmlCharacterSheetWriter:
             initiative_sub = character.initiative_roll_condition.value
 
         file.write("<div class='overview-tiles'>\n")
-        file.write(Html.hp_tile_html("HP", str(character.calculate_hit_points())))
-        file.write(Html.stat_tile_html("AC", str(ac), sub=ac_sub))
+        file.write(html.hp_tile_html("HP", str(character.calculate_hit_points())))
+        file.write(html.stat_tile_html("AC", str(ac), sub=ac_sub))
         file.write(
-            Html.stat_tile_html(
+            html.stat_tile_html(
                 "Initiative",
                 f"{character.calculate_initiative():+}",
                 sub=initiative_sub,
             )
         )
-        file.write(Html.stat_tile_html("Speed", f"{character.calculate_speed()} ft"))
+        file.write(html.stat_tile_html("Speed", f"{character.calculate_speed()} ft"))
         file.write(
-            Html.stat_tile_html("Prof. Bonus", f"{character.get_proficiency_bonus():+}")
+            html.stat_tile_html("Prof. Bonus", f"{character.get_proficiency_bonus():+}")
         )
         file.write("</div>\n")
         self._write_status_section(file)
@@ -461,7 +461,7 @@ class HtmlCharacterSheetWriter:
                     condition=DiceRollCondition.NEUTRAL,
                     bonus=bonus,
                 )
-                file.write(Html.pct_cell(1 - prob_success))
+                file.write(html.pct_cell(1 - prob_success))
             file.write("</tr>\n")
 
         file.write("</table>\n")
@@ -492,10 +492,10 @@ class HtmlCharacterSheetWriter:
                 )
                 file.write(
                     f"<tr>{row_header}<th class='dc-fail-cond-col'>"
-                    f"{Html.ROLL_MODE_LABELS[condition]}</th>"
+                    f"{html.ROLL_MODE_LABELS[condition]}</th>"
                 )
                 for _, prob in hit_probabilities(attack_bonus, condition):
-                    file.write(Html.pct_cell(prob))
+                    file.write(html.pct_cell(prob))
                 file.write("</tr>\n")
 
         file.write("</table>\n")
@@ -755,7 +755,7 @@ class HtmlCharacterSheetWriter:
         # at, so the sheet keeps working as the character levels up.
         progression = character.get_slot_progression()
         if progression is not None and progression.pact_magic_slots:
-            Html.write_pact_slot_progression(
+            html.write_pact_slot_progression(
                 progression.pact_magic_slots,
                 progression.pact_magic_slot_levels,
                 character.character_level,
@@ -763,7 +763,7 @@ class HtmlCharacterSheetWriter:
                 reset_label,
             )
         else:
-            Html.write_slot_table(character.pact_magic_slots, file, reset_label)
+            html.write_slot_table(character.pact_magic_slots, file, reset_label)
         file.write("<br class='section-gap'>\n")
 
     def _write_spell_slots(
@@ -781,11 +781,11 @@ class HtmlCharacterSheetWriter:
         # table of slots (e.g. a companion's) has no progression to show.
         progression = character.get_slot_progression()
         if progression is not None and progression.spell_slots:
-            Html.write_slot_progression_table(
+            html.write_slot_progression_table(
                 progression.spell_slots, file, reset_label
             )
         else:
-            Html.write_slot_table(character.spell_slots, file, reset_label)
+            html.write_slot_table(character.spell_slots, file, reset_label)
         file.write("<br class='section-gap'>\n")
 
     def _write_spell_cards(
@@ -944,10 +944,10 @@ class HtmlCharacterSheetWriter:
         sections = []
         armor_rows = [
             (
-                f"{armor.name}{Html.attunement_tag(armor)}{ownership(armor, entry)}",
+                f"{armor.name}{html.attunement_tag(armor)}{ownership(armor, entry)}",
                 self._description_or_dash(armor.description_text),
                 armor.slots,
-                *Html.item_type_rarity_price(armor),
+                *html.item_type_rarity_price(armor),
             )
             for armor, entry in armors
         ]
@@ -956,10 +956,10 @@ class HtmlCharacterSheetWriter:
 
         weapon_rows = [
             (
-                f"{weapon.name}{Html.attunement_tag(weapon)}{ownership(weapon, entry)}",
+                f"{weapon.name}{html.attunement_tag(weapon)}{ownership(weapon, entry)}",
                 self._description_or_dash(weapon.description_text),
                 weapon.slots,
-                *Html.item_type_rarity_price(weapon),
+                *html.item_type_rarity_price(weapon),
             )
             for weapon, entry in weapons
         ]
@@ -968,11 +968,11 @@ class HtmlCharacterSheetWriter:
 
         item_rows = [
             (
-                f"{item.name} ({quantity}){Html.attunement_tag(item)}"
+                f"{item.name} ({quantity}){html.attunement_tag(item)}"
                 f"{ownership(item, entry)}",
                 item.description_text,
                 item.slots,
-                *Html.item_type_rarity_price(item),
+                *html.item_type_rarity_price(item),
             )
             for item, quantity, entry in items
         ]
@@ -1156,7 +1156,7 @@ class HtmlCharacterSheetWriter:
         ):
             if section_title != "Other items":
                 continue  # armor/weapons are rendered as cards above
-            Html.write_item_cards(file, section_title, rows)
+            html.write_item_cards(file, section_title, rows)
 
     def _write_scrolls_and_potions(
         self,
@@ -1182,14 +1182,14 @@ class HtmlCharacterSheetWriter:
             file.write(f"<h3>{title}</h3>\n")
             file.write("<div class='gear-list'>\n")
             for item, quantity, entry in group:
-                label = f"{item.name} ({quantity}){Html.attunement_tag(item)}"
+                label = f"{item.name} ({quantity}){html.attunement_tag(item)}"
                 if show_ownership:
                     label += self._ownership_tags(item, entry, starting_equipment_entry)
                 file.write("<div class='gear-entry'>\n")
-                Html.write_gear_header(
+                html.write_gear_header(
                     file,
                     f"<span class='gear-name'>{label}</span>",
-                    Html.carrying_checkbox_id(label),
+                    html.carrying_checkbox_id(label),
                     item.slots,
                 )
                 write_body(file, item)
@@ -1201,7 +1201,7 @@ class HtmlCharacterSheetWriter:
     def _write_scroll_body(self, file: TextIO, scroll: Items.Item):
         if not isinstance(scroll, Items.Scroll):
             # A generic Spell Scroll, with no one spell to lay out.
-            Html.write_gear_meta_line(file, *Html.item_type_rarity_price(scroll))
+            html.write_gear_meta_line(file, *html.item_type_rarity_price(scroll))
             if scroll.description_text:
                 file.write(f"<div class='gear-desc'>{scroll.description_text}</div>\n")
             return
@@ -1210,15 +1210,15 @@ class HtmlCharacterSheetWriter:
         # The meta line leads with the spell's level and school in place of
         # a "Scroll" type label the section heading already gives.
         level = "Cantrip" if spell.level == 0 else f"Level {spell.level}"
-        _, rarity, price = Html.item_type_rarity_price(scroll)
-        Html.write_gear_meta_line(file, f"{level} {spell.school}", rarity, price)
-        Html.write_gear_line(
+        _, rarity, price = html.item_type_rarity_price(scroll)
+        html.write_gear_meta_line(file, f"{level} {spell.school}", rarity, price)
+        html.write_gear_line(
             file,
             ("Cast", spell.casting_time),
             ("Range", spell.range),
             ("Duration", spell.duration),
         )
-        Html.write_gear_line(
+        html.write_gear_line(
             file,
             ("Save DC", str(scroll.save_dc)),
             ("Attack", f"{scroll.attack_bonus:+}"),
@@ -1245,12 +1245,12 @@ class HtmlCharacterSheetWriter:
     def _write_potion_body(file: TextIO, potion: Items.Item):
         # The meta line keeps the plain type ("Potion") - unlike a scroll's
         # spell, a potion has no kind worth leading with.
-        Html.write_gear_meta_line(file, *Html.item_type_rarity_price(potion))
+        html.write_gear_meta_line(file, *html.item_type_rarity_price(potion))
         # A potion's description opens with what drinking it does; any
         # further lines are details (how long it lasts, what it looks like).
         effect, _, details = (potion.description_text or "").partition("\n")
         if effect:
-            Html.write_gear_line(file, ("Effect", effect))
+            html.write_gear_line(file, ("Effect", effect))
         if details:
             details_html = details.replace("\n", "<br>")
             file.write(f"<div class='gear-desc'>{details_html}</div>\n")
@@ -1295,31 +1295,31 @@ class HtmlCharacterSheetWriter:
                 item, entry = owned
                 used_item_ids.add(id(item))
                 name_html += (
-                    f"{Html.attunement_tag(item)}"
+                    f"{html.attunement_tag(item)}"
                     f"{self._ownership_tags(item, entry, starting_equipment_entry)}</span>"
                 )
             else:
                 name_html += " <span class='wtag wtag-not-worn'>Not owned</span></span>"
             # Carrying checkbox like every other item card - also on a tool
             # not owned yet, for when the character picks one up.
-            Html.write_gear_header(
+            html.write_gear_header(
                 file,
                 name_html,
-                Html.carrying_checkbox_id(tool.name),
+                html.carrying_checkbox_id(tool.name),
                 item.slots if item is not None else 0,
             )
             if item is not None:
-                Html.write_gear_meta_line(file, *Html.item_type_rarity_price(item))
+                html.write_gear_meta_line(file, *html.item_type_rarity_price(item))
 
             # How the check bonus is made up, worded like weapon attack rolls
             # ("1d20 + Dex Mod + Proficiency Bonus").
             check_formula = (
                 f"1d20 + {tool.ability.short_name.title()} Mod + Proficiency Bonus"
             )
-            Html.write_gear_line(file, ("Check", check_formula))
-            Html.write_gear_line(file, ("Utilize", tool.utilize_text()))
+            html.write_gear_line(file, ("Check", check_formula))
+            html.write_gear_line(file, ("Utilize", tool.utilize_text()))
             if tool.craftables:
-                Html.write_gear_line(file, ("Craft", tool.craft_text()))
+                html.write_gear_line(file, ("Craft", tool.craft_text()))
             # No item description: a tool item's is only "Ability: ...
             # Utilize: ...", which the Check/Utilize lines already say.
             file.write("</div>\n")
@@ -1328,8 +1328,8 @@ class HtmlCharacterSheetWriter:
         return used_item_ids
 
     def _get_css_style(self) -> str:
-        return Html.render_style_block(
-            Html.BASE_CHARACTER_SHEET_CSS,
+        return html.render_style_block(
+            html.BASE_CHARACTER_SHEET_CSS,
             SPELL_CARD_CSS,
             WEAPON_CARD_CSS,
             ARMOR_CARD_CSS,
@@ -1534,7 +1534,7 @@ class HtmlCharacterSheetWriter:
         Overview/Abilities/Skills page - for a player who wants to print a
         blank sheet and fill it in by hand rather than generate one from a
         build. No Character involved: every value is a blank
-        fill-in line (see .blank-fill in Html.py) instead of computed data,
+        fill-in line (see .blank-fill in html.py) instead of computed data,
         and build-specific content (features, spellcasting, equipment) is
         skipped entirely since none of it applies until a character exists.
         """
@@ -1557,11 +1557,11 @@ class HtmlCharacterSheetWriter:
             file.write("<div class='overview-section'>\n")
 
             file.write("<div class='overview-tiles'>\n")
-            file.write(Html.hp_tile_html("HP", blank_sm))
-            file.write(Html.stat_tile_html("AC", blank_sm))
-            file.write(Html.stat_tile_html("Initiative", blank_sm))
-            file.write(Html.stat_tile_html("Speed", f"{blank_sm} ft"))
-            file.write(Html.stat_tile_html("Prof. Bonus", blank_sm))
+            file.write(html.hp_tile_html("HP", blank_sm))
+            file.write(html.stat_tile_html("AC", blank_sm))
+            file.write(html.stat_tile_html("Initiative", blank_sm))
+            file.write(html.stat_tile_html("Speed", f"{blank_sm} ft"))
+            file.write(html.stat_tile_html("Prof. Bonus", blank_sm))
             file.write("</div>\n")
             self._write_status_section(file)
 
@@ -1664,7 +1664,7 @@ class HtmlCharacterSheetWriter:
             # real slot counts depend on class/level neither of which a
             # blank template has.
             file.write("<h2>Spell Slots</h2>\n")
-            Html.write_slot_table(
+            html.write_slot_table(
                 {level: 4 for level in range(1, 10)}, file, "Regained on: Long Rest"
             )
 
@@ -1841,8 +1841,8 @@ class HtmlCharacterSheetWriter:
 
         with self._open_page(output_file) as file:
             file.write(
-                Html.render_style_block(
-                    Html.BASE_CHARACTER_SHEET_CSS, WEAPON_CARD_CSS, ARMOR_CARD_CSS
+                html.render_style_block(
+                    html.BASE_CHARACTER_SHEET_CSS, WEAPON_CARD_CSS, ARMOR_CARD_CSS
                 )
             )
             file.write(f"<h1>{title}</h1>\n")

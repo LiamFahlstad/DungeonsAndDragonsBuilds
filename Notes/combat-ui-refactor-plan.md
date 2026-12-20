@@ -919,7 +919,7 @@ when" commands still run, plus the moved scraper and report script start.
   An area of that plan waits for the step here that is moving its files.
 - **Where they stand.** The effects plan is down to content (Phase 4.3,
   spells and features: content files, not the UI), Phase 5 (sheet chips:
-  `Presentation/`) and open questions Q63 and Q66. The arena plan's steps
+  `presentation/`) and open questions Q63 and Q66. The arena plan's steps
   1-28 are done, and what's left is Later items 11-14. So feature work
   has paused at a good moment for this plan.
 - **No two changes to the same file at once.** A refactor step and a

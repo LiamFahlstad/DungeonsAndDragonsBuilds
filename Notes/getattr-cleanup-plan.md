@@ -56,7 +56,7 @@ inside the dict get one type each.
 
 ## Inventory (2026-12-02)
 
-Under `Combat/`, `Model/`, `Presentation/`, `CharacterContent/`, `core/`,
+Under `Combat/`, `Model/`, `presentation/`, `CharacterContent/`, `core/`,
 `utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
 name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
 a computed name, and **4** `setattr`. The literal probes are the fragile ones.

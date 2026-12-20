@@ -730,7 +730,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   plain features only) and the sheet didn't nest. `_find_parent`
   (`Model/FeatureGrants.py`) now falls back to the extensions when no plain
   feature is of the type, and the sheet's cards nest an extension's own
-  extensions (`Presentation/FeatureCards._write_extension_blocks`,
+  extensions (`presentation/feature_cards._write_extension_blocks`,
   `FeatureOrder.ordered_descendants` for the per-level pages). Eleven
   example sheets changed only by the wired cards moving under their
   parents ("Extends Monk's Focus"); goldens regenerated. Side effect:

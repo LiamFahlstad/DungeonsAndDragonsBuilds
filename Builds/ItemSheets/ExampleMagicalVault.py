@@ -1,5 +1,5 @@
 from CharacterContent.Items import Armor, Items, Weapons
-from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 
 
 def generate_magical_vault_item_sheet():

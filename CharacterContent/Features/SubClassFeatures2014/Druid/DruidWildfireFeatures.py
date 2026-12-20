@@ -22,7 +22,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Presentation.CreatureStatBlocks import format_creature_stat_block
+from presentation.creature_stat_blocks import format_creature_stat_block
 from core.rules import (
     MAX_PROFICIENCY_BONUS,
     SAVE_DC_BASE,

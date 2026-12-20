@@ -20,7 +20,7 @@ from Model.Content.FeatureText import (
     Table,
     dc_formula,
 )
-from Presentation.FeatureCards import (
+from presentation.feature_cards import (
     improved_description_to_html,
     render_feature_description,
 )

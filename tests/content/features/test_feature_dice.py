@@ -14,7 +14,7 @@ from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from core.definitions import CharacterClass
 from Model.ClassLevels import ClassLevels
 from Model.Content.Feature import Feature, FeatureDice
-from Presentation.FeatureCards import write_feature_card
+from presentation.feature_cards import write_feature_card
 from tests._fake_view import FakeView
 from tests._snapshot_helpers import ALL_BUILDS
 

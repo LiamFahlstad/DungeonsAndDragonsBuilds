@@ -27,7 +27,7 @@ The source text stays in Feature.get_description(): it's what the
 improved version is checked against, and RunCharacterCreator.py
 --source-text prints it instead.
 
-This module only holds the structure; Presentation/FeatureCards.py renders
+This module only holds the structure; presentation/feature_cards.py renders
 it.
 
 Spells use the same blocks, in each spell class's improved_description

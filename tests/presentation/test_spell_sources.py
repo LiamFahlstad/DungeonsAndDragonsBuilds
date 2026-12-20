@@ -1,10 +1,10 @@
 """Every spell card says where the character got the spell
-(Presentation/SpellCards.py spell_source_label): chosen at a class level,
+(presentation/spell_cards.py spell_source_label): chosen at a class level,
 granted by a subclass/species/feat, or the grant's own label."""
 
 import pytest
 
-from Presentation.SpellCards import spell_source_label
+from presentation.spell_cards import spell_source_label
 from tests._snapshot_helpers import BUILD_PARAMS, build
 
 

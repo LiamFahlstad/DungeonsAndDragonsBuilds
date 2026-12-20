@@ -278,7 +278,7 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 #   Run: python -c "
 #   import core.definitions as Definitions
 #   from Builds.Examples._TEMPLATE import YourCharacterNameCharacterBuilder
-#   from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+#   from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 #   HtmlCharacterSheetWriter().write_character_sheet(
 #       YourCharacterNameCharacterBuilder().build(),
 #       skill_config=Definitions.SkillConfig.DEFAULT

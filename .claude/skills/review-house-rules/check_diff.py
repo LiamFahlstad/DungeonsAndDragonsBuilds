@@ -248,7 +248,7 @@ def main() -> int:
         )
     if any(
         p.startswith(
-            ("Model/", "core/", "CharacterContent/", "Builds/", "Presentation/")
+            ("Model/", "core/", "CharacterContent/", "Builds/", "presentation/")
         )
         for p in changed
     ) or any(p.startswith("tests/snapshots/") for p in changed):

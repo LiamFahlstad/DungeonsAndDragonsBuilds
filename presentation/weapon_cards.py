@@ -2,7 +2,7 @@ from typing import Optional, TextIO
 
 from core.definitions import DiceRollCondition
 from Model.Character import Character
-from Presentation import Html
+from presentation import html
 from utils import item_sheet_settings
 
 from Model.Content.Weapon import (
@@ -326,11 +326,11 @@ def _write_single_weapon(
             f" <span class='wtag'>Innate</span></span></div>\n"
         )
     else:
-        Html.write_gear_header(
+        html.write_gear_header(
             file,
-            f"<span class='weapon-name'>{weapon.name}{Html.attunement_tag(weapon)}"
+            f"<span class='weapon-name'>{weapon.name}{html.attunement_tag(weapon)}"
             f"{name_tags}</span>",
-            Html.carrying_checkbox_id(weapon.name),
+            html.carrying_checkbox_id(weapon.name),
             weapon.slots,
         )
 
@@ -346,8 +346,8 @@ def _write_single_weapon(
             f"<div class='gear-meta'><span class='glabel'>Type:</span> {kind}</div>\n"
         )
     else:
-        _, rarity, price = Html.item_type_rarity_price(weapon)
-        Html.write_gear_meta_line(file, kind, rarity, price)
+        _, rarity, price = html.item_type_rarity_price(weapon)
+        html.write_gear_meta_line(file, kind, rarity, price)
 
     damage_type_class = _DAMAGE_TYPE_CSS_CLASS.get(weapon.damage_type, "")
     damage_type_tag = (
@@ -367,9 +367,9 @@ def _write_single_weapon(
         inner_rows = ""
         for cond in HIT_TABLE_ROLL_MODES:
             hit_probs = weapon.calculate_hit_probabilities(character, condition=cond)
-            cells = "".join(Html.pct_cell(prob) for _, prob in hit_probs)
+            cells = "".join(html.pct_cell(prob) for _, prob in hit_probs)
             inner_rows += (
-                f"<tr><td class='whit-cond-label'>{Html.ROLL_MODE_LABELS[cond]}</td>"
+                f"<tr><td class='whit-cond-label'>{html.ROLL_MODE_LABELS[cond]}</td>"
                 f"{cells}</tr>"
             )
         inner_table = (
@@ -515,11 +515,11 @@ def write_weapon_reference_card(weapon: AbstractWeapon, file: TextIO) -> None:
     compute an attack bonus or a proficiency status against."""
     file.write("<div class='weapon-entry'>\n")
 
-    attunement_tag = Html.attunement_tag(weapon)
-    Html.write_gear_header(
+    attunement_tag = html.attunement_tag(weapon)
+    html.write_gear_header(
         file,
         f"<span class='weapon-name'>{weapon.name}{attunement_tag}</span>",
-        Html.carrying_checkbox_id(weapon.name),
+        html.carrying_checkbox_id(weapon.name),
         weapon.slots,
     )
 
@@ -530,8 +530,8 @@ def write_weapon_reference_card(weapon: AbstractWeapon, file: TextIO) -> None:
         f"{weapon.weapon_type.value}"
         f"<span class='gsep'>·</span>{_reference_ability_label(weapon)}"
     )
-    _, rarity, price = Html.item_type_rarity_price(weapon)
-    Html.write_gear_meta_line(file, kind, rarity, price)
+    _, rarity, price = html.item_type_rarity_price(weapon)
+    html.write_gear_meta_line(file, kind, rarity, price)
 
     damage_type_class = _DAMAGE_TYPE_CSS_CLASS.get(weapon.damage_type, "")
     damage_type_tag = (

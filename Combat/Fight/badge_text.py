@@ -4,7 +4,7 @@ feature's, and the colors of their badges. The cards view draws them, and
 what gives a badge (effects_given.py, Cast Spell, Enable Feature) stores
 them on the combatant (Combat/Effects/active_effects.py's describe)."""
 
-from Presentation.FeatureCards import feature_label
+from presentation.feature_cards import feature_label
 
 # The color of a condition badge a feature puts on a creature.
 FEATURE_BADGE_COLOR = "#4c7ac9"

@@ -15,7 +15,7 @@ from core.definitions import Ability, CharacterClass, DamageType, Skill
 from Model.Content.Feature import Feature
 from Model.Content.SpellList import choice_list
 from Model.Content.FightingStyle import FightingStyle
-from Presentation.FeatureCards import improved_description_to_html
+from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT
 

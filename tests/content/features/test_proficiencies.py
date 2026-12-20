@@ -42,7 +42,7 @@ from core.definitions import (
     Skill,
 )
 from RunCharacterCreator import BuildSelector, ExampleSelector
-from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 from Model.Character import Character
 from tests._paths import REPO_ROOT
 

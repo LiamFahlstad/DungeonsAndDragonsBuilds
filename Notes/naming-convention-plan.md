@@ -395,6 +395,23 @@ Done so far:
   `Utils.CreatureStatBlocks` in engine-simplification-plan.md, history of
   modules that moved out long ago. typecheck: 228. Suite: 15524 passed,
   and only the three size guards failed.
+- **`presentation/`** (2026-12-20): 11 modules and the folder moved, 71
+  files rewritten. The run is in two commits. First, b0cc7ea4 freed the
+  name `html`: the sheet writers import `escape` from the standard
+  module, and the class handout generator renamed its local `html`
+  variables. Then the rename itself. By hand: the three `"Presentation"`
+  strings in `tests/codebase/`, the `presentation/` row in
+  `character-engine-dev.md`, and a comment naming `Html.py`. Left as
+  written: bare old file names with line numbers in finished plans and
+  in the history of fixed code smells, and the uncommitted
+  `Notes/sheet-testing-plan.md` and `folder-structure-plan.md`. Before
+  this area, dee739e5 fixed DI-117: the commit tool now plans case-only
+  renames. typecheck: 228. Suite: 15525 passed, and only the three size
+  guards failed. A rendered sheet looks right.
+- Found for the `character_content/` area: `Scrapers/GenerateClassHandouts.py`
+  builds `f"CharacterContent.Features.ClassFeatures.{info.name}..."` as a
+  string, which Step 2 missed. Make it read the package's `__name__`
+  before that rename.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -428,7 +445,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/` done)
+- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/` done)
 - [ ] Step 4. Keep it that way
 
 ## Decisions

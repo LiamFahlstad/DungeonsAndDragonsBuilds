@@ -3,7 +3,7 @@ from CharacterContent.Features.SubClassFeatures.Druid.DruidMoonFeatures import (
 )
 from core.definitions import CharacterClass
 from Model.Creatures.Combatants import CreatureForm, ExtendedCombatantData
-from Presentation.CreatureStatBlocks import format_creature_stat_block
+from presentation.creature_stat_blocks import format_creature_stat_block
 from Model.View import CharacterView
 
 # Circle Forms: "Temporary Hit Points equal to three times your Druid level".

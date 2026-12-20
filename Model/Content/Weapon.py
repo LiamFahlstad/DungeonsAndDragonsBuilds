@@ -378,7 +378,7 @@ class AbstractWeapon(Item, ABC):
         return sum(part.value for part in self.get_damage_roll_breakdown(character))
 
     def get_description(self, character: CharacterView) -> Optional[str]:
-        # Weapons render as weapon cards (Presentation/WeaponCards.py), not
+        # Weapons render as weapon cards (presentation/weapon_cards.py), not
         # as feature cards.
         return None
 

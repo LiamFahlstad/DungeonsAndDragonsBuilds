@@ -338,7 +338,7 @@ This generates HTML character sheets in the `Output/` directory for all register
 python -c "
 import core.definitions as Definitions
 from Builds.Characters.MyNewBuild import MyCustomBarbarianCharacterBuilder
-from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(
     MyCustomBarbarianCharacterBuilder().build(),
     skill_config=Definitions.SkillConfig.DEFAULT

@@ -140,7 +140,7 @@ Rendering check pattern (only needed once per task, not per file):
 python -c "
 import core.definitions as Definitions
 from Builds.Characters.<SomeBuildModule> import <SomeBuildClass>
-from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(<SomeBuildClass>().build(), skill_config=Definitions.SkillConfig.DEFAULT)
 "
 ```

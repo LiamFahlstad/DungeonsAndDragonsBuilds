@@ -1,6 +1,6 @@
 ---
 name: run-apps
-description: How to launch and look at this repo's apps - the PyQt6 combat simulator (RunCombatSimulator.py), the Character Creator GUI (RunCharacterCreatorUI.py) and a build's HTML character sheet - including a script that screenshots either window offscreen (no display, no event loop, no log written) and renders one build's sheet to a throwaway folder, so a change can be seen working, not just tested. Use whenever asked to run, start, open, show or screenshot an app or sheet, after any change under Builds/CharacterCreator/, Combat/CombatUIQt/ or Presentation/ to look at the result, and when the generic run skill looks for the project's launch recipe.
+description: How to launch and look at this repo's apps - the PyQt6 combat simulator (RunCombatSimulator.py), the Character Creator GUI (RunCharacterCreatorUI.py) and a build's HTML character sheet - including a script that screenshots either window offscreen (no display, no event loop, no log written) and renders one build's sheet to a throwaway folder, so a change can be seen working, not just tested. Use whenever asked to run, start, open, show or screenshot an app or sheet, after any change under Builds/CharacterCreator/, Combat/CombatUIQt/ or presentation/ to look at the result, and when the generic run skill looks for the project's launch recipe.
 ---
 
 # Run and look at the apps

@@ -19,8 +19,8 @@ from Model.Ledger.Ledger import Ledger
 from tests._fake_view import FakeView
 from tests._grants import grant
 from Model.FeatureGrants import IfParentMissing
-from Presentation.FeatureCards import feature_label
-from Presentation.FeatureOrder import feature_sort_key
+from presentation.feature_cards import feature_label
+from presentation.feature_order import feature_sort_key
 from Model.Records.GrantStamp import GrantKind
 
 

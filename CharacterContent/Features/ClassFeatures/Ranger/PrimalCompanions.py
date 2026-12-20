@@ -13,7 +13,7 @@ from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.Combatants import Alignment, ExtendedCombatantData, MonsterType
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from core.definitions import Ability, CharacterClass, DamageType
-from Presentation.CreatureStatBlocks import format_creature_stat_block
+from presentation.creature_stat_blocks import format_creature_stat_block
 from Model.View import CharacterView
 
 _PRIMAL_BOND_TRAIT = MonsterAbility(

@@ -101,7 +101,7 @@ def page_text(content: bytes) -> list[str]:
 
 def render_pages(name: str) -> dict[str, bytes]:
     """Every page of `name`'s sheet, rendered in memory exactly as the snapshot test does."""
-    from Presentation.CharacterSheetWriters import get_output_folder
+    from presentation.character_sheet_writers import get_output_folder
     from tests._snapshot_helpers import CapturingSheetWriter, build
 
     data = build(name)

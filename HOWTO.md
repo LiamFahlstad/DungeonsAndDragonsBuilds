@@ -177,7 +177,7 @@ Hand-made monsters go in `Combat/Monsters/CR_<x>/monsters_homebrew.py`.
 | `python -m Scrapers.AideddSpellScraper` | `CharacterContent/Spells/spells_aidedd.json` (for names already in the two files above) |
 | `python -m CharacterContent.Spells.SpellClassConverter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `CharacterContent/Spells/SpellClasses/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
 | `python -m CharacterContent.Spells.SpellClassConverter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
-| `python Presentation/SpellCompendium.py` | `CharacterContent/Spells/AllSpells.html` (every spell, grouped by level) |
+| `python presentation/spell_compendium.py` | `CharacterContent/Spells/AllSpells.html` (every spell, grouped by level) |
 
 **Source texts & handouts**
 

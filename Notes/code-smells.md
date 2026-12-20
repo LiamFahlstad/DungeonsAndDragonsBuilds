@@ -24,7 +24,7 @@ close one.
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/Combatants.py:245`, `Model/Creatures/MonsterStatText.py:121`, `Combat/Fight/monster_actions.py:33`, `Combat/Fight/monster_actions.py:220`, `Combat/Arena/arena.py:678`, `Combat/CombatUIQt/dialogs_mixin.py:626`, `Presentation/CreatureStatBlocks.py:315`, `Combat/WildShape.py:51`
+- **Where:** `Model/Creatures/Combatants.py:245`, `Model/Creatures/MonsterStatText.py:121`, `Combat/Fight/monster_actions.py:33`, `Combat/Fight/monster_actions.py:220`, `Combat/Arena/arena.py:678`, `Combat/CombatUIQt/dialogs_mixin.py:626`, `presentation/creature_stat_blocks.py:315`, `Combat/WildShape.py:51`
 
 What: ExtendedCombatantData's ability lists (traits, actions, bonus_actions, reactions, legendary_actions, lair_actions, mythic_actions) are written out as string tuples in each place that walks them: Combatants.__attrs_post_init__ (setattr None -> []), MonsterStatText.SPELLCASTING_SECTIONS, monster_actions.ACTION_SECTIONS and ABILITY_SECTIONS, arena._STAT_BLOCK_SECTIONS, dialogs_mixin._MONSTER_ABILITY_SECTIONS (with titles), CreatureStatBlocks (getattr(monster, attribute_name) over (name, label) pairs, also for the three damage_* lists at :292) and WildShape._STAT_BLOCK_KEYS. Some are deliberate subsets (the turn panel shows no traits; reach only reads attacks), but nothing says which are subsets and which are meant to be all of them.
 
@@ -74,7 +74,7 @@ Fix: one shared encoder in one module (CombatEffect._compact's rules: Dice -> st
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `Presentation/SpellCards.py:38`, `Presentation/SpellCards.py:4`, `Presentation/FeatureCards.py:25`, `Model/Records/GrantStamp.py:43`
+- **Where:** `presentation/spell_cards.py:38`, `presentation/spell_cards.py:4`, `presentation/feature_cards.py:25`, `Model/Records/GrantStamp.py:43`
 
 What: _subclass_label finds 'Light Domain Cleric' by scanning the character's subclass features, matching each origin against FeatureCards._LEVEL_LABEL (imported across modules though private) and checking `match.group(1).endswith(class_name)`; failing that, it turns GrantStamp.granted_by (the class as text) back into a CharacterClass with try/except ValueError and builds '<subclass> <class>'. Feature cards use the same regex to rewrite origins (_label_for).
 
@@ -571,7 +571,7 @@ Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
 - **Area:** character-engine-dev
-- **Where:** `Presentation/CharacterSheetWriters.py:1442`, `Presentation/CharacterSheetWriters.py:1641`, `Presentation/CharacterSheetWriters.py:1837`, `Presentation/CharacterSheetWriters.py:1997`
+- **Where:** `presentation/character_sheet_writers.py:1442`, `presentation/character_sheet_writers.py:1641`, `presentation/character_sheet_writers.py:1837`, `presentation/character_sheet_writers.py:1997`
 
 What: write_character_sheet reads armors, weapons, weapon_masteries, fighting_styles, invocations, spells, equipment entries, proficiencies, name, class, subclass, gold and size off the Character into locals (from both `data` and `character`, which are the same object: character = data.validate() returns self), then calls _write_full_page with 23 positional arguments, _write_character_page with 15 and _write_items_page with 12, each of which could read the same values from the Character it is also given.
 
@@ -588,7 +588,7 @@ Fix: drop `data` (use `character` throughout), and let each page writer take (pa
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
 - **Area:** character-engine-dev
-- **Where:** `Presentation/Html.py:56`, `Presentation/Html.py:48`, `Presentation/Html.py:268`, `utils/string_utils.py:71`
+- **Where:** `presentation/html.py:56`, `presentation/html.py:48`, `presentation/html.py:268`, `utils/string_utils.py:71`
 
 What: utils/string_utils.add_boxes, which wrote '[BOXES:n]' lines into description text, has no callers, and no content or data file contains a sentinel. Yet Html.boxes_to_html (97 lines with three nested parsers) is still called on six kinds of text (feature, invocation, armor, weapon property/mastery/notes, spell and tool descriptions), bold_lead_ins keeps a special case for reset sentinel lines (_is_reset_sentinel_line), and add_boxes and render_slot_boxes each carry their own copy of the regain_x_on validation and the 'regain N boxes on a ..., all on a ...' label text.
 
@@ -599,14 +599,14 @@ Fix: delete add_boxes, the BOXES_/RESET_/CURRENT_ constants, boxes_to_html and _
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 character-engine-dev: marked in-progress
-- 2026-12-05 character-engine-dev: marked in-progress; In-scope part done: add_boxes, the sentinel constants, the parsers and _is_reset_sentinel_line are gone; boxes_to_html is now a documented no-op. Left: drop its 13 calls in Presentation/ArmorCards.py, CharacterSheetWriters.py, FeatureCards.py, SpellCards.py, WeaponCards.py (outside this task's scope), then delete it
+- 2026-12-05 character-engine-dev: marked in-progress; In-scope part done: add_boxes, the sentinel constants, the parsers and _is_reset_sentinel_line are gone; boxes_to_html is now a documented no-op. Left: drop its 13 calls in presentation/armor_cards.py, CharacterSheetWriters.py, FeatureCards.py, SpellCards.py, WeaponCards.py (outside this task's scope), then delete it
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; Finished: the 15 Html.boxes_to_html calls in ArmorCards, CharacterSheetWriters, FeatureCards, SpellCards, WeaponCards unwrapped and the no-op function deleted
 
 ### CS-021 · Hit-chance tables (the three roll modes, the AC 10-25 range, the 5% colour bucket) are written out three times
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `Presentation/WeaponCards.py:360`, `Presentation/CharacterSheetWriters.py:549`, `Presentation/CharacterSheetWriters.py:563`, `Model/Content/Weapon.py:373`, `Presentation/Html.py:1153`
+- **Where:** `presentation/weapon_cards.py:360`, `presentation/character_sheet_writers.py:549`, `presentation/character_sheet_writers.py:563`, `Model/Content/Weapon.py:373`, `presentation/html.py:1153`
 
 What: the weapon card's 'Hit % by AC' table, the save-DC failure table and the spell-attack table each build their own rows: the weapon and spell-attack tables each define the ('Normal', NEUTRAL), ('Adv.', ADVANTAGE), ('Disadv.', DISADVANTAGE) list, `range(10, 26)` is in Weapon.calculate_hit_probabilities and again in the spell table, and all three write the `round(pct / 5) * 5` bucket into data-pct, which has to match the data-pct="100"..."0" selectors in Html.py's CSS.
 

@@ -22,7 +22,7 @@ from Model.Creatures.MonsterAbilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
 from core.definitions import Ability, CharacterClass, DamageType
-from Presentation.CreatureStatBlocks import format_creature_stat_block
+from presentation.creature_stat_blocks import format_creature_stat_block
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, StatBlock, dc_formula
 from Model.Content.Summons import (

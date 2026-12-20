@@ -14,7 +14,7 @@ from Model.Creatures.Combatants import (
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
-from Presentation.CreatureStatBlocks import format_creature_stat_block
+from presentation.creature_stat_blocks import format_creature_stat_block
 from Model.Content.Feature import (
     Feature,
     FeatureUses,

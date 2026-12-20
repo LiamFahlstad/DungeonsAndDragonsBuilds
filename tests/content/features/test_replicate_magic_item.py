@@ -11,7 +11,7 @@ from CharacterContent.Features.ClassFeatures.Artificer.ArtificerFeatures import 
     magic_items_allowed,
     plans_known,
 )
-from Presentation.FeatureCards import improved_description_to_html
+from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT
 

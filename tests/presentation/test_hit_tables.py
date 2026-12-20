@@ -6,17 +6,17 @@ gets and the CSS selectors that colour it."""
 import pytest
 
 from Model.Content.Weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
-from Presentation import Html
+from presentation import html
 
 
 def test_every_bucket_has_a_colour_selector():
     """Every data-pct value pct_cell can write is coloured by the CSS; a
     bucket size the selectors don't list would leave cells uncoloured."""
     for percent in range(0, 101):
-        cell = Html.pct_cell(percent / 100)
+        cell = html.pct_cell(percent / 100)
         bucket = cell.split("data-pct='")[1].split("'")[0]
         assert (
-            f'td.whit-pct[data-pct="{bucket}"]' in Html.BASE_CHARACTER_SHEET_CSS
+            f'td.whit-pct[data-pct="{bucket}"]' in html.BASE_CHARACTER_SHEET_CSS
         ), f"{percent}% falls in bucket {bucket}, which no CSS selector colours"
 
 
@@ -30,11 +30,11 @@ def test_every_bucket_has_a_colour_selector():
     ],
 )
 def test_pct_cell(probability, expected):
-    assert Html.pct_cell(probability) == expected
+    assert html.pct_cell(probability) == expected
 
 
 def test_every_roll_mode_has_a_label():
-    assert set(HIT_TABLE_ROLL_MODES) == set(Html.ROLL_MODE_LABELS)
+    assert set(HIT_TABLE_ROLL_MODES) == set(html.ROLL_MODE_LABELS)
 
 
 @pytest.mark.parametrize("condition", HIT_TABLE_ROLL_MODES)

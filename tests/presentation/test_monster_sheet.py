@@ -1,4 +1,4 @@
-"""The printable monster sheet (Presentation/MonsterSheetWriter.py) and the
+"""The printable monster sheet (presentation/monster_sheet_writer.py) and the
 script that finds monsters for it (RunMonsterSheets.py).
 
 Expected values are read off the stat blocks in Combat/Monsters and the 2024
@@ -26,7 +26,7 @@ from Combat.Monsters.CR_21.monsters import Lich
 from Combat.Encounters.campaigns import SCENARIO_CAMPAIGNS
 from Combat.Monsters.CR_0.monsters import GoblinWarrior
 from Combat.Monsters.catalog import catalog_monsters
-from Presentation.MonsterSheetWriter import (
+from presentation.monster_sheet_writer import (
     SheetCreatures,
     monster_sheet_html,
     write_monster_sheet,

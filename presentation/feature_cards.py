@@ -17,8 +17,8 @@ from Model.Content.FeatureText import (
 )
 from Model.Character import Character
 from Model.Records.GrantStamp import GrantStamp
-from Presentation import Html
-from Presentation.FeatureOrder import ordered_extensions
+from presentation import html
+from presentation.feature_order import ordered_extensions
 
 # An origin label naming the level it's granted at: "Bard Level 3",
 # "Oath of Glory Paladin Level 7" (not "General Feat Level 4+").
@@ -577,7 +577,7 @@ def render_feature_description(
 
 def improved_description_to_html(blocks: "list[Block]") -> str:
     """An improved description (Model/Content/FeatureText.py) as HTML."""
-    return Html.highlight_damage_types("".join(_block_html(b) for b in blocks))
+    return html.highlight_damage_types("".join(_block_html(b) for b in blocks))
 
 
 def _block_html(block: Block) -> str:
@@ -665,7 +665,7 @@ def description_to_html(description: str) -> str:
     lists ("    * ", "        - ", "            > "), bolded lead-ins and
     colored damage types."""
     processed = description
-    processed = Html.tables_to_html(processed)
+    processed = html.tables_to_html(processed)
 
     bullet_prefixes = [
         ("            > ", 3),
@@ -717,11 +717,11 @@ def description_to_html(description: str) -> str:
     result = "\n".join(html_parts)
     if result and not result.endswith("\n"):
         result += "\n"
-    return Html.highlight_damage_types(result)
+    return html.highlight_damage_types(result)
 
 
 def _bolden_line(text: str) -> str:
-    bolded = Html.bold_lead_in(text)
+    bolded = html.bold_lead_in(text)
     if bolded is not None:
         return bolded
     return text
@@ -1026,7 +1026,7 @@ def _usage_tags_html(usage_tags: Sequence[str] | None) -> str:
 
 
 def _uses_html(uses: FeatureUses) -> str:
-    return Html.render_slot_boxes(
+    return html.render_slot_boxes(
         uses.max_uses,
         regain_all_on=uses.regain_all_on,
         regain_x_on=uses.regain_x_on,

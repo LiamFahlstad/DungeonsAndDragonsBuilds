@@ -14,8 +14,8 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from CharacterContent.Spells.SpellFactory.DataSpell import DataSpell
 from Model.Content.Spell import UPCAST_OPTION_NAMES
 from Model.Content.FeatureText import Facts, Option
-from Presentation.FeatureCards import improved_description_to_html
-from Presentation.SpellCards import write_spell_to_file
+from presentation.feature_cards import improved_description_to_html
+from presentation.spell_cards import write_spell_to_file
 
 # Every spell with an improved description (in its class).
 IMPROVED = sorted(

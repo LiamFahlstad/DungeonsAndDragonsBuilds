@@ -55,7 +55,7 @@ tests/
     species/         CharacterContent/Species
   builds/            Builds/: every build, the builder
   creator/           Builds/CharacterCreator/
-  presentation/      Presentation/: sheets, cards, monster sheet
+  presentation/      presentation/: sheets, cards, monster sheet
   combat/
     arena/           Combat/Arena/
     effects/         Combat/Effects/: modifiers, badges, lasting effects
