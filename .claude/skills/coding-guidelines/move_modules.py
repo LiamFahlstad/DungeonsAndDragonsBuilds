@@ -1206,7 +1206,11 @@ def merge_texts(path: str, parts: list[tuple[str, str]]) -> tuple[str, list[str]
                 else:
                     imports.append(chunk)
             elif rest_start is None:
+                # From its decorators and the comments right above it.
                 rest_start = statement.lineno - 1
+                decorators = getattr(statement, "decorator_list", [])
+                if decorators:
+                    rest_start = min(d.lineno for d in decorators) - 1
                 while rest_start > 0 and lines[rest_start - 1].lstrip().startswith("#"):
                     rest_start -= 1
         if rest_start is not None:
@@ -1443,11 +1447,17 @@ def leftover_mentions(
         gone.add(path)
         gone.add(_module_of(path))
     for folder in _scattered_folders(plan):
-        gone.add(folder + "/")
+        # Only a folder the step empties is gone: `content/` keeps what stays in it.
+        inside = [path for path in plan.files if path.startswith(folder + "/")]
+        if all(not plan.new_path(path).startswith(folder + "/") for path in inside):
+            gone.add(folder + "/")
     if not gone:
         return []
     pattern = mentions_pattern(gone, [g for g in gone if g.endswith("/")])
-    texts = {path: text for path, text in originals.items()}
+    # A moved file is read at its new path only (a merge's other sources included).
+    texts = {
+        path: text for path, text in originals.items() if plan.new_path(path) == path
+    }
     for result in results:
         texts.pop(result.old_path, None)
         texts[result.new_path] = result.new_text

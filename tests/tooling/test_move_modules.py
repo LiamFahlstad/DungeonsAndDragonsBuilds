@@ -209,6 +209,42 @@ def test_paths_under_a_moved_folder_follow_it_and_a_scattered_folder_is_listed(
     assert "notes.md:2" in result.stdout
 
 
+def test_a_folder_that_keeps_files_is_not_listed_as_gone(tmp_path):
+    """A move inside `pkg/` scatters it, but `pkg/` stays: a mention of what stays in
+    it is no leftover."""
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "pkg/a/x.py": "X = 1\n",
+            "pkg/stays.py": "S = 1\n",
+            "notes.md": "See pkg/stays.py.\n",
+        },
+    )
+    result = run_step(root, {"moves": {"pkg/a/x.py": "pkg/b/x.py"}})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "notes.md:1" not in result.stdout
+
+
+def test_a_merged_part_keeps_the_decorators_of_its_first_class(tmp_path):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "a.py": "A = 1\n",
+            "b.py": (
+                "import functools\n\n\n"
+                "# The level class.\n"
+                "@functools.total_ordering\n"
+                "class B:\n    pass\n"
+            ),
+        },
+    )
+    result = run_step(root, {"moves": {"a.py": "ab.py", "b.py": "ab.py"}})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "# The level class.\n@functools.total_ordering\nclass B:" in read(
+        root, "ab.py"
+    )
+
+
 def test_merged_modules_become_one_without_importing_themselves(tmp_path):
     root = make_repo(
         tmp_path / "repo",
