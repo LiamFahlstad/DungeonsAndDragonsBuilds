@@ -57,11 +57,6 @@ class TestBuildBasics:
         assert data.features
         assert character is not None
 
-    @pytest.mark.parametrize("builder_class", ALL_BUILDERS)
-    def test_non_example_builds_not_flagged_as_example(self, built, builder_class):
-        data, _ = built[builder_class]
-        assert data.is_example is False
-
     def test_stat_block_is_cached(self, built):
         data, character = built[SpellSlotTestWizard5CharacterBuilder]
         assert data.validate() is character

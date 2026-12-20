@@ -195,12 +195,14 @@ if __name__ == "__main__":
     written_folders = set()
     for build_class in builds.values():
         character = build_class().build()
+        output_folder = get_output_folder(character, example=args.example)
         writer.write_character_sheet(
             character,
             skill_config=skill_config,
             include_probability_tables=args.probability_tables,
+            output_folder=output_folder,
         )
-        written_folders.add(pathlib.Path(get_output_folder(character)))
+        written_folders.add(pathlib.Path(output_folder))
 
     writer.write_blank_character_template("Output/_blank_template")
     remove_stale_character_folders(written_folders, examples=args.example)

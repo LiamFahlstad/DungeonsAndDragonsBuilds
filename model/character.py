@@ -99,10 +99,6 @@ class Character:
         return _required(self._sources.character_name, "name")
 
     @property
-    def is_example(self) -> bool:
-        return self._sources.is_example
-
-    @property
     def class_levels(self) -> ClassLevels:
         return self._sources.class_levels
 

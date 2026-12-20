@@ -49,14 +49,15 @@ from presentation.feature_order import (
 from utils import damage_calculator
 
 
-def get_output_folder(
-    data: "Character",
-) -> str:
+def get_output_folder(data: "Character", example: bool = False) -> str:
+    """Where `data`'s sheet goes under Output/. An example build's folder
+    (builds/examples, run_character_creator.py --example) starts with
+    `example_`; the caller knows which builds it loaded."""
     if data.character_subclass is None:
         raise ValueError("Character subclass must be set to generate file path.")
     if data.base_class is None:
         raise ValueError("Base class must be set to generate file path.")
-    example_prefix = "example_" if data.is_example else ""
+    example_prefix = "example_" if example else ""
     return (
         f"Output/{example_prefix}{slugify_name(data.base_class)}_"
         f"{slugify_name(data.character_subclass.replace(' / ', ' '))}_"

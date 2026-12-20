@@ -37,7 +37,6 @@ class SpellSource:
 @attr.s(auto_attribs=True)
 class CharacterSources:
     character_name: Optional[str] = None
-    is_example: bool = False
     # Levels, level-by-level history, base class and subclasses - see
     # model/class_levels.py.
     class_levels: ClassLevels = attr.Factory(ClassLevels)
