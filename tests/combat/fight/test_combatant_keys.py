@@ -27,7 +27,7 @@ from combat.fight.new_combatant import (
     combatant_from_stat_block,
 )
 from content.monsters.catalog import catalog_monsters
-from tests._snapshot_helpers import BUILD_PARAMS, build
+from tests._builds import BUILD_PARAMS, build
 from tests._paths import REPO_ROOT
 
 REPO = REPO_ROOT

@@ -24,7 +24,8 @@ import pytest
 from building.character_builder import BuildClass, is_build_class
 from character_creator.code_gen import generate
 from character_creator.loader import load_build_file
-from tests._snapshot_helpers import ALL_BUILDS, BUILD_PARAMS, STATS_PATH, compute_stats
+from tests._builds import ALL_BUILDS, BUILD_PARAMS
+from tests._snapshot_helpers import STATS_PATH, compute_stats
 from tests._snapshot_helpers import load as load_json
 
 GOLDEN_STATS = load_json(STATS_PATH)

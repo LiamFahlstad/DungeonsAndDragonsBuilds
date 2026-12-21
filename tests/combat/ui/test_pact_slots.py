@@ -18,7 +18,7 @@ from content.monsters.cr_1.monsters import Tiger
 from combat.fight.new_combatant import combatant_from_character
 from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Warlock 3: two level 2 Pact Magic slots, no spell slots.
 WARLOCK = "Y2024WarlockArchfeyThistleFeydreamCharacterBuilder"

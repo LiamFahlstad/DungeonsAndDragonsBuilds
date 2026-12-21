@@ -18,7 +18,8 @@ from content.monsters.cr_12.monsters import Arcanaloth
 from content.monsters.cr_17.monsters import SphinxOfValor
 from content.monsters.cr_4.monsters import ShadowDemon
 from tests._combat_ui import check_golden, dump_widget, make_ui, open_dialog
-from tests._snapshot_helpers import SNAPSHOT_DIR, build
+from tests._builds import build
+from tests._snapshot_helpers import SNAPSHOT_DIR
 
 GOLDEN_PATH = SNAPSHOT_DIR / "combat_ui_more_info.json"
 PLAYER_BUILD = "Y2014WarlockHexbladeDravenCursebladeCharacterBuilder"

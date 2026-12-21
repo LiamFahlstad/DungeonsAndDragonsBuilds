@@ -24,7 +24,7 @@ from combat.logs.player_log import SessionType, log_ref
 from combat.fight.summoning import CHOICE_KEY, create, feature_summons
 from engine.character.character import Character
 from engine.spells.summons import SummonContext
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 DRAKE = "Hanna's Drake Companion"
 REANIMATED = "Dessie's Reanimated Companion"

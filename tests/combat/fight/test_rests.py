@@ -14,7 +14,7 @@ from combat.fight.rests import (
 )
 from combat.fight.new_combatant import combatant_from_character
 from engine.features.feature import RegainedOn
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Warlock 3: two level 2 Pact Magic slots.
 WARLOCK = "Y2024WarlockArchfeyThistleFeydreamCharacterBuilder"

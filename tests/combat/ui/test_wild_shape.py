@@ -42,7 +42,7 @@ from combat.fight.wild_shape import (
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from tests._combat_ui import answer_out_of_resources, make_ui, qapp
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Circle of the Moon Druid 3 (Circle Forms): WIS 17, forms Brown Bear, Dire
 # Wolf, Giant Spider and Tiger, two uses of Wild Shape.

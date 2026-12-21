@@ -15,11 +15,10 @@ import pytest
 
 from combat.fight.encounter_log import LogJSONEncoder
 from combat.fight.new_combatant import combatant_from_character, weapon_summary
+from tests._builds import BUILD_PARAMS, build
 from tests._snapshot_helpers import (
-    BUILD_PARAMS,
     SNAPSHOT_DIR,
     UPDATE_SNAPSHOTS,
-    build,
     load,
     save,
 )

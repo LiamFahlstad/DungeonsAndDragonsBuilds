@@ -64,7 +64,7 @@ from engine.spells.summons import (
     SummonTurn,
 )
 from tests._combat_ui import answer_out_of_resources, qapp
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 DESSIE_BUILD = "Y2024_Artificer_Reanimator_Dessie"
 HANNA_BUILD = "Y2024_Ranger_Drakewarden_Hanna"

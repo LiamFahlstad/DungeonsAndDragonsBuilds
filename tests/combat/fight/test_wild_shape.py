@@ -14,7 +14,7 @@ from combat.fight.wild_shape import (
 )
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.wild_shape import form_badge
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Circle of the Moon Druid 3: two uses of Wild Shape (Druid table, level 3),
 # forms Brown Bear, Dire Wolf, Giant Spider and Tiger.

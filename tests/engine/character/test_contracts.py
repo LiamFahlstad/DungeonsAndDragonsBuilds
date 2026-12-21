@@ -34,7 +34,7 @@ from engine.items.armor import AbstractArmor
 from engine.features.fighting_style import FightingStyle
 from engine.items.item import Item
 from engine.items.weapon import AbstractWeapon
-from tests._snapshot_helpers import ALL_BUILDS
+from tests._builds import ALL_BUILDS
 
 MEMBERS = sorted(
     name

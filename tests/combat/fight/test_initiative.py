@@ -16,7 +16,7 @@ from combat.fight.new_combatant import (
 )
 from combat.fight.wild_shape import assume_form
 from content.monsters.cr_1.monsters import BrownBear
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Ranger with Alert: Dexterity +3, Proficiency Bonus +2.
 HANNA = "Y2024_Ranger_Drakewarden_Hanna"

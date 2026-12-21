@@ -10,7 +10,11 @@ own text and the Druid's (SourceTexts/ClassTexts/druid.txt)."""
 from functools import cache
 
 from combat.turns import ActionCost, Phase
-from combat.lasting_effects.active_effects import find_effect, held_by_concentration, link_concentration
+from combat.lasting_effects.active_effects import (
+    find_effect,
+    held_by_concentration,
+    link_concentration,
+)
 from combat.lasting_effects.stats_in_use import hit_point_maximum
 from combat.fight.asker import ScriptedAsker
 from combat.fight.cascade import start_concentration
@@ -29,7 +33,7 @@ from combat.fight.wild_shape import can_cast_or_say
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.wild_shape import assume_form, form_badge
 from combat_effects.modifiers import D20Bonus, D20Test, HitPointMaximum
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")
 

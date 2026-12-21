@@ -33,7 +33,7 @@ from content.monsters.cr_1.monsters import Tiger
 from combat.encounters.scenario import CombatScenario
 from content.spells.spell_factory import SpellFactory
 from tests._combat_ui import qapp
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Warlock 3, a player.
 WARLOCK = "Y2024WarlockArchfeyThistleFeydreamCharacterBuilder"

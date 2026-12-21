@@ -38,7 +38,7 @@ from combat_effects.triggers import CombatTrigger, TriggerEvent
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
 from engine.spells.summons import SummonContext
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 
 def test_an_attack_and_the_condition_its_hit_gives():

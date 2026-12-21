@@ -5,7 +5,7 @@ granted by a subclass/species/feat, or the grant's own label."""
 import pytest
 
 from sheets.spell_cards import spell_source_label
-from tests._snapshot_helpers import BUILD_PARAMS, build
+from tests._builds import BUILD_PARAMS, build
 
 
 def _labels(name: str) -> dict[str, list[str]]:

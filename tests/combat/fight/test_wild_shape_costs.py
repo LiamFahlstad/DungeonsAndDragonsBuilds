@@ -23,7 +23,7 @@ from combat.fight.resources import use_pick
 from combat.fight.saves import CustomEffect
 from combat.fight.step import Step
 from combat.fight.wild_shape import wild_shape_uses_left
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Circle of Spores Druid 14.
 SPORES = "Y2014DruidSporesMossenRotbloomCharacterBuilder"

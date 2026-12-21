@@ -1,6 +1,7 @@
 """Shared by the snapshot tests (test_build_snapshots.py) and the order
-invariance tests (test_order_invariance.py): every build, the golden files,
-the stats a build is compared on, and rendering a build's sheets to hashes.
+invariance tests (test_order_invariance.py): the golden files, the stats a
+build is compared on, and rendering a build's sheets to hashes. The list of
+builds itself lives in tests/_builds.py.
 
 Pages are captured in memory as they're written (CapturingSheetWriter) rather
 than read back from disk: on Windows the antivirus scans a freshly written file
@@ -22,11 +23,8 @@ from typing import Callable, Optional, TextIO
 
 from rules.abilities import Ability, Skill
 from engine.character.character import Character
-from run_character_creator import BuildSelector, ExampleSelector
 from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
-
-ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}
-BUILD_PARAMS = sorted(ALL_BUILDS)
+from tests import _builds
 
 SNAPSHOT_DIR = Path(__file__).parent / "snapshots"
 STATS_PATH = SNAPSHOT_DIR / "build_stats.json"
@@ -38,11 +36,6 @@ SNAPSHOT_DUMP_DIR = os.environ.get("SNAPSHOT_DUMP_DIR")
 # Each build's pages are stored under one key per sheet mode; there's one
 # mode now that every feature card shows the same description.
 SHEET_MODES: tuple[str, ...] = ("full",)
-
-
-def build(name: str) -> Character:
-    """A fresh Character for the build registered as `name`."""
-    return ALL_BUILDS[name]().build()
 
 
 def compute_stats(data: Character) -> dict:
@@ -140,7 +133,7 @@ def render_and_hash(
     SNAPSHOT_DUMP_DIR, when that's set."""
     result = {}
     for mode_key in SHEET_MODES:
-        data = build(name)
+        data = _builds.build(name)
         if prepare is not None:
             data = prepare(data)
         folder_name = os.path.basename(get_output_folder(data))

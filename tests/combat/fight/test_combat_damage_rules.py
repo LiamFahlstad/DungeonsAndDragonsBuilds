@@ -31,7 +31,7 @@ from content.monsters.cr_1.monsters import Tiger
 from rules.damage import DamageType
 from engine.creatures.combatants import DamageTypeEntry
 from tests._combat_ui import make_ui
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 PLAYER_BUILD = "Y2014WarlockHexbladeDravenCursebladeCharacterBuilder"
 FIRE = DamageType.FIRE.value

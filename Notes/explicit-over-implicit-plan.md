@@ -8,8 +8,9 @@ questions** to **Decisions**, and log bugs found along the way with the
 `discovered-issues` skill. Between edits, run only the test files a step
 lists, and run the full suite before ticking a step.
 
-**It starts after [sheet-testing-plan.md](sheet-testing-plan.md) is done**
-(all six steps ticked). See "Order and verification".
+**It no longer waits for [sheet-testing-plan.md](sheet-testing-plan.md)**:
+the build list the two plans shared now lives in its own file. See "Order
+and verification".
 
 ## Goal
 
@@ -195,8 +196,9 @@ ITEM_SHEETS: tuple[Callable[[], ItemSheet], ...]
 - Tests import `builds.catalog` instead of `run_character_creator`
   (`test_all_builds`, `test_cleric_order`, `test_monk_features`,
   `test_sorcerer_draconic`, `test_subclasses`, `test_wizard_bladesinger`,
-  `test_proficiencies`, `test_feature_apply_order`, and `_snapshot_helpers`
-  or whatever sheet-testing-plan Step 5 left in its place).
+  `test_proficiencies`, `test_feature_apply_order`, and `tests/_builds.py`,
+  which holds `ALL_BUILDS`, `BUILD_PARAMS` and `build(name)` for every
+  test).
 - `tests/_example_builds.build_example()` takes the build class instead of
   a module name. Its 6 callers import the class.
 - `is_build_class()` loses its last discovery caller. Delete it if nothing
@@ -430,11 +432,11 @@ content annotations.
 
 ## Order and verification
 
-**After the sheet-testing plan.** That plan is still editing
-`tests/_snapshot_helpers.py` (which builds `ALL_BUILDS` from
-`run_character_creator`), `tests/sheets/` and the docs about sheet tests.
-Step 2 here moves the same imports. Doing it second means one move, onto
-whatever that plan's Step 5 leaves.
+**Independent of the sheet-testing plan.** The build list
+(`ALL_BUILDS`, `BUILD_PARAMS`, `build(name)`) moved out of
+`tests/_snapshot_helpers.py` into `tests/_builds.py`, so Step 2 here edits
+`tests/_builds.py` and that plan's Step 5 edits the snapshot machinery left
+in `_snapshot_helpers.py`. Neither waits for the other.
 
 Within this plan:
 
@@ -590,3 +592,8 @@ and say why any count changed.
   - `tools/spell_class_converter.py` names the levels in a local
     `SPELL_LEVELS = range(10)`; `rules/numbers.py` has no spell-level
     constant yet (`engine/spells/spell_list.py` keeps a private `_LEVELS`).
+- **Prep for Step 2 (2026-12-21).** `ALL_BUILDS`, `BUILD_PARAMS` and
+  `build(name)` moved unchanged from `tests/_snapshot_helpers.py` to the new
+  `tests/_builds.py` (159 builds before and after), and every test importer
+  switched. Step 2 rewrites the build list and the sheet-testing plan's
+  Step 5 the snapshot machinery; split, neither plan waits for the other.

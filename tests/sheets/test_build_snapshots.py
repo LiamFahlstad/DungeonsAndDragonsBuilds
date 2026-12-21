@@ -38,12 +38,11 @@ import json
 
 import pytest
 
+from tests._builds import BUILD_PARAMS, build
 from tests._snapshot_helpers import (
-    BUILD_PARAMS,
     HASHES_PATH,
     STATS_PATH,
     UPDATE_SNAPSHOTS,
-    build,
     compute_stats,
     load,
     render_and_hash,

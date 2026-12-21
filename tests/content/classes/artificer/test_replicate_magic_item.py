@@ -12,7 +12,7 @@ from content.classes.artificer.artificer_features import (
     plans_known,
 )
 from sheets.feature_cards import improved_description_to_html
-from tests._snapshot_helpers import ALL_BUILDS
+from tests._builds import ALL_BUILDS
 from tests._paths import REPO_ROOT
 
 ARTIFICER_TEXT = REPO_ROOT / "SourceTexts" / "ClassTexts" / "artificer.txt"

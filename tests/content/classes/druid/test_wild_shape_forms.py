@@ -15,7 +15,7 @@ from fractions import Fraction
 from content.classes.druid.druid_features import WildShape
 from content.classes.druid.subclasses.druid_moon import CircleForms
 from rules.classes import CharacterClass
-from tests._snapshot_helpers import BUILD_PARAMS, build
+from tests._builds import BUILD_PARAMS, build
 
 
 def _limits(druid_level: int, circle_forms: bool) -> tuple[int, Fraction, bool]:

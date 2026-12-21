@@ -22,7 +22,7 @@ from sheets.feature_cards import (
     improved_description_to_html,
     render_feature_description,
 )
-from tests._snapshot_helpers import ALL_BUILDS
+from tests._builds import ALL_BUILDS
 
 
 def _cleric():

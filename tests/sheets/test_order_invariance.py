@@ -21,8 +21,8 @@ from typing import Callable
 import pytest
 
 from engine.character.character import Character
+from tests._builds import BUILD_PARAMS
 from tests._snapshot_helpers import (
-    BUILD_PARAMS,
     HASHES_PATH,
     load,
     render_and_hash,

@@ -47,9 +47,13 @@ out = Path(sys.argv[1])
 os.environ["SNAPSHOT_DUMP_DIR"] = str(out)
 from tests import _snapshot_helpers as helpers
 helpers.SNAPSHOT_DUMP_DIR = str(out)
+try:
+    from tests._builds import ALL_BUILDS
+except ImportError:  # a commit from before tests/_builds.py split off
+    ALL_BUILDS = helpers.ALL_BUILDS
 missing, failed = [], {}
 for name in sys.argv[2:]:
-    if name not in helpers.ALL_BUILDS:
+    if name not in ALL_BUILDS:
         missing.append(name)
         continue
     try:
@@ -126,7 +130,8 @@ def page_text(content: bytes) -> list[str]:
 def render_pages(name: str) -> dict[str, bytes]:
     """Every page of `name`'s sheet, rendered in memory exactly as the snapshot test does."""
     from sheets.character_sheet_writers import get_output_folder
-    from tests._snapshot_helpers import CapturingSheetWriter, build
+    from tests._builds import build
+    from tests._snapshot_helpers import CapturingSheetWriter
 
     data = build(name)
     output_folder = (
@@ -266,12 +271,11 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+    from tests._builds import BUILD_PARAMS, build
     from tests._snapshot_helpers import (
-        BUILD_PARAMS,
         HASHES_PATH,
         SHEET_MODES,
         STATS_PATH,
-        build,
         compute_stats,
         load,
     )

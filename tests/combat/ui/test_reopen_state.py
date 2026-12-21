@@ -18,7 +18,7 @@ from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Warlock 3, a player: makes Death Saving Throws at 0 Hit Points.
 WARLOCK = "Y2024WarlockArchfeyThistleFeydreamCharacterBuilder"

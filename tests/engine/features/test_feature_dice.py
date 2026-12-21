@@ -15,7 +15,7 @@ from engine.character.class_levels import ClassLevels
 from engine.features.feature import Feature, FeatureDice
 from sheets.feature_cards import write_feature_card
 from tests._fake_view import FakeView
-from tests._snapshot_helpers import ALL_BUILDS
+from tests._builds import ALL_BUILDS
 
 
 def _view(character_class: CharacterClass, level: int) -> FakeView:

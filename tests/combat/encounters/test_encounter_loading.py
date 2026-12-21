@@ -59,10 +59,15 @@ from combat.fight.encounter_log import (
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from content.monsters.cr_1.monsters import GoblinBoss, Tiger
 from combat.encounters.scenario import CombatScenario
-from tools.prepare_encounters import BROKEN, Prepared, logs_without_encounter, prepare_campaign
+from tools.prepare_encounters import (
+    BROKEN,
+    Prepared,
+    logs_without_encounter,
+    prepare_campaign,
+)
 from rules.damage import DamageType
 from tests._combat_ui import open_dialog, qapp
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 SLASHING = DamageType.SLASHING.value
 EDMUND_BUILD = "Y2024_Paladin_Devotion_Edmund"

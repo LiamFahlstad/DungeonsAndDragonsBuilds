@@ -27,7 +27,7 @@ from combat.fight.spells import active_spell_record
 from combat.fight.step import Step
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.wild_shape import assume_form, current_form, form_badge
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Circle of the Moon Druid 3 (Wild Shape costs a Bonus Action).
 MOON = "Y2024DruidMoonBriarWolfshadeCharacterBuilder"

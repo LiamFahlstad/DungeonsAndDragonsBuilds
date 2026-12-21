@@ -31,7 +31,8 @@ from engine.features.feature import Feature
 from sheets.character_sheet_writers import get_output_folder
 from engine.features.feature_labels import feature_label
 from sheets.feature_cards import render_feature_description
-from tests._snapshot_helpers import BUILD_PARAMS, CapturingSheetWriter, build
+from tests._builds import BUILD_PARAMS, build
+from tests._snapshot_helpers import CapturingSheetWriter
 
 CHARACTER_PAGE = "character.html"
 FULL_SHEET_PAGE = "full_character_sheet.html"

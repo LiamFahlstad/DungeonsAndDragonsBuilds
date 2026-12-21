@@ -14,7 +14,7 @@ from combat.fight.logger import RecordingLogger
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.step import Step
 from combat.fight.wild_shape import wild_shape_feature, wild_shape_uses_left
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 # Circle of the Land Druid 20.
 LAND = "Y2024DruidLandRowanThistledownCharacterBuilder"

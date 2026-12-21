@@ -18,7 +18,7 @@ from combat.encounters.basic_stat_blocks import Pirate
 from combat.fight.encounter_log import TURN_PREFIX
 from content.monsters.cr_1.monsters import GiantEagle
 from tests._combat_ui import answer_out_of_resources, make_ui
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 DRUID = "Y2024DruidLandRowanThistledownCharacterBuilder"
 ROWAN = "Rowan Thistledown"

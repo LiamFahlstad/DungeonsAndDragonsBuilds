@@ -5,7 +5,7 @@ from functools import cache
 
 from engine.features.feature import Feature
 from engine.spells.summons import SummonSpec
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 
 @cache

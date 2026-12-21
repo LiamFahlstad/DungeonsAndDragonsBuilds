@@ -36,7 +36,7 @@ from combat.logs.player_log import is_round_key
 from content.monsters.cr_1.monsters import Tiger
 from rules.creatures import CreatureSize
 from tests._combat_ui import _ENCOUNTERS, make_ui, qapp, reopen
-from tests._snapshot_helpers import build
+from tests._builds import build
 
 PLAYER_BUILD = "Y2014WarlockHexbladeDravenCursebladeCharacterBuilder"
 
