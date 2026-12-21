@@ -285,7 +285,6 @@ INIT_CODE_ALLOWLIST: set[str] = {
     "content/items/armor/__init__.py",
     "content/items/gear/__init__.py",
     "content/items/weapons/__init__.py",
-    "content/monsters/",
     "content/spells/__init__.py",
     "content/spells/spell_classes/__init__.py",
     "content/spells/spell_factory/__init__.py",

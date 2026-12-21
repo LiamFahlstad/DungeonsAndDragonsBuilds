@@ -550,3 +550,12 @@ class MirelleTheGildedKnight(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    CantorOfTheBlackChoir,
+    GarronTheKindly,
+    GreypawCR3,
+    MirelleTheGildedKnight,
+    SerCaldusTheVowOfSilence,
+)

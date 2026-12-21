@@ -884,12 +884,12 @@ class Planetar(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "AdultBlueDragon",
-    "AdultSilverDragon",
-    "GithyankiDracomancer",
-    "GulthiasBlight",
-    "IronGolem",
-    "Marilith",
-    "Planetar",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AdultBlueDragon,
+    AdultSilverDragon,
+    GithyankiDracomancer,
+    GulthiasBlight,
+    IronGolem,
+    Marilith,
+    Planetar,
+)

@@ -4,11 +4,7 @@ fields the combat UI acts on, and the reader that fills them from the text
 where stat blocks are written (engine/creatures/monster_ability_text.py,
 Notes/explicit-attributes-plan.md Phase 4.2)."""
 
-import importlib
-import inspect
-import pkgutil
-
-import content.monsters
+from content.monsters.catalog import catalog_monsters
 from combat.fight.monster_actions import (
     ABILITY_SECTIONS,
     parse_action,
@@ -16,7 +12,6 @@ from combat.fight.monster_actions import (
 from combat.fight.monster_effect_text import read_ability_fields
 from combat.fight.new_combatant import combatant_from_stat_block
 from tools.monsters.monster_enum_format import format_ability_list
-from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
 from engine.creatures.monster_ability_text import (
     ABILITY_FIELDS,
@@ -144,24 +139,12 @@ def test_the_generator_writes_the_fields():
     assert "recharge=5, casts=(MonsterCast('Fear'),)" in written
 
 
-def _stat_blocks():
-    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
-        if info.ispkg:
-            continue
-        module = importlib.import_module(info.name)
-        for _, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ == module.__name__ and issubclass(
-                cls, ExtendedCombatantData
-            ):
-                yield cls()  # pyright: ignore[reportCallIssue]
-
-
 def test_every_abilitys_fields_say_what_its_text_says():
     """The fight reads the fields; the name and text are shown. An ability
     whose text gives a recharge, uses, cost, spell, ... must have the field
     too (generate_monsters.py writes them; a homebrew one, by hand)."""
     wrong = {}
-    for monster in _stat_blocks():
+    for monster in catalog_monsters():
         char = combatant_from_stat_block(monster)
         for section in ABILITY_SECTIONS:
             for ability in char.get(section) or []:

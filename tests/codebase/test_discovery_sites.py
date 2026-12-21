@@ -111,17 +111,6 @@ SITES: dict[tuple[str, str, str], str] = {
     ("run_item_sheets.py", "<module>", "getmembers"): "step 2",
     ("run_item_sheets.py", "<module>", "import_module"): "step 2",
     ("run_item_sheets.py", "<module>", "pkgutil"): "step 2",
-    # Step 3: monsters, and generators that write what they know.
-    ("content/monsters/__init__.py", "<module>", "import *"): "step 3",
-    **{
-        (f"content/monsters/cr_{tier}/__init__.py", "<module>", "import *"): "step 3"
-        for tier in (*range(26), 30)
-    },
-    ("content/monsters/catalog.py", "catalog_monsters", "import_module"): "step 3",
-    ("content/monsters/catalog.py", "stat_block_classes", "getmembers"): "step 3",
-    ("tools/monsters/monster_stats.py", "extract_module", "import_module"): "step 3",
-    ("tools/spell_class_converter.py", "package_init", "folder listing"): "step 3",
-    ("tools/spell_class_converter.py", "_write_checked", "folder listing"): "step 3",
     # Step 4: species and choice lists.
     (_REGISTRY, "Registry.concrete_subclasses", "import_module"): "step 4",
     # Step 6: the Creator reads entries, not names.

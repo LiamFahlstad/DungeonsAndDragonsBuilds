@@ -2,11 +2,7 @@
 fight reads instead (engine/creatures/monster_stat_text.py,
 Notes/explicit-attributes-plan.md Phase 4.1)."""
 
-import importlib
-import inspect
-import pkgutil
-
-import content.monsters
+from content.monsters.catalog import catalog_monsters
 from combat.fight.new_combatant import combatant_from_stat_block
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_stat_text import (
@@ -78,24 +74,12 @@ def test_the_combat_dict_carries_every_field():
     }
 
 
-def _stat_blocks():
-    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
-        if info.ispkg:
-            continue
-        module = importlib.import_module(info.name)
-        for _, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ == module.__name__ and issubclass(
-                cls, ExtendedCombatantData
-            ):
-                yield cls()  # pyright: ignore[reportCallIssue]
-
-
 def test_every_stat_blocks_fields_say_what_its_text_says():
     """The fight reads the fields; the text is shown. A stat block whose
     text gives a speed, sense or spell save DC must have the field too
     (generate_monsters.py writes them; a homebrew one, by hand)."""
     wrong = {}
-    for monster in _stat_blocks():
+    for monster in catalog_monsters():
         said = {
             **DEFAULTS,
             **read_stat_block(

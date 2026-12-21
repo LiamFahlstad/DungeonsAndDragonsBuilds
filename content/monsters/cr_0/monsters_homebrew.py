@@ -1136,3 +1136,22 @@ class WrappedPresent(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    Accursed,
+    ArmoredAccursed,
+    BrainBloatedAccursed,
+    Child,
+    CurseHighAccursed,
+    DwarfLifeCleric,
+    ElfDruidOfTheLand,
+    FreshAccursed,
+    HaratCR1_2,
+    MischievousChristmasElf,
+    NutcrackerSoldier,
+    PhysicalAccursed,
+    PossessedTeddyBear,
+    TyrDwarfOfStonehill,
+    WrappedPresent,
+)

@@ -354,3 +354,10 @@ class HaraldCursed(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    HaraldCursed,
+    TheCrownWithoutAKing,
+    TheRoadChoir,
+)

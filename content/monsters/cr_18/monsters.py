@@ -176,4 +176,4 @@ class Demilich(ExtendedCombatantData):
         )
 
 
-__all__ = ["Demilich"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (Demilich,)

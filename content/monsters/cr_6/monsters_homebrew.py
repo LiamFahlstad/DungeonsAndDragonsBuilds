@@ -583,3 +583,11 @@ class Krampus(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    Krampus,
+    ManifestationOfDurmor,
+    TheHunter,
+    TheMouthThatWalks,
+)

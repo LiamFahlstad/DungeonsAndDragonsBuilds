@@ -13,7 +13,6 @@ import re
 
 import pytest
 
-import content.monsters as Monsters
 from combat.fight import summoning as Summons
 from combat.fight import wild_shape as WildShape
 from combat.arena import arena, grapples, lasting, movement, speeds
@@ -27,7 +26,7 @@ from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
-from engine.creatures.combatants import ExtendedCombatantData
+from content.monsters.catalog import catalog_monsters
 from tests._snapshot_helpers import BUILD_PARAMS, build
 from tests._paths import REPO_ROOT
 
@@ -55,25 +54,8 @@ def test_a_players_keys_are_declared(name):
     assert REQUIRED <= set(char), sorted(REQUIRED - set(char))
 
 
-def _monsters() -> list[ExtendedCombatantData]:
-    made = []
-    for value in vars(Monsters).values():
-        if (
-            isinstance(value, type)
-            and issubclass(value, ExtendedCombatantData)
-            and value is not ExtendedCombatantData
-        ):
-            # A catalog monster's class fills in its own stat block, so it
-            # takes no arguments; a base class that needs them is skipped.
-            try:
-                made.append(value())  # pyright: ignore[reportCallIssue]
-            except TypeError:
-                continue
-    return made
-
-
 def test_every_monsters_keys_are_declared():
-    monsters = _monsters()
+    monsters = catalog_monsters()
     assert len(monsters) > 100
     for monster in monsters:
         char = combatant_from_stat_block(monster)

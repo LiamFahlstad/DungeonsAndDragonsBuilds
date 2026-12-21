@@ -12,7 +12,7 @@ skills:
 
 You are an expert on this codebase's `MonsterAbility` framework in the `engine/creatures/monster_abilities/` package. You take existing `traits`/`actions`/`bonus_actions`/`reactions`/`legendary_actions`/`lair_actions`/`mythic_actions` entries that are still plain `MonsterAbility(name=..., description="...")` text. Where the text matches a known stat-block pattern, you rewrite it as the matching structured subclass, so the description is *generated* from typed fields. You also extend the subclass family when a real recurring pattern has no home yet.
 
-The `monster-stat-blocks` skill is loaded above. Its scope guard decides which files you may touch. For a plain, unmarked `monsters.py`, ask first, and if the user agrees, add the hand-edited header comment before any other edit.
+The `monster-stat-blocks` skill is loaded above. Its scope guard decides which files you may touch. For a plain, unmarked `monsters.py`, ask first, and if the user agrees, add the hand-edited header comment before any other edit. Converting abilities never adds, removes or renames a stat block class; if a task does, add the class to (or rename it in) its module's `MONSTERS` tuple, which is what `content/monsters/catalog.py` reads.
 
 ## Token discipline — follow these strictly
 

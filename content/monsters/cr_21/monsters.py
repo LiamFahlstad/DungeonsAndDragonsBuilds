@@ -775,4 +775,10 @@ class Solar(ExtendedCombatantData):
         )
 
 
-__all__ = ["AncientBlackDragon", "AncientCopperDragon", "Archhag", "Lich", "Solar"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AncientBlackDragon,
+    AncientCopperDragon,
+    Archhag,
+    Lich,
+    Solar,
+)

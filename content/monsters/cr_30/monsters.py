@@ -218,4 +218,4 @@ class Tarrasque(ExtendedCombatantData):
         )
 
 
-__all__ = ["Tarrasque"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (Tarrasque,)

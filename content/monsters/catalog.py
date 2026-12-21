@@ -1,71 +1,124 @@
-"""The monster catalog as stat blocks: every class in each cr_<tier> folder's
-generated monsters.py and hand-written monsters_homebrew.py. Hand-written,
-not generated (generate_monsters.py writes only the cr_<tier> folders and
-this package's __init__.py)."""
+"""The monster catalog: every stat block module, tier by tier, and the
+classes each one's MONSTERS tuple lists.
 
-import importlib
-import inspect
-from pathlib import Path
+A cr_<tier> folder holds the official stat blocks generate_monsters.py writes
+(monsters.py) and, in some tiers, hand-written homebrew ones
+(monsters_homebrew.py). A new stat block class goes in its module's
+MONSTERS; a new module goes in TIERS here. tests/content/monsters/
+test_catalog.py checks both. Where a CR is filed is tiers.py's."""
+
 from types import ModuleType
 
-from rules.numbers import CR_TO_XP
+import attr
+
+from content.monsters.cr_0 import monsters as cr_0_monsters
+from content.monsters.cr_0 import monsters_homebrew as cr_0_homebrew
+from content.monsters.cr_1 import monsters as cr_1_monsters
+from content.monsters.cr_1 import monsters_homebrew as cr_1_homebrew
+from content.monsters.cr_2 import monsters as cr_2_monsters
+from content.monsters.cr_2 import monsters_homebrew as cr_2_homebrew
+from content.monsters.cr_3 import monsters as cr_3_monsters
+from content.monsters.cr_3 import monsters_homebrew as cr_3_homebrew
+from content.monsters.cr_4 import monsters as cr_4_monsters
+from content.monsters.cr_4 import monsters_homebrew as cr_4_homebrew
+from content.monsters.cr_5 import monsters as cr_5_monsters
+from content.monsters.cr_5 import monsters_homebrew as cr_5_homebrew
+from content.monsters.cr_6 import monsters as cr_6_monsters
+from content.monsters.cr_6 import monsters_homebrew as cr_6_homebrew
+from content.monsters.cr_7 import monsters as cr_7_monsters
+from content.monsters.cr_7 import monsters_homebrew as cr_7_homebrew
+from content.monsters.cr_8 import monsters as cr_8_monsters
+from content.monsters.cr_9 import monsters as cr_9_monsters
+from content.monsters.cr_9 import monsters_homebrew as cr_9_homebrew
+from content.monsters.cr_10 import monsters as cr_10_monsters
+from content.monsters.cr_11 import monsters as cr_11_monsters
+from content.monsters.cr_12 import monsters as cr_12_monsters
+from content.monsters.cr_13 import monsters as cr_13_monsters
+from content.monsters.cr_14 import monsters as cr_14_monsters
+from content.monsters.cr_15 import monsters as cr_15_monsters
+from content.monsters.cr_15 import monsters_homebrew as cr_15_homebrew
+from content.monsters.cr_16 import monsters as cr_16_monsters
+from content.monsters.cr_17 import monsters as cr_17_monsters
+from content.monsters.cr_18 import monsters as cr_18_monsters
+from content.monsters.cr_19 import monsters as cr_19_monsters
+from content.monsters.cr_20 import monsters as cr_20_monsters
+from content.monsters.cr_21 import monsters as cr_21_monsters
+from content.monsters.cr_22 import monsters as cr_22_monsters
+from content.monsters.cr_23 import monsters as cr_23_monsters
+from content.monsters.cr_24 import monsters as cr_24_monsters
+from content.monsters.cr_25 import monsters as cr_25_monsters
+from content.monsters.cr_30 import monsters as cr_30_monsters
 from engine.creatures.combatants import ExtendedCombatantData
 
-MONSTERS_DIR = Path(__file__).resolve().parent
 
-# The package the cr_<tier> folders are in, as imports name it.
-PACKAGE = __name__.rpartition(".")[0]
+@attr.frozen
+class CatalogTier:
+    """One cr_<tier> folder's stat block modules. `homebrew` is None in a
+    tier with no homebrew monsters."""
 
-# The modules of a cr_<tier> folder that hold stat blocks, official first.
-CATALOG_MODULES = ("monsters", "monsters_homebrew")
-
-
-def stat_block_classes(module: ModuleType) -> list[type[ExtendedCombatantData]]:
-    """The stat block classes a module defines (not the ones it imports), by
-    class name."""
-    return [
-        cls
-        for _, cls in inspect.getmembers(module, inspect.isclass)
-        if cls.__module__ == module.__name__ and issubclass(cls, ExtendedCombatantData)
-    ]
+    official: ModuleType
+    homebrew: ModuleType | None = None
 
 
-def cr_to_tier(cr: str) -> int:
-    """The tier a CR's monsters are filed under: a fraction (1/8, 1/4, 1/2)
-    is 0, an integer is itself. Raises ValueError for a CR not in CR_TO_XP."""
-    cr = cr.strip()
-    if cr not in CR_TO_XP:
-        raise ValueError(f"Unrecognized challenge rating: {cr!r}")
-    return 0 if "/" in cr else int(cr)
+# Lowest CR first.
+TIERS: tuple[CatalogTier, ...] = (
+    CatalogTier(cr_0_monsters, cr_0_homebrew),
+    CatalogTier(cr_1_monsters, cr_1_homebrew),
+    CatalogTier(cr_2_monsters, cr_2_homebrew),
+    CatalogTier(cr_3_monsters, cr_3_homebrew),
+    CatalogTier(cr_4_monsters, cr_4_homebrew),
+    CatalogTier(cr_5_monsters, cr_5_homebrew),
+    CatalogTier(cr_6_monsters, cr_6_homebrew),
+    CatalogTier(cr_7_monsters, cr_7_homebrew),
+    CatalogTier(cr_8_monsters),
+    CatalogTier(cr_9_monsters, cr_9_homebrew),
+    CatalogTier(cr_10_monsters),
+    CatalogTier(cr_11_monsters),
+    CatalogTier(cr_12_monsters),
+    CatalogTier(cr_13_monsters),
+    CatalogTier(cr_14_monsters),
+    CatalogTier(cr_15_monsters, cr_15_homebrew),
+    CatalogTier(cr_16_monsters),
+    CatalogTier(cr_17_monsters),
+    CatalogTier(cr_18_monsters),
+    CatalogTier(cr_19_monsters),
+    CatalogTier(cr_20_monsters),
+    CatalogTier(cr_21_monsters),
+    CatalogTier(cr_22_monsters),
+    CatalogTier(cr_23_monsters),
+    CatalogTier(cr_24_monsters),
+    CatalogTier(cr_25_monsters),
+    CatalogTier(cr_30_monsters),
+)
+
+OFFICIAL_MODULES: tuple[ModuleType, ...] = tuple(tier.official for tier in TIERS)
+
+HOMEBREW_MODULES: tuple[ModuleType, ...] = tuple(
+    tier.homebrew for tier in TIERS if tier.homebrew is not None
+)
 
 
-def tier_folder_name(tier: int) -> str:
-    """The folder a tier's monsters are in: tier 5 is cr_5."""
-    return f"cr_{tier}"
+def listed_monsters(module: ModuleType) -> tuple[type[ExtendedCombatantData], ...]:
+    """The stat block classes a catalog module lists in its MONSTERS."""
+    return module.MONSTERS
 
 
-def tier_module_name(folder: Path, module_stem: str) -> str:
-    """The import name of `module_stem` in the tier folder `folder`."""
-    return f"{PACKAGE}.{folder.name}.{module_stem}"
-
-
-def cr_folders() -> list[Path]:
-    """The tier folders that exist, lowest CR first."""
-    tiers = sorted({cr_to_tier(cr) for cr in CR_TO_XP})
-    folders = [MONSTERS_DIR / tier_folder_name(tier) for tier in tiers]
-    return [folder for folder in folders if folder.is_dir()]
+def catalog_monster_classes() -> tuple[type[ExtendedCombatantData], ...]:
+    """Every stat block class in the catalog: tier by tier, official then
+    homebrew within a tier, each module's in its MONSTERS order."""
+    classes: list[type[ExtendedCombatantData]] = []
+    for tier in TIERS:
+        classes.extend(listed_monsters(tier.official))
+        if tier.homebrew is not None:
+            classes.extend(listed_monsters(tier.homebrew))
+    return tuple(classes)
 
 
 def catalog_monsters() -> list[ExtendedCombatantData]:
-    """Every stat block in the catalog, official then homebrew, CR folder by
-    CR folder."""
+    """A stat block of every class in the catalog, in catalog_monster_classes()
+    order."""
     monsters = []
-    for folder in cr_folders():
-        for module_stem in CATALOG_MODULES:
-            if not (folder / f"{module_stem}.py").exists():
-                continue
-            module = importlib.import_module(tier_module_name(folder, module_stem))
-            for stat_block in stat_block_classes(module):
-                # Catalog monsters take no arguments.
-                monsters.append(stat_block())  # pyright: ignore[reportCallIssue]
+    for stat_block in catalog_monster_classes():
+        # Catalog monsters take no arguments: each class fills in its own stat block.
+        monsters.append(stat_block())  # pyright: ignore[reportCallIssue]
     return monsters

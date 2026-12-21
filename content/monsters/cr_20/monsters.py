@@ -514,4 +514,9 @@ class PitFiend(ExtendedCombatantData):
         )
 
 
-__all__ = ["AncientBrassDragon", "AncientWhiteDragon", "AnimalLord", "PitFiend"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AncientBrassDragon,
+    AncientWhiteDragon,
+    AnimalLord,
+    PitFiend,
+)

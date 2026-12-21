@@ -341,3 +341,10 @@ class HaragrimCR5(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    HaragrimCR5,
+    MiraPrincessOfTheLoop,
+    TheChoirmasterOfHollowHymns,
+)

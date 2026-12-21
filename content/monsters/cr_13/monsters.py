@@ -1138,14 +1138,14 @@ class Vampire(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "AdultBrassDragon",
-    "AdultWhiteDragon",
-    "Beholder",
-    "Nalfeshnee",
-    "Rakshasa",
-    "ShadowDragon",
-    "StormGiant",
-    "Ultroloth",
-    "Vampire",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AdultBrassDragon,
+    AdultWhiteDragon,
+    Beholder,
+    Nalfeshnee,
+    Rakshasa,
+    ShadowDragon,
+    StormGiant,
+    Ultroloth,
+    Vampire,
+)

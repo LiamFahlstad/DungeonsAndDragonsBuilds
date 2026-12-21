@@ -463,7 +463,8 @@ and say why any count changed.
   (2026-12-20, before the sheet-testing plan finished: it touches none of
   that plan's files)
 - [ ] Step 2. Builds: `builds/catalog.py`
-- [ ] Step 3. Monsters, and generators that write what they know
+- [x] Step 3. Monsters, and generators that write what they know
+  (2026-12-21; every tier's `MONSTERS` added by hand, see Revisions)
 - [ ] Step 4. Species and choice lists
 - [ ] Step 5. Class and subclass entries
 - [ ] Step 6. The Creator reads entries, not names (6a, 6b)
@@ -557,3 +558,35 @@ and say why any count changed.
       a re-import of its own package by a fixed name, listed as `stays`.
   - Not swept: `.claude/` scripts (`check_monster.py`,
     `multiclass_report.py`). Steps 2 and 3 change them by hand, as listed.
+- **Step 3 (2026-12-21).** Catalog before and after: **568 monsters**
+  (513 official, 55 homebrew), the same `(module, class)` list in the same
+  order, compared in full. `monster_score.py -v` (Goblin Warrior, Accursed,
+  Aboleth), `check_monster.py --all-homebrew` and `extract_all()`'s whole
+  output are unchanged. The 33 `"step 3"` entries left `SITES`.
+  - **No tier was regenerated.** The generator as it was reproduced none
+    of the 27 `cr_*/monsters.py` files, not even after Black (DI-156: every
+    file has drifted, not only the hand-edited cr_0, cr_10 and cr_17). So
+    each file's `__all__` list was replaced by hand with the `MONSTERS`
+    tuple the generator now writes, and a scratch check confirmed that
+    generator + Black gives the same tail for every tier. Only the
+    `__init__.py` files were rewritten from the generator. "Then
+    regenerate" waits for DI-156.
+  - `__all__` is gone: with no `import *` left it was a second list of the
+    same classes.
+  - **Order:** the catalog was tier by tier, official then homebrew within
+    a tier. Two flat tuples can't say that, so `catalog.py` lists
+    `TIERS: tuple[CatalogTier, ...]`, one line per tier
+    (`CatalogTier(cr_0_monsters, cr_0_homebrew)`), and derives
+    `OFFICIAL_MODULES` and `HOMEBREW_MODULES` from it. `listed_monsters(module)`
+    is the one place that reads a module's `MONSTERS`. Every tuple is in
+    class-name order, the order `inspect.getmembers` gave.
+  - `tests/combat/fight/test_combatant_keys.py` also read the re-exports
+    (`vars(content.monsters)`, official monsters only). It reads
+    `catalog_monsters()` now, so it checks the homebrew ones too. The five
+    test walks covered exactly the 568 catalog classes, so nothing was
+    dropped; `test_effect_text`'s official-only check iterates
+    `OFFICIAL_MODULES` instead of matching module names.
+  - `test_layering`'s `INIT_CODE_ALLOWLIST` lost `content/monsters/`.
+  - `tools/spell_class_converter.py` names the levels in a local
+    `SPELL_LEVELS = range(10)`; `rules/numbers.py` has no spell-level
+    constant yet (`engine/spells/spell_list.py` keeps a private `_LEVELS`).

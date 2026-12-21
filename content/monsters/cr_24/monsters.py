@@ -299,4 +299,7 @@ class AncientRedDragon(ExtendedCombatantData):
         )
 
 
-__all__ = ["AncientGoldDragon", "AncientRedDragon"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AncientGoldDragon,
+    AncientRedDragon,
+)

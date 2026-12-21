@@ -72,6 +72,10 @@ from combat_effects.combat_effect import CombatEffect  # noqa: E402
 PACKAGE = "content.spells.spell_classes"
 CLASSES_DIR = ROOT.joinpath(*PACKAGE.split("."))
 
+# The spell levels, each with its module: cantrips are level 0, and the
+# highest level is 9.
+SPELL_LEVELS = range(10)
+
 # What the generated code can name, and where each comes from.
 _IMPORTS = {
     "Ability": "rules.abilities",
@@ -298,11 +302,6 @@ def module_name(level: int) -> str:
 def module_path(spell_class: type[ClassSpell]) -> Path:
     """The file `spell_class` is written in."""
     return CLASSES_DIR / f"{spell_class.__module__.rpartition('.')[2]}.py"
-
-
-def _natural_order(stem: str) -> list:
-    """A sort key that counts as a person does: Level2 before Level10."""
-    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", stem)]
 
 
 def class_source(spell: DataSpell, effects: Optional[list[CombatEffect]] = None) -> str:
@@ -642,13 +641,11 @@ def listed_classes(path: Path) -> list[str]:
 
 
 def package_init() -> str:
-    """spell_classes/__init__.py: every level module there is, each class its
-    SPELLS list names imported by its own name, and the classes by spell
-    name for ClassSpell.named(). Refuses one class name in two modules."""
-    modules = sorted(
-        (path.stem for path in CLASSES_DIR.glob("*.py") if path.stem != "__init__"),
-        key=_natural_order,
-    )
+    """spell_classes/__init__.py: each level's module (module_name), lowest
+    level first, each class its SPELLS list names imported by its own name,
+    and the classes by spell name for ClassSpell.named(). Refuses one class
+    name in two modules."""
+    modules = [module_name(level) for level in SPELL_LEVELS]
     imports = "\n".join(f"from . import {stem}" for stem in modules)
     seen: dict[str, str] = {}
     class_imports = []
@@ -956,15 +953,17 @@ def _write_checked(
     package afresh and run `check` on its classes by name. On a problem, or a
     module that doesn't import, every file is put back as it was. Returns
     the problems and the files written."""
+    init = CLASSES_DIR / "__init__.py"
     before = {
-        path: path.read_text(encoding="utf-8") for path in CLASSES_DIR.glob("*.py")
+        path: path.read_text(encoding="utf-8")
+        for path in (*texts, init)
+        if path.exists()
     }
     written = []
     for path, text in texts.items():
         path.write_text(text, encoding="utf-8", newline="\n")
         written.append(path)
     if new_init:
-        init = CLASSES_DIR / "__init__.py"
         init.write_text(package_init(), encoding="utf-8", newline="\n")
         written.append(init)
     # Not check=True: a module Black can't parse fails the import below,

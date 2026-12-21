@@ -3,11 +3,11 @@ applies for it, and the reader that writes them from its text where stat
 blocks are written (combat/fight/monster_effect_text.py,
 Notes/explicit-attributes-plan.md Phase 4.3)."""
 
-import importlib
-import inspect
-import pkgutil
-
-import content.monsters
+from content.monsters.catalog import (
+    OFFICIAL_MODULES,
+    catalog_monsters,
+    listed_monsters,
+)
 from content.classes.artificer.subclasses.artificer_battle_smith import SteelDefender
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.monster_actions import parse_action
@@ -274,7 +274,7 @@ def test_every_attack_says_how_far_it_goes():
     structured attack's built from its own fields), never its text (explicit-attributes
     plan 4.5): every catalog, homebrew and summon attack states one, and
     the one its text gives."""
-    blocks = [monster for _, monster in _stat_blocks()] + list(_summons())
+    blocks = catalog_monsters() + list(_summons())
     wrong = []
     for block in blocks:
         for section in EFFECT_SECTIONS:
@@ -311,16 +311,14 @@ def test_the_generator_writes_the_effects():
     assert written.count("combat_effects=") == 1
 
 
-def _stat_blocks():
-    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
-        if info.ispkg:
-            continue
-        module = importlib.import_module(info.name)
-        for _, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ == module.__name__ and issubclass(
-                cls, ExtendedCombatantData
-            ):
-                yield info.name, cls()  # pyright: ignore[reportCallIssue]
+def _official_stat_blocks() -> list[ExtendedCombatantData]:
+    """A stat block of every class the catalog's official (generated)
+    modules list."""
+    official = []
+    for module in OFFICIAL_MODULES:
+        for stat_block in listed_monsters(module):
+            official.append(stat_block())  # pyright: ignore[reportCallIssue]
+    return official
 
 
 def test_every_catalog_abilitys_effects_are_what_its_text_says():
@@ -328,9 +326,7 @@ def test_every_catalog_abilitys_effects_are_what_its_text_says():
     writes a generated stat block's effects from its text, so the two say
     the same."""
     wrong = []
-    for module, monster in _stat_blocks():
-        if not module.endswith(".monsters"):
-            continue
+    for monster in _official_stat_blocks():
         for section in EFFECT_SECTIONS:
             for ability in getattr(monster, section, None) or []:
                 if ability.casts or ability.uses_ability:
@@ -366,7 +362,7 @@ def test_no_ability_with_a_roll_in_its_text_lacks_effects():
     they can say more than the reader would (Mira's Stutter Time), but one
     whose text has an attack, save, damage or condition the picker would
     fill in must have them: the fight no longer reads its text."""
-    blocks = [monster for _, monster in _stat_blocks()] + list(_summons())
+    blocks = catalog_monsters() + list(_summons())
     missing = [
         f"{block.combatant_type}: {ability.name}"
         for block in blocks

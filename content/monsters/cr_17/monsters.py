@@ -897,12 +897,12 @@ class SphinxOfValor(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "AdultGoldDragon",
-    "AdultRedDragon",
-    "DeathKnight",
-    "Dracolich",
-    "DragonTurtle",
-    "Goristro",
-    "SphinxOfValor",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AdultGoldDragon,
+    AdultRedDragon,
+    DeathKnight,
+    Dracolich,
+    DragonTurtle,
+    Goristro,
+    SphinxOfValor,
+)

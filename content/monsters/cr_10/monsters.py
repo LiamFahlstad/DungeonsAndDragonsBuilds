@@ -1647,21 +1647,21 @@ class YoungRedDragon(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "Aboleth",
-    "CultistHierophant",
-    "CyclopsOracle",
-    "DeathSlaad",
-    "Deva",
-    "DireWorg",
-    "GuardianNaga",
-    "HauntingRevenant",
-    "NobleProdigy",
-    "PerformerLegend",
-    "SpyMaster",
-    "StoneGolem",
-    "WarriorCommander",
-    "Yochlol",
-    "YoungGoldDragon",
-    "YoungRedDragon",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    Aboleth,
+    CultistHierophant,
+    CyclopsOracle,
+    DeathSlaad,
+    Deva,
+    DireWorg,
+    GuardianNaga,
+    HauntingRevenant,
+    NobleProdigy,
+    PerformerLegend,
+    SpyMaster,
+    StoneGolem,
+    WarriorCommander,
+    Yochlol,
+    YoungGoldDragon,
+    YoungRedDragon,
+)

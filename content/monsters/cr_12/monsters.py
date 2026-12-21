@@ -786,12 +786,12 @@ class QuestingKnight(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "Arcanaloth",
-    "Archmage",
-    "Archpriest",
-    "Erinyes",
-    "GithzeraiPsion",
-    "PirateAdmiral",
-    "QuestingKnight",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    Arcanaloth,
+    Archmage,
+    Archpriest,
+    Erinyes,
+    GithzeraiPsion,
+    PirateAdmiral,
+    QuestingKnight,
+)

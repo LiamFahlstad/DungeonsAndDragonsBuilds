@@ -18,6 +18,7 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.monster_actions import parse_action
 from combat.fight.saves import known_spell_attack_bonus, AmountKind, OptionKind
 from combat.fight.encounter_log import LogJSONEncoder
+from content.monsters.catalog import catalog_monsters
 from content.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
 from content.monsters.cr_1.monsters import Tiger
 from content.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
@@ -555,27 +556,10 @@ def test_a_catalog_attack_fills_in_from_the_effects_its_text_gave():
 
 def test_every_monster_still_reads():
     """No stat block in the catalog breaks the picker."""
-    import importlib
-    import inspect
-    import pkgutil
-
-    import content.monsters as monsters
-    from engine.creatures.combatants import ExtendedCombatantData
-
-    count = 0
-    for info in pkgutil.walk_packages(monsters.__path__, "content.monsters."):
-        module = importlib.import_module(info.name)
-        for _, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ != module.__name__:
-                continue
-            if not issubclass(cls, ExtendedCombatantData):
-                continue
-            # A stat block's fields are its class's defaults, which the
-            # base class's signature can't say.
-            monster = cls()  # pyright: ignore[reportCallIssue]
-            effect_options(_combat_dict(monster), all_spells=[])
-            count += 1
-    assert count > 500
+    monsters = catalog_monsters()
+    for monster in monsters:
+        effect_options(_combat_dict(monster), all_spells=[])
+    assert len(monsters) > 500
     assert SpellFactory.create("Fear") is not None
 
 

@@ -687,10 +687,10 @@ class Kraken(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "AncientBlueDragon",
-    "AncientSilverDragon",
-    "BlobOfAnnihilation",
-    "Empyrean",
-    "Kraken",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AncientBlueDragon,
+    AncientSilverDragon,
+    BlobOfAnnihilation,
+    Empyrean,
+    Kraken,
+)

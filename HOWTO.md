@@ -158,10 +158,10 @@ The report goes to `campaigns/<C>/player_statistics_report.html`. Lifetime total
 | `python -m tools.monsters.generate_monster_cr_distributions` | → `tools/monsters/monster_cr_distributions.html` (stat distributions per CR plus a power leaderboard) |
 | `python -m tools.monsters.generate_monster_cr_compare` | → `tools/monsters/monster_cr_compare.html` (sortable implied-CR table of official monsters) |
 | `python tools/monsters/scrape_monsters.py` | Scrape aidedd.org → `content/monsters/monsters_raw.json` (needs the scraper deps) |
-| `python -m tools.monsters.generate_monsters` | Regenerate `content/monsters/cr_*/monsters.py` from the raw JSON. ⚠ Overwrites unmarked generated files |
+| `python -m tools.monsters.generate_monsters` | Regenerate `content/monsters/cr_*/monsters.py` (each ending with its `MONSTERS` tuple) and the package's `__init__.py` files from the raw JSON. ⚠ Overwrites every `monsters.py`, the hand-edited ones too; the committed files no longer match its output (DI-156) |
 | `python -m tools.monsters.draft_monster_effects "Name" "description"` | Print the `combat_effects=` a stat-block ability's text gives, as Python: a draft for a hand-written monster's ability, to check and fix |
 
-Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`.
+Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`, each class listed in that module's `MONSTERS` tuple; `content/monsters/catalog.py` lists the modules (`catalog_monsters()` is every stat block).
 
 ---
 

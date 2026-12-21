@@ -1208,3 +1208,20 @@ class PresentMimic(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AccursedGroupOf3,
+    CommonCultist,
+    CurseBodyBroken,
+    CurseChannelerOfTheBlackTongues,
+    CurseCracked,
+    CurseMindBroken,
+    GoblinKingCR1,
+    GreypawCR1,
+    HaratCR1,
+    HumanPaladinOfDevotion,
+    Marda,
+    OrcAssassin,
+    PresentMimic,
+)

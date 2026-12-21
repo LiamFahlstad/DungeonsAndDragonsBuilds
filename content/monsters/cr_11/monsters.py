@@ -1414,17 +1414,17 @@ class SphinxOfLore(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "BanditCrimeLord",
-    "Behir",
-    "Dao",
-    "DeathKnightAspirant",
-    "Djinni",
-    "Efreeti",
-    "HornedDevil",
-    "Marid",
-    "MindFlayerArcanist",
-    "Remorhaz",
-    "Roc",
-    "SphinxOfLore",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    BanditCrimeLord,
+    Behir,
+    Dao,
+    DeathKnightAspirant,
+    Djinni,
+    Efreeti,
+    HornedDevil,
+    Marid,
+    MindFlayerArcanist,
+    Remorhaz,
+    Roc,
+    SphinxOfLore,
+)

@@ -486,6 +486,7 @@ Running python -m tools.monsters.generate_monsters and then Black on the output 
 
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
+- 2026-12-21 character-engine-dev: 2026-12-21, explicit-over-implicit Step 3: still true for all 27 tiers (compared generator output, LF and Black, with each file: none matches), so the MONSTERS tuples were added to every cr_*/monsters.py by hand, in exactly the generator's new format (checked: generator + Black gives the same tail). When this is fixed, regenerating must keep the MONSTERS tuple; a test that generating gives the committed files would cover it.
 
 ### DI-159 · Combat UI: a Grappled creature dragged into a kept area is logged as entering it twice, the second time as 'moved onto'
 - **Status:** open

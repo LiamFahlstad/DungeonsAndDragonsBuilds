@@ -1731,21 +1731,21 @@ class YuantiAbomination(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "BanditDeceiver",
-    "BlueSlaad",
-    "CentaurWarden",
-    "GiantApe",
-    "GraveyardRevenant",
-    "GrickAncient",
-    "MindFlayer",
-    "Oni",
-    "PrimevalOwlbear",
-    "ShieldGuardian",
-    "StoneGiant",
-    "TreeBlight",
-    "VioletFungusNecrohulk",
-    "YoungBlackDragon",
-    "YoungCopperDragon",
-    "YuantiAbomination",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    BanditDeceiver,
+    BlueSlaad,
+    CentaurWarden,
+    GiantApe,
+    GraveyardRevenant,
+    GrickAncient,
+    MindFlayer,
+    Oni,
+    PrimevalOwlbear,
+    ShieldGuardian,
+    StoneGiant,
+    TreeBlight,
+    VioletFungusNecrohulk,
+    YoungBlackDragon,
+    YoungCopperDragon,
+    YuantiAbomination,
+)

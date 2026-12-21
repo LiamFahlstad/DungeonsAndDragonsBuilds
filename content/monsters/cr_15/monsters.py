@@ -881,11 +881,11 @@ class VampireUmbralLord(ExtendedCombatantData):
         )
 
 
-__all__ = [
-    "AdultBronzeDragon",
-    "AdultGreenDragon",
-    "MummyLord",
-    "PurpleWorm",
-    "SalamanderInfernoMaster",
-    "VampireUmbralLord",
-]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AdultBronzeDragon,
+    AdultGreenDragon,
+    MummyLord,
+    PurpleWorm,
+    SalamanderInfernoMaster,
+    VampireUmbralLord,
+)

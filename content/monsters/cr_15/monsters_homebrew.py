@@ -136,3 +136,6 @@ class TheHeadlessDragon(ExtendedCombatantData):
             ],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (TheHeadlessDragon,)

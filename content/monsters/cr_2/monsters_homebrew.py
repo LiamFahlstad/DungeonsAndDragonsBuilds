@@ -668,3 +668,13 @@ class RunawayToyTrain(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AccursedGroupOf5,
+    GreypawCR2,
+    HaratCR2,
+    PriestOfTheBlackTongues,
+    RunawayToyTrain,
+    SisterLumenBellWardenOfStillChoirs,
+)

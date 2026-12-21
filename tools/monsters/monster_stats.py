@@ -1,8 +1,8 @@
 """The monster statistics model that monster_score.py, monster_cr_compare.py,
 both monster reports and the balance-monster skill share.
 
-It reads every cr_*/monsters.py (official) and monsters_homebrew.py
-(homebrew) stat block into the numbers it compares (HP, AC, the six ability
+It reads every stat block in the catalog's official and homebrew modules
+(content/monsters/catalog.py) into the numbers it compares (HP, AC, the six ability
 scores, attack roll bonus, damage per hit and per round, saving throw
 modifiers, save DC, action economy, defensive tags, Speed), fits each CR
 tier's mean and standard deviation from the official monsters only, and
@@ -11,16 +11,15 @@ average for its CR). Implied CR is the CR, interpolated between the
 official tiers, at which a monster's numbers would be exactly average.
 """
 
-import importlib
 import math
 import re
 import statistics
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from types import ModuleType
 
-from content.monsters.catalog import cr_folders, stat_block_classes, tier_module_name
+from content.monsters.catalog import HOMEBREW_MODULES, OFFICIAL_MODULES, listed_monsters
 from rules.numbers import ability_modifier
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import (
@@ -312,27 +311,17 @@ class MonsterData:
         }
 
 
-def extract_module(
-    cr_folder: Path, filename: str, errors: list[str]
-) -> list[MonsterStats]:
-    module_stem = filename[:-3]  # strip ".py"
-    module_file = cr_folder / filename
-    if not module_file.exists():
-        return []
-    module_name = tier_module_name(cr_folder, module_stem)
-    try:
-        module = importlib.import_module(module_name)
-    except Exception as e:
-        errors.append(f"{module_name}: import failed: {e}")
-        return []
-
+def extract_module(module: ModuleType, errors: list[str]) -> list[MonsterStats]:
+    """The numbers of each stat block a catalog module lists in its MONSTERS."""
     out = []
-    for cls in stat_block_classes(module):
+    for cls in listed_monsters(module):
         try:
             # Catalog monsters take no arguments; one that does is reported below.
             instance = cls()  # pyright: ignore[reportCallIssue]
         except Exception as e:
-            errors.append(f"{module_name}.{cls.__name__}: instantiation failed: {e}")
+            errors.append(
+                f"{module.__name__}.{cls.__name__}: instantiation failed: {e}"
+            )
             continue
         out.append(MonsterStats.of(instance))
     return out
@@ -342,9 +331,10 @@ def extract_all() -> tuple[MonsterData, list[str]]:
     errors: list[str] = []
     monsters: list[MonsterStats] = []
     homebrew: list[MonsterStats] = []
-    for cr_folder in cr_folders():
-        monsters.extend(extract_module(cr_folder, "monsters.py", errors))
-        homebrew.extend(extract_module(cr_folder, "monsters_homebrew.py", errors))
+    for module in OFFICIAL_MODULES:
+        monsters.extend(extract_module(module, errors))
+    for module in HOMEBREW_MODULES:
+        homebrew.extend(extract_module(module, errors))
 
     cr_order = sorted({m.cr for m in monsters}, key=cr_key)
     return MonsterData(monsters, homebrew, cr_order), errors

@@ -4,13 +4,8 @@ effects written on them, which combat/fight/monster_effect_text.py reads from
 the stat block's text where stat blocks are written, run over every monster
 in the game so a new wording shows up here."""
 
-import importlib
-import inspect
-import pkgutil
-
 import pytest
 
-import content.monsters
 from combat.fight.amounts import (
     AmountError,
     damage_type_from_text,
@@ -23,11 +18,11 @@ from combat.fight.monster_actions import (
     parse_action,
     start_of_turn_traits,
 )
+from content.monsters.catalog import catalog_monsters
 from content.monsters.cr_0.monsters import GoblinWarrior, Stirge
 from combat.fight.monster_effect_text import read_effects
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatDamage
-from engine.creatures.combatants import BasicCombatantData
 from engine.creatures.monster_abilities import (
     MeleeAttack,
     MonsterAbility,
@@ -360,18 +355,6 @@ def test_start_of_turn_traits():
     ]
 
 
-def _all_monsters():
-    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
-        if info.ispkg:
-            continue
-        module = importlib.import_module(info.name)
-        for _, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ == module.__name__ and issubclass(
-                cls, BasicCombatantData
-            ):
-                yield cls()
-
-
 def test_real_stat_blocks_roll_only_what_every_hit_deals():
     """Extra damage that waits on something must never be rolled in: the
     Goblin Warrior's needs Advantage, the Stirge's comes turns later."""
@@ -390,7 +373,7 @@ def test_every_monsters_attacks_can_be_read():
     a stat block fails here instead of showing a dead button at the table."""
     checked = 0
     unread = []
-    for monster in _all_monsters():
+    for monster in catalog_monsters():
         for key in ("actions", "bonus_actions", "reactions", "legendary_actions"):
             for ability in getattr(monster, key, None) or []:
                 action = parse_action(ability)

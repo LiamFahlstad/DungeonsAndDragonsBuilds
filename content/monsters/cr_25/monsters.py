@@ -169,4 +169,4 @@ class Colossus(ExtendedCombatantData):
         )
 
 
-__all__ = ["Colossus"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (Colossus,)

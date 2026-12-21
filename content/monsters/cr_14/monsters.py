@@ -686,4 +686,9 @@ class IceDevil(ExtendedCombatantData):
         )
 
 
-__all__ = ["AdultBlackDragon", "AdultCopperDragon", "DeathTyrant", "IceDevil"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AdultBlackDragon,
+    AdultCopperDragon,
+    DeathTyrant,
+    IceDevil,
+)

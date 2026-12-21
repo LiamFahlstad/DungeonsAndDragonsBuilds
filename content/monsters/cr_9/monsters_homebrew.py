@@ -128,3 +128,6 @@ class TheBellSaint(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (TheBellSaint,)

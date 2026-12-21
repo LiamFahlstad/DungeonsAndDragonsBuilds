@@ -22,7 +22,7 @@ It prints, per monster:
 - the house-rule ability count;
 - whether the `super().__init__` fields are in template order.
 
-It exits 1 on any FAIL, so **a clean run is the definition of done**. Run it before you edit (the baseline) and after every round. It uses the same code as `monster_score.py` and `monster_cr_compare.py`, so it can't disagree with them.
+It finds monsters through the catalog (`content/monsters/catalog.py`): a homebrew class is checked only once it's in its module's `MONSTERS` tuple, so a new monster it calls "not found" is missing there. It exits 1 on any FAIL, so **a clean run is the definition of done**. Run it before you edit (the baseline) and after every round. It uses the same code as `monster_score.py` and `monster_cr_compare.py`, so it can't disagree with them.
 
 ## How the score works, and why it steers the way it does
 

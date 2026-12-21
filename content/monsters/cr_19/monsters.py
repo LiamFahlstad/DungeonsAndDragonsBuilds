@@ -143,4 +143,4 @@ class Balor(ExtendedCombatantData):
         )
 
 
-__all__ = ["Balor"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (Balor,)

@@ -397,4 +397,8 @@ class ElementalCataclysm(ExtendedCombatantData):
         )
 
 
-__all__ = ["AncientBronzeDragon", "AncientGreenDragon", "ElementalCataclysm"]
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    AncientBronzeDragon,
+    AncientGreenDragon,
+    ElementalCataclysm,
+)

@@ -20,7 +20,6 @@ so this never disagrees with them. Use `monster_score.py -v` for the full per-at
 
 import argparse
 import ast
-import importlib
 import sys
 from pathlib import Path
 
@@ -31,13 +30,13 @@ from engine.creatures.monster_abilities import (
     MonsterAbility,
     SpeciesTrait,
 )  # noqa: E402
-from tools.monsters.monster_stats import Match, build_continuous_stats, build_stats, cr_key, extract_all, find_matches, implied_cr, score_monster, stat_block_classes
+from tools.monsters.monster_stats import Match, build_continuous_stats, build_stats, cr_key, extract_all, find_matches, implied_cr, score_monster
 
 BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
 from tools.monsters.generate_monsters import FIELDS_AFTER  # noqa: E402
-from content.monsters.catalog import cr_folders, tier_module_name  # noqa: E402
+from content.monsters.catalog import HOMEBREW_MODULES, listed_monsters  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
 # homebrew monster that has one places right after `combatant_type`, and `species` (a dwarf or orc
@@ -92,18 +91,16 @@ FIELD_ORDER = [
 
 
 def homebrew_classes() -> dict[str, tuple[type, Path]]:
-    """combatant_type -> (class, file) for every monsters_homebrew.py class."""
+    """combatant_type -> (class, file) for every class the catalog's homebrew
+    modules list."""
     found = {}
-    for folder in cr_folders():
-        path = folder / "monsters_homebrew.py"
-        if not path.exists():
-            continue
-        module = importlib.import_module(tier_module_name(folder, path.stem))
-        for cls in stat_block_classes(module):
-            found[cls().combatant_type] = (
-                cls,
-                path,
-            )  # pyright: ignore[reportCallIssue]
+    for module in HOMEBREW_MODULES:
+        if module.__file__ is None:
+            raise ValueError(f"{module.__name__} has no file to read its fields from")
+        path = Path(module.__file__).resolve()
+        for cls in listed_monsters(module):
+            monster = cls()  # pyright: ignore[reportCallIssue]
+            found[monster.combatant_type] = (cls, path)
     return found
 
 

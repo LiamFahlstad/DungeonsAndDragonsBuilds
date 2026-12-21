@@ -459,3 +459,11 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
+    BraudTheBroad,
+    GoblinKingCR4,
+    MarshalVirel,
+    VoldWarlordOfTheBlackTongues,
+)
