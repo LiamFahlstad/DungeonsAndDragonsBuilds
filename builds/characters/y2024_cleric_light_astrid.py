@@ -11,9 +11,13 @@ Warding Flare blinds attackers, and Radiance of the Dawn burns away
 magical darkness. Musician gives the family Heroic Inspiration after a
 rest.
 
-Items: the Christmas magic turned her Lucia costume into gear. Her item
-slots are full: 4 of 4 (3 + Strength modifier, no bag) with the gown (2),
-the candlestick (1) and the Lucia crown (1, her holy symbol).
+Items: the Christmas magic turned her Lucia costume into gear. Her theme is
+Lucia's light and healing: Potions of Healing to hand out, Holy Water to
+throw at Krampus (2d8 Radiant against a Fiend) and a Healer's Kit to
+stabilize the fallen. Her Backpack (+8 slots) gives her 12 item slots (3 +
+Strength modifier + 8); 10 are used: the gown (2), the candlestick (1),
+the Lucia crown (1, her holy symbol), three potions, two flasks of Holy
+Water and the kit (1 each).
 """
 
 from building.character_builder import CharacterBuilder
@@ -96,6 +100,10 @@ def get_starter_class_builder():
         items=[
             # The crown of candles she wears as Lucia is her holy symbol.
             (gear.HolySymbol(), 1),
+            (gear.Backpack(), 1),  # the Lucia basket
+            (gear.PotionOfHealing(), 3),
+            (gear.HolyWater(), 2),  # from the church font; Krampus is a Fiend
+            (gear.HealersKit(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

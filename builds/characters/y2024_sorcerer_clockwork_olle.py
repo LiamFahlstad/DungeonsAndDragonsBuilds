@@ -11,8 +11,14 @@ gets close. Restore Balance cancels Advantage or Disadvantage on a roll:
 the Naughty List's Advantage or the darkness's Disadvantage. Mending fixes
 the Christmas tree's cord. Persuasion, Deception and Insight for talking.
 
-Items: his item slots are full: 2 of 2 (3 + Strength modifier, no bag)
-with the cane (1) and the pocket watch (1, his arcane focus). No armor.
+Items: his theme is the watchmaker's eye for magic: a Magnifying Glass (his
+loupe) and three Spell Scrolls (old Christmas cards whose greetings turned
+into spells): Detect Magic to find the magic Krampus hides in innocent
+things, Comprehend Languages to read the sigil around the house, and
+Feather Fall. His Backpack (+8 slots) gives him 10 item slots (3 +
+Strength modifier + 8); 6 are used: the cane (1), the pocket watch (1, his
+arcane focus), the magnifying glass (1) and the three scrolls (1 each).
+No armor.
 """
 
 from building.character_builder import CharacterBuilder
@@ -86,6 +92,14 @@ def get_starter_class_builder():
         items=[
             # His father's pocket watch, ticking again: his arcane focus.
             (gear.ArcaneFocus(), 1),
+            (gear.Backpack(), 1),  # his old leather bag from the watch shop
+            (gear.MagnifyingGlass(), 1),  # his watchmaker's loupe
+            # Old Christmas cards whose greetings turned into spells. Krampus
+            # hides his magic in innocent things; Detect Magic finds it.
+            (gear.Scroll(Spells.DetectMagic), 1),
+            # Reads the sigil drawn around the house.
+            (gear.Scroll(Spells.ComprehendLanguages), 1),
+            (gear.Scroll(Spells.FeatherFall), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

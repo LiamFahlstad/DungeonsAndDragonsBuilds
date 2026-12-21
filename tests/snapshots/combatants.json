@@ -19742,6 +19742,143 @@
    "Maul  1d20+4  dmg 2d6 +2"
   ]
  },
+ "Y2024_Cleric_Light_Astrid": {
+  "Ability Scores": {
+   "CHA": 10,
+   "CON": 15,
+   "DEX": 12,
+   "INT": 8,
+   "STR": 13,
+   "WIS": 17
+  },
+  "Saving Throws": {
+   "CHA": 2,
+   "CON": 2,
+   "DEX": 1,
+   "INT": -1,
+   "STR": 1,
+   "WIS": 5
+  },
+  "ac": 15,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Cleric": 3
+  },
+  "conditions": [],
+  "create_name": "Astrid",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Musician",
+   "Spell Slots",
+   "Cleric Proficiencies",
+   "Class Skill Proficiencies",
+   "Spellcasting",
+   "Divine Order: Thaumaturge",
+   "Channel Divinity",
+   "Warding Flare",
+   "Resourceful",
+   "Skillful",
+   "Versatile",
+   "Healer"
+  ],
+  "hp": 24,
+  "initiative_extra": 0,
+  "invocations": [],
+  "max_hp": 24,
+  "name": "Astrid",
+  "pact_slots": {},
+  "proficiency_bonus": 2,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {
+   "1": 4,
+   "2": 2
+  },
+  "spells_with_level": [
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Bless"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Cure Wounds"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Guidance"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Guiding Bolt"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Healing Word"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Light"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Sacred Flame"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Thaumaturgy"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Shield of Faith"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "Aid"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Burning Hands"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Faerie Fire"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "Scorching Ray"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "See Invisibility"
+   }
+  ],
+  "subclass": "Light",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+3  dmg 1d1 +1",
+   "Brass Candlestick  1d20+3  dmg 1d6 +1"
+  ]
+ },
  "Y2024_Cleric_Light_GabrielGreybeard": {
   "Ability Scores": {
    "CHA": 12,
@@ -20303,6 +20440,71 @@
    "Unarmed Strike  1d20+1  dmg 1d1 -1",
    "Sickle  1d20+1  dmg 1d4 -1",
    "Quarterstaff  1d20+1  dmg 1d6 -1"
+  ]
+ },
+ "Y2024_Fighter_BattleMaster_Erik": {
+  "Ability Scores": {
+   "CHA": 10,
+   "CON": 15,
+   "DEX": 13,
+   "INT": 8,
+   "STR": 17,
+   "WIS": 12
+  },
+  "Saving Throws": {
+   "CHA": 0,
+   "CON": 4,
+   "DEX": 1,
+   "INT": -1,
+   "STR": 5,
+   "WIS": 1
+  },
+  "ac": 18,
+  "ac_without_shield": 16,
+  "class_levels": {
+   "Fighter": 3
+  },
+  "conditions": [],
+  "create_name": "Erik",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Tavern Brawler",
+   "Fighter Proficiencies",
+   "Class Skill Proficiencies",
+   "Second Wind",
+   "Fighting Style",
+   "Weapon Mastery",
+   "Action Surge",
+   "Superiority Dice",
+   "Student of War",
+   "Resourceful",
+   "Skillful",
+   "Versatile",
+   "Tough"
+  ],
+  "hp": 34,
+  "initiative_extra": 0,
+  "invocations": [],
+  "max_hp": 34,
+  "name": "Erik",
+  "pact_slots": {},
+  "proficiency_bonus": 2,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {},
+  "spells_with_level": [],
+  "subclass": "Battle Master",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+5  dmg 1d4 +3",
+   "Woodshed Axe  1d20+5  dmg 1d8 +3",
+   "Kindling Hatchet  1d20+5  dmg 1d6 +3"
   ]
  },
  "Y2024_Fighter_BattleMaster_ReynardSteelvow": {
@@ -21877,6 +22079,128 @@
    "Longbow  1d20+7  dmg 1d8 +3"
   ]
  },
+ "Y2024_Ranger_WinterWalker_Saga": {
+  "Ability Scores": {
+   "CHA": 8,
+   "CON": 13,
+   "DEX": 17,
+   "INT": 10,
+   "STR": 12,
+   "WIS": 15
+  },
+  "Saving Throws": {
+   "CHA": -1,
+   "CON": 1,
+   "DEX": 5,
+   "INT": 0,
+   "STR": 3,
+   "WIS": 2
+  },
+  "ac": 15,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Ranger": 3
+  },
+  "conditions": [],
+  "create_name": "Saga",
+  "damage_immunities": [],
+  "damage_resistances": [
+   {
+    "damage_types": [
+     "Cold"
+    ],
+    "note": ""
+   }
+  ],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Magic Initiate (Druid)",
+   "Spell Slots",
+   "Ranger Proficiencies",
+   "Class Skill Proficiencies",
+   "Spell Casting",
+   "Replacing Weapon Masteries",
+   "Favored Enemy",
+   "Deft Explorer",
+   "Deft Explorer Expertise",
+   "Frigid Explorer",
+   "Winter Walker Spells",
+   "Hunter's Rime",
+   "Resourceful",
+   "Skillful",
+   "Versatile",
+   "Alert"
+  ],
+  "hp": 25,
+  "initiative_extra": 2,
+  "invocations": [],
+  "max_hp": 25,
+  "name": "Saga",
+  "pact_slots": {},
+  "proficiency_bonus": 2,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {
+   "1": 3
+  },
+  "spells_with_level": [
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Cure Wounds"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Druidcraft"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Ensnaring Strike"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Faerie Fire"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Guidance"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Hunter's Mark"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Fog Cloud"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Absorb Elements"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Ice Knife"
+   }
+  ],
+  "subclass": "Winter Walker",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+3  dmg 1d1 +1",
+   "Elk Hunter's Bow  1d20+7  dmg 1d8 +3"
+  ]
+ },
  "Y2024_Rogue_ArcaneTrickster_ThumSchtock": {
   "Ability Scores": {
    "CHA": 8,
@@ -22178,6 +22502,212 @@
    "Dagger  1d20+11  dmg 1d4 +5",
    "Scimitar  1d20+11  dmg 1d6 +5",
    "Shortbow  1d20+11  dmg 1d6 +5"
+  ]
+ },
+ "Y2024_Rogue_Thief_Linnea": {
+  "Ability Scores": {
+   "CHA": 8,
+   "CON": 13,
+   "DEX": 17,
+   "INT": 15,
+   "STR": 12,
+   "WIS": 10
+  },
+  "Saving Throws": {
+   "CHA": -1,
+   "CON": 1,
+   "DEX": 5,
+   "INT": 4,
+   "STR": 1,
+   "WIS": 0
+  },
+  "ac": 14,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Rogue": 3
+  },
+  "conditions": [],
+  "create_name": "Linnea",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Skilled",
+   "Rogue Proficiencies",
+   "Class Skill Proficiencies",
+   "Expertise",
+   "Sneak Attack",
+   "Thieves' Cant",
+   "Weapon Mastery",
+   "Cunning Action",
+   "Steady Aim",
+   "Fast Hands",
+   "Second Story Work",
+   "Resourceful",
+   "Skillful",
+   "Versatile",
+   "Lucky"
+  ],
+  "hp": 21,
+  "initiative_extra": 0,
+  "invocations": [],
+  "max_hp": 21,
+  "name": "Linnea",
+  "pact_slots": {},
+  "proficiency_bonus": 2,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {},
+  "spells_with_level": [],
+  "subclass": "Thief",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+3  dmg 1d1 +1",
+   "Gingerbread Knife  1d20+5  dmg 1d4 +3",
+   "Game Room Darts  1d20+5  dmg 1d4 +3"
+  ]
+ },
+ "Y2024_Sorcerer_Clockwork_Olle": {
+  "Ability Scores": {
+   "CHA": 17,
+   "CON": 15,
+   "DEX": 13,
+   "INT": 10,
+   "STR": 8,
+   "WIS": 12
+  },
+  "Saving Throws": {
+   "CHA": 5,
+   "CON": 4,
+   "DEX": 1,
+   "INT": 0,
+   "STR": -1,
+   "WIS": 1
+  },
+  "ac": 11,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Sorcerer": 3
+  },
+  "conditions": [],
+  "create_name": "Olle",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Crafter",
+   "Spell Slots",
+   "Sorcerer Proficiencies",
+   "Class Skill Proficiencies",
+   "Spellcasting",
+   "Innate Sorcery",
+   "Font of Magic",
+   "Metamagic",
+   "Clockwork Spells",
+   "Restore Balance",
+   "Resourceful",
+   "Skillful",
+   "Versatile",
+   "Lucky"
+  ],
+  "hp": 20,
+  "initiative_extra": 0,
+  "invocations": [],
+  "max_hp": 20,
+  "name": "Olle",
+  "pact_slots": {},
+  "proficiency_bonus": 2,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {
+   "1": 4,
+   "2": 2
+  },
+  "spells_with_level": [
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Fire Bolt"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Magic Missile"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Mending"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Prestidigitation"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Shield"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Shocking Grasp"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Sleep"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Thunderwave"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Aid"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Alarm"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Lesser Restoration"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Protection from Evil and Good"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Scorching Ray"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Web"
+   }
+  ],
+  "subclass": "Clockwork Sorcery",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+1  dmg 1d1 -1",
+   "Walking Cane  1d20+1  dmg 1d6 -1"
   ]
  },
  "Y2024_Sorcerer_Draconic_IgnatiaEmberscale": {

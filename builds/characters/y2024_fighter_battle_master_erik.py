@@ -10,9 +10,11 @@ pushes Krampus down the stairs or into the fire (Pushing Attack, Trip
 Attack, the Battleaxe's Topple mastery and Tavern Brawler's push). Rally
 keeps the family on their feet.
 
-Items: the Christmas magic turned his everyday things into gear. His item
-slots are full: 6 of 6 (3 + Strength modifier, no bag) with the mail (3),
-the platter (1) and the two axes (1 each).
+Items: the Christmas magic turned his everyday things into gear. His theme
+is holding Krampus down: throw the Net (Restrained), or grapple him and bind
+him with the Rope or the Chain. His Backpack (+8 slots) gives him 14 item
+slots (3 + Strength modifier + 8); 9 are used: the mail (3), the platter
+(1), the two axes (1 each), the rope (1), the chain (1) and the net (1).
 """
 
 from building.character_builder import CharacterBuilder
@@ -27,7 +29,7 @@ from content import backgrounds
 from content.feats import origin_feats
 from content.feats import fighting_styles
 from content.classes.fighter import maneuvers
-from content.items import armor, weapons
+from content.items import armor, gear, weapons
 from content.species import human
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -106,6 +108,12 @@ def get_starter_class_builder():
                     )
                 ]
             ),
+        ],
+        items=[
+            (gear.Backpack(), 1),  # the army rucksack he left home with
+            (gear.Rope(), 1),  # the tow rope from the kick-sled in the barn
+            (gear.Chain(), 1),  # the car's snow chains
+            (gear.Net(), 1),  # the fishing net from the boathouse
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

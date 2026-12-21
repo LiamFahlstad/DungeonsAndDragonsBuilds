@@ -11,8 +11,12 @@ for the wet footprints, the missing forks and the sigil around the house
 Action (spill the marbles, throw flour, splash hot water), and Second-Story
 Work lets her climb up the chimney.
 
-Items: her item slots are full: 4 of 4 (3 + Strength modifier, no bag)
-with the sweater (1), the knife (1), the darts (1) and the marbles (1).
+Items: her theme is toy-box tricks, things to spill, throw and open with
+Fast Hands: the marbles (Ball Bearings), Caltrops, Alchemist's Fire and
+Thieves' Tools for the locked present cupboard. Her Backpack (+8 slots)
+gives her 12 item slots (3 + Strength modifier + 8); 8 are used: the
+sweater (1), the knife (1), the darts (1), the marbles (1), the caltrops
+(1), two flasks of Alchemist's Fire (1 each) and the tools (1).
 """
 
 from building.character_builder import CharacterBuilder
@@ -105,6 +109,10 @@ def get_starter_class_builder():
         items=[
             # A bag of marbles to spill on the floor (Fast Hands: Bonus Action).
             (gear.BallBearings(), 1),
+            (gear.Backpack(), 1),  # her Christmas stocking
+            (gear.Caltrops(), 1),  # sharp tin gingerbread cookie cutters
+            (gear.AlchemistsFire(), 2),  # lit Christmas sparklers
+            (gear.ThievesTools(), 1),  # for the locked present cupboard
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

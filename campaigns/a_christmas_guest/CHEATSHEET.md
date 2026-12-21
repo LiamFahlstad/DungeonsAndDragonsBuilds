@@ -13,16 +13,17 @@ Run from the repo root. Everything for this one-shot lives in
 
 Five level 3 Human template characters for the players to choose from, the
 family on Christmas Eve. Take the ones nobody picks out of `members` in
-`encounters.py`. None of them carries a bag, so their item slots (3 + Strength
-modifier) are full with their armor, weapons and focus.
+`encounters.py`. Each carries a Backpack (+8 item slots) and a themed set of
+standard (non-homebrew) gear; the build files' comments say what each item is
+in the house. Every bag has room left for what they pick up.
 
-| Character | Class | Good at |
-|---|---|---|
-| Erik | Fighter (Battle Master) | Front line; shoving, tripping and grappling Krampus into the house |
-| Astrid | Cleric (Light) | Healing, and light against the darkness |
-| Linnea | Rogue (Thief) | Investigation, stealth, climbing; using objects as a Bonus Action |
-| Saga | Ranger (Winter Walker) | Archery, tracking, the cold and the storm |
-| Olle | Sorcerer (Clockwork) | Blasting, talking, cancelling Advantage/Disadvantage |
+| Character | Class | Good at | Gear theme |
+|---|---|---|---|
+| Erik | Fighter (Battle Master) | Front line; shoving, tripping and grappling Krampus into the house | Holding him down: Net (Restrains even a Large Krampus), Rope, Chain |
+| Astrid | Cleric (Light) | Healing, and light against the darkness | Lucia's light: 3 Potions of Healing, 2 Holy Water (2d8 Radiant vs Krampus, a Fiend), Healer's Kit |
+| Linnea | Rogue (Thief) | Investigation, stealth, climbing; using objects as a Bonus Action | Toy-box tricks for Fast Hands: Ball Bearings (marbles), Caltrops, 2 Alchemist's Fire, Thieves' Tools |
+| Saga | Ranger (Winter Walker) | Archery, tracking, the cold and the storm | The hunter's kit: Hunting Trap, Spyglass, Climber's Kit, a second bundle of arrows |
+| Olle | Sorcerer (Clockwork) | Blasting, talking, cancelling Advantage/Disadvantage | The watchmaker's eye: Magnifying Glass, Spell Scrolls of Detect Magic, Comprehend Languages and Feather Fall |
 
 Sheets: `python run_character_creator.py` writes them (with every other
 registered build) to `Output/`.

@@ -22621,7 +22621,7 @@
  },
  "Y2024_Cleric_Light_Astrid": {
   "ac": 15,
-  "carry": 4,
+  "carry": 12,
   "expertise": [
    false,
    false,
@@ -23465,7 +23465,7 @@
  },
  "Y2024_Fighter_BattleMaster_Erik": {
   "ac": 18,
-  "carry": 6,
+  "carry": 14,
   "expertise": [
    false,
    false,
@@ -25820,7 +25820,7 @@
  },
  "Y2024_Ranger_WinterWalker_Saga": {
   "ac": 15,
-  "carry": 4,
+  "carry": 12,
   "expertise": [
    false,
    false,
@@ -26495,7 +26495,7 @@
  },
  "Y2024_Rogue_Thief_Linnea": {
   "ac": 14,
-  "carry": 4,
+  "carry": 12,
   "expertise": [
    false,
    false,
@@ -26649,7 +26649,7 @@
  },
  "Y2024_Sorcerer_Clockwork_Olle": {
   "ac": 11,
-  "carry": 2,
+  "carry": 10,
   "expertise": [
    false,
    false,

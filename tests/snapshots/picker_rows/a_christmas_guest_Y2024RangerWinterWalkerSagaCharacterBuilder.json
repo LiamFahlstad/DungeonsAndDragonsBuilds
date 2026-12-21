@@ -1,0 +1,1296 @@
+{
+ "a_christmas_guest/Y2024RangerWinterWalkerSagaCharacterBuilder": {
+  "Attacks | Elk Hunter's Bow": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": 7,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "1d8 + 3 Piercing",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "attack",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "+7  1d8 + 3 Piercing",
+   "until": null,
+   "upcast": []
+  },
+  "Attacks | Elk Hunter's Bow: Slow": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Slow": [
+     {
+      "bonus": -10,
+      "type": "Speed"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Slow",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "Slow  on a hit, deals damage",
+   "trigger": {
+    "after": "Elk Hunter's Bow",
+    "event": "hit",
+    "needs_damage": true
+   },
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Attacks | Unarmed Strike": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": 3,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "2 Bludgeoning",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "attack",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "+3  2 Bludgeoning",
+   "until": null,
+   "upcast": []
+  },
+  "Attacks | Unarmed Strike: Grapple": {
+   "ability": "STR",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "Grappled",
+   "counts_uses": false,
+   "damage": "",
+   "dc": 11,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you. Escape DC 11: its action for a Strength (Athletics) or Dexterity (Acrobatics) check. Needs a hand free.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "DC 11 STR  Grappled",
+   "until": null,
+   "upcast": []
+  },
+  "Attacks | Unarmed Strike: Shove (Prone)": {
+   "ability": "STR",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "Prone",
+   "counts_uses": false,
+   "damage": "",
+   "dc": 11,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "DC 11 STR  Prone",
+   "until": null,
+   "upcast": []
+  },
+  "Attacks | Unarmed Strike: Shove (push)": {
+   "ability": "STR",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": 11,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "DC 11 STR  pushed 5 ft.",
+   "until": null,
+   "upcast": []
+  },
+  "Features | Faerie Fire (Magic Initiate)": {
+   "ability": "DEX",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "area": {
+    "shape": "Cube",
+    "size_ft": 20
+   },
+   "badge_modifiers": {
+    "Faerie Fire": [
+     {
+      "outlined": true,
+      "type": "Vision"
+     },
+     {
+      "mode": "Advantage",
+      "sight": "the attacker can see it",
+      "type": "AttacksAgainst"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Faerie Fire",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 12,
+   "duration_seconds": 60,
+   "feature_name": "Faerie Fire (Magic Initiate)",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Without a spell slot. Once it's used, cast the spell with a slot until a Long Rest. An affected creature sheds Dim Light.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "Faerie Fire",
+   "summary": "1/1  DC 12 DEX  Faerie Fire",
+   "until": null,
+   "upcast": []
+  },
+  "Features | Frigid Explorer": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "Its text states damage that isn't filled in: check it.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Features | Hunter's Mark (Favored Enemy)": {
+   "ability": null,
+   "action_cost": "Bonus Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Hunter's Mark": [
+     {
+      "amount": "1d6",
+      "damage_type": "Force",
+      "type": "ExtraDamageFrom"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Hunter's Mark",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 3600,
+   "feature_name": "Favored Enemy",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Cast without a spell slot. You deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll, and have Advantage on Wisdom (Perception or Survival) checks to find it.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "Hunter's Mark",
+   "summary": "2/2  Hunter's Mark",
+   "until": null,
+   "upcast": []
+  },
+  "Features | Hunter's Rime": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Absorb Elements: Acid": {
+   "ability": null,
+   "action_cost": "Reaction",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Absorb Elements": [
+     {
+      "damage_types": [
+       "Acid"
+      ],
+      "type": "Resistance"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Absorb Elements",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 6,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Absorb Elements",
+   "summary": "",
+   "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Acid"
+    ],
+    "event": "would take damage"
+   },
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Saga's Spells | Absorb Elements: Cold": {
+   "ability": null,
+   "action_cost": "Reaction",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Absorb Elements": [
+     {
+      "damage_types": [
+       "Cold"
+      ],
+      "type": "Resistance"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Absorb Elements",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 6,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Absorb Elements",
+   "summary": "",
+   "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Cold"
+    ],
+    "event": "would take damage"
+   },
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Saga's Spells | Absorb Elements: Fire": {
+   "ability": null,
+   "action_cost": "Reaction",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Absorb Elements": [
+     {
+      "damage_types": [
+       "Fire"
+      ],
+      "type": "Resistance"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Absorb Elements",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 6,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Absorb Elements",
+   "summary": "",
+   "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Fire"
+    ],
+    "event": "would take damage"
+   },
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Saga's Spells | Absorb Elements: Lightning": {
+   "ability": null,
+   "action_cost": "Reaction",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Absorb Elements": [
+     {
+      "damage_types": [
+       "Lightning"
+      ],
+      "type": "Resistance"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Absorb Elements",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 6,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Absorb Elements",
+   "summary": "",
+   "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Lightning"
+    ],
+    "event": "would take damage"
+   },
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Saga's Spells | Absorb Elements: Thunder": {
+   "ability": null,
+   "action_cost": "Reaction",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Absorb Elements": [
+     {
+      "damage_types": [
+       "Thunder"
+      ],
+      "type": "Resistance"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Absorb Elements",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 6,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Absorb Elements",
+   "summary": "",
+   "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Thunder"
+    ],
+    "event": "would take damage"
+   },
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Saga's Spells | Cure Wounds": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Healing",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "2d8 + 2",
+   "dc": null,
+   "duration_seconds": 0,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Cure Wounds",
+   "summary": "heals 2d8 + 2",
+   "until": null,
+   "upcast": [
+    "2d8"
+   ]
+  },
+  "Saga's Spells | Druidcraft": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "area": {
+    "shape": "Cube",
+    "size_ft": 5
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 0,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "Druidcraft",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Ensnaring Strike": {
+   "ability": "STR",
+   "action_cost": "Bonus Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Ensnaring Strike": [
+     {
+      "effect": "Ensnaring Strike: damage",
+      "type": "AtTurnStart"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Restrained + Ensnaring Strike",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 12,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "On a success the spell ends. It or a creature within reach can take an action to make a Strength (Athletics) check against your spell save DC to end the spell. A creature that is Large or larger has Advantage on the save.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Ensnaring Strike",
+   "summary": "DC 12 STR  Restrained",
+   "trigger": {
+    "attacks": "weapon attack",
+    "event": "hit"
+   },
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Ensnaring Strike: damage": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "1d6 Piercing",
+   "dc": null,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "At the start of each of the Restrained target's turns, while it has Ensnaring Strike.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 1,
+   "spell_name": "Ensnaring Strike",
+   "summary": "1d6 Piercing",
+   "until": null,
+   "upcast": [
+    "1d6"
+   ]
+  },
+  "Saga's Spells | Faerie Fire": {
+   "ability": "DEX",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "area": {
+    "shape": "Cube",
+    "size_ft": 20
+   },
+   "badge_modifiers": {
+    "Faerie Fire": [
+     {
+      "outlined": true,
+      "type": "Vision"
+     },
+     {
+      "mode": "Advantage",
+      "sight": "the attacker can see it",
+      "type": "AttacksAgainst"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Faerie Fire",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 12,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "An affected creature sheds Dim Light.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Faerie Fire",
+   "summary": "DC 12 DEX",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Fog Cloud": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "area": {
+    "obscures": "Heavily Obscured",
+    "shape": "Sphere",
+    "size_ft": 20
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 3600,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Fog Cloud",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Guidance": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": true,
+   "condition": "Guidance",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "A willing creature adds 1d4 to ability checks with the skill you choose.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "Guidance",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Hunter's Mark": {
+   "ability": null,
+   "action_cost": "Bonus Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Hunter's Mark": [
+     {
+      "amount": "1d6",
+      "damage_type": "Force",
+      "type": "ExtraDamageFrom"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Hunter's Mark",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 3600,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "You deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll, and have Advantage on Wisdom (Perception or Survival) checks to find it.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Hunter's Mark",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Hunter's Mark: move the mark": {
+   "ability": null,
+   "action_cost": "Bonus Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Hunter's Mark": [
+     {
+      "amount": "1d6",
+      "damage_type": "Force",
+      "type": "ExtraDamageFrom"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Hunter's Mark",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 3600,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Once the marked creature has dropped to 0 Hit Points.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 1,
+   "spell_name": "Hunter's Mark",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Saga's Spells | Ice Knife: explosion": {
+   "ability": "DEX",
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "area": {
+    "shape": "Sphere",
+    "size_ft": 5
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "2d6 Cold",
+   "dc": 12,
+   "duration_seconds": 0,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Part of the same casting: it spends no slot.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 1,
+   "spell_name": "Ice Knife",
+   "summary": "DC 12 DEX  2d6 Cold",
+   "trigger": {
+    "after": "Ice Knife: shard",
+    "aim": "also others",
+    "event": "uses",
+    "optional": false
+   },
+   "until": null,
+   "upcast": [
+    "1d6"
+   ]
+  },
+  "Saga's Spells | Ice Knife: shard": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": 4,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "1d10 Piercing",
+   "dc": null,
+   "duration_seconds": 0,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "attack",
+   "row_name": "",
+   "slot_level": "1",
+   "spell_level": 1,
+   "spell_name": "Ice Knife",
+   "summary": "+4  1d10 Piercing",
+   "until": null,
+   "upcast": []
+  },
+  "Standard Actions | Dash": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Dash": [
+     {
+      "text": "Extra movement this turn, equal to its Speed, for each Dash taken.",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Dash",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": [
+    "end",
+    "current"
+   ],
+   "upcast": []
+  },
+  "Standard Actions | Disengage": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Disengage": [
+     {
+      "text": "Its movement doesn't provoke Opportunity Attacks this turn.",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Disengage",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": [
+    "end",
+    "current"
+   ],
+   "upcast": []
+  },
+  "Standard Actions | Dodge": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Dodge": [
+     {
+      "mode": "Disadvantage",
+      "seen_attacker": true,
+      "type": "AttacksAgainst"
+     },
+     {
+      "abilities": [
+       "Dexterity"
+      ],
+      "mode": "Advantage",
+      "tests": [
+       "saving throw"
+      ],
+      "type": "D20Mode"
+     },
+     {
+      "text": "It ends early if it has the Incapacitated condition or its Speed is 0.",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Dodge",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Standard Actions | Help: Assist an Ability Check": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Help": [
+     {
+      "mode": "Advantage",
+      "tests": [
+       "ability check"
+      ],
+      "type": "D20Mode",
+      "when": "it uses the skill or tool the helper chose"
+     },
+     {
+      "text": "For its next ability check with that skill or tool.",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Help",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Target the ally; choose one of the helper's skill or tool proficiencies.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "Help",
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Standard Actions | Help: Assist an Attack Roll": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Help": [
+     {
+      "by_allies": true,
+      "mode": "Advantage",
+      "once": true,
+      "type": "AttacksAgainst"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Help",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Target the enemy, within 5 feet of the helper.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "Help",
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Standard Actions | Hide": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Hidden": [
+     {
+      "mode": "Advantage",
+      "once": true,
+      "tests": [
+       "attack roll"
+      ],
+      "type": "D20Mode"
+     },
+     {
+      "text": "It stops being hidden after it makes a sound louder than a whisper, an enemy finds it, it makes an attack roll, or it casts a spell with a Verbal component.",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Hidden + Invisible",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. Apply it only on a DC 15 Dexterity (Stealth) check, made while Heavily Obscured or behind Three-Quarters or Total Cover and out of any enemy's line of sight. The check's total is the DC to find it (Wisdom (Perception)). On a failure, log the action spent alone.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "Hidden + Invisible",
+   "targets_self": true,
+   "until": null,
+   "upcast": []
+  },
+  "Standard Actions | Influence": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Roll the check at the table: DC 15 or the monster's Intelligence score, whichever is higher.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": null,
+   "upcast": []
+  },
+  "Standard Actions | Ready": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Ready": [
+     {
+      "text": "It holds its Reaction for the trigger it chose: an action, or a move up to its Speed. A readied spell is cast now and held with Concentration.",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Ready",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. Name the trigger and the response in the dialog's notes. A readied spell is cast now: cast it too, holding Concentration.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": [
+    "start",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Standard Actions | Search": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Roll the Wisdom check at the table.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": null,
+   "upcast": []
+  },
+  "Standard Actions | Study": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Roll the Intelligence check at the table.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": null,
+   "upcast": []
+  },
+  "Standard Actions | Utilize": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Using an object that takes an action.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
+   "targets_self": true,
+   "until": null,
+   "upcast": []
+  }
+ }
+}

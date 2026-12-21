@@ -11,8 +11,12 @@ Hunter's Mark with Hunter's Rime for steady damage and temporary hit
 points. Faerie Fire (Magic Initiate) outlines Krampus in the dark, and Fog
 Cloud fills a room with snow.
 
-Items: her item slots are full: 4 of 4 (3 + Strength modifier, no bag)
-with the jacket (1), the Heavy longbow (2) and the arrows (1).
+Items: her theme is the hunter's kit: a Hunting Trap to set on Krampus's
+path, a Spyglass, a Climber's Kit for the icy roof and a second bundle of
+arrows. Her Backpack (+8 slots) gives her 12 item slots (3 + Strength
+modifier + 8); 11 are used: the jacket (1), the Heavy longbow (2), two
+bundles of arrows (1 each), the trap (3), the spyglass (1) and the
+climber's kit (2).
 """
 
 from building.character_builder import CharacterBuilder
@@ -94,7 +98,11 @@ def get_starter_class_builder():
             ),
         ],
         items=[
-            (gear.Arrows(), 1),  # one bundle of 20 arrows
+            (gear.Arrows(), 2),  # two bundles of 20 arrows
+            (gear.Backpack(), 1),  # her worn hunting backpack
+            (gear.HuntingTrap(), 1),  # the old fox trap from the barn wall
+            (gear.Spyglass(), 1),  # her hunting binoculars
+            (gear.ClimbersKit(), 1),  # for the icy roof in the storm
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
