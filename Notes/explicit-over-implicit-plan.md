@@ -472,7 +472,8 @@ and say why any count changed.
   picker now offers the 13 styles, see Revisions and DI-176)
 - [x] Step 5. Class and subclass entries (2026-12-21; DI-174 was
   misdiagnosed and stays open, see Revisions)
-- [ ] Step 6. The Creator reads entries, not names (6a, 6b)
+- [ ] Step 6. The Creator reads entries, not names (6a, 6b; 6a done
+  2026-12-21, see Revisions)
 - [ ] Step 7. Features listed per class and subclass; handouts read the catalog
 - [ ] Step 8. Declare what the Creator infers (CS-032)
 - [ ] Step 9. Keep it that way
@@ -694,3 +695,23 @@ and say why any count changed.
     (the one file name both editions share).
   - `test_all_builds._subclass_levels_defined` finds the catalog entry that
     lists the build's level class, so its `inspect` and `sys` imports went.
+- **Step 6a (2026-12-21).** `registry.classes()` and `subclasses()` read
+  `CLASSES` and `SUBCLASSES`, in the catalog's order: **13 classes, 136
+  subclasses**, compared in full with the dump taken before (keys, args
+  classes, modules, level numbers and classes, skills blocks, the order of
+  each). A subclass's class comes from its entry's `character_class`, no
+  longer from which class's args class it extends. The 2014 Swashbuckler
+  went first, in its own commit (see Decisions), so the Creator's
+  `RogueSwashbuckler` is the 2024 one.
+  - `_args_classes_in`, `_collect_level_classes`, `_level_of`,
+    `_classes_defined_in` and the `_base_level_bases` /
+    `_subclass_level_bases` lookups (with `ALL_LEVELS`) went; the
+    `_classes_defined_in` `SITES` entry left. `_modules_under` stays for
+    `name_to_import()` until 6b. Keys are still the args class's name minus
+    `ARGS_CLASS_SUFFIX`, now in one helper, `_key_of`.
+  - `ClassInfo.module` / `SubclassInfo.module` come from
+    `inspect.getmodule(entry.args_class)`. Besides the source readers Step 8
+    removes (`granted_member_names`), `code_gen` reads them to write the
+    build file's import, so they outlive Step 8 unless it changes that too.
+  - `skills_block` is unchanged: it reads `CLASS_SKILL_CHOICES` by key and
+    never scanned modules.

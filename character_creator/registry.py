@@ -31,6 +31,7 @@ ensure_repo_on_path()
 import content.classes as Classes  # noqa: E402
 import content.feats as Feats  # noqa: E402
 from content.classes import class_builder  # noqa: E402
+from content.classes.catalog import CLASSES, SUBCLASSES  # noqa: E402
 from content import backgrounds  # noqa: E402
 from content.feats import (  # noqa: E402
     epic_boons,
@@ -60,7 +61,6 @@ from rules import (  # noqa: E402
     species as species_rules,
 )
 from rules.abilities import Skill  # noqa: E402
-from rules.numbers import ALL_LEVELS  # noqa: E402
 from character_creator.build_spec import import_of, module_name  # noqa: E402
 from engine.character import ability_scores  # noqa: E402
 from engine.features import improvements  # noqa: E402
@@ -112,14 +112,10 @@ def _modules_under(package: types.ModuleType) -> list:
     return modules
 
 
-def _args_classes_in(module: types.ModuleType) -> list:
-    """The <Name>CustomStarterClassArgs classes `module` defines."""
-    return [
-        cls
-        for cls in _classes_defined_in(module)
-        if issubclass(cls, class_builder.CustomStarterClassArgs)
-        and cls is not class_builder.CustomStarterClassArgs
-    ]
+def _key_of(args_class: type) -> str:
+    """A class's or subclass's key: its args class's name without
+    ARGS_CLASS_SUFFIX (ClericKnowledgeCustomStarterClassArgs -> ClericKnowledge)."""
+    return args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
 
 
 class ClassInfo:
@@ -155,37 +151,6 @@ class SkillsBlockInfo:
     def __init__(self, allowed_skills, num_proficiencies):
         self.allowed_skills = allowed_skills  # list[Skill]
         self.num_proficiencies = num_proficiencies
-
-
-def _classes_defined_in(module):
-    return [
-        cls
-        for cls in vars(module).values()
-        if inspect.isclass(cls) and cls.__module__ == module.__name__
-    ]
-
-
-def _level_of(cls) -> int:
-    field = attr.fields_dict(cls).get("level")
-    default = field.default if field is not None else None
-    if not isinstance(default, int):
-        raise ValueError(f"{cls.__name__} has no level default")
-    return default
-
-
-def _collect_level_classes(module, base) -> dict:
-    """All attrs LevelFeatures subclasses of `base` defined in `module`, by level."""
-    result = {}
-    for cls in _classes_defined_in(module):
-        if not issubclass(cls, base) or inspect.isabstract(cls):
-            continue
-        if not attr.has(cls):
-            continue
-        try:
-            result[_level_of(cls)] = cls
-        except ValueError:
-            continue
-    return result
 
 
 def _resolve_attr_chain(node, module):
@@ -226,22 +191,6 @@ def _skill_constants_in_source(cls) -> list:
         if node.attr not in found:
             found.append(node.attr)
     return found
-
-
-def _base_level_bases():
-    return tuple(
-        getattr(class_builder, f"BaseClassLevel{n}")
-        for n in ALL_LEVELS
-        if hasattr(class_builder, f"BaseClassLevel{n}")
-    )
-
-
-def _subclass_level_bases():
-    return tuple(
-        getattr(class_builder, f"SubclassLevel{n}")
-        for n in ALL_LEVELS
-        if hasattr(class_builder, f"SubclassLevel{n}")
-    )
 
 
 def _parse_module(module):
@@ -424,31 +373,20 @@ class Registry:
     # ------------------------------------------------------------- classes
 
     def classes(self) -> dict:
-        """dict[class key, ClassInfo], e.g. {"Cleric": ClassInfo, ...}. A
-        class's module is the one under content/classes/ whose args class
-        extends CustomStarterClassArgs itself (a subclass's extends its
-        class's)."""
+        """dict[class key, ClassInfo], e.g. {"Cleric": ClassInfo, ...}, one per
+        entry of content/classes/catalog.py's CLASSES, in its order."""
         if self._classes is not None:
             return self._classes
-        base_bases = _base_level_bases()
         result = {}
-        for module in _modules_under(Classes):
-            args_classes = _args_classes_in(module)
-            if len(args_classes) != 1:
-                continue
-            (args_class,) = args_classes
-            if class_builder.CustomStarterClassArgs not in args_class.__bases__:
-                continue  # a subclass
-            key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
-            level_classes = _collect_level_classes(module, base_bases)
-            if not level_classes:
-                continue
+        for entry in CLASSES:
+            key = _key_of(entry.args_class)
             result[key] = ClassInfo(
                 key=key,
-                module=module,
-                level_classes=level_classes,
+                # code_gen imports from it; Step 8 removes its source readers.
+                module=inspect.getmodule(entry.args_class),
+                level_classes=dict(entry.levels),
                 skills_block=self._skills_block_for(key),
-                args_class=args_class,
+                args_class=entry.args_class,
             )
         self._classes = result
         return result
@@ -470,34 +408,23 @@ class Registry:
     # ---------------------------------------------------------- subclasses
 
     def subclasses(self) -> dict:
-        """dict[subclass key, SubclassInfo]. A subclass belongs to the class
-        whose args class its own args class extends
-        (ClericKnowledgeCustomStarterClassArgs(ClericCustomStarterClassArgs))."""
+        """dict[subclass key, SubclassInfo], one per entry of
+        content/classes/catalog.py's SUBCLASSES, in its order."""
         if self._subclasses is not None:
             return self._subclasses
-        subclass_bases = _subclass_level_bases()
-        classes = list(self.classes().values())
+        class_keys = {
+            entry.character_class: _key_of(entry.args_class) for entry in CLASSES
+        }
         result = {}
-        for module in _modules_under(Classes):
-            args_classes = _args_classes_in(module)
-            if not args_classes:
-                continue
-            args_class = args_classes[0]
-            owners = [
-                c
-                for c in classes
-                if issubclass(args_class, c.args_class)
-                and args_class is not c.args_class
-            ]
-            if len(owners) != 1:
-                continue
-            key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
+        for entry in SUBCLASSES:
+            key = _key_of(entry.args_class)
             result[key] = SubclassInfo(
                 key=key,
-                class_key=owners[0].key,
-                module=module,
-                level_classes=_collect_level_classes(module, subclass_bases),
-                args_class=args_class,
+                class_key=class_keys[entry.character_class],
+                # code_gen imports from it; Step 8 removes its source readers.
+                module=inspect.getmodule(entry.args_class),
+                level_classes=dict(entry.levels),
+                args_class=entry.args_class,
             )
         self._subclasses = result
         return result

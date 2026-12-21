@@ -107,7 +107,6 @@ SITES: dict[tuple[str, str, str], str] = {
     # Step 6: the Creator reads entries, not names.
     (_REGISTRY, "_modules_under", "folder listing"): "step 6",
     (_REGISTRY, "_modules_under", "import_module"): "step 6",
-    (_REGISTRY, "_classes_defined_in", "vars"): "step 6",
     (_REGISTRY, "Registry.name_to_import.add_classes_of", "vars"): "step 6",
     ("character_creator/ui.py", "_instantiate_from_expr", "import_module"): "step 6",
     # Step 7: the handouts read the class catalog.
