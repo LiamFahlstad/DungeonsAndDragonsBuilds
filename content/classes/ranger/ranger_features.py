@@ -46,7 +46,11 @@ RANGER_PREPARED_SPELLS = (
 
 class Spellcasting(Feature):
     def __init__(self):
-        super().__init__(name="Spell Casting", origin="Ranger Level 1")
+        super().__init__(
+            name="Spell Casting",
+            origin="Ranger Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

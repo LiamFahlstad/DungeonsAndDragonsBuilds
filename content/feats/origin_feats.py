@@ -343,6 +343,7 @@ class MagicInitiate(OriginFeat):
         super().__init__(
             name=f"Magic Initiate ({self.character_class.value})",
             origin="Origin Feat",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def granted_spells(self) -> list[FeatureSpell]:

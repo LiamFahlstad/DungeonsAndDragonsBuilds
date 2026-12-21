@@ -41,6 +41,7 @@ class SuperiorityDice(Feature):
         super().__init__(
             name="Superiority Dice",
             origin="Battle Master Fighter Level 3",
+            trigger=FeatureTrigger.ON_HIT,
             uses=FeatureUses(
                 max_uses=6,
                 regain_all=RegainedOn.SHORT_OR_LONG_REST,

@@ -52,7 +52,11 @@ SORCERER_PREPARED_SPELLS = (
 
 class Spellcasting(Feature):
     def __init__(self):
-        super().__init__(name="Spellcasting", origin="Sorcerer Level 1")
+        super().__init__(
+            name="Spellcasting",
+            origin="Sorcerer Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -137,6 +141,7 @@ class FontOfMagic(Feature):
         super().__init__(
             name="Font of Magic",
             origin="Sorcerer Level 2",
+            activation=FeatureActivation(action_type=ActionType.BONUS_ACTION),
             uses=FeatureUses(
                 max_uses=20,
                 regain_all=RegainedOn.LONG_REST,

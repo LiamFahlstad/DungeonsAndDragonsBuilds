@@ -225,7 +225,10 @@ class ActionSurge(Feature):
 class TacticalMind(Feature):
     def __init__(self):
         super().__init__(
-            name="Tactical Mind", origin="Fighter Level 2", usage_tags=["buff"]
+            name="Tactical Mind",
+            origin="Fighter Level 2",
+            activation=FeatureActivation(action_type=ActionType.NO_ACTION),
+            usage_tags=["buff"],
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
