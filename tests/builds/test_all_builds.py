@@ -1,6 +1,6 @@
 """
-Every registered build (run_character_creator.BuildSelector) and every example
-build (builds/examples) must build and produce a sane stat block. These are
+Every build in builds/catalog.py (ALL_BUILDS: the characters, test characters
+and examples) must build and produce a sane stat block. These are
 broad smoke/invariant checks - they catch import errors, deleted classes and
 rebuild side effects across all ~160 builds, not per-build numbers.
 
@@ -17,11 +17,7 @@ from engine.character.character import Character
 from content.classes import class_builder as builder_types
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
-from run_character_creator import BuildSelector, ExampleSelector
-
-ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}
-
-BUILD_PARAMS = sorted(ALL_BUILDS)
+from tests._builds import ALL_BUILDS, BUILD_PARAMS
 
 # PHB proficiency bonus by total character level.
 PHB_PROFICIENCY_BONUS = {

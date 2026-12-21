@@ -6,7 +6,27 @@ Expected values come from its 2014 text (PHB, Xanathar's, Tasha's;
 SourceTexts/SubclassTexts2014/), never from the engine's own output."""
 
 import pytest
-from run_character_creator import ExampleSelector
+from builds.examples.y2014_cleric_death_mortimer_grimvale import (
+    Y2014ClericDeathMortimerGrimvaleCharacterBuilder,
+)
+from builds.examples.y2014_cleric_forge_brenna_hearthforge import (
+    Y2014ClericForgeBrennaHearthforgeCharacterBuilder,
+)
+from builds.examples.y2014_cleric_nature_willowdale_fernstep import (
+    Y2014ClericNatureWillowdaleFernstepCharacterBuilder,
+)
+from builds.examples.y2014_cleric_order_castellan_trueward import (
+    Y2014ClericOrderCastellanTruewardCharacterBuilder,
+)
+from builds.examples.y2014_cleric_peace_halcyon_meadowlight import (
+    Y2014ClericPeaceHalcyonMeadowlightCharacterBuilder,
+)
+from builds.examples.y2014_cleric_tempest_storm_wavecrest import (
+    Y2014ClericTempestStormWavecrestCharacterBuilder,
+)
+from builds.examples.y2014_cleric_twilight_vesper_nightsong import (
+    Y2014ClericTwilightVesperNightsongCharacterBuilder,
+)
 from content.classes.cleric.subclasses_2014.cleric_order import ClericOrderLevel3
 from content.classes.cleric.subclasses_2014 import cleric_order
 from content.classes.cleric import cleric_features
@@ -15,11 +35,6 @@ from rules.classes import CharacterClass
 from tests._grants import features_at, granted
 
 # ── Blessed Strikes: the 2024 base feature replaces the 2014 domain version ───
-
-
-def _example_build(file_stem: str):
-    builder_name = file_stem.replace("_", "") + "CharacterBuilder"
-    return ExampleSelector.builds()[builder_name]()
 
 
 class TestClericDomainBonusProficiencies:
@@ -40,19 +55,19 @@ class TestBlessedStrikesComesFromBaseClassOnly:
     / Potent Spellcasting, so a 2014-domain Cleric has exactly one of them."""
 
     @pytest.mark.parametrize(
-        "example",
+        "build_class",
         [
-            "Y2014_Cleric_Death_MortimerGrimvale",
-            "Y2014_Cleric_Forge_BrennaHearthforge",
-            "Y2014_Cleric_Nature_WillowdaleFernstep",
-            "Y2014_Cleric_Order_CastellanTrueward",
-            "Y2014_Cleric_Peace_HalcyonMeadowlight",
-            "Y2014_Cleric_Tempest_StormWavecrest",
-            "Y2014_Cleric_Twilight_VesperNightsong",
+            Y2014ClericDeathMortimerGrimvaleCharacterBuilder,
+            Y2014ClericForgeBrennaHearthforgeCharacterBuilder,
+            Y2014ClericNatureWillowdaleFernstepCharacterBuilder,
+            Y2014ClericOrderCastellanTruewardCharacterBuilder,
+            Y2014ClericPeaceHalcyonMeadowlightCharacterBuilder,
+            Y2014ClericTempestStormWavecrestCharacterBuilder,
+            Y2014ClericTwilightVesperNightsongCharacterBuilder,
         ],
     )
-    def test_single_blessed_strike(self, example):
-        data = _example_build(example).build()
+    def test_single_blessed_strike(self, build_class):
+        data = build_class().build()
         strikes = [
             f
             for f in data.features
@@ -61,7 +76,7 @@ class TestBlessedStrikesComesFromBaseClassOnly:
         assert len(strikes) == 1
 
     def test_orders_wrath_rides_on_base_divine_strike(self):
-        data = _example_build("Y2014_Cleric_Order_CastellanTrueward").build()
+        data = Y2014ClericOrderCastellanTruewardCharacterBuilder().build()
         base_strikes = data.get_features_by_type(cleric_features.DivineStrike)
         if base_strikes:
             assert any(

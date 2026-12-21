@@ -19,8 +19,10 @@ Reference builds, read the one closest to your case:
 ## Check the build (run it; don't guess)
 
 ```bash
-python .claude/skills/multiclass-builds/multiclass_report.py builds/characters/<File>.py [more files...]
+python .claude/skills/multiclass-builds/multiclass_report.py <build> [more builds...]
 ```
+
+`<build>` is a build in `builds/catalog.py`: its key (`Y2024_Paladin_Devotion_ElricPactsworn`), its class name or its file (`builds/characters/<file>.py`). A new build needs its class added to `builds/catalog.py` first. `y2024_fighter_bard_valor_clover.py` and `multiclass_test.py` are in no list yet (DI-175), so the report can't run on them.
 
 It builds the character, runs `validate()` (which enforces the 13+ prerequisites), and prints the class of each character level, the features each class level granted, saves, armor and weapon proficiencies (per carried weapon), HP/AC, masteries, fighting styles and spell slots, and notes the grants the engine doesn't model. Compare each line against the rules below.
 

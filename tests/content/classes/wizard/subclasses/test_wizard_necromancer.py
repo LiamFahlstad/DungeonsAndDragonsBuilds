@@ -11,6 +11,9 @@ from tests._grants import apply_level
 from engine.character.character_sources import CharacterSources
 from content.spells import spell_classes as Spells
 from content.classes.wizard.subclasses import wizard_necromancer
+from builds.examples.y2024_wizard_necromancy_mordecai_ashgrave import (
+    Y2024WizardNecromancyMordecaiAshgraveCharacterBuilder,
+)
 from tests._example_builds import build_example, spell_levels
 
 
@@ -29,7 +32,7 @@ class TestArcanaUnleashedSubclasses:
         assert not character.is_resistant_to_damage(DamageType.RADIANT)
 
 
-NECROMANCER = "y2024_wizard_necromancy_mordecai_ashgrave"
+NECROMANCER = Y2024WizardNecromancyMordecaiAshgraveCharacterBuilder
 
 
 def test_necromancer_adds_find_familiar_at_3_and_animate_dead_at_6():

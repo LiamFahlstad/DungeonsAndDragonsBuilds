@@ -86,7 +86,7 @@ Copy the structure of the nearest existing module in that same folder (see `cont
 
 Copy the structure of the closest existing `builds\examples\y20xx_<class>_*.py` for the same base class. Set `base_class_level=` to (at least) the highest subclass level you implemented, so the example actually exercises every feature you wrote — don't stop at level 3 if you implemented up to 17 (reference examples often build only level 3 or 4, so don't copy that number). `base_class_features_by_level` must list **every** base-class level from 1 up to `base_class_level` (`<Class>Level4(general_feat=...)` and so on); the engine silently builds a character with missing levels, and only the Character Creator round-trip test catches it. Keep choices inline in the level calls rather than in module-level constants: the Character Creator regenerates the file from the calls and drops module constants. Fill in plausible ability scores/skills/equipment for the subclass's playstyle; the exact numbers don't matter, wiring correctness does.
 
-Do **not** register the example in `run_character_creator.py` — `builds\examples\` is auto-discovered by `run_character_creator.py --example` and the build tests.
+Add the build's class to `builds/catalog.py`: import the module in its `from builds.examples import (...)` list and add `<module>.<Class>` to the `EXAMPLES` tuple. `run_character_creator.py --example` and the build tests read that list; `tests/builds/test_catalog.py` fails for an example left out.
 
 Register a new 2024 subclass in the class handouts, `tools/scrapers/generate_class_handouts.py`: a summary in `SUBCLASS_SUMMARIES` under `# --- <Class> ---` and an entry in `_SUBCLASS_RAW` with `_s2024("<text stem>")`. If your brief marks that file off-limits, list it under Not done instead.
 
@@ -115,7 +115,7 @@ A new example has no golden snapshots, so `test_build_snapshots`, `test_combatan
 | `content\classes\<class>\<class>_features.py` | Base class features, shared/edition-agnostic — not part of subclass work |
 | `content\classes\<class>\subclasses\` / `content\classes\<class>\subclasses_2014\` | One module per subclass per edition: its features, then its level features + `CustomStarterClassArgs` + `MulticlassBuilder` |
 | `engine\features\improvements.py` | Reusable mechanical helpers (AC, skill/save proficiency & expertise choices, resistances, senses, bonuses), shared |
-| `builds\examples\` | `_template.py` (heavily commented) + one `y2024_<class>_<subclass>_<name>.py` per 2024 subclass, `Y2014_...` per 2014 subclass — auto-discovered, not registered in `run_character_creator.py` |
+| `builds\examples\` | `_template.py` (heavily commented) + one `y2024_<class>_<subclass>_<name>.py` per 2024 subclass, `Y2014_...` per 2014 subclass — each listed in `EXAMPLES` in `builds/catalog.py` |
 | `content\classes\class_proficiencies.py` | `CLASS_SKILL_CHOICES` (per-class skill pool + pick count) and the saving-throw table, read by `ClassBuilder.StarterClassBuilder`; `CustomStarterClassArgs.skills` takes the chosen `list[Skill]` directly, shared |
 
 ## Style rules

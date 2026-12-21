@@ -10,7 +10,7 @@ from engine.character.grants import Grants
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.damage import DamageType
-from run_character_creator import BuildSelector
+from builds.catalog import ALL_BUILDS
 from content.classes.sorcerer.subclasses import sorcerer_draconic
 from engine.character.character_sources import CharacterSources
 from tests._grants import names_and_levels
@@ -25,7 +25,7 @@ class TestSorcererAndWarlockSpellGrantLevels:
         #
         # Constructed directly from the builder module (rather than via a real
         # Y2024 example build) because the only level-5+ Draconic example in
-        # BuildSelector (Y2024_Sorcerer_Draconic_IgnatiaEmberscale) never
+        # builds/catalog.py (Y2024_Sorcerer_Draconic_IgnatiaEmberscale) never
         # registers SorcererDraconicLevel5 in its level map even though the
         # character is Sorcerer level 5 - see bug note in the test report.
         from content.classes.sorcerer.subclasses import sorcerer_draconic
@@ -56,7 +56,7 @@ class TestSorcererAndWarlockSpellGrantLevels:
         # SourceTexts/SubclassTexts2024/archfey_patron.txt - Archfey Spells table
         # stops at Warlock level 9 (Dominate Person, Seeming); unlike Paladin
         # oaths there is no 13th/17th-level row for Warlock patrons.
-        data = BuildSelector.get_build("Y2024_Warlock_Archfey_CaelumBladefey").build()
+        data = ALL_BUILDS["Y2024_Warlock_Archfey_CaelumBladefey"]().build()
         grant_levels = {s.grant_level for s in data.spells}
         for forbidden_level in (13, 17):
             assert forbidden_level not in grant_levels
@@ -64,7 +64,7 @@ class TestSorcererAndWarlockSpellGrantLevels:
     def test_archfey_patron_level_3_spell_names(self):
         # SourceTexts/SubclassTexts2024/archfey_patron.txt - level 3 row:
         # Calm Emotions, Faerie Fire, Misty Step, Phantasmal Force, Sleep (5).
-        data = BuildSelector.get_build("Y2024_Warlock_Archfey_WrennaThornpact").build()
+        data = ALL_BUILDS["Y2024_Warlock_Archfey_WrennaThornpact"]().build()
         level_3_spells = {
             spell for spell, level in names_and_levels(data) if level == 3
         }

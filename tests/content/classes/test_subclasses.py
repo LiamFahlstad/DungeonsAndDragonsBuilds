@@ -7,7 +7,7 @@ Expected values are transcribed from SourceTexts/SubclassTexts2024/<subclass>.tx
 
 import pytest
 from rules.classes import CharacterClass
-from run_character_creator import BuildSelector
+from builds.catalog import ALL_BUILDS
 from content.classes.warlock.subclasses import warlock_archfey, warlock_fiend
 from tests._grants import names_and_levels
 
@@ -16,7 +16,7 @@ class TestPaladinOathSpellGrantLevels:
     def test_oath_of_devotion_full_table_via_real_build(self):
         # SourceTexts/SubclassTexts2024/oath_of_devotion.txt - Oath of Devotion
         # Spells table: 3, 5, 9, 13, 17 (five tiers, two spells each = 10 total).
-        data = BuildSelector.get_build("Y2024_Paladin_Devotion_ElricPactsworn").build()
+        data = ALL_BUILDS["Y2024_Paladin_Devotion_ElricPactsworn"]().build()
         assert data.level_per_class[CharacterClass.PALADIN] >= 17
         oath_spells = {
             "Protection from Evil and Good",
@@ -42,7 +42,7 @@ class TestPaladinOathSpellGrantLevels:
         # table: 3 Guiding Bolt/Heroism, 5 Enhance Ability/Magic Weapon,
         # 9 Haste/Protection from Energy, 13 Compulsion/Freedom of Movement,
         # 17 Legend Lore/Yolande's Regal Presence. Note: no row at 7th level.
-        data = BuildSelector.get_build("Y2024_Paladin_Glory_BalderSunoath").build()
+        data = ALL_BUILDS["Y2024_Paladin_Glory_BalderSunoath"]().build()
         assert data.level_per_class[CharacterClass.PALADIN] == 20
         by_level = {}
         for spell, level in names_and_levels(data):

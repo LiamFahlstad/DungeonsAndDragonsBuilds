@@ -18,15 +18,17 @@ Step-by-step instructions to create your first build:
    - Configure equipment
    - Set your character name
 
-3. REGISTER IN run_character_creator.py
+3. ADD THE BUILD'S CLASS TO builds/catalog.py
    (The template's class is YourCharacterNameCharacterBuilder; rename it, e.g.
-   to MyNewCharacterBuilder.) Add two lines to run_character_creator.py:
+   to MyNewCharacterBuilder.) Add two lines to builds/catalog.py:
 
-   a) At the top with other imports:
-      from builds.characters.my_new_build import MyNewCharacterBuilder
+   a) In the `from builds.characters import (...)` list:
+      my_new_build,
 
-   b) In BuildSelector.builds() dict (the class itself, no parentheses):
-      "MyNewBuild": MyNewCharacterBuilder,
+   b) In the CHARACTERS dict (the class itself, no parentheses):
+      "MyNewBuild": my_new_build.MyNewCharacterBuilder,
+
+   tests/builds/test_catalog.py fails until it is there.
 
 4. RUN YOUR BUILD
    Option A: Generate HTML for all builds

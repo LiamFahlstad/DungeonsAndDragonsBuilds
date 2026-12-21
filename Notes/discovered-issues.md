@@ -618,6 +618,17 @@ registry.subclasses() keeps only subclass modules that define exactly one *Custo
 **History**
 - 2026-12-20 main-session: found
 
+### DI-175 · Two build classes are in no build list: MulticlassTestCharacterBuilder and Y2024FighterBardValorCloverCharacterBuilder
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `builds/test_characters/multiclass_test.py:125`, `builds/characters/y2024_fighter_bard_valor_clover.py`, `tests/builds/test_catalog.py`
+
+Found by explicit-over-implicit Step 2's tests/builds/test_catalog.py. Neither was in BuildSelector before, so neither is rendered, snapshot-tested (build_stats.json) or smoke-tested by test_all_builds. MulticlassTestCharacterBuilder is used directly by tests/building/test_character_builder.py and tests/engine/character/test_multiclass.py. The Clover one is a 'Fighter 1 / Bard Valor 3 comparison' next to the registered y2024_bard_valor_clover. Step 2 kept the 159 builds and the snapshots unchanged, so test_catalog.py lists both in NOT_IN_CATALOG. Fix: add each to builds/catalog.py (TEST_CHARACTERS / CHARACTERS) and regenerate the snapshots with UPDATE_SNAPSHOTS=1 after checking the diff, or delete the Clover comparison; then empty NOT_IN_CATALOG.
+
+**History**
+- 2026-12-21 main-session: found
+- 2026-12-21 main-session: Until listed, multiclass_report.py (which now reads builds/catalog.py) can't report on them, though the multiclass-builds skill names both as reference builds.
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

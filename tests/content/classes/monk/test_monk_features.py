@@ -10,7 +10,7 @@ from engine.character.character import Character
 from content.classes.monk import monk_features
 from content.items import armor as armor_types
 from rules.classes import CharacterClass
-from run_character_creator import BuildSelector
+from builds.catalog import ALL_BUILDS
 from tests._grants import apply_features
 
 # 2024 Monk table: Unarmored Movement bonus by Monk level.
@@ -47,7 +47,7 @@ class TestUnarmoredMovement:
 
     def test_armored_monk_build_regression(self):
         # Kagen (Rogue 1 / Monk 19) wears Leather Armor: no Unarmored Movement.
-        data = BuildSelector.get_build("Y2024_Rogue_ShadowMonk_KagenVoidstep").build()
+        data = ALL_BUILDS["Y2024_Rogue_ShadowMonk_KagenVoidstep"]().build()
         assert data.validate().calculate_speed() == 30
 
 

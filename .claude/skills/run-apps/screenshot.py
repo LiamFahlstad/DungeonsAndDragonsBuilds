@@ -227,10 +227,12 @@ def creator(args, out: Path) -> None:
 
 def sheet(args, out: Path) -> None:
     from rules.abilities import SkillConfig
-    from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
-    from run_character_creator import BuildSelector, ExampleSelector
+    from sheets.character_sheet_writers import (
+        HtmlCharacterSheetWriter,
+        get_output_folder,
+    )
+    from builds.catalog import ALL_BUILDS as builds
 
-    builds = {**BuildSelector.builds(), **ExampleSelector.builds()}
     matches = sorted(n for n in builds if args.build.lower() in n.lower())
     if len(matches) != 1:
         sys.exit(

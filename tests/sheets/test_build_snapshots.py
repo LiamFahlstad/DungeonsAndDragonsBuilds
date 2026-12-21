@@ -1,7 +1,7 @@
 """Regression safety net for the character-model refactor (see
 content/temp.plan.md, step 0).
 
-For every build in `run_character_creator.BuildSelector` and `ExampleSelector`,
+For every build in `builds.catalog.ALL_BUILDS`,
 this test compares two golden snapshots against a fresh build:
 
 - `tests/snapshots/build_stats.json` - every computed stat (ability scores,

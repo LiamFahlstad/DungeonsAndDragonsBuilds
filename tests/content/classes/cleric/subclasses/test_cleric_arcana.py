@@ -12,6 +12,9 @@ from content.classes.cleric.subclasses import cleric_arcana
 from tests._grants import apply_level, cleric_with_channel_divinity
 from engine.character.character_sources import CharacterSources
 from content.spells import spell_classes as Spells, lists
+from builds.examples.y2024_cleric_arcana_maelis_runeward import (
+    Y2024ClericArcanaMaelisRunewardCharacterBuilder,
+)
 from tests._example_builds import build_example, spell_levels
 from tests._grants import names_and_levels
 
@@ -82,7 +85,7 @@ class TestArcanaUnleashedSubclasses:
 
 
 # The example build of this subclass.
-CLERIC = "y2024_cleric_arcana_maelis_runeward"
+CLERIC = Y2024ClericArcanaMaelisRunewardCharacterBuilder
 
 
 def test_arcana_domain_spells_are_not_granted_early():

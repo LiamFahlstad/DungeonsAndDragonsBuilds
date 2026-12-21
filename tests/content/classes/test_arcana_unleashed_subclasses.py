@@ -27,26 +27,47 @@ from rules.abilities import Skill
 from rules.classes import CharacterClass
 from engine.character.character import Character
 from engine.features.feature import ActionType, RegainedOn
+from builds.examples.y2024_cleric_arcana_maelis_runeward import (
+    Y2024ClericArcanaMaelisRunewardCharacterBuilder,
+)
+from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
+    Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder,
+)
+from builds.examples.y2024_warlock_vestige_orsolya_hollowvow import (
+    Y2024WarlockVestigeOrsolyaHollowvowCharacterBuilder,
+)
+from builds.examples.y2024_wizard_conjuration_corvin_farsummon import (
+    Y2024WizardConjurationCorvinFarsummonCharacterBuilder,
+)
+from builds.examples.y2024_wizard_enchantment_seraphine_silvertongue import (
+    Y2024WizardEnchantmentSeraphineSilvertongueCharacterBuilder,
+)
+from builds.examples.y2024_wizard_necromancy_mordecai_ashgrave import (
+    Y2024WizardNecromancyMordecaiAshgraveCharacterBuilder,
+)
+from builds.examples.y2024_wizard_transmutation_alistair_formbend import (
+    Y2024WizardTransmutationAlistairFormbendCharacterBuilder,
+)
 from tests._example_builds import build_example, feature_names, spell_levels
 
 # ---------------------------------------------------------------------------
 # Feature grant levels, straight from each text's "Level N:" headings
 
-CLERIC = "y2024_cleric_arcana_maelis_runeward"
+CLERIC = Y2024ClericArcanaMaelisRunewardCharacterBuilder
 
-ARCHER = "y2024_fighter_arcane_archer_sylvaine_farshot"
+ARCHER = Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder
 
-VESTIGE = "y2024_warlock_vestige_orsolya_hollowvow"
+VESTIGE = Y2024WarlockVestigeOrsolyaHollowvowCharacterBuilder
 
-CONJURER = "y2024_wizard_conjuration_corvin_farsummon"
+CONJURER = Y2024WizardConjurationCorvinFarsummonCharacterBuilder
 
-ENCHANTER = "y2024_wizard_enchantment_seraphine_silvertongue"
+ENCHANTER = Y2024WizardEnchantmentSeraphineSilvertongueCharacterBuilder
 
-NECROMANCER = "y2024_wizard_necromancy_mordecai_ashgrave"
+NECROMANCER = Y2024WizardNecromancyMordecaiAshgraveCharacterBuilder
 
-TRANSMUTER = "y2024_wizard_transmutation_alistair_formbend"
+TRANSMUTER = Y2024WizardTransmutationAlistairFormbendCharacterBuilder
 
-# (module, {feature name: level the text grants it}, all-time options excluded)
+# (build class, {feature name: level the text grants it}, all-time options excluded)
 FEATURE_LEVELS = {
     CLERIC: {
         # arcana_domain.txt
@@ -250,34 +271,34 @@ WIZARD_SPELL_NAMES = {spell.rules.name for spell in lists.WIZARD}
 
 
 @pytest.mark.parametrize(
-    "module, level",
-    [(m, lvl) for m, levels in BOUNDARY_LEVELS.items() for lvl in levels],
+    "build_class, level",
+    [(b, lvl) for b, levels in BOUNDARY_LEVELS.items() for lvl in levels],
 )
-def test_subclass_features_granted_exactly_once_at_their_text_level(module, level):
+def test_subclass_features_granted_exactly_once_at_their_text_level(build_class, level):
     # Each feature appears once from the level its heading names, and never
     # before it (subclasses start at 3 in the 2024 engine).
-    character = build_example(module, level)
-    table = FEATURE_LEVELS[module]
+    character = build_example(build_class, level)
+    table = FEATURE_LEVELS[build_class]
     expected = sorted(name for name, at in table.items() if at <= level)
     actual = sorted(name for name in feature_names(character) if name in table)
     assert actual == expected
 
 
-@pytest.mark.parametrize("module", list(FEATURE_LEVELS))
-def test_grant_stamps_carry_the_text_level(module):
+@pytest.mark.parametrize("build_class", list(FEATURE_LEVELS))
+def test_grant_stamps_carry_the_text_level(build_class):
     # The level recorded on each grant is the level the text gives.
-    character = build_example(module)
+    character = build_example(build_class)
     stamps = {}
     for feature in character.iter_features_with_extensions():
-        if feature.name in FEATURE_LEVELS[module]:
+        if feature.name in FEATURE_LEVELS[build_class]:
             stamps[feature.name] = character.stamp_of(feature).level
-    assert stamps == FEATURE_LEVELS[module]
+    assert stamps == FEATURE_LEVELS[build_class]
 
 
 def test_examples_validate_and_idempotent_rebuild():
     # Rebuilding a Character from its own (copied) sources changes nothing.
-    for module in FEATURE_LEVELS:
-        character = build_example(module)
+    for build_class in FEATURE_LEVELS:
+        character = build_example(build_class)
         again = Character(character.sources)
         assert feature_names(again) == feature_names(character)
         assert spell_levels(again) == spell_levels(character)
@@ -391,7 +412,7 @@ def test_ranges_and_durations_match_the_text(make_character):
 
 
 @pytest.mark.parametrize(
-    "module",
+    "build_class",
     [
         CONJURER,
         ENCHANTER,
@@ -399,11 +420,11 @@ def test_ranges_and_durations_match_the_text(make_character):
         TRANSMUTER,
     ],
 )
-def test_example_spells_are_all_wizard_spells(module):
+def test_example_spells_are_all_wizard_spells(build_class):
     # Savant: "Choose ... Wizard spells from the <school> school".
     outside = [
         name
-        for name in spell_levels(build_example(module))
+        for name in spell_levels(build_example(build_class))
         if name not in WIZARD_SPELL_NAMES
     ]
     assert outside == []

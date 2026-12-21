@@ -68,8 +68,9 @@ Three rules keep the layers clean:
   (format: [campaigns/ENCOUNTERS.md](campaigns/ENCOUNTERS.md)), and its
   `Campaign` added to `CAMPAIGNS` in `campaigns/__init__.py`.
 - **A build:** `builds/characters/<file>.py`, a `CharacterBuilder`
-  subclass ([builds/README.md](builds/README.md)), or made in the Character
-  Creator, which writes to `builds/generated/`.
+  subclass ([builds/README.md](builds/README.md)), and its class in
+  `builds/catalog.py`; or made in the Character Creator, which writes to
+  `builds/generated/`.
 - **A dev script:** `tools/`, run as `python -m tools.<...>`.
 - **Something else:** the lowest layer whose names it needs. If it would
   need a layer above it, a name has to move down instead.

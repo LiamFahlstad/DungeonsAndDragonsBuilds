@@ -44,15 +44,15 @@ Notes:
 - Multiclass builds are not supported by the UI yet; loading one keeps only
   the starter class.
 
-To register a generated build in `run_character_creator.py`, import it from
-`builds.generated.<Name>` and add it to `BuildSelector.builds()` like
-any other build.
+To render a generated build with the others, import it from
+`builds.generated.<Name>` in `builds/catalog.py` and add its class to
+`CHARACTERS` like any other build.
 
 ## Quick Start
 
 1. **Copy the template**: `examples/_template.py` → `characters/my_new_build.py`
 2. **Edit your build**: Follow the inline TODO comments in the template
-3. **Add to run_character_creator.py**: Register your build in `run_character_creator.py`'s `BuildSelector.builds()` dict
+3. **Add the build's class to `builds/catalog.py`**: in `CHARACTERS` (an example goes in `EXAMPLES`)
 4. **Run it**: `python run_character_creator.py` (or test locally first)
 
 ## Step-by-Step Guide
@@ -299,22 +299,28 @@ class MyMulticlassCharacterBuilder(CharacterBuilder):
 
 See `builds/test_characters/multiclass_test.py` for a complete multiclass example.
 
-## Step 9: Register Your Build
+## Step 9: Add the Build's Class to `builds/catalog.py`
 
-Edit `run_character_creator.py`:
+`builds/catalog.py` is the one list of builds that `run_character_creator.py`
+renders and the tests build. Import the module and add the class:
 
 ```python
-from builds.characters.my_new_build import MyCustomBarbarianCharacterBuilder
+from builds.characters import (
+    # ... existing builds ...
+    my_new_build,
+)
 
-class BuildSelector:
-    @staticmethod
-    def builds() -> dict[str, BuildClass]:
-        return {
-            # ... existing builds ...
-            # The class itself: callers make a fresh build with ().
-            "MyCustomBarbarian": MyCustomBarbarianCharacterBuilder,
-        }
+CHARACTERS: dict[str, BuildClass] = {
+    # ... existing builds ...
+    # The class itself: callers make a fresh build with ().
+    "MyCustomBarbarian": my_new_build.MyCustomBarbarianCharacterBuilder,
+}
 ```
+
+An example in `builds/examples/` goes in the `EXAMPLES` tuple instead (keyed
+by its class name), and a test build in `builds/test_characters/` in
+`TEST_CHARACTERS`. `tests/builds/test_catalog.py` fails, naming the class and
+the list, for a build class left out.
 
 ## Testing Your Build
 

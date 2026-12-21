@@ -464,7 +464,8 @@ and say why any count changed.
 - [x] Step 1. Guard first: the sweep helper and the discovery-sites test
   (2026-12-20, before the sheet-testing plan finished: it touches none of
   that plan's files)
-- [ ] Step 2. Builds: `builds/catalog.py`
+- [x] Step 2. Builds: `builds/catalog.py` (2026-12-21; two build classes
+  were never listed, see Revisions and DI-175)
 - [x] Step 3. Monsters, and generators that write what they know
   (2026-12-21; every tier's `MONSTERS` added by hand, see Revisions)
 - [ ] Step 4. Species and choice lists
@@ -597,3 +598,29 @@ and say why any count changed.
   `tests/_builds.py` (159 builds before and after), and every test importer
   switched. Step 2 rewrites the build list and the sheet-testing plan's
   Step 5 the snapshot machinery; split, neither plan waits for the other.
+- **Step 2 (2026-12-21).** Builds before and after: **159** (42 characters,
+  4 test characters, 113 examples), the same keys and the same classes,
+  compared in full; `build_stats.json` unchanged. Item sheets: the same **6**
+  functions, in the same order. The 6 `"step 2"` entries left `SITES`.
+  - **Two build classes were in no list** and still aren't (DI-175):
+    `builds/test_characters/multiclass_test.py` and
+    `builds/characters/y2024_fighter_bard_valor_clover.py`. Listing them
+    would change the count and the snapshots, so `tests/builds/test_catalog.py`
+    names them in `NOT_IN_CATALOG`, with a test that fails once either is
+    listed. `multiclass_report.py` reads the catalog now, so it can't report
+    on them until then.
+  - `test_catalog.py` leaves out `builds/examples/_template.py` by module
+    name: its placeholder class is public and is a `CharacterBuilder`.
+    `functions_defined_under` needed no exclusion; `_source_sweep.py` was
+    not changed.
+  - `is_build_class` is gone. Its one other caller, `test_roundtrip`'s
+    lookup in a generated file loaded by path, uses `classes_defined_in`.
+  - `build_example()` had 5 callers, not 6. `test_cleric_order` derived class
+    names from file stems and now imports the 7 classes; the
+    `test_arcana_unleashed_subclasses` parameters are classes (ids are the
+    class names).
+  - `test_proficiencies` in the step's list is `test_class_proficiencies`.
+    `test_roundtrip` already read `tests/_builds.py`.
+  - `multiclass_report.py` takes a catalog key, a class name or a build
+    file, and `run-apps/screenshot.py` and `snapshot-diffs/snapshot_diff.py`
+    read `builds.catalog`.

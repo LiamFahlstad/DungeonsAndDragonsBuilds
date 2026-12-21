@@ -5,7 +5,7 @@ This template demonstrates how to create a new character build. To create your o
 1. Copy this file to a new build file (e.g., "MyCustomBard.py")
 2. Replace the placeholder sections (marked with TODO) with your choices
 3. Update the class name at the bottom
-4. Add your build to run_character_creator.py's BuildSelector.builds() dict
+4. Add the build's class to builds/catalog.py (CHARACTERS, or EXAMPLES for an example)
 5. Run: python run_character_creator.py  (or test just your build with the command in the README)
 
 Key sections:
@@ -264,11 +264,12 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 # ============================================================================
 # HOW TO RUN YOUR BUILD
 # ============================================================================
-# Option 1: Add to run_character_creator.py
-#   1. Import your builder in run_character_creator.py:
-#      from builds.characters.MyBuild import YourCharacterNameCharacterBuilder
-#   2. Add the class (not an instance) to the BuildSelector.builds() dict:
-#      "MyBuild": YourCharacterNameCharacterBuilder,
+# Option 1: Add the build's class to builds/catalog.py
+#   1. Import your build's module in builds/catalog.py:
+#      from builds.characters import my_build
+#   2. Add the class (not an instance) to CHARACTERS:
+#      "MyBuild": my_build.YourCharacterNameCharacterBuilder,
+#      (an example goes in the EXAMPLES tuple instead, keyed by its class name)
 #   3. Run: python run_character_creator.py
 #
 # Option 2: Test just your build

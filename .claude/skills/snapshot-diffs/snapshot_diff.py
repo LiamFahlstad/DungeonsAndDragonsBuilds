@@ -286,7 +286,7 @@ def main() -> int:
         names = [n for n in BUILD_PARAMS if any(w in n.lower() for w in wanted)]
         if not names:
             sys.exit(
-                f"No registered build name contains any of {args.builds}. Builds come from run_character_creator's BuildSelector and ExampleSelector."
+                f"No registered build name contains any of {args.builds}. Builds come from builds/catalog.py's ALL_BUILDS."
             )
 
     golden_stats, golden_hashes = load(STATS_PATH), load(HASHES_PATH)

@@ -1,9 +1,10 @@
 """What a multiclass build actually came out as, to check against the 2024 rules.
 
 Usage (from the repo root):
-    python .claude/skills/multiclass-builds/multiclass_report.py builds/characters/<File>.py
+    python .claude/skills/multiclass-builds/multiclass_report.py <build> [more builds...]
 
-Builds the file's CharacterBuilder, runs Character.validate() (which enforces the
+<build> is a build in builds/catalog.py: its key (Y2024_Bard_Valor_Thomas), its
+class name or its file (builds/characters/<file>.py). Builds it, runs runs Character.validate() (which enforces the
 13+ multiclass prerequisites) and prints:
   levels       which class each character level went to, in order, and the subclass shown
   per class    each class's level and the class features it granted, by class level
@@ -16,7 +17,7 @@ Exit code 1 when validate() fails.
 """
 
 import argparse
-import importlib
+import inspect
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -24,7 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from building.character_builder import is_build_class  # noqa: E402
+from building.character_builder import BuildClass  # noqa: E402
+from builds.catalog import ALL_BUILDS  # noqa: E402
 from rules.abilities import Ability  # noqa: E402
 from rules.classes import CharacterClass  # noqa: E402
 from engine.records.grant_stamp import GrantKind  # noqa: E402
@@ -39,14 +41,17 @@ UNMODELLED_SKILL_CHOICE = {
 }
 
 
-def load_builder(build_file: str):
-    path = Path(build_file).resolve().relative_to(ROOT)
-    module_name = ".".join(path.with_suffix("").parts)
-    module = importlib.import_module(module_name)
-    builders = [v for v in vars(module).values() if is_build_class(v, module_name)]
-    if len(builders) != 1:
-        sys.exit(f"Expected one CharacterBuilder in {build_file}, found {builders}")
-    return builders[0]
+def find_build(build: str) -> BuildClass:
+    """The build in builds/catalog.py whose key, class name or file is `build`."""
+    path = Path(build).resolve()
+    for key, build_class in ALL_BUILDS.items():
+        if build in (key, build_class.__name__):
+            return build_class
+        if path == Path(inspect.getfile(build_class)).resolve():
+            return build_class
+    sys.exit(
+        f"{build!r} is not the key, class name or file of a build in builds/catalog.py"
+    )
 
 
 def class_segments(character) -> str:
@@ -56,8 +61,8 @@ def class_segments(character) -> str:
     )
 
 
-def report(build_file: str) -> int:
-    character = load_builder(build_file)().build()
+def report(build: str) -> int:
+    character = find_build(build)().build()
     failed = False
     try:
         character.validate()
@@ -66,7 +71,7 @@ def report(build_file: str) -> int:
         validation = f"FAIL {error}"
         failed = True
 
-    print(f"== {character.character_name} ({build_file})")
+    print(f"== {character.character_name} ({build})")
     print(f"validate     {validation}")
     print(
         f"levels       character level {character.character_level}: {class_segments(character)}"
@@ -129,9 +134,9 @@ def report(build_file: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("build_files", nargs="+")
+    parser.add_argument("builds", nargs="+", help="catalog key, class name or file")
     args = parser.parse_args()
-    return max(report(f) for f in args.build_files)
+    return max(report(build) for build in args.builds)
 
 
 if __name__ == "__main__":

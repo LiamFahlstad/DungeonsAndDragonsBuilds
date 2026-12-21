@@ -16,6 +16,9 @@ from content.classes.fighter.subclasses import (
 from tests._grants import apply_level
 from content.spells import spell_classes as Spells
 from building.character_builder import CharacterBuilder
+from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
+    Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder,
+)
 from tests._example_builds import build_example, feature_names
 
 
@@ -91,7 +94,7 @@ PHB_PROFICIENCY = {
     **{level: 6 for level in range(17, 21)},
 }
 
-ARCHER = "y2024_fighter_arcane_archer_sylvaine_farshot"
+ARCHER = Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder
 
 # ---------------------------------------------------------------------------
 # Multiclass

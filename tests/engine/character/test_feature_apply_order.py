@@ -57,7 +57,7 @@ from rules.classes import CharacterClass
 from rules.damage import DamageType
 from rules.dice import DiceRollCondition
 from rules.creatures import Sense
-from run_character_creator import BuildSelector, ExampleSelector
+from builds.catalog import ALL_BUILDS
 from engine.features.effect import Effect
 from engine.ledger.ledger_writer import LedgerWriter
 from tests._grants import grant
@@ -180,7 +180,6 @@ class TestJackOfAllTrades:
         assert _source_bonus(character, Skill.ARCANA, "Jack of All Trades") == [1]
 
 
-ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}
 _WISDOM_SKILL_BONUS_FEATURES = {
     "Primal Order": Skill.ARCANA,
     "Divine Order: Thaumaturge": Skill.ARCANA,

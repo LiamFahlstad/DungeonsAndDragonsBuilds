@@ -5,15 +5,13 @@ Expected values come from its 2024 text in SourceTexts/SubclassTexts2024/
 (quoted beside each assertion), never from the engine's own output."""
 
 import pytest
-from run_character_creator import BuildSelector
+from builds.catalog import ALL_BUILDS
 from rules.weapons import WeaponProficiency
 
 
 class TestBladesingerTrainingInWarAndSongWeaponProficiency:
     def test_training_in_war_and_song_grants_martial_weapon_proficiency(self):
-        data = BuildSelector.get_build(
-            "Y2024_Wizard_Bladesinger_IlyanaBladesong"
-        ).build()
+        data = ALL_BUILDS["Y2024_Wizard_Bladesinger_IlyanaBladesong"]().build()
         from engine.items.weapon import is_proficient_with
         from content.items.weapons.martial_melee import Scimitar
 

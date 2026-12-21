@@ -21,6 +21,9 @@ from tests._grants import apply_level
 from engine.character.character_sources import CharacterSources
 from content.classes.warlock.subclasses import warlock_vestige
 from rules.creatures import CreatureSize
+from builds.examples.y2024_warlock_vestige_orsolya_hollowvow import (
+    Y2024WarlockVestigeOrsolyaHollowvowCharacterBuilder,
+)
 from tests._example_builds import build_example, spell_levels
 from tests._grants import names_and_levels
 from tests._summons import cached_build, feature_of, only_spec
@@ -80,7 +83,7 @@ class TestArcanaUnleashedSubclasses:
         ]
 
 
-VESTIGE = "y2024_warlock_vestige_orsolya_hollowvow"
+VESTIGE = Y2024WarlockVestigeOrsolyaHollowvowCharacterBuilder
 
 # ---------------------------------------------------------------------------
 # Spell tables: always-prepared and savant picks

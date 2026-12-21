@@ -21,12 +21,13 @@ from pathlib import Path
 
 import pytest
 
-from building.character_builder import BuildClass, is_build_class
+from building.character_builder import BuildClass, CharacterBuilder
 from character_creator.code_gen import generate
 from character_creator.loader import load_build_file
 from tests._builds import ALL_BUILDS, BUILD_PARAMS
 from tests._snapshot_helpers import STATS_PATH, compute_stats
 from tests._snapshot_helpers import load as load_json
+from tests._source_sweep import classes_defined_in
 
 GOLDEN_STATS = load_json(STATS_PATH)
 
@@ -84,11 +85,7 @@ def _import_generated(source: str, folder: Path, module_name: str):
 
 
 def _builder_class(module) -> BuildClass:
-    builders = [
-        value
-        for value in vars(module).values()
-        if is_build_class(value, module.__name__)
-    ]
+    builders = classes_defined_in(module, CharacterBuilder)
     assert len(builders) == 1, f"Expected one CharacterBuilder, found {builders}"
     return builders[0]
 

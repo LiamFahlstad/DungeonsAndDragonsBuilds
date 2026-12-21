@@ -1,24 +1,13 @@
 """Example builds (builds/examples/) rebuilt for a test, optionally at a lower
 class level, and what a built character was granted."""
 
-import importlib
-from typing import Any
-
-from building.character_builder import CharacterBuilder
+from building.character_builder import BuildClass
 from engine.character.character import Character
 
 
-def build_example(module_name: str, class_level: int | None = None) -> Character:
+def build_example(build_class: BuildClass, class_level: int | None = None) -> Character:
     """Build an example character, optionally capping the starter class level."""
-    module = importlib.import_module(f"builds.examples.{module_name}")
-    builder_class: type[Any] = [
-        value
-        for value in vars(module).values()
-        if isinstance(value, type)
-        and issubclass(value, CharacterBuilder)
-        and value is not CharacterBuilder
-    ][0]
-    builder = builder_class()
+    builder = build_class()
     if class_level is not None:
         builder.starter_class_builder.base_class_level = class_level
     return builder.build().validate()

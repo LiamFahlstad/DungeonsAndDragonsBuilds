@@ -13,14 +13,14 @@ pip install beautifulsoup4 requests tqdm        # only for scrapers
 ## 1. Character sheets: `run_character_creator.py`
 
 ```bash
-python run_character_creator.py                       # every build registered in BuildSelector
+python run_character_creator.py                       # CHARACTERS and TEST_CHARACTERS in builds/catalog.py
 python run_character_creator.py --example             # every build in builds/examples/ instead
 python run_character_creator.py --feature-tags --probability-tables
 ```
 
 | Flag | Effect |
 |---|---|
-| `--example` | Build all of `builds/examples/` (auto-discovered) instead of the registered builds |
+| `--example` | Build the `EXAMPLES` in `builds/catalog.py` instead of its `CHARACTERS` and `TEST_CHARACTERS` |
 | `--feature-tags` | Show tag chips (action/bonus/reaction, duration, range, save DC, Damage/Heal/…) next to features. The Passive tag is always shown |
 | `--source-text` | Print the raw rules text instead of the improved descriptions |
 | `--probability-tables` | Add tables of success chances for save DCs, spell attacks and weapon attacks |
@@ -36,8 +36,8 @@ python run_character_creator.py --feature-tags --probability-tables
 | Build a character in a GUI | `python run_character_creator_ui.py` → **Preview code** / **Generate** writes `builds/generated/<Name>.py` |
 | Tweak an existing build in the GUI | `python run_character_creator_ui.py --load-build builds/characters/<File>.py` (or the **Load build…** button) |
 | Write one by hand | Copy `builds/examples/_template.py` → `builds/characters/<Name>.py` and follow the TODOs |
-| Include it in `run_character_creator.py` | Import the module and add `"<Name>": <Module>.<Class>` to `BuildSelector.builds()` |
-| Add an example build | Drop it in `builds/examples/`. `--example` picks it up automatically |
+| Include it in `run_character_creator.py` | Add the build's class to `builds/catalog.py`: import the module and add `"<Name>": <module>.<Class>` to `CHARACTERS` |
+| Add an example build | Put it in `builds/examples/` and add the build's class to the `EXAMPLES` tuple in `builds/catalog.py` |
 
 Notes: the GUI tabs are Basics / Level features / Equipment / Advanced. Multiclass builds aren't supported in the GUI yet.
 
@@ -49,7 +49,7 @@ Notes: the GUI tabs are Basics / Level features / Equipment / Advanced. Multicla
 python run_build_groups.py                 # joint features/spells/items/weapons pages for the party
 python run_build_groups.py --level 4       # only features/spells gained at level 4
 python run_build_groups.py --level 4-6     # inclusive level range
-python run_item_sheets.py                  # every *_item_sheet() function in builds/item_sheets/
+python run_item_sheets.py                  # every function in ITEM_SHEETS (builds/catalog.py)
 python run_monster_sheets.py Greypaw       # a printable sheet for every monster whose name holds "Greypaw"
 python run_monster_sheets.py "Adult Red Dragon" Lich
 python run_monster_sheets.py Wolf --exact  # only the monster called exactly "Wolf"
@@ -60,7 +60,7 @@ python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per
 | Script | Output |
 |---|---|
 | `run_build_groups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
-| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` that returns an `ItemSheet` (`building/item_sheet.py`) to a module in `builds/item_sheets/` |
+| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function that returns an `ItemSheet` (`building/item_sheet.py`) to a module in `builds/item_sheets/` and list it in `ITEM_SHEETS` in `builds/catalog.py` |
 | `run_monster_sheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
 
 **Monster sheets** are laid out like the character sheets and made to be printed and marked during a fight: HP to fill in (with the Bloodied threshold), AC, Initiative and its score, Speed, CR with XP and Proficiency Bonus, Exhaustion (unless immune), Death Saves (only for a monster that makes them), Concentration (for a spellcaster), a Notes box, condition boxes (immunities struck through), ability tiles with saves, every skill, then its traits, actions, bonus actions, reactions and legendary actions, with a box per daily use, a box for a recharge and three for legendary actions per round. A monster that casts spells ends with a Spells section: a full spell card for each spell its abilities cast. A simple monster fits on one page.

@@ -104,13 +104,6 @@ SITES: dict[tuple[str, str, str], str] = {
         "_write_checked",
         "import_module",
     ): "stays: re-imports its own package (PACKAGE) by its fixed name after rewriting it",
-    # Step 2: builds and item sheets.
-    ("run_character_creator.py", "ExampleSelector.builds", "getmembers"): "step 2",
-    ("run_character_creator.py", "ExampleSelector.builds", "import_module"): "step 2",
-    ("run_character_creator.py", "ExampleSelector.builds", "pkgutil"): "step 2",
-    ("run_item_sheets.py", "<module>", "getmembers"): "step 2",
-    ("run_item_sheets.py", "<module>", "import_module"): "step 2",
-    ("run_item_sheets.py", "<module>", "pkgutil"): "step 2",
     # Step 4: species and choice lists.
     (_REGISTRY, "Registry.concrete_subclasses", "import_module"): "step 4",
     # Step 6: the Creator reads entries, not names.

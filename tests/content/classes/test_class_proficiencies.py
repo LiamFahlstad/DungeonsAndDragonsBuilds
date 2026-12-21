@@ -38,12 +38,10 @@ from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
-from run_character_creator import BuildSelector, ExampleSelector
+from builds.catalog import ALL_BUILDS
 from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 from engine.character.character import Character
 from tests._paths import REPO_ROOT
-
-ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}
 
 LIGHT, MEDIUM, SHIELD = ArmorType.LIGHT, ArmorType.MEDIUM, ArmorType.SHIELD
 MARTIAL = WeaponProficiency.MARTIAL
