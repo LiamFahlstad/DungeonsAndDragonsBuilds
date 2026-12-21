@@ -22,7 +22,7 @@ from combat_effects.rules_conditions import conditions_with
 from engine.character.character import Character
 from engine.character.inventory import EquipmentEntry
 from engine.character.known_spells import SpellGrant
-from engine.features.feature import ActionType, Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.feature_labels import feature_label
 from engine.items.armor import AbstractArmor
 from engine.items.item import Item, ItemCategory
@@ -56,11 +56,20 @@ DEATH_SAVES_NEEDED = 3
 # Petrified, Stunned and Unconscious too.
 _INCAPACITATING = conditions_with(Condition.INCAPACITATED)
 
-# The Features tab's groups, in order: what a feature costs to use.
-_ACTION_GROUPS = [
-    (ActionType.ACTION, "Actions"),
-    (ActionType.BONUS_ACTION, "Bonus Actions"),
-    (ActionType.REACTION, "Reactions"),
+# The Features tab's groups, in order: when a feature is used (its
+# trigger). Features with no trigger go in "Other", before Passive.
+_TRIGGER_GROUPS = [
+    (FeatureTrigger.ACTION, "Actions"),
+    (FeatureTrigger.BONUS_ACTION, "Bonus Actions"),
+    (FeatureTrigger.REACTION, "Reactions"),
+    (FeatureTrigger.NO_ACTION, "No Action"),
+    (FeatureTrigger.ON_HIT, "On Hit"),
+    (FeatureTrigger.ON_CAST, "On Spell Cast"),
+    (FeatureTrigger.ON_INITIATIVE, "On Initiative"),
+    (FeatureTrigger.AFTER_SHORT_REST, "After a Short Rest"),
+    (FeatureTrigger.AFTER_LONG_REST, "After a Long Rest"),
+    (None, "Other"),
+    (FeatureTrigger.PASSIVE, "Passive"),
 ]
 # The Items tab's groups, in order: (key, title). The key names the group's
 # colour in the carrying meter (.g-<key>).
@@ -82,12 +91,6 @@ class _OwnedItem(NamedTuple):
     quantity: int
     entry: EquipmentEntry
 
-
-_ACTION_CHIPS = {
-    ActionType.ACTION: "Action",
-    ActionType.BONUS_ACTION: "Bonus",
-    ActionType.REACTION: "Reaction",
-}
 
 INTERACTIVE_CSS = """
 /* The printable sheet's base CSS narrows and centres every div; undone at
@@ -1139,19 +1142,16 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
     def _write_features_tab(
         self, character: Character, file: TextIO, features: list[Feature]
     ) -> None:
-        """A search box over the features as rows, grouped by what they cost
-        to use; then fighting styles and invocations."""
+        """A search box over the features as rows, grouped by when they're
+        used (their trigger); then fighting styles and invocations."""
         file.write(
             "<input type='search' class='search' placeholder='Search features…' "
             "oninput='filterRows(this)'>\n"
         )
         groups = [
-            (title, [f for f in features if f.activation.action_type is action_type])
-            for action_type, title in _ACTION_GROUPS
+            (title, [f for f in features if f.trigger is trigger])
+            for trigger, title in _TRIGGER_GROUPS
         ]
-        no_action = [f for f in features if f.activation.action_type is None]
-        groups.append(("Other", [f for f in no_action if not f.passive]))
-        groups.append(("Passive", [f for f in no_action if f.passive]))
         for title, group in groups:
             if not group:
                 continue
@@ -1165,14 +1165,13 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
     def _write_feature_row(
         self, character: Character, file: TextIO, feature: Feature
     ) -> None:
-        """One line - name, action chip, save DC, where it's from, its uses -
+        """One line - name, trigger chip, save DC, where it's from, its uses -
         that opens to the description, its dice now and its extensions."""
         chips = []
-        action_type = feature.activation.action_type
-        if action_type is not None:
+        trigger = feature.trigger
+        if trigger is not None:
             chips.append(
-                f"<span class='chip chip-{action_type.value}'>"
-                f"{_ACTION_CHIPS[action_type]}</span>"
+                f"<span class='chip chip-{trigger.value}'>{trigger.label}</span>"
             )
         dc = feature.calculate_dc(character)
         if dc is not None:
