@@ -6569,101 +6569,6 @@
    "Shortsword  1d20+11  dmg 1d6 +5"
   ]
  },
- "Y2014RogueSwashbucklerCosimoDuelaireCharacterBuilder": {
-  "Ability Scores": {
-   "CHA": 19,
-   "CON": 13,
-   "DEX": 20,
-   "INT": 10,
-   "STR": 8,
-   "WIS": 12
-  },
-  "Saving Throws": {
-   "CHA": 10,
-   "CON": 1,
-   "DEX": 11,
-   "INT": 6,
-   "STR": -1,
-   "WIS": 7
-  },
-  "ac": 16,
-  "ac_without_shield": null,
-  "class_levels": {
-   "Rogue": 17
-  },
-  "conditions": [],
-  "create_name": "Cosimo Duelaire",
-  "damage_immunities": [],
-  "damage_resistances": [],
-  "death_saves_fail": 0,
-  "death_saves_success": 0,
-  "features": [
-   "Free Background Ability Bonus",
-   "Free Background Skill Proficiency",
-   "Alert",
-   "Rogue Proficiencies",
-   "Class Skill Proficiencies",
-   "Expertise",
-   "Sneak Attack",
-   "Thieves' Cant",
-   "Weapon Mastery",
-   "Cunning Action",
-   "Steady Aim",
-   "Ability Score Improvement",
-   "Uncanny Dodge",
-   "Expertise",
-   "Evasion",
-   "Reliable Talent",
-   "Ability Score Improvement",
-   "Ability Score Improvement",
-   "Ability Score Improvement",
-   "Slippery Mind",
-   "Ability Score Improvement",
-   "Fancy Footwork",
-   "Panache",
-   "Elegant Maneuver",
-   "Master Duelist",
-   "Fey Ancestry",
-   "Keen Senses",
-   "Trance",
-   "Darkvision"
-  ],
-  "hp": 105,
-  "initiative_extra": 10,
-  "invocations": [],
-  "max_hp": 105,
-  "name": "Cosimo Duelaire",
-  "pact_slots": {},
-  "proficiency_bonus": 6,
-  "size": "Medium",
-  "speed": 30,
-  "spell_slots": {},
-  "spells_with_level": [
-   {
-    "ability": "Charisma",
-    "level": 0,
-    "name": "Dancing Lights"
-   },
-   {
-    "ability": "Charisma",
-    "level": 2,
-    "name": "Darkness"
-   },
-   {
-    "ability": "Charisma",
-    "level": 1,
-    "name": "Faerie Fire"
-   }
-  ],
-  "subclass": "Swashbuckler",
-  "temp_hp": 0,
-  "visibility_states": [],
-  "weapons": [
-   "Unarmed Strike  1d20+5  dmg 1d1 -1",
-   "Rapier  1d20+11  dmg 1d8 +5",
-   "Shortsword  1d20+11  dmg 1d6 +5"
-  ]
- },
  "Y2014SorcererDivineSoulSeraphelLightbornCharacterBuilder": {
   "Ability Scores": {
    "CHA": 20,
@@ -15613,6 +15518,100 @@
    "Unarmed Strike  1d20+5  dmg 1d1 -1",
    "Shortsword  1d20+11  dmg 1d6 +5",
    "Dagger  1d20+11  dmg 1d4 +5"
+  ]
+ },
+ "Y2024RogueSwashbucklerCosimoDuelaireCharacterBuilder": {
+  "Ability Scores": {
+   "CHA": 19,
+   "CON": 13,
+   "DEX": 20,
+   "INT": 10,
+   "STR": 8,
+   "WIS": 12
+  },
+  "Saving Throws": {
+   "CHA": 10,
+   "CON": 1,
+   "DEX": 11,
+   "INT": 6,
+   "STR": -1,
+   "WIS": 7
+  },
+  "ac": 16,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Rogue": 17
+  },
+  "conditions": [],
+  "create_name": "Cosimo Duelaire",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Alert",
+   "Rogue Proficiencies",
+   "Class Skill Proficiencies",
+   "Expertise",
+   "Sneak Attack",
+   "Thieves' Cant",
+   "Weapon Mastery",
+   "Cunning Action",
+   "Steady Aim",
+   "Ability Score Improvement",
+   "Uncanny Dodge",
+   "Expertise",
+   "Evasion",
+   "Reliable Talent",
+   "Ability Score Improvement",
+   "Ability Score Improvement",
+   "Ability Score Improvement",
+   "Slippery Mind",
+   "Ability Score Improvement",
+   "Fancy Footwork",
+   "Rakish Audacity",
+   "Master Duelist",
+   "Fey Ancestry",
+   "Keen Senses",
+   "Trance",
+   "Darkvision"
+  ],
+  "hp": 105,
+  "initiative_extra": 10,
+  "invocations": [],
+  "max_hp": 105,
+  "name": "Cosimo Duelaire",
+  "pact_slots": {},
+  "proficiency_bonus": 6,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {},
+  "spells_with_level": [
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Dancing Lights"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Darkness"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Faerie Fire"
+   }
+  ],
+  "subclass": "Swashbuckler",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+5  dmg 1d1 -1",
+   "Rapier  1d20+11  dmg 1d8 +5",
+   "Shortsword  1d20+11  dmg 1d6 +5"
   ]
  },
  "Y2024RogueSwashbucklerIsabeauQuickbladeCharacterBuilder": {

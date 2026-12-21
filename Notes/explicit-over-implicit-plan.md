@@ -491,6 +491,12 @@ and say why any count changed.
   saved files, not code. (2026-12-20)
 - **Keys stay as they are during the move** (Step 2, Step 6a), so goldens
   and tests don't change in the same commit as the structure. (2026-12-20)
+- **The 2014 Swashbuckler goes** (the user, 2026-12-21). CLAUDE.md says a
+  subclass with a 2024 reprint doesn't get its 2014 version, and its args
+  class had the 2024 one's name, which hid the 2024 Swashbuckler in the
+  Creator (DI-174). Its example build, Cosimo Duelaire, was rebuilt on the
+  2024 Swashbuckler (`y2024_rogue_swashbuckler_cosimo_duelaire`) with no
+  change in stats.
 
 ## Open questions
 

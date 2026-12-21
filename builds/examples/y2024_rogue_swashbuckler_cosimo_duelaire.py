@@ -1,4 +1,4 @@
-"""Example build: Rogue Swashbuckler (2014 rules). Demonstrates the subclass up through level 17."""
+"""Example build: Rogue Swashbuckler (2024 rules). Demonstrates the subclass up through level 17."""
 
 from building.character_builder import CharacterBuilder
 from content.classes import class_builder
@@ -22,7 +22,7 @@ from content.classes.rogue.rogue import (
     RogueLevel16,
     RogueLevel17,
 )
-from content.classes.rogue.subclasses_2014.rogue_swashbuckler import (
+from content.classes.rogue.subclasses.rogue_swashbuckler import (
     RogueSwashbucklerCustomStarterClassArgs,
     RogueSwashbucklerLevel3,
     RogueSwashbucklerLevel9,
@@ -143,7 +143,7 @@ def get_starter_class_builder():
     )
 
 
-class Y2014RogueSwashbucklerCosimoDuelaireCharacterBuilder(CharacterBuilder):
+class Y2024RogueSwashbucklerCosimoDuelaireCharacterBuilder(CharacterBuilder):
     def __init__(self):
         super().__init__(
             name="Cosimo Duelaire",

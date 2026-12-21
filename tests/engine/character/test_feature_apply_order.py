@@ -47,7 +47,7 @@ from engine.features.improvements import (
 from content.classes.cleric.subclasses import cleric_knowledge
 from content.classes.ranger.subclasses import ranger_gloom_stalker, ranger_hollow_warden
 from content.classes.cleric.subclasses_2014 import cleric_forge
-from content.classes.rogue.subclasses_2014 import rogue_swashbuckler
+from content.classes.rogue.subclasses import rogue_swashbuckler
 from content.items import armor, weapons
 from content.items.weapons import WeaponProficiency
 from content.items.gear.wondrous import BracersOfArchery, GauntletsOfStrength

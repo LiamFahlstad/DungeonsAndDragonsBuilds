@@ -608,17 +608,6 @@ Commit 0bc5b84e added campaigns/a_christmas_guest (five template characters: Eri
 **History**
 - 2026-12-20 main session (Opus 5.5): found
 
-### DI-174 · The Character Creator silently doesn't offer the 2024 Swashbuckler: its module has no RogueSwashbucklerCustomStarterClassArgs, so discovery skips it
-- **Status:** open
-- **Area:** character-creator-gui
-- **Where:** `content/classes/rogue/subclasses/rogue_swashbuckler.py`, `character_creator/registry.py:442`
-
-registry.subclasses() keeps only subclass modules that define exactly one *CustomStarterClassArgs class extending a class's args class. rogue_swashbuckler.py (2024) defines level classes RogueSwashbucklerLevel3/9/13/17 but no args class, so the Creator's subclass list for Rogue lacks it with no warning (found 2026-12-20: 140 subclass modules, 136 offered; the other three are the Psion subclasses, whose class has no class module yet). Fix: add RogueSwashbucklerCustomStarterClassArgs like the other Rogue subclasses. Notes/explicit-over-implicit-plan.md Step 5's completeness test would catch this kind of drop. See also DI-171.
-
-**History**
-- 2026-12-20 main-session: found
-- 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
-
 ### DI-175 · Two build classes are in no build list: MulticlassTestCharacterBuilder and Y2024FighterBardValorCloverCharacterBuilder
 - **Status:** open
 - **Area:** character-engine-dev
@@ -1972,6 +1961,18 @@ CombatTrigger.reaction's docstring says the row is 'not offered once it's used, 
 - 2026-12-17 main session (Claude Opus 5.5): found
 - 2026-12-17 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/lasting_effects/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
+
+### DI-174 · The Character Creator silently doesn't offer the 2024 Swashbuckler: its module has no RogueSwashbucklerCustomStarterClassArgs, so discovery skips it
+- **Status:** fixed · 2026-12-21 · uncommitted
+- **Area:** character-creator-gui
+- **Where:** `content/classes/rogue/subclasses/rogue_swashbuckler.py`, `character_creator/registry.py:442`
+
+registry.subclasses() keeps only subclass modules that define exactly one *CustomStarterClassArgs class extending a class's args class. rogue_swashbuckler.py (2024) defines level classes RogueSwashbucklerLevel3/9/13/17 but no args class, so the Creator's subclass list for Rogue lacks it with no warning (found 2026-12-20: 140 subclass modules, 136 offered; the other three are the Psion subclasses, whose class has no class module yet). Fix: add RogueSwashbucklerCustomStarterClassArgs like the other Rogue subclasses. Notes/explicit-over-implicit-plan.md Step 5's completeness test would catch this kind of drop. See also DI-171.
+
+**History**
+- 2026-12-20 main-session: found
+- 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
+- 2026-12-21 main-session: marked fixed; Fixed by removing the 2014 Swashbuckler (user decision, CLAUDE.md's reprint rule). What it really was: subclasses_2014/rogue_swashbuckler.py defined an args class with the 2024 one's name, RogueSwashbucklerCustomStarterClassArgs; the registry keys subclasses by that name, so the 2014 module overwrote the 2024 one under RogueSwashbuckler. Cosimo Duelaire's example now uses the 2024 subclass (y2024_rogue_swashbuckler_cosimo_duelaire), stats unchanged.
 
 ## Won't fix
 

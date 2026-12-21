@@ -944,30 +944,6 @@
    "items.html": "e3fbd3e36a75b1966064e0b7af2e25df90f334199541d248cc5fe6e43703431f"
   }
  },
- "Y2014RogueSwashbucklerCosimoDuelaireCharacterBuilder": {
-  "full": {
-   "character.html": "a3b24362ac6ec2961761b1154ff82cdf1e27df5fcc33a19a91d354acff753383",
-   "features/level_01.html": "e368b02d53e90e72e88f2ff28e4a0f57cd4c7da221ca555e48c43a1bae01cbe5",
-   "features/level_02.html": "5e1bf1a3e37832acbba0906df70cfc9486fbe757c037d04f358038b49ba6b107",
-   "features/level_03.html": "8d146c3e71c496a8c01240651c8b3a53fe3ce224fb6710d9e908da5844b1230b",
-   "features/level_04.html": "ac3ca01cfc55fdd2a1f8b6e6ef7800f046731ec8773b7b4993023073c52596c8",
-   "features/level_05.html": "ddaf9def40e4780dba15f81ca2f5d18dc35263d93444dc5cf0f3174f61509579",
-   "features/level_06.html": "d73527e013a40e777add24cf515808e93ef11d967b8dbb729aca27413ec0504b",
-   "features/level_07.html": "97531116c8577986fbc4c9d33489c26a45483c538d910f1255e82dbf603916f2",
-   "features/level_08.html": "ea9cdc766827e13d2d57c4121537102993ec08778e8ee60d3d752f059b975ea1",
-   "features/level_09.html": "68a849e872a2f906abbb43c5c54dadd9a4820a6d7fec75e0306a7c6a0e4c7b1b",
-   "features/level_10.html": "8689d6b452d828990e3a41d26eb85decced448a3cb36a50f04de7e5a4c60471e",
-   "features/level_11.html": "9fa1ccd0fe66f9bd99b921a260919dbc5e64fb3eee59656ca9008a7fbcfdd61f",
-   "features/level_12.html": "d5f13db6ccc6086c3300df01feaa393b512de787a8d713026fff1e48a7483a8a",
-   "features/level_13.html": "fa463966912152e08699a717d12f1c78049f5f6364acaaa948cd24b3d7e4ec2a",
-   "features/level_14.html": "0a87febe247bb719f3ee959f67b1e24ddd176e9cda192be38a2ba1c2fade8b41",
-   "features/level_15.html": "2405ad218f7a156775ae7180ecf73314a8fba5c94ed45904e0d7155d667aa790",
-   "features/level_16.html": "801eeef7f8846e9189b47880ac08a9533ca91d3974ba771f88c45807f24758a8",
-   "features/level_17.html": "a1afd95cd92da3be6e0a0de64563c8db781fe4d28b6e8aeebb7bae4b9cfda009",
-   "full_character_sheet.html": "139e16f05113ecfc5c7dd50a2b149143a805baa254c501fb9cfbcf0bacc1f158",
-   "items.html": "064c2ed977498c0c7d9c1be2d10d9f607f31f5ea642594ce1fc3bdbd2693d7e1"
-  }
- },
  "Y2014SorcererDivineSoulSeraphelLightbornCharacterBuilder": {
   "full": {
    "character.html": "f3456c982caf07668b8ad6f6fb441595797b683e16ec60ff4b7ce35e12d07eed",
@@ -2084,6 +2060,30 @@
    "features/level_17.html": "88f08bece2b3d76b36db92b4c42be0f8efea3b3977f4ca5ea6e5e62ca5cccfc0",
    "full_character_sheet.html": "0b27fff316eb9eebc540748ed2b4f3c0efcbda2df42c14cb80266601c4929682",
    "items.html": "2f229b19a01e4b259ea219613e0de5e7fcdb50ed1813769c56d7d390e431f62d"
+  }
+ },
+ "Y2024RogueSwashbucklerCosimoDuelaireCharacterBuilder": {
+  "full": {
+   "character.html": "a3b24362ac6ec2961761b1154ff82cdf1e27df5fcc33a19a91d354acff753383",
+   "features/level_01.html": "e368b02d53e90e72e88f2ff28e4a0f57cd4c7da221ca555e48c43a1bae01cbe5",
+   "features/level_02.html": "5e1bf1a3e37832acbba0906df70cfc9486fbe757c037d04f358038b49ba6b107",
+   "features/level_03.html": "cc98e182e4039d778f2502d155f4d073a99b27157cfb5970947a1fd775694207",
+   "features/level_04.html": "ac3ca01cfc55fdd2a1f8b6e6ef7800f046731ec8773b7b4993023073c52596c8",
+   "features/level_05.html": "ddaf9def40e4780dba15f81ca2f5d18dc35263d93444dc5cf0f3174f61509579",
+   "features/level_06.html": "d73527e013a40e777add24cf515808e93ef11d967b8dbb729aca27413ec0504b",
+   "features/level_07.html": "97531116c8577986fbc4c9d33489c26a45483c538d910f1255e82dbf603916f2",
+   "features/level_08.html": "ea9cdc766827e13d2d57c4121537102993ec08778e8ee60d3d752f059b975ea1",
+   "features/level_09.html": "7152f94dee4c2b31f7c3fc9780daf9d5e17e9053c7dc7256e4458cf436cb302c",
+   "features/level_10.html": "8689d6b452d828990e3a41d26eb85decced448a3cb36a50f04de7e5a4c60471e",
+   "features/level_11.html": "9fa1ccd0fe66f9bd99b921a260919dbc5e64fb3eee59656ca9008a7fbcfdd61f",
+   "features/level_12.html": "d5f13db6ccc6086c3300df01feaa393b512de787a8d713026fff1e48a7483a8a",
+   "features/level_13.html": "1b054c0203798fbc9748deb04f8cae72f3fab18d7384c29df6aac2d4ebb8240e",
+   "features/level_14.html": "0a87febe247bb719f3ee959f67b1e24ddd176e9cda192be38a2ba1c2fade8b41",
+   "features/level_15.html": "2405ad218f7a156775ae7180ecf73314a8fba5c94ed45904e0d7155d667aa790",
+   "features/level_16.html": "801eeef7f8846e9189b47880ac08a9533ca91d3974ba771f88c45807f24758a8",
+   "features/level_17.html": "afe9544b04d8324050f96d75780b8d1914612acbf97bfb27a6e333b3d04dbec2",
+   "full_character_sheet.html": "bcf9a34c149a71213d4a09d76c2e3b1f4377ceec0d6fb9010e42d8888eb24f9f",
+   "items.html": "064c2ed977498c0c7d9c1be2d10d9f607f31f5ea642594ce1fc3bdbd2693d7e1"
   }
  },
  "Y2024RogueSwashbucklerIsabeauQuickbladeCharacterBuilder": {

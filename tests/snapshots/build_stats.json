@@ -7507,165 +7507,6 @@
    ]
   ]
  },
- "Y2014RogueSwashbucklerCosimoDuelaireCharacterBuilder": {
-  "ac": 16,
-  "carry": 2,
-  "expertise": [
-   true,
-   false,
-   false,
-   true,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   true,
-   true,
-   false
-  ],
-  "hp": 105,
-  "immune": [],
-  "init": 15,
-  "init_roll": "DiceRollCondition.NEUTRAL",
-  "pact": [],
-  "resist": [],
-  "save_prof": [
-   false,
-   true,
-   false,
-   true,
-   true,
-   true
-  ],
-  "saves": [
-   -1,
-   11,
-   1,
-   6,
-   7,
-   10
-  ],
-  "scores": [
-   8,
-   20,
-   13,
-   10,
-   12,
-   19
-  ],
-  "senses": [
-   [
-    "Sense.DARKVISION",
-    120
-   ]
-  ],
-  "skill_abilities": [
-   "Ability.DEXTERITY",
-   "Ability.WISDOM",
-   "Ability.INTELLIGENCE",
-   "Ability.STRENGTH",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.CHARISMA",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.DEXTERITY",
-   "Ability.DEXTERITY",
-   "Ability.WISDOM"
-  ],
-  "skill_rolls": [
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]"
-  ],
-  "skill_sources": [
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   []
-  ],
-  "skills": [
-   17,
-   1,
-   0,
-   11,
-   4,
-   0,
-   1,
-   4,
-   0,
-   1,
-   0,
-   7,
-   10,
-   10,
-   0,
-   17,
-   17,
-   1
-  ],
-  "slots": [],
-  "speed": 30,
-  "weapons": [
-   [
-    "Unarmed Strike",
-    5,
-    -1
-   ],
-   [
-    "Rapier",
-    11,
-    5
-   ],
-   [
-    "Shortsword",
-    11,
-    5
-   ]
-  ]
- },
  "Y2014SorcererDivineSoulSeraphelLightbornCharacterBuilder": {
   "ac": 11,
   "carry": 2,
@@ -18307,6 +18148,165 @@
    ],
    [
     "Dagger",
+    11,
+    5
+   ]
+  ]
+ },
+ "Y2024RogueSwashbucklerCosimoDuelaireCharacterBuilder": {
+  "ac": 16,
+  "carry": 2,
+  "expertise": [
+   true,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false
+  ],
+  "hp": 105,
+  "immune": [],
+  "init": 15,
+  "init_roll": "DiceRollCondition.NEUTRAL",
+  "pact": [],
+  "resist": [],
+  "save_prof": [
+   false,
+   true,
+   false,
+   true,
+   true,
+   true
+  ],
+  "saves": [
+   -1,
+   11,
+   1,
+   6,
+   7,
+   10
+  ],
+  "scores": [
+   8,
+   20,
+   13,
+   10,
+   12,
+   19
+  ],
+  "senses": [
+   [
+    "Sense.DARKVISION",
+    120
+   ]
+  ],
+  "skill_abilities": [
+   "Ability.DEXTERITY",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.STRENGTH",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.DEXTERITY",
+   "Ability.DEXTERITY",
+   "Ability.WISDOM"
+  ],
+  "skill_rolls": [
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]"
+  ],
+  "skill_sources": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "skills": [
+   17,
+   1,
+   0,
+   11,
+   4,
+   0,
+   1,
+   4,
+   0,
+   1,
+   0,
+   7,
+   10,
+   10,
+   0,
+   17,
+   17,
+   1
+  ],
+  "slots": [],
+  "speed": 30,
+  "weapons": [
+   [
+    "Unarmed Strike",
+    5,
+    -1
+   ],
+   [
+    "Rapier",
+    11,
+    5
+   ],
+   [
+    "Shortsword",
     11,
     5
    ]

@@ -185,7 +185,6 @@ class RogueSubclass(Subclass):
 
 
 class RogueSubclass2014(Subclass):
-    SWASHBUCKLER = "Swashbuckler", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
     MASTERMIND = "Mastermind", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
     SCOUT = "Scout", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
 

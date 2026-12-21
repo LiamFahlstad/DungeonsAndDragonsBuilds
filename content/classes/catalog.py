@@ -163,7 +163,6 @@ from content.classes.rogue.subclasses import (
 from content.classes.rogue.subclasses_2014 import (
     rogue_mastermind,
     rogue_scout,
-    rogue_swashbuckler as rogue_swashbuckler_2014,
 )
 from content.classes.sorcerer.subclasses import (
     sorcerer_aberrant,
@@ -331,7 +330,6 @@ SUBCLASSES: tuple[SubclassEntry, ...] = (
     rogue_thief.SUBCLASS,
     rogue_mastermind.SUBCLASS,
     rogue_scout.SUBCLASS,
-    rogue_swashbuckler_2014.SUBCLASS,
     sorcerer_aberrant.SUBCLASS,
     sorcerer_clockwork.SUBCLASS,
     sorcerer_draconic.SUBCLASS,
