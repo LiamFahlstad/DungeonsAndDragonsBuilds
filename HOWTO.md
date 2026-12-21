@@ -24,6 +24,7 @@ python run_character_creator.py --feature-tags --probability-tables
 | `--feature-tags` | Show tag chips (action/bonus/reaction, duration, range, save DC, Damage/Heal/…) next to features. The Passive tag is always shown |
 | `--source-text` | Print the raw rules text instead of the improved descriptions |
 | `--probability-tables` | Add tables of success chances for save DCs, spell attacks and weapon attacks |
+| `--interactive` | Write the interactive sheet instead of the printable one: `interactive/character.html` in each character's folder, a single page for the screen showing only what the character has at its current level, with clickable uses, HP, slots, conditions and Short/Long Rest buttons, saved in the browser |
 
 **Output:** `Output/<class>_<subclass>_<name>/` (prefixed with `example_` for examples), plus `Output/_blank_template/`.
 

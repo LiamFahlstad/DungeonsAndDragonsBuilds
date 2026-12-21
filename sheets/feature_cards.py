@@ -4,7 +4,7 @@ everything here turns that into HTML."""
 
 from typing import Sequence, TextIO
 
-from engine.features.feature import ActionType, Feature, FeatureUses
+from engine.features.feature import ActionType, Feature, FeatureUses, RegainedOn
 from engine.features.feature_text import (
     Block,
     Facts,
@@ -999,4 +999,45 @@ def _uses_html(uses: FeatureUses) -> str:
         regain_x_on=uses.regain_x_on,
         current_formula=uses.current_formula,
         gained_at=uses.gained_at,
+    )
+
+
+# What each regain cadence clears on the interactive sheet's rest buttons:
+# "short" (a short or a long rest), "long" (a long rest only) or "" (cleared
+# by hand). A long rest restores what a short rest does.
+_REST_RESETS = {
+    RegainedOn.SHORT_REST: "short",
+    RegainedOn.SHORT_OR_LONG_REST: "short",
+    RegainedOn.LONG_REST: "long",
+    RegainedOn.INITIATIVE_ROLL: "",
+    RegainedOn.OTHER: "",
+}
+
+
+def current_uses_html(feature: Feature, character: Character) -> str:
+    """For the interactive sheet: the uses the character has at its level,
+    as clickable boxes that the rest buttons clear by the feature's regain
+    cadence."""
+    uses = feature.uses
+    assert uses is not None
+    reset = _REST_RESETS[uses.regain_all] if uses.regain_all is not None else ""
+    short_rest_regain = 0
+    if uses.regain_some is not None:
+        count, cadence = uses.regain_some
+        if _REST_RESETS[cadence] == "short":
+            short_rest_regain = count
+    regain_parts = []
+    if uses.regain_x_on is not None:
+        count, cadence_label = uses.regain_x_on
+        regain_parts.append(f"{count} on a {cadence_label}")
+    if uses.regain_all_on is not None:
+        everything = "all" if regain_parts else ""
+        regain_parts.append(f"{everything} on a {uses.regain_all_on}".strip())
+    regain_label = ", ".join(regain_parts)
+    return html.use_tracker_html(
+        f"use:{feature.name}",
+        feature.number_of_uses(character),
+        reset=reset,
+        short_rest_regain=short_rest_regain,
+        label=f"regain {regain_label}" if regain_label else "",
     )

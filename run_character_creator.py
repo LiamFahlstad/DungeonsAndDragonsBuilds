@@ -5,6 +5,7 @@ import shutil
 from builds.catalog import CHARACTERS, EXAMPLES, TEST_CHARACTERS
 from rules.abilities import SkillConfig
 from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
+from sheets.interactive_sheet_writer import InteractiveCharacterSheetWriter
 
 
 def remove_stale_character_folders(
@@ -54,11 +55,24 @@ if __name__ == "__main__":
         action="store_true",
         help="Include DC-save / spell-attack / weapon-attack success rate reference tables.",
     )
+    parser.add_argument(
+        "--interactive",
+        action="store_true",
+        help="Write the interactive sheet instead of the printable one: one page "
+        "per character (interactive/character.html in its folder) for the "
+        "screen, showing only what it has at its current level, with clickable "
+        "uses, HP, slots and rest buttons saved in the browser.",
+    )
     args = parser.parse_args()
 
     skill_config = SkillConfig.DEFAULT
     builds = EXAMPLES if args.example else CHARACTERS | TEST_CHARACTERS
-    writer = HtmlCharacterSheetWriter(
+    writer_class = (
+        InteractiveCharacterSheetWriter
+        if args.interactive
+        else HtmlCharacterSheetWriter
+    )
+    writer = writer_class(
         show_feature_tags=args.feature_tags, source_text=args.source_text
     )
     written_folders = set()
@@ -73,5 +87,6 @@ if __name__ == "__main__":
         )
         written_folders.add(pathlib.Path(output_folder))
 
-    writer.write_blank_character_template("Output/_blank_template")
-    remove_stale_character_folders(written_folders, examples=args.example)
+    if not args.interactive:
+        writer.write_blank_character_template("Output/_blank_template")
+        remove_stale_character_folders(written_folders, examples=args.example)

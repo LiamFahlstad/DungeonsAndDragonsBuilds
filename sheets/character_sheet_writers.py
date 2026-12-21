@@ -254,6 +254,39 @@ class HtmlCharacterSheetWriter:
         file.write("</div>\n")
         self._write_status_section(file)
 
+        details = self._overview_details(character)
+
+        file.write("<div class='overview-details'>\n")
+        for label, value in details:
+            if not value:
+                continue
+            file.write(
+                f"<span class='overview-detail'><span class='od-label'>{label}</span>{value}</span>\n"
+            )
+        # Left blank so the player can fill it in by hand.
+        file.write(
+            "<span class='overview-detail'><span class='od-label'>XP</span>"
+            "<span class='xp-blank'></span></span>\n"
+        )
+        file.write("</div>\n")
+
+        file.write("</div>\n<br class='section-gap'>\n")
+
+    def _overview_details(self, character: Character) -> list[tuple[str, str | None]]:
+        """The overview's (label, value) chips: class, subclass and hit dice,
+        then the reference details. An empty value is left out by the
+        caller."""
+        return [
+            ("Class", self._format_class_level_history(character)),
+            ("Subclass", character.character_subclass),
+            ("Hit Dice", self._hit_dice_html(character)),
+            *self._reference_details(character),
+        ]
+
+    def _reference_details(self, character: Character) -> list[tuple[str, str]]:
+        """(label, value) for size, proficiencies, languages, senses,
+        resistances and immunities. An empty value is left out by the
+        caller."""
         languages = ", ".join(
             language.value
             for language in sorted(character.languages(), key=lambda lang: lang.value)
@@ -299,10 +332,7 @@ class HtmlCharacterSheetWriter:
             )
         resistances_and_immunities = "; ".join(resistance_immunity_groups)
 
-        details = [
-            ("Class", self._format_class_level_history(character)),
-            ("Subclass", character.character_subclass),
-            ("Hit Dice", self._hit_dice_html(character)),
+        return [
             ("Size", character.size.value),
             (
                 "Armor Prof.",
@@ -316,22 +346,6 @@ class HtmlCharacterSheetWriter:
             ("Senses", senses),
             ("Resistances / Immunities", resistances_and_immunities),
         ]
-
-        file.write("<div class='overview-details'>\n")
-        for label, value in details:
-            if not value:
-                continue
-            file.write(
-                f"<span class='overview-detail'><span class='od-label'>{label}</span>{value}</span>\n"
-            )
-        # Left blank so the player can fill it in by hand.
-        file.write(
-            "<span class='overview-detail'><span class='od-label'>XP</span>"
-            "<span class='xp-blank'></span></span>\n"
-        )
-        file.write("</div>\n")
-
-        file.write("</div>\n<br class='section-gap'>\n")
 
     def _write_abilities(self, character: Character, file: TextIO):
         """Ability tiles, not a table: the modifier is what gets added to

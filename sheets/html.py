@@ -1,6 +1,7 @@
 """Generic HTML generation primitives and character sheet CSS fragments."""
 
 import re
+from html import escape
 from collections.abc import Iterable
 from typing import Optional, TextIO
 
@@ -427,6 +428,32 @@ def write_slot_table(slots: dict[int, int], file: TextIO, reset_label: str):
         file.write("  </div>\n")
     file.write("</div>\n")
     file.write(f"<span class='slot-reset-label'>{reset_label}</span>\n")
+
+
+def use_tracker_html(
+    key: str,
+    count: int,
+    reset: str = "",
+    short_rest_regain: int = 0,
+    label: str = "",
+) -> str:
+    """`count` clickable boxes for the interactive sheet, a ticked box being
+    a spent use. `key` names the tracker in the page's saved state. `reset`
+    is the rest that clears every box: "short" (a short or a long rest),
+    "long" (a long rest only) or "" (neither; cleared by hand), and
+    `short_rest_regain` the boxes a short rest clears when `reset` is
+    "long". `label` is the note shown after the boxes."""
+    boxes = "".join(
+        f"<input type='checkbox' class='use-box' data-key='{escape(key)}:{index}'>"
+        for index in range(count)
+    )
+    if count == 0:
+        boxes = "<span class='use-none'>none at this level</span>"
+    label_html = f"<span class='use-label'>{escape(label)}</span>" if label else ""
+    return (
+        f"<span class='use-tracker' data-reset='{reset}' "
+        f"data-short-regain='{short_rest_regain}'>{boxes}{label_html}</span>"
+    )
 
 
 SLOT_GAINED_NOTE = "Number under each slot: the character level it's gained at"
