@@ -4,6 +4,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
@@ -14,7 +15,6 @@ from engine.character.grants import Grants
 from rules.creatures import CreatureSize
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder
-
 
 SPEED = 30  # Given by your species
 
@@ -32,7 +32,7 @@ class ChangelingInstincts(Feature):
         super().__init__(
             name="Changeling Instincts",
             origin="Changeling Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._choice = SkillProficiencyChoice(
             skills, self.VALID_SKILLS, count=2, error_prefix="Changeling Instincts"

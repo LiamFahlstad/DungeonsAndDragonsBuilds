@@ -14,6 +14,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from combat_effects.combat_effect import CombatEffect, CombatRegain
 from combat_effects.triggers import CombatTrigger, TriggerEvent
@@ -78,7 +79,7 @@ class ArcaneArcherLore(Feature):
         super().__init__(
             name="Arcane Archer Lore",
             origin="Arcane Archer Fighter Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._cantrip = ARCANE_ARCHER_LORE_CANTRIPS.pick(cantrip, "Arcane Archer Lore")
         self._skills = [skill_1, skill_2]

@@ -160,8 +160,8 @@ def test_every_granted_feature_dice_matches_its_class_levels():
 
 
 class TestHeaderTags:
-    """Header tag chips (action, duration, range, save DC, usage roles) are
-    opt-in (run_character_creator.py --feature-tags); Passive always shows."""
+    """Header tag chips (duration, range, save DC, usage roles) are
+    opt-in (run_character_creator.py --feature-tags); the Trigger tag always shows."""
 
     def _card(self, show_tags: bool) -> str:
         from content.classes.fighter.subclasses import fighter_battle_master
@@ -187,13 +187,13 @@ class TestHeaderTags:
         assert "feature-dc-tag" in html
         assert "feature-usage-tag" in html
 
-    def test_passive_tag_is_kept_without_the_flag(self):
+    def test_trigger_tag_is_kept_without_the_flag(self):
         name = next(n for n in ALL_BUILDS if "Rogue" in n)
         character = ALL_BUILDS[name]().build()
         feature = next(f for f in character.features if f.passive)
         out = io.StringIO()
         write_feature_card(feature, character, out)
-        assert "feature-passive-tag" in out.getvalue()
+        assert "feature-trigger-tag tag-passive" in out.getvalue()
 
 
 class TestSpellUsageTags:

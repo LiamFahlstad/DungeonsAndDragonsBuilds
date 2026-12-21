@@ -12,6 +12,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from engine.features.feature_text import Block, Facts
 from engine.features.improvements import DamageResistance, GrantSense
@@ -22,7 +23,6 @@ from rules.creatures import CreatureSize
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
-
 SPEED = 30  # Given by your species
 # "Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when
 # you select this species".
@@ -31,7 +31,9 @@ SIZES = (CreatureSize.MEDIUM, CreatureSize.SMALL)
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Forsaken Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Forsaken Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -49,7 +51,7 @@ class DeathlyEndurance(Feature):
         super().__init__(
             name="Deathly Endurance",
             origin="Forsaken Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistance(DamageType.NECROTIC)

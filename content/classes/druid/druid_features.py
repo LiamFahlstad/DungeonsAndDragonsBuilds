@@ -12,6 +12,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from combat_effects.combat_effect import CombatEffect, CombatRegain
 from combat_effects.triggers import CombatTrigger, TriggerEvent
@@ -163,7 +164,7 @@ class PrimalOrder(Feature):
         super().__init__(
             name="Primal Order",
             origin="Druid Level 1",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self.order = order

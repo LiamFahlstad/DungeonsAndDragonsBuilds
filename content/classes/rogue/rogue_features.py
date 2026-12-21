@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     FeatureDice,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     GrantLanguage,
@@ -54,7 +55,9 @@ from rules.numbers import save_dc
 
 class Expertise(Feature):
     def __init__(self, skill_1: Skill, skill_2: Skill):
-        super().__init__(name="Expertise", origin="Rogue Level 1", passive=True)
+        super().__init__(
+            name="Expertise", origin="Rogue Level 1", trigger=FeatureTrigger.PASSIVE
+        )
         self._choice = SkillExpertiseChoice(
             [skill_1, skill_2], list(Skill), count=2, error_prefix="Rogue Expertise"
         )
@@ -94,6 +97,7 @@ class SneakAttack(Feature):
         super().__init__(
             name="Sneak Attack",
             origin="Rogue Level 1",
+            trigger=FeatureTrigger.ON_HIT,
             usage_tags=["damage"],
             dice=SNEAK_ATTACK_DICE,
         )
@@ -169,7 +173,9 @@ class SneakAttack(Feature):
 
 class ThievesCant(Feature):
     def __init__(self):
-        super().__init__(name="Thieves' Cant", origin="Rogue Level 1")
+        super().__init__(
+            name="Thieves' Cant", origin="Rogue Level 1", trigger=FeatureTrigger.PASSIVE
+        )
         # Only the fixed Thieves' Cant grant is wired; the "one other
         # language of your choice" half is a player choice not recorded
         # anywhere in this class.
@@ -204,7 +210,11 @@ class ThievesCant(Feature):
 
 class WeaponMastery(Feature):
     def __init__(self):
-        super().__init__(name="Weapon Mastery", origin="Rogue Level 1")
+        super().__init__(
+            name="Weapon Mastery",
+            origin="Rogue Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -569,7 +579,11 @@ class DeviousStrikes(Feature):
 
 class SlipperyMind(Feature):
     def __init__(self):
-        super().__init__(name="Slippery Mind", origin="Rogue Level 15", passive=True)
+        super().__init__(
+            name="Slippery Mind",
+            origin="Rogue Level 15",
+            trigger=FeatureTrigger.PASSIVE,
+        )
         self._choice = SavingThrowProficiencyChoice(
             [Ability.WISDOM, Ability.CHARISMA],
             list(Ability),

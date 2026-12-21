@@ -7,6 +7,7 @@ from engine.features.feature import (
     FeatureUses,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     SavingThrowProficiencyOrAlternative,
@@ -44,7 +45,7 @@ class BlessingsOfKnowledge(Feature):
         super().__init__(
             name="Blessings of Knowledge",
             origin="Knowledge Domain Cleric Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._skill_1 = skill_1
         self._skill_2 = skill_2
@@ -164,7 +165,6 @@ class UnfetteredMind(Feature):
         super().__init__(
             name="Unfettered Mind",
             origin="Knowledge Domain Cleric Level 6",
-            passive=False,
             activation=FeatureActivation(range="60 Feet"),
             usage_tags=["buff", "utility"],
         )

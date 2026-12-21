@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureDice,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from combat_effects.combat_effect import CombatCondition, CombatEffect, CombatRegain
 from combat_effects.triggers import CombatTrigger, TriggerEvent
@@ -177,7 +178,9 @@ class BardicInspiration(Feature):
 
 class ExpertiseLevel1(Feature):
     def __init__(self, skill_1: Skill, skill_2: Skill):
-        super().__init__(name="Expertise", origin="Bard Level 1", passive=True)
+        super().__init__(
+            name="Expertise", origin="Bard Level 1", trigger=FeatureTrigger.PASSIVE
+        )
         self._choice = SkillExpertiseChoice(
             [skill_1, skill_2], list(Skill), count=2, error_prefix="Bard Expertise"
         )
@@ -206,7 +209,9 @@ class ExpertiseLevel1(Feature):
 
 class ExpertiseLevel9(Feature):
     def __init__(self, skill_1: Skill, skill_2: Skill):
-        super().__init__(name="Expertise", origin="Bard Level 9", passive=True)
+        super().__init__(
+            name="Expertise", origin="Bard Level 9", trigger=FeatureTrigger.PASSIVE
+        )
         self._choice = SkillExpertiseChoice(
             [skill_1, skill_2], list(Skill), count=2, error_prefix="Bard Expertise"
         )
@@ -238,7 +243,7 @@ class JackOfAllTrades(Feature):
         super().__init__(
             name="Jack of All Trades",
             origin="Bard Level 2",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._bonus = JackOfAllTradesBonus()

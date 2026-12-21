@@ -12,6 +12,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 from engine.features.improvements import DamageResistance, GrantSense
@@ -20,14 +21,15 @@ from engine.character.view import CharacterView
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Earthen Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Earthen Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 120)
 
     def apply(self, ledger_writer: LedgerWriter):

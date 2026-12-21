@@ -11,6 +11,7 @@ from engine.features.feature import (
     FeatureDice,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import GrantLanguage
 from engine.ledger.ledger_writer import LedgerWriter
@@ -47,7 +48,7 @@ class BonusProficiencies(Feature):
         super().__init__(
             name="Bonus Proficiencies",
             origin="Rune Knight Fighter Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._language = GrantLanguage(Language.GIANT)
 

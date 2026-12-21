@@ -7,6 +7,7 @@ from engine.features.feature import (
     ActionType,
     RegainedOn,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     GrantOrExtendSense,
@@ -167,7 +168,7 @@ class IronMind(Feature):
         super().__init__(
             name="Iron Mind",
             origin="Gloom Stalker Ranger Level 7",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 

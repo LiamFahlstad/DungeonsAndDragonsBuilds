@@ -9,6 +9,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import SkillBonus, SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
@@ -40,7 +41,7 @@ class EnchantingConversationalist(Feature):
         super().__init__(
             name="Enchanting Conversationalist",
             origin="Enchanter Wizard Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._skill = skill
         self._proficiency_choice = SkillProficiencyChoice(

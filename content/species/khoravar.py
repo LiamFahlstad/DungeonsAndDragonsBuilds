@@ -2,7 +2,7 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
 from rules.abilities import Skill
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from combat_effects.combat_effect import CombatEffect
 from engine.features.improvements import SkillProficiencyChoice, GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
@@ -15,7 +15,6 @@ from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder
 from content.spells import spell_classes as Spells
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 
@@ -23,7 +22,9 @@ SIZE = CreatureSize.MEDIUM  # Given by your species
 class Darkvision(Feature):
     def __init__(self, distance: int):
         self.distance = distance
-        super().__init__(name="Darkvision", origin="Khoravar Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Khoravar Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, self.distance)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -41,7 +42,7 @@ class FeyAncestry(Feature):
         super().__init__(
             name="Fey Ancestry",
             origin="Khoravar Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -108,7 +109,9 @@ class SkillVersatility(Feature):
     def __init__(self, skill: Skill):
         self.skill = skill
         super().__init__(
-            name="Skill Versatility", origin="Khoravar Trait", passive=True
+            name="Skill Versatility",
+            origin="Khoravar Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._choice = SkillProficiencyChoice(
             [skill], list(Skill), count=1, error_prefix="SkillVersatility"

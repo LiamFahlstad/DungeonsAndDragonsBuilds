@@ -14,6 +14,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     AbilityScoreBonus,
@@ -146,7 +147,7 @@ class AbilityScoreImprovement(GeneralFeat):
         super().__init__(
             name="Ability Score Improvement",
             origin="General Feat Level 4+",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -698,7 +699,7 @@ class HeavilyArmored(_AbilityScoreFeat):
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability)
-        self.passive = True
+        self.trigger = FeatureTrigger.PASSIVE
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -811,7 +812,7 @@ class LightlyArmored(_AbilityScoreFeat):
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability)
-        self.passive = True
+        self.trigger = FeatureTrigger.PASSIVE
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -874,7 +875,7 @@ class MartialWeaponTraining(_AbilityScoreFeat):
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability)
-        self.passive = True
+        self.trigger = FeatureTrigger.PASSIVE
 
     def apply(self, ledger_writer: LedgerWriter):
         super().apply(ledger_writer)
@@ -932,7 +933,7 @@ class ModeratelyArmored(_AbilityScoreFeat):
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability)
-        self.passive = True
+        self.trigger = FeatureTrigger.PASSIVE
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1181,7 +1182,7 @@ class Resilient(_AbilityScoreFeat):
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability)
-        self.passive = True
+        self.trigger = FeatureTrigger.PASSIVE
 
     def apply(self, ledger_writer: LedgerWriter):
         super().apply(ledger_writer)
@@ -1492,7 +1493,7 @@ class SkillExpert(_AbilityScoreFeat):
             [skill], list(Skill), count=1, error_prefix="Skill Expert"
         )
         super().__init__(character_level, ability)
-        self.passive = True
+        self.trigger = FeatureTrigger.PASSIVE
 
     def apply(self, ledger_writer: LedgerWriter):
         # Both grants are idempotent flags, and expertise's proficiency

@@ -9,6 +9,7 @@ from engine.features.feature import (
     FeatureUses,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import DamageResistance
 from engine.ledger.ledger_writer import LedgerWriter
@@ -146,7 +147,7 @@ class PsychicDefenses(Feature):
         super().__init__(
             name="Psychic Defenses",
             origin="Aberrant Sorcerer Level 6",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistance(DamageType.PSYCHIC)

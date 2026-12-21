@@ -5,6 +5,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
@@ -27,7 +28,7 @@ class BonusProficiencies(Feature):
         super().__init__(
             name="Bonus Proficiencies",
             origin="College of Lore Bard Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._proficiency = SkillProficiencyChoice(
             [skill_1, skill_2, skill_3], list(Skill), count=3

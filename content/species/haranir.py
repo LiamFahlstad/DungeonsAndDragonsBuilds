@@ -2,14 +2,13 @@ from content.spells import spell_classes as Spells
 from rules.creatures import CreatureSize, Sense
 from rules.abilities import Skill
 from combat_effects.combat_effect import CombatEffect
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import GrantSense, SkillProficiency
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph, Table
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -23,7 +22,9 @@ HARANIR_MAGIC_RULING = "You always have it prepared. You can cast it once withou
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Haranir Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Haranir Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 120)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -39,7 +40,9 @@ class Darkvision(Feature):
 class GiftOfTheWorldTrees(Feature):
     def __init__(self):
         super().__init__(
-            name="Gift of the World Trees", origin="Haranir Trait", passive=True
+            name="Gift of the World Trees",
+            origin="Haranir Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._proficiency = SkillProficiency([Skill.NATURE, Skill.SURVIVAL])
 

@@ -7,6 +7,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureTarget,
     FeatureDice,
+    FeatureTrigger,
 )
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph
@@ -136,7 +137,11 @@ class CombatSuperiority(Feature):
 
 class StudentOfWar(Feature):
     def __init__(self):
-        super().__init__(name="Student of War", origin="Battle Master Fighter Level 3")
+        super().__init__(
+            name="Student of War",
+            origin="Battle Master Fighter Level 3",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

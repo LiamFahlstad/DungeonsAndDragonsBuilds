@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureActivation,
     RegainedOn,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
@@ -75,7 +76,7 @@ class DemonHunterSpellcasting(Feature):
         super().__init__(
             name="Demon Hunter Spellcasting",
             origin="Demon Hunter Ranger Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -100,7 +101,7 @@ class DemonHunterLanguages(Feature):
         super().__init__(
             name="Demon Hunter Languages",
             origin="Demon Hunter Ranger Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

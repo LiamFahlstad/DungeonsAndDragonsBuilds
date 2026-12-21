@@ -9,6 +9,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import DamageResistance
 from engine.ledger.ledger_writer import LedgerWriter
@@ -41,6 +42,7 @@ class FrigidExplorer(Feature):
         super().__init__(
             name="Frigid Explorer",
             origin="Winter Walker Ranger Level 3",
+            trigger=FeatureTrigger.ON_HIT,
             usage_tags=["buff", "damage"],
         )
         self._resistance = DamageResistance(DamageType.COLD)
@@ -80,6 +82,7 @@ class HuntersRime(Feature):
         super().__init__(
             name="Hunter's Rime",
             origin="Winter Walker Ranger Level 3",
+            trigger=FeatureTrigger.ON_CAST,
             usage_tags=["heal", "control"],
         )
 
@@ -108,7 +111,9 @@ class HuntersRime(Feature):
 class WinterWalkerSpells(Feature):
     def __init__(self):
         super().__init__(
-            name="Winter Walker Spells", origin="Winter Walker Ranger Level 3"
+            name="Winter Walker Spells",
+            origin="Winter Walker Ranger Level 3",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

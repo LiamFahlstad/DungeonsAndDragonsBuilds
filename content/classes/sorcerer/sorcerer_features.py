@@ -9,6 +9,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.feature_text import (
     compress_level_progression,
@@ -223,7 +224,9 @@ class FontOfMagic(Feature):
 
 class Metamagic(Feature):
     def __init__(self):
-        super().__init__(name="Metamagic", origin="Sorcerer Level 2")
+        super().__init__(
+            name="Metamagic", origin="Sorcerer Level 2", trigger=FeatureTrigger.ON_CAST
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

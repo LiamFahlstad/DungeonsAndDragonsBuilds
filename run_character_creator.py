@@ -38,10 +38,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--feature-tags",
         action="store_true",
-        help="Show the tag chips beside each feature's name (action economy, "
-        "duration, range, save DC and usage roles such as Damage or Heal), and "
-        "the usage-role chips on spells. Off by default; the Passive, "
-        "Concentration and Ritual tags are always shown.",
+        help="Show the tag chips beside each feature's name (duration, "
+        "range, save DC and usage roles such as Damage or Heal), and "
+        "the usage-role chips on spells. Off by default; the Trigger (Passive, "
+        "Action, After Long Rest, ...), Concentration and Ritual tags are always "
+        "shown.",
     )
     parser.add_argument(
         "--source-text",

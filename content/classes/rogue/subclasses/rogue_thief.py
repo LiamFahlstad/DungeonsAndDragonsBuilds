@@ -3,6 +3,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.character.view import CharacterView
 from combat_effects.combat_effect import CombatEffect
@@ -71,6 +72,7 @@ class SecondStoryWork(Feature):
         super().__init__(
             name="Second Story Work",
             origin="Thief Rogue Level 3",
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff", "utility"],
         )
 

@@ -12,6 +12,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import ArmorClassBonus, DamageResistance
 from engine.ledger.ledger_writer import LedgerWriter
@@ -26,7 +27,6 @@ from enum import Enum
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from engine.features.feature import Feature
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -282,7 +282,7 @@ class Taunka(Feature):
         super().__init__(
             name="Tauren Lineage (Taunka)",
             origin="Tauren Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._armor_class = ArmorClassBonus(1)

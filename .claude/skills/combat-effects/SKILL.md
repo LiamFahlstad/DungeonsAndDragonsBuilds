@@ -150,7 +150,7 @@ The rubric above applies; on top of it:
   itself, or a rider that only changes another feature (then also
   `combat_adjustments`). A passive feature that only changes the stat
   block can stay `None` (no row either way); give it `[]` only when it has
-  `passive=False`.
+  no `trigger=FeatureTrigger.PASSIVE`.
 - **Work numbers out from `character`**: the level's dice
   (`SNEAK_ATTACK_DICE.at(character)`), a pool (Lay on Hands' `5 x Paladin
   level`, said in a note), a DC through `calculate_dc`. A

@@ -5,6 +5,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from combat_effects.combat_effect import CombatEffect
 from engine.features.improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
@@ -84,7 +85,9 @@ class Spellcasting(Feature):
 class ReplacingWeaponMasteries(Feature):
     def __init__(self):
         super().__init__(
-            name="Replacing Weapon Masteries", origin="Ranger Level 1", passive=True
+            name="Replacing Weapon Masteries",
+            origin="Ranger Level 1",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -109,6 +112,7 @@ class FavoredEnemy(Feature):
         super().__init__(
             name="Favored Enemy",
             origin="Ranger Level 1",
+            activation=FeatureActivation(action_type=ActionType.BONUS_ACTION),
             uses=FeatureUses(
                 max_uses=6,
                 regain_all=RegainedOn.LONG_REST,
@@ -168,7 +172,7 @@ class DeftExplorerExpertise(Feature):
         super().__init__(
             name="Deft Explorer Expertise",
             origin="Deft Explorer Ranger Level 2",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self.skill = skill
         self._choice = SkillExpertiseChoice(
@@ -187,7 +191,11 @@ class DeftExplorerExpertise(Feature):
 
 class DeftExplorerLanguages(Feature):
     def __init__(self):
-        super().__init__(name="Deft Explorer", origin="Ranger Level 2", passive=True)
+        super().__init__(
+            name="Deft Explorer",
+            origin="Ranger Level 2",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -261,7 +269,9 @@ class Roving(Feature):
 
 class Expertise(Feature):
     def __init__(self, skill_1: Skill, skill_2: Skill):
-        super().__init__(name="Expertise", origin="Ranger Level 7", passive=True)
+        super().__init__(
+            name="Expertise", origin="Ranger Level 7", trigger=FeatureTrigger.PASSIVE
+        )
         self.skill_1 = skill_1
         self.skill_2 = skill_2
         self._choice = SkillExpertiseChoice(

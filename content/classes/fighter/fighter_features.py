@@ -6,6 +6,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from rules.classes import CharacterClass
 from engine.character.view import CharacterView
@@ -23,7 +24,11 @@ from combat_effects.triggers import CombatTrigger, TriggerEvent
 
 class FightingStyle(Feature):
     def __init__(self):
-        super().__init__(name="Fighting Style", origin="Fighter Level 1")
+        super().__init__(
+            name="Fighting Style",
+            origin="Fighter Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -118,7 +123,11 @@ class SecondWind(Feature):
 
 class WeaponMastery(Feature):
     def __init__(self):
-        super().__init__(name="Weapon Mastery", origin="Fighter Level 1")
+        super().__init__(
+            name="Weapon Mastery",
+            origin="Fighter Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -156,6 +165,7 @@ class ActionSurge(Feature):
         super().__init__(
             name="Action Surge",
             origin="Fighter Level 2",
+            activation=FeatureActivation(action_type=ActionType.NO_ACTION),
             uses=FeatureUses(
                 max_uses=2,
                 regain_all=RegainedOn.SHORT_OR_LONG_REST,

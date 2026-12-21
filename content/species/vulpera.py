@@ -4,7 +4,7 @@ from rules.dice import Dice
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.modifiers import Movement
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import DamageResistance, GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
@@ -12,14 +12,15 @@ from engine.features.feature_text import Block, Facts
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species
 
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Vulpera Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Vulpera Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -37,7 +38,7 @@ class FireResistance(Feature):
         super().__init__(
             name="Fire Resistance",
             origin="Vulpera Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistance(DamageType.FIRE)
@@ -57,7 +58,7 @@ class NoseForTrouble(Feature):
         super().__init__(
             name="Nose for Trouble",
             origin="Vulpera Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -99,7 +100,9 @@ class NoseForTrouble(Feature):
 class VulperaNimbleness(Feature):
     def __init__(self):
         super().__init__(
-            name="Vulpera Nimbleness", origin="Vulpera Trait", passive=True
+            name="Vulpera Nimbleness",
+            origin="Vulpera Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def movement(self, character: CharacterView) -> Movement:

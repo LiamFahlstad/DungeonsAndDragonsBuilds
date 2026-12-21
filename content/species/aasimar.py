@@ -10,6 +10,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import DamageResistance, GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
@@ -20,7 +21,6 @@ from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from content.spells import spell_classes as Spells
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 
@@ -30,7 +30,7 @@ class CelestialResistance(Feature):
         super().__init__(
             name="Celestial Resistance",
             origin="Aasimar Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistances = [
@@ -51,7 +51,9 @@ class CelestialResistance(Feature):
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Aasimar Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Aasimar Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):

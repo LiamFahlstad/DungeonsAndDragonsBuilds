@@ -18,6 +18,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     DamageResistance,
@@ -83,7 +84,7 @@ class DraconicResilience(Feature):
         super().__init__(
             name="Draconic Resilience",
             origin="Draconic Sorcerer Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._ac = MultiAbilityArmorClass(10, [Ability.DEXTERITY, Ability.CHARISMA])

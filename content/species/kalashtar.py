@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import DamageResistance, SavingThrowAdvantage
 from engine.ledger.ledger_writer import LedgerWriter
@@ -18,7 +19,6 @@ from engine.character.grants import Grants
 from rules.creatures import CreatureSize
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder
-
 
 SPEED = 30  # Given by your species
 
@@ -31,7 +31,7 @@ class DualMind(Feature):
         super().__init__(
             name="Dual Mind",
             origin="Kalashtar Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._advantage = SavingThrowAdvantage([Ability.WISDOM, Ability.CHARISMA])
@@ -65,7 +65,7 @@ class MentalDiscipline(Feature):
         super().__init__(
             name="Mental Discipline",
             origin="Kalashtar Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistance(DamageType.PSYCHIC)

@@ -9,6 +9,7 @@ from engine.features.feature import (
     FeatureDice,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     AbilityScoreBonus,
@@ -218,7 +219,7 @@ class UnarmoredDefenseText(Feature):
 
 class UnarmoredDefense(Feature):
     def __init__(self):
-        super().__init__(passive=True)
+        super().__init__(trigger=FeatureTrigger.PASSIVE)
         # "While you aren't wearing armor or wielding a Shield..."
         self._ac = MultiAbilityArmorClass(
             10,
@@ -464,7 +465,11 @@ LEVEL_TO_UNARMORED_MOVEMENT_BONUS = {
 
 class UnarmoredMovement(Feature):
     def __init__(self):
-        super().__init__(name="Unarmored Movement", origin="Monk Level 2", passive=True)
+        super().__init__(
+            name="Unarmored Movement",
+            origin="Monk Level 2",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def apply(self, ledger_writer: LedgerWriter):
         # "...while you aren't wearing armor or wielding a Shield." A formula,
@@ -971,7 +976,7 @@ class DisciplinedSurvivorSavingThrows(Feature):
         super().__init__(
             name="Disciplined Survivor",
             origin="Monk Level 14",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._proficiencies = SavingThrowProficiency(
             [
@@ -1101,7 +1106,9 @@ class SuperiorDefense(Feature):
 
 class BodyAndMind(Feature):
     def __init__(self):
-        super().__init__(name="Body and Mind", origin="Monk Level 20", passive=True)
+        super().__init__(
+            name="Body and Mind", origin="Monk Level 20", trigger=FeatureTrigger.PASSIVE
+        )
         self._bonuses = AbilityScoreBonus(
             [
                 (Ability.DEXTERITY, 4),

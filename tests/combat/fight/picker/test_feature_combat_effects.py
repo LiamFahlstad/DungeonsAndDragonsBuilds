@@ -52,7 +52,13 @@ from combat_effects.combat_effect import (
     TurnOf,
 )
 from engine.features.combat_adjustments import AddNote, Adjustment, Applies
-from engine.features.feature import ActionType, Feature, FeatureActivation, RegainedOn
+from engine.features.feature import (
+    ActionType,
+    Feature,
+    FeatureActivation,
+    RegainedOn,
+    FeatureTrigger,
+)
 from combat.lasting_effects.active_effects import UntilTurn
 
 HOUR = 60 * 60
@@ -363,7 +369,7 @@ def test_one_row_per_use():
 
 
 def test_an_undescribed_passive_feature_is_left_out():
-    feature = Feature("Quiet", passive=True)
+    feature = Feature("Quiet", trigger=FeatureTrigger.PASSIVE)
     assert _options(feature) == []
     assert len(_options(Feature("Loud"))) == 1  # read from its text, as before
 

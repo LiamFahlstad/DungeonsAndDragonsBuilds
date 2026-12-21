@@ -8,6 +8,7 @@ from engine.features.feature import (
     ActionType,
     RegainedOn,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     SavingThrowProficiencyChoice,
@@ -34,7 +35,7 @@ class BonusProficiency(Feature):
         super().__init__(
             name="Bonus Proficiency",
             origin="Samurai Fighter Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._skill = skill
         self._language = language

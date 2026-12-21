@@ -269,6 +269,93 @@ class FeatureDuration:
         return self.text
 
 
+class FeatureTrigger(str, Enum):
+    """When a feature is used, shown as the Trigger tag on its card. Not
+    the combat simulator's CombatTrigger, which says when a combat effect
+    applies by itself.
+
+    Action, Bonus Action, Reaction and No Action are the action the feature
+    costs, so they come from its activation's action_type and are never set
+    as the trigger itself (one fact, one field). The others are set as
+    Feature(trigger=...)."""
+
+    PASSIVE = "passive"
+    ACTION = "action"
+    BONUS_ACTION = "bonus_action"
+    REACTION = "reaction"
+    # Used when its owner chooses, at no action cost: Action Surge's "On your
+    # turn, you can take one additional action", Lucky's Luck Points.
+    NO_ACTION = "no_action"
+    # As its owner hits with an attack roll: Sneak Attack, a maneuver, a
+    # rider's extra damage. A Reaction to being hit is REACTION.
+    ON_HIT = "on_hit"
+    # As its owner casts a spell: Metamagic, "When you cast Hunter's Mark".
+    ON_CAST = "on_cast"
+    # As its owner rolls Initiative: Alert's swap, a pool that refills then.
+    ON_INITIATIVE = "on_initiative"
+    # As its owner finishes a rest ("Whenever you finish a Long Rest, you
+    # gain Heroic Inspiration"), not a use that a rest gives back. A Short
+    # Rest one also works after a Long Rest.
+    AFTER_SHORT_REST = "after_short_rest"
+    AFTER_LONG_REST = "after_long_rest"
+
+    @property
+    def label(self) -> str:
+        return _TRIGGER_LABELS[self]
+
+    @classmethod
+    def of_action(cls, action_type: ActionType | None) -> "FeatureTrigger | None":
+        """The trigger an action economy cost makes: None for none."""
+        return _TRIGGERS_BY_ACTION.get(action_type) if action_type else None
+
+
+_TRIGGER_LABELS = {
+    FeatureTrigger.PASSIVE: "Passive",
+    FeatureTrigger.ACTION: "Action",
+    FeatureTrigger.BONUS_ACTION: "Bonus Action",
+    FeatureTrigger.REACTION: "Reaction",
+    FeatureTrigger.NO_ACTION: "No Action",
+    FeatureTrigger.ON_HIT: "On Hit",
+    FeatureTrigger.ON_CAST: "On Spell Cast",
+    FeatureTrigger.ON_INITIATIVE: "On Initiative",
+    FeatureTrigger.AFTER_SHORT_REST: "After Short Rest",
+    FeatureTrigger.AFTER_LONG_REST: "After Long Rest",
+}
+
+_TRIGGERS_BY_ACTION = {
+    ActionType.ACTION: FeatureTrigger.ACTION,
+    ActionType.BONUS_ACTION: FeatureTrigger.BONUS_ACTION,
+    ActionType.REACTION: FeatureTrigger.REACTION,
+    ActionType.NO_ACTION: FeatureTrigger.NO_ACTION,
+}
+
+# The triggers a feature sets itself; the others come from its action_type.
+_SET_TRIGGERS = (
+    FeatureTrigger.PASSIVE,
+    FeatureTrigger.ON_HIT,
+    FeatureTrigger.ON_CAST,
+    FeatureTrigger.ON_INITIATIVE,
+    FeatureTrigger.AFTER_SHORT_REST,
+    FeatureTrigger.AFTER_LONG_REST,
+)
+
+
+def _to_set_trigger(
+    value: FeatureTrigger | None,
+) -> FeatureTrigger | None:
+    """A feature's own trigger, checked: an action economy trigger is
+    refused, since it's the activation's action_type."""
+    if value is None:
+        return None
+    trigger = value
+    if trigger not in _SET_TRIGGERS:
+        raise ValueError(
+            f"Trigger {trigger.label!r} is the action the feature costs: set "
+            f"activation=FeatureActivation(action_type=...) instead"
+        )
+    return trigger
+
+
 def _to_action_type(
     value: ActionType | Literal["action", "bonus_action", "reaction"] | None,
 ) -> ActionType | None:
@@ -343,7 +430,7 @@ class Feature(Effect):
         self,
         name: str | None = None,
         origin: str | None = None,
-        passive: bool = False,
+        trigger: FeatureTrigger | None = None,
         usage_tags: list[UsageTag] | None = None,
         activation: "FeatureActivation | None" = None,
         uses: "FeatureUses | None" = None,
@@ -351,10 +438,11 @@ class Feature(Effect):
     ):
         self.name = name if name is not None else type(self).__name__
         self.origin = origin
-        # Set True for features that only modify the stat block (e.g. a flat
-        # bonus or a proficiency): the card gets a Passive tag and is dimmed
-        # and sorted after the features used in play.
-        self.passive = passive
+        # When the feature is used, if its action_type doesn't say (see
+        # `trigger`): FeatureTrigger.PASSIVE for one that only modifies the
+        # stat block (a flat bonus, a proficiency), whose card is dimmed and
+        # sorted after the features used in play; ON_HIT, AFTER_LONG_REST, ...
+        self.trigger = trigger
         # Action economy, duration, and range/shape for activating this feature.
         # Leave unset (or pass an empty FeatureActivation()) for passive features
         # and instantaneous effects with no meaningful range.
@@ -381,6 +469,27 @@ class Feature(Effect):
             self.dice = [dice]
         else:
             self.dice = list(dice)
+
+    @property
+    def trigger(self) -> FeatureTrigger | None:
+        """When the feature is used, for its card's Trigger tag: its own
+        trigger (Passive, After Long Rest, ...), else the action its
+        activation costs. None when neither says (on a hit, as you cast)."""
+        if self._own_trigger is not None:
+            return self._own_trigger
+        return FeatureTrigger.of_action(self.activation.action_type)
+
+    @trigger.setter
+    def trigger(
+        self,
+        value: FeatureTrigger | None,
+    ) -> None:
+        self._own_trigger = _to_set_trigger(value)
+
+    @property
+    def passive(self) -> bool:
+        """Whether it only modifies the stat block: there's nothing to use."""
+        return self.trigger is FeatureTrigger.PASSIVE
 
     def apply(self, ledger_writer: LedgerWriter):
         """Record this feature's effects on the stat block. Features, armor

@@ -7,6 +7,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import GrantArmorTraining, GrantWeaponProficiency
 from content.items.weapons import WeaponProficiency
@@ -94,7 +95,7 @@ class MartialTraining(Feature):
         super().__init__(
             name="Martial Training",
             origin="College of Valor Bard Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def apply(self, ledger_writer: LedgerWriter):

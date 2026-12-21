@@ -1,13 +1,12 @@
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.character.view import CharacterView
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, Movement, RollMode
 from engine.features.feature_text import Block, Facts
 from rules.sourcebooks import Sourcebook
 from engine.character.grants import Grants
 from content.species.species_builder import SpeciesBuilder
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species
@@ -16,7 +15,10 @@ SIZE = CreatureSize.SMALL  # Given by your species
 class Brave(Feature):
     def __init__(self):
         super().__init__(
-            name="Brave", origin="Halfling Trait", passive=True, usage_tags=["buff"]
+            name="Brave",
+            origin="Halfling Trait",
+            trigger=FeatureTrigger.PASSIVE,
+            usage_tags=["buff"],
         )
 
     def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
@@ -49,7 +51,9 @@ class Brave(Feature):
 class HalflingNimbleness(Feature):
     def __init__(self):
         super().__init__(
-            name="Halfling Nimbleness", origin="Halfling Trait", passive=True
+            name="Halfling Nimbleness",
+            origin="Halfling Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def movement(self, character: CharacterView) -> Movement:
@@ -77,7 +81,10 @@ class Luck(Feature):
 
     def __init__(self):
         super().__init__(
-            name="Luck", origin="Halfling Trait", passive=True, usage_tags=["buff"]
+            name="Luck",
+            origin="Halfling Trait",
+            trigger=FeatureTrigger.PASSIVE,
+            usage_tags=["buff"],
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -98,7 +105,9 @@ class Luck(Feature):
 class NaturallyStealthy(Feature):
     def __init__(self):
         super().__init__(
-            name="Naturally Stealthy", origin="Halfling Trait", passive=True
+            name="Naturally Stealthy",
+            origin="Halfling Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

@@ -6,6 +6,7 @@ from engine.features.feature import (
     FeatureActivation,
     RegainedOn,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     ArmorClassBonus,
@@ -188,7 +189,7 @@ class SoulOfTheForge(Feature):
         super().__init__(
             name="Soul of the Forge",
             origin="Forge Domain Cleric Level 6",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistance(DamageType.FIRE)
@@ -224,7 +225,7 @@ class SaintOfForgeAndFire(Feature):
         super().__init__(
             name="Saint of Forge and Fire",
             origin="Forge Domain Cleric Level 17",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         # Only the fire immunity is unconditional; the bludgeoning/piercing/

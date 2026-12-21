@@ -18,6 +18,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import ConditionImmunity, DamageResistance
 from engine.ledger.ledger_writer import LedgerWriter
@@ -238,7 +239,7 @@ class NaturesWard(Feature):
         super().__init__(
             name="Nature's Ward",
             origin="Circle of the Land Druid Level 10",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self.land_type = land_type

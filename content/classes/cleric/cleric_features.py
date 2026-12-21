@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureDice,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     SkillBonus,
@@ -139,6 +140,7 @@ class DivineOrderThaumaturge(Feature):
         super().__init__(
             name="Divine Order: Thaumaturge",
             origin="Cleric Level 1",
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self.extra_cantrip = extra_cantrip

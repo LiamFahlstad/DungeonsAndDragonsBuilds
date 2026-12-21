@@ -1,6 +1,6 @@
 from rules.creatures import CreatureSize
 from rules.abilities import Skill
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from combat_effects.combat_effect import CombatEffect
 from engine.features.improvements import SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
@@ -11,14 +11,17 @@ from engine.character.grants import Grants
 from content.feats import origin_feats
 from content.species.species_builder import SpeciesBuilder
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 
 
 class Resourceful(Feature):
     def __init__(self):
-        super().__init__(name="Resourceful", origin="Human Trait")
+        super().__init__(
+            name="Resourceful",
+            origin="Human Trait",
+            trigger=FeatureTrigger.AFTER_LONG_REST,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [Facts((("Long Rest", "Gain Heroic Inspiration"),))]
@@ -34,7 +37,9 @@ class Resourceful(Feature):
 class Skillful(Feature):
     def __init__(self, skill: Skill):
         self.skill = skill
-        super().__init__(name="Skillful", origin="Human Trait", passive=True)
+        super().__init__(
+            name="Skillful", origin="Human Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._choice = SkillProficiencyChoice(
             [skill], list(Skill), count=1, error_prefix="Skillful"
         )
@@ -51,7 +56,9 @@ class Skillful(Feature):
 
 class Versatile(Feature):
     def __init__(self):
-        super().__init__(name="Versatile", origin="Human Trait", passive=True)
+        super().__init__(
+            name="Versatile", origin="Human Trait", trigger=FeatureTrigger.PASSIVE
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

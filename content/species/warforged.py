@@ -1,7 +1,7 @@
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
 from rules.abilities import Skill
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import (
     ArmorClassBonus,
     DamageResistance,
@@ -15,7 +15,6 @@ from engine.character.grants import Grants
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 
@@ -28,7 +27,7 @@ class ConstructResilience(Feature):
         super().__init__(
             name="Construct Resilience",
             origin="Warforged Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistance(DamageType.POISON)
@@ -102,7 +101,7 @@ class IntegratedProtection(Feature):
         super().__init__(
             name="Integrated Protection",
             origin="Warforged Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._bonus = ArmorClassBonus(1)
@@ -123,7 +122,7 @@ class SpecializedDesign(Feature):
         super().__init__(
             name="Specialized Design",
             origin="Warforged Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._choice = SkillProficiencyChoice(
             [skill], list(Skill), count=1, error_prefix="SpecializedDesign"

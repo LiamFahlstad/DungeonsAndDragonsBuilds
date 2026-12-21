@@ -20,6 +20,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from engine.features.feature_text import Block, Facts, Paragraph
 from engine.features.improvements import DamageResistance, GrantToolProficiency
@@ -31,7 +32,6 @@ from rules.sourcebooks import Sourcebook
 from content.species import gnome
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from content.spells import spell_classes as Spells
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species (Gnome and Mechagnome)
@@ -268,7 +268,9 @@ class SpecializedDesign(Feature):
             )
         self.tools = tools
         super().__init__(
-            name="Specialized Design", origin="Mechagnome Trait", passive=True
+            name="Specialized Design",
+            origin="Mechagnome Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._proficiency = GrantToolProficiency(tools)
 

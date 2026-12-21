@@ -1,7 +1,7 @@
 from rules.damage import DamageType
 from rules.abilities import Skill
 from rules.numbers import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
-from engine.features.feature import Feature, FeatureUses, RegainedOn
+from engine.features.feature import Feature, FeatureUses, RegainedOn, FeatureTrigger
 from engine.features.improvements import DamageResistance, SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
@@ -10,7 +10,6 @@ from engine.character.grants import Grants
 from rules.creatures import CreatureSize
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder
-
 
 SPEED = 30  # Given by your species
 
@@ -99,7 +98,11 @@ class RebornKnowledge(Feature):
 class RebornKnowledgeSkill(Feature):
     def __init__(self, skill: Skill):
         self.skill = skill
-        super().__init__(name="Reborn Knowledge", origin="Reborn Trait", passive=True)
+        super().__init__(
+            name="Reborn Knowledge",
+            origin="Reborn Trait",
+            trigger=FeatureTrigger.PASSIVE,
+        )
         self._choice = SkillProficiencyChoice(
             [skill], list(Skill), count=1, error_prefix="RebornKnowledgeSkill"
         )

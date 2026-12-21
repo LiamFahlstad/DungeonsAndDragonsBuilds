@@ -23,7 +23,7 @@ from typing import Callable, Sequence
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import (
     GrantArmorTraining,
     GrantToolProficiency,
@@ -220,7 +220,7 @@ class ClassProficiencies(Feature):
         super().__init__(
             name=f"{character_class.value} {name}",
             origin=f"{character_class.value} Level 1",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self.character_class = character_class
         self._grants = [
@@ -315,7 +315,7 @@ class ClassSkillChoice(Feature):
         )
         super().__init__(
             name="Class Skill Proficiencies",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def apply(self, ledger_writer: LedgerWriter):

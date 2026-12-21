@@ -1,5 +1,5 @@
 from rules.abilities import Ability, Skill
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import AbilityScoreBonus, SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_SCORE
@@ -21,7 +21,7 @@ class FreeBackgroundAbilityBonus(Feature):
         super().__init__(
             name="Free Background Ability Bonus",
             origin="Background",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -65,7 +65,7 @@ class FreeBackgroundSkillProficiency(Feature):
         super().__init__(
             name="Free Background Skill Proficiency",
             origin="Background",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def apply(self, ledger_writer: LedgerWriter):

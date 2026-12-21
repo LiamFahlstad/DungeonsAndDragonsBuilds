@@ -8,6 +8,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from combat_effects.combat_effect import CombatEffect
 from engine.features.improvements import DamageResistance
@@ -172,7 +173,7 @@ class AvatarOfBattle(Feature):
         super().__init__(
             name="Avatar of Battle",
             origin="War Domain Cleric Level 17",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistances = [

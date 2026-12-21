@@ -7,6 +7,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from rules.numbers import MAX_ABILITY_MODIFIER
 from engine.character.view import CharacterView
@@ -27,7 +28,11 @@ from engine.spells.spell_list import SpellPick
 
 class ClockworkSpells(Feature):
     def __init__(self):
-        super().__init__(name="Clockwork Spells", origin="Clockwork Sorcerer Level 3")
+        super().__init__(
+            name="Clockwork Spells",
+            origin="Clockwork Sorcerer Level 3",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     AbilityScoreBonus,
@@ -235,7 +236,7 @@ class UnarmoredDefense(Feature):
         super().__init__(
             name="Unarmored Defense",
             origin="Barbarian Level 1",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._ac = MultiAbilityArmorClass(10, [Ability.DEXTERITY, Ability.CONSTITUTION])
 
@@ -310,7 +311,7 @@ class DangerSenseText(Feature):
 
 class DangerSense(Feature):
     def __init__(self):
-        super().__init__(passive=True, usage_tags=["buff"])
+        super().__init__(trigger=FeatureTrigger.PASSIVE, usage_tags=["buff"])
         self._advantage = SavingThrowAdvantage([Ability.DEXTERITY])
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -365,7 +366,7 @@ class PrimalKnowledgeSkillProficiency(Feature):
         super().__init__(
             name="Primal Knowledge",
             origin="Barbarian Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._proficiency = SkillProficiencyChoice(
             [skill],
@@ -457,7 +458,7 @@ class FastMovementBonus(Feature):
     feature of its own, skipped on condensed sheets."""
 
     def __init__(self):
-        super().__init__(passive=True, usage_tags=["buff"])
+        super().__init__(trigger=FeatureTrigger.PASSIVE, usage_tags=["buff"])
 
     def apply(self, ledger_writer: LedgerWriter):
         # "...while you aren't wearing Heavy armor." A formula, so the armor
@@ -472,7 +473,7 @@ class FeralInstinct(Feature):
         super().__init__(
             name="Feral Instinct",
             origin="Barbarian Level 7",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -797,7 +798,7 @@ class PrimalChampion(Feature):
         super().__init__(
             name="Primal Champion",
             origin="Barbarian Level 20",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._bonuses = AbilityScoreBonus(

@@ -14,6 +14,7 @@ from engine.features.feature import (
     FeatureDice,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import ConditionImmunity
 from engine.ledger.ledger_writer import LedgerWriter
@@ -343,7 +344,7 @@ class FungalBody(Feature):
         super().__init__(
             name="Fungal Body",
             origin="Circle of Spores Druid Level 14",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._immunities = [

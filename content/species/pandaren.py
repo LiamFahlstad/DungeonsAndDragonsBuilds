@@ -1,12 +1,11 @@
 from rules.creatures import CreatureSize, Sense
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -17,7 +16,10 @@ class Bouncy(Feature):
     # tell apart, so it is on the card only.
     def __init__(self):
         super().__init__(
-            name="Bouncy", origin="Pandaren Trait", passive=True, usage_tags=["buff"]
+            name="Bouncy",
+            origin="Pandaren Trait",
+            trigger=FeatureTrigger.PASSIVE,
+            usage_tags=["buff"],
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -29,7 +31,9 @@ class Bouncy(Feature):
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Pandaren Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Pandaren Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -49,7 +53,7 @@ class InnerPeace(Feature):
         super().__init__(
             name="Inner Peace",
             origin="Pandaren Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["heal"],
         )
 
@@ -74,7 +78,7 @@ class QuakingPalm(Feature):
         super().__init__(
             name="Quaking Palm",
             origin="Pandaren Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 

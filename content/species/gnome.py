@@ -1,7 +1,13 @@
 from rules.abilities import Ability
 from rules.creatures import CreatureSize, Sense
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
-from engine.features.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from engine.features.feature import (
+    Feature,
+    FeatureUses,
+    RegainedOn,
+    FeatureTarget,
+    FeatureTrigger,
+)
 from engine.features.improvements import SavingThrowAdvantage, GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
@@ -12,14 +18,15 @@ from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder
 from content.spells import spell_classes as Spells
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species
 
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Gnome Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Gnome Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -37,7 +44,7 @@ class GnomishCunning(Feature):
         super().__init__(
             name="Gnomish Cunning",
             origin="Gnome Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._advantage = SavingThrowAdvantage(

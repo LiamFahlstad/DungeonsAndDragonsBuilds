@@ -4,6 +4,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import ConditionImmunity
 from engine.ledger.ledger_writer import LedgerWriter
@@ -225,7 +226,7 @@ class InspiringCommander(Feature):
         super().__init__(
             name="Inspiring Commander",
             origin="Banneret Fighter Level 18",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._immunities = [

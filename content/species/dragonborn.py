@@ -10,6 +10,7 @@ from engine.features.feature import (
     FeatureDice,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import DamageResistance as DamageResistanceImprovement
 from rules.creatures import CreatureSize
@@ -21,7 +22,6 @@ from engine.features.feature_text import Block, Facts, Paragraph, dc_formula
 from rules.sourcebooks import Sourcebook
 from engine.character.grants import Grants
 from content.species.species_builder import SpeciesBuilder
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -47,7 +47,7 @@ class DamageResistance(Feature):
         super().__init__(
             name="Damage Resistance",
             origin="Dragonborn Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
         self._resistance = DamageResistanceImprovement(self.damage_type)
@@ -215,7 +215,5 @@ class DragonbornSpeciesBuilder(SpeciesBuilder):
         data.size = SIZE  # Given by your species
 
         data.add_feature(BreathWeapon(self.dragon_ancestry_color))
-        data.add_feature(
-            DamageResistance(self.dragon_ancestry_color)
-        )
+        data.add_feature(DamageResistance(self.dragon_ancestry_color))
         data.add_feature(DraconicFlight())

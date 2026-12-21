@@ -75,9 +75,9 @@ def slugify_name(name: str) -> str:
 
 class HtmlCharacterSheetWriter:
     def __init__(self, show_feature_tags: bool = False, source_text: bool = False):
-        # Feature cards' header tag chips (action, duration, range, save DC,
+        # Feature cards' header tag chips (duration, range, save DC,
         # usage roles) and spell cards' usage-role chips are off unless asked
-        # for (run_character_creator.py --feature-tags); the Passive,
+        # for (run_character_creator.py --feature-tags); the Trigger,
         # Concentration and Ritual tags are always shown.
         self.show_feature_tags = show_feature_tags
         # Print features' source text instead of their improved descriptions

@@ -2,7 +2,7 @@ from rules.conditions import Condition
 from rules.creatures import CreatureSize, Sense
 from rules.abilities import Skill
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import SkillProficiencyChoice, GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
@@ -12,7 +12,6 @@ from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from content.spells import spell_classes as Spells
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 
@@ -20,7 +19,9 @@ SIZE = CreatureSize.MEDIUM  # Given by your species
 class Darkvision(Feature):
     def __init__(self, distance: int):
         self.distance = distance
-        super().__init__(name="Darkvision", origin="Elf Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Elf Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, self.distance)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -67,7 +68,9 @@ class FeyAncestry(Feature):
 
 class KeenSenses(Feature):
     def __init__(self, skill: Skill):
-        super().__init__(name="Keen Senses", origin="Elf Trait", passive=True)
+        super().__init__(
+            name="Keen Senses", origin="Elf Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._choice = SkillProficiencyChoice(
             [skill],
             [Skill.SURVIVAL, Skill.PERCEPTION, Skill.INSIGHT],

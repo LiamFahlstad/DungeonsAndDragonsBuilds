@@ -4,7 +4,7 @@ everything here turns that into HTML."""
 
 from typing import Sequence, TextIO
 
-from engine.features.feature import ActionType, Feature, FeatureUses, RegainedOn
+from engine.features.feature import Feature, FeatureTrigger, FeatureUses, RegainedOn
 from engine.features.feature_text import (
     Block,
     Facts,
@@ -165,18 +165,65 @@ FEATURE_CARD_CSS = (
             letter-spacing: 0.02em;
         }
 
-        /* Shown on passive features — flags at a glance that there's nothing
-           here to actively track. */
-        .feature-passive-tag {
+        /* Flags when a feature is used (FeatureTrigger): Passive, Action,
+           Bonus Action, Reaction, No Action, On Hit, On Spell Cast, On
+           Initiative, After Short Rest, After Long Rest. A Passive one has
+           nothing here to actively track. The action colors mirror the spell
+           tag chips (.stag-*) so the two systems read consistently. */
+        .feature-trigger-tag {
             display: inline-block;
             font-size: 0.68rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: var(--muted-color);
-            border: 1px solid #bbb;
             border-radius: 3px;
             padding: 1px 6px;
+        }
+
+        .feature-trigger-tag.tag-passive {
+            border: 1px solid #bbb;
+            color: var(--muted-color);
+        }
+
+        .feature-trigger-tag.tag-action {
+            border: 1px solid #3a6090;
+            color: #3a6090;
+        }
+
+        .feature-trigger-tag.tag-bonus_action {
+            border: 1px solid #2a9d5f;
+            color: #1a7a45;
+        }
+
+        .feature-trigger-tag.tag-reaction {
+            border: 1px solid #c8672a;
+            color: #a8501a;
+        }
+
+        .feature-trigger-tag.tag-no_action {
+            border: 1px solid #7a7f87;
+            color: #555a62;
+        }
+
+        .feature-trigger-tag.tag-on_hit {
+            border: 1px solid #b23a3a;
+            color: #962828;
+        }
+
+        .feature-trigger-tag.tag-on_cast {
+            border: 1px solid #2a8a9d;
+            color: #1a6a7a;
+        }
+
+        .feature-trigger-tag.tag-on_initiative {
+            border: 1px solid #b08a1a;
+            color: #8a6a0a;
+        }
+
+        .feature-trigger-tag.tag-after_short_rest,
+        .feature-trigger-tag.tag-after_long_rest {
+            border: 1px solid #6a4c93;
+            color: #5a3c83;
         }
 
         /* Dims passive feature cards so the eye is drawn to features that
@@ -185,38 +232,9 @@ FEATURE_CARD_CSS = (
             opacity: 0.62;
         }
 
-        /* Flags the action economy a feature costs to use - Action, Bonus
-           Action, or Reaction - the same way .feature-passive-tag flags a
-           feature as passive. Colors mirror the spell tag chips (.stag-*)
-           so the two systems read consistently. */
-        .feature-action-tag {
-            display: inline-block;
-            font-size: 0.68rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            border-radius: 3px;
-            padding: 1px 6px;
-        }
-
-        .feature-action-tag.tag-action {
-            border: 1px solid #3a6090;
-            color: #3a6090;
-        }
-
-        .feature-action-tag.tag-bonus_action {
-            border: 1px solid #2a9d5f;
-            color: #1a7a45;
-        }
-
-        .feature-action-tag.tag-reaction {
-            border: 1px solid #c8672a;
-            color: #a8501a;
-        }
-
         /* Flags a feature's effect duration (e.g. "10 Minutes", "1 Minute or
-           Until Incapacitated") the same way .feature-action-tag flags action
-           economy. Free-text rather than a fixed set of values, so it gets
+           Until Incapacitated") the same way .feature-trigger-tag flags when
+           it's used. Free-text rather than a fixed set of values, so it gets
            its own neutral color rather than one of the action-type colors. */
         .feature-duration-tag {
             display: inline-block;
@@ -917,19 +935,14 @@ def _header_tags_html(
     show_tags: bool = False,
 ) -> list[str]:
     """The tag chips shown beside a feature's name, in display order: the
-    Passive tag always, and - only with show_tags (run_character_creator.py
-    --feature-tags) - action economy, duration, range, save DC and usage
-    roles."""
+    Trigger tag always, and - only with show_tags (run_character_creator.py
+    --feature-tags) - duration, range, save DC and usage roles."""
     activation = feature.activation
-    if feature.passive:
-        passive_tag = "<span class='feature-passive-tag'>Passive</span>"
-    else:
-        passive_tag = ""
+    trigger_tag = _trigger_tag_html(feature.trigger)
     if not show_tags:
-        return [passive_tag] if passive_tag else []
+        return [trigger_tag] if trigger_tag else []
     tags = [
-        passive_tag,
-        _action_tag_html(activation.action_type),
+        trigger_tag,
         _duration_tag_html(activation.duration_text),
         _range_tag_html(activation.range, activation.range_shape),
         _dc_tag_html(feature.calculate_dc(character)),
@@ -938,18 +951,12 @@ def _header_tags_html(
     return [tag for tag in tags if tag]
 
 
-_ACTION_LABELS = {
-    ActionType.ACTION: "Action",
-    ActionType.BONUS_ACTION: "Bonus Action",
-    ActionType.REACTION: "Reaction",
-}
-
-
-def _action_tag_html(action_type: ActionType | None) -> str:
-    if action_type is None:
+def _trigger_tag_html(trigger: FeatureTrigger | None) -> str:
+    if trigger is None:
         return ""
-    label = _ACTION_LABELS[action_type]
-    return f"<span class='feature-action-tag tag-{action_type.value}'>{label}</span>"
+    return (
+        f"<span class='feature-trigger-tag tag-{trigger.value}'>{trigger.label}</span>"
+    )
 
 
 def _duration_tag_html(duration: str | None) -> str:

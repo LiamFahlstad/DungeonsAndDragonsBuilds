@@ -1,7 +1,7 @@
 from rules.creatures import CreatureSize, Sense
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from engine.features.improvements import GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
@@ -9,7 +9,6 @@ from engine.features.feature_text import Block, Facts
 from enum import Enum
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
-
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -20,7 +19,7 @@ class BloodiedFrenzy(Feature):
         super().__init__(
             name="Bloodied Frenzy",
             origin="Troll Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -44,7 +43,9 @@ class BloodiedFrenzy(Feature):
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Troll Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Troll Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -64,7 +65,7 @@ class TrollHealing(Feature):
         super().__init__(
             name="Troll Healing",
             origin="Troll Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["heal"],
         )
 
@@ -92,7 +93,9 @@ class AmaniTroll(Feature):
 
     def __init__(self):
         super().__init__(
-            name="Troll Lineage (Amani Troll)", origin="Troll Trait", passive=True
+            name="Troll Lineage (Amani Troll)",
+            origin="Troll Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -118,7 +121,7 @@ class DarkspearTroll(Feature):
         super().__init__(
             name="Troll Lineage (Darkspear Troll)",
             origin="Troll Trait",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -146,7 +149,9 @@ class ZandalariTroll(Feature):
 
     def __init__(self):
         super().__init__(
-            name="Troll Lineage (Zandalari Troll)", origin="Troll Trait", passive=True
+            name="Troll Lineage (Zandalari Troll)",
+            origin="Troll Trait",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

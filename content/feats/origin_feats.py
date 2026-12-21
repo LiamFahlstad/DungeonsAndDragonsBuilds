@@ -9,6 +9,7 @@ from engine.features.feature import (
     RegainedOn,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from combat_effects.combat_effect import CombatEffect, CombatPush
 from combat_effects.modifiers import AttackKind
@@ -73,7 +74,9 @@ class Skilled(OriginFeat):
         self._choice = SkillProficiencyChoice(
             skills, list(Skill), count=3, error_prefix="Skilled"
         )
-        super().__init__(name="Skilled", origin="Origin Feat", passive=True)
+        super().__init__(
+            name="Skilled", origin="Origin Feat", trigger=FeatureTrigger.PASSIVE
+        )
 
     def apply(self, ledger_writer: LedgerWriter):
         self._choice.apply(ledger_writer)
@@ -101,7 +104,9 @@ class Skilled(OriginFeat):
 
 class Alert(OriginFeat):
     def __init__(self):
-        super().__init__(name="Alert", origin="Origin Feat")
+        super().__init__(
+            name="Alert", origin="Origin Feat", trigger=FeatureTrigger.ON_INITIATIVE
+        )
         self._proficiency = InitiativeProficiency()
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -140,7 +145,12 @@ class Alert(OriginFeat):
 class Crafter(OriginFeat):
     def __init__(self, artisans_tools: list[str]):
         self.artisans_tools = artisans_tools
-        super().__init__(name="Crafter", origin="Origin Feat", usage_tags=["utility"])
+        super().__init__(
+            name="Crafter",
+            origin="Origin Feat",
+            trigger=FeatureTrigger.AFTER_LONG_REST,
+            usage_tags=["utility"],
+        )
 
     def get_tool_choices(self) -> str:
         tool_map = {
@@ -200,7 +210,11 @@ class Crafter(OriginFeat):
 
 class Healer(OriginFeat):
     def __init__(self):
-        super().__init__(name="Healer", origin="Origin Feat")
+        super().__init__(
+            name="Healer",
+            origin="Origin Feat",
+            activation=FeatureActivation(action_type=ActionType.ACTION),
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -257,6 +271,7 @@ class Lucky(OriginFeat):
         super().__init__(
             name="Lucky",
             origin="Origin Feat",
+            activation=FeatureActivation(action_type=ActionType.NO_ACTION),
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
                 regain_all=RegainedOn.LONG_REST,
@@ -445,7 +460,11 @@ class MagicInitiateWizard(MagicInitiate):
 
 class Musician(OriginFeat):
     def __init__(self):
-        super().__init__(name="Musician", origin="Origin Feat")
+        super().__init__(
+            name="Musician",
+            origin="Origin Feat",
+            trigger=FeatureTrigger.AFTER_SHORT_REST,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -503,7 +522,9 @@ class SavageAttacker(OriginFeat):
 
 class TavernBrawler(OriginFeat):
     def __init__(self):
-        super().__init__(name="Tavern Brawler", origin="Origin Feat")
+        super().__init__(
+            name="Tavern Brawler", origin="Origin Feat", trigger=FeatureTrigger.ON_HIT
+        )
         # Enhanced Unarmed Strike: 1d4 + Strength instead of the normal
         # damage. Shown only where it beats the strike's own die (the default
         # 1, not a Monk's Martial Arts die).
@@ -580,7 +601,9 @@ class TavernBrawler(OriginFeat):
 class Tough(OriginFeat):
     def __init__(self):
         self._hp = HitPointsPerLevelBonus(2)
-        super().__init__(name="Tough", origin="Origin Feat", passive=True)
+        super().__init__(
+            name="Tough", origin="Origin Feat", trigger=FeatureTrigger.PASSIVE
+        )
 
     def apply(self, ledger_writer: LedgerWriter):
         self._hp.apply(ledger_writer)
@@ -2436,7 +2459,7 @@ class InfernalPact(OriginFeat):
         super().__init__(
             name="Infernal Pact",
             origin=_PLANAR_PACT_ORIGIN,
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["buff"],
         )
 
@@ -2659,7 +2682,7 @@ class ChildOfTheSea(OriginFeat):
         super().__init__(
             name="Child of the Sea",
             origin="Origin Feat",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
             usage_tags=["utility"],
         )
 

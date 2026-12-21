@@ -3,6 +3,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from rules.classes import CharacterClass
 from engine.character.view import CharacterView
@@ -19,10 +20,12 @@ class Maneuver(Feature):
         name: str,
         activation: "FeatureActivation | None" = None,
         usage_tags: list | None = None,
+        trigger: FeatureTrigger | None = None,
     ):
         super().__init__(
             name=name,
             origin="Maneuver",
+            trigger=trigger,
             activation=activation,
             usage_tags=usage_tags,
         )
@@ -550,7 +553,11 @@ class PrecisionAttack(Maneuver):
 
 class PushingAttack(ManeuverWithSavingThrow):
     def __init__(self):
-        super().__init__(name="Pushing Attack", usage_tags=["damage", "control"])
+        super().__init__(
+            name="Pushing Attack",
+            trigger=FeatureTrigger.ON_HIT,
+            usage_tags=["damage", "control"],
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -726,7 +733,11 @@ class TacticalAssessment(Maneuver):
 
 class TripAttack(ManeuverWithSavingThrow):
     def __init__(self):
-        super().__init__(name="Trip Attack", usage_tags=["damage", "control"])
+        super().__init__(
+            name="Trip Attack",
+            trigger=FeatureTrigger.ON_HIT,
+            usage_tags=["damage", "control"],
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

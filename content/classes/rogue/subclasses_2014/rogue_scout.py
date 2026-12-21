@@ -5,6 +5,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import (
     InitiativeRollCondition,
@@ -63,7 +64,11 @@ class Skirmisher(Feature):
 
 class Survivalist(Feature):
     def __init__(self):
-        super().__init__(name="Survivalist", origin="Scout Rogue Level 3", passive=True)
+        super().__init__(
+            name="Survivalist",
+            origin="Scout Rogue Level 3",
+            trigger=FeatureTrigger.PASSIVE,
+        )
         self._proficiency = SkillProficiency([Skill.NATURE, Skill.SURVIVAL])
         self._expertise = SkillExpertise([Skill.NATURE, Skill.SURVIVAL])
 

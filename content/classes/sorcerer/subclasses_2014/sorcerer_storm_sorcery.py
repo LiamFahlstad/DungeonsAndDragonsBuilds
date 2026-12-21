@@ -5,6 +5,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import DamageImmunity, DamageResistance, GrantLanguage
 from rules.abilities import Ability
@@ -32,7 +33,7 @@ class WindSpeaker(Feature):
         super().__init__(
             name="Wind Speaker",
             origin="Storm Sorcery Sorcerer Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._language = GrantLanguage(Language.PRIMORDIAL)
 

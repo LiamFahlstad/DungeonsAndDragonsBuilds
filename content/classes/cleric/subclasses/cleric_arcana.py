@@ -1,7 +1,13 @@
 from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
 from rules.classes import CharacterClass
 from rules.abilities import Skill
-from engine.features.feature import Feature, FeatureTarget, FeatureUses, RegainedOn
+from engine.features.feature import (
+    Feature,
+    FeatureTarget,
+    FeatureUses,
+    RegainedOn,
+    FeatureTrigger,
+)
 from engine.features.improvements import SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.character_sources import SpellSource
@@ -91,7 +97,7 @@ class StudentOfArcana(Feature):
         super().__init__(
             name="Student of Arcana",
             origin="Arcana Domain Cleric Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._skill = skill
         self._cantrip_1 = cantrip_1
@@ -175,7 +181,7 @@ class MagicalMastery(Feature):
         super().__init__(
             name="Magical Mastery",
             origin="Arcana Domain Cleric Level 17",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._spells = list(spells)
 

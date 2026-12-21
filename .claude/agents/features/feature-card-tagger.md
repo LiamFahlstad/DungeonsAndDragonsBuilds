@@ -1,6 +1,6 @@
 ---
 name: feature-card-tagger
-description: Use to audit D&D Feature classes and add action-economy/duration/range/usage tags — `action_type="action"|"bonus_action"|"reaction"`, `duration="..."`, `range="..."`, and/or `usage_tags=[...]` (any of "heal"/"buff"/"control"/"damage"/"utility"/"summon") on the feature's `super().__init__(...)` call — so the character sheet flags a feature's action cost, how long its effect lasts, its range/area, and its functional role, the same way `passive=True` flags a Passive tag. Use for auditing a file/class for candidates, or for a specific named feature. Not for writing the original feature text — use character-engine-dev for that.
+description: Use to audit D&D Feature classes and add action-economy/duration/range/usage tags — `action_type="action"|"bonus_action"|"reaction"`, `duration="..."`, `range="..."`, and/or `usage_tags=[...]` (any of "heal"/"buff"/"control"/"damage"/"utility"/"summon") on the feature's `super().__init__(...)` call — so the character sheet flags a feature's action cost, how long its effect lasts, its range/area, and its functional role, and its `trigger=FeatureTrigger.<member>` (the card's Trigger tag; Action/Bonus Action/Reaction/No Action come from action_type). Use for auditing a file/class for candidates, or for a specific named feature. Not for writing the original feature text — use character-engine-dev for that.
 tools: Read, Grep, Glob, Edit, Bash
 model: haiku
 memory: project
@@ -87,6 +87,18 @@ Tag a feature only when **using that feature itself** costs the stated action, n
 - Do NOT tag: the feature triggers automatically off an event ("when you hit," "when you fail a save," "at the start of your turn," "when you roll Initiative") without the text explicitly spending an action/bonus action/Reaction to activate it. Automatic triggers are not action-costed even if they happen "on your turn."
 - Do NOT tag: the text explicitly says "no action required."
 - Multi-tier descriptions (level-gated `if` branches returning different text): if the feature costs the same action type at every tier that mentions one, tag it once — the tag is per-feature, not per-tier.
+
+## Decision rules — `trigger`
+
+The card's Trigger tag says when the feature is used. It's the `FeatureTrigger` enum (`engine/features/feature.py`); always write the member, never its text. `FeatureActivation(action_type=ActionType.<X>)` gives Action / Bonus Action / Reaction / No Action (the Trigger tag reads those from it; `trigger=FeatureTrigger.ACTION` raises). Every other trigger is `Feature(trigger=FeatureTrigger.<member>)`. Give every feature one when one fits; leave both off when none does (a pool such as Superiority Dice, Spellcasting itself).
+
+- `ActionType.NO_ACTION`: used when its owner chooses, with no action cost (Action Surge, Lucky).
+- `FeatureTrigger.ON_HIT`: used as its owner hits with an attack roll (Sneak Attack, a maneuver, Polar Strikes). A Reaction to being hit is a Reaction.
+- `FeatureTrigger.ON_CAST`: used as its owner casts a spell (Metamagic, "When you cast Hunter's Mark").
+- `FeatureTrigger.ON_INITIATIVE`: used as its owner rolls Initiative (Alert).
+
+- `FeatureTrigger.PASSIVE`: nothing to use. It only changes the stat block or is always on (a proficiency, a language, always-prepared spells, a Climb Speed, Weapon Mastery). Its card is dimmed and sorted last, and the combat picker drops it when it has no `combat_effects()`. So don't make a feature passive if its effect is applied in a fight (temp HP when you cast, extra damage on a hit).
+- `FeatureTrigger.AFTER_SHORT_REST` / `AFTER_LONG_REST`: the feature's main use happens as a rest finishes ("As you finish a Short or Long Rest, you can play a song...", "whenever you finish a Long Rest, you gain Heroic Inspiration"). Use the Short Rest one when either rest works. This is not the same as uses coming back after a rest: that's `FeatureUses`.
 
 ## Decision rules — `duration`
 

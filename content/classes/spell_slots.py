@@ -1,5 +1,5 @@
 from rules.classes import CharacterClass
-from engine.features.feature import Feature
+from engine.features.feature import Feature, FeatureTrigger
 from rules.spellcasting import CasterType
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
@@ -15,7 +15,7 @@ class SpellSlots(Feature):
         super().__init__(
             name="Spell Slots",
             origin=f"{character_class.value} Spellcasting",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

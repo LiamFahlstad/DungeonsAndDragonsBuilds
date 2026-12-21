@@ -12,6 +12,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import GrantSense
 from engine.ledger.ledger_writer import LedgerWriter
@@ -25,7 +26,6 @@ from engine.items.unarmed_strike_effects import (
 from rules.sourcebooks import Sourcebook
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
-
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
 # Draconic Flight: "When you reach character level 5".
@@ -34,7 +34,9 @@ DRACONIC_FLIGHT_LEVEL = 5
 
 class Darkvision(Feature):
     def __init__(self):
-        super().__init__(name="Darkvision", origin="Dracthyr Trait", passive=True)
+        super().__init__(
+            name="Darkvision", origin="Dracthyr Trait", trigger=FeatureTrigger.PASSIVE
+        )
         self._sense = GrantSense(Sense.DARKVISION, 60)
 
     def apply(self, ledger_writer: LedgerWriter):

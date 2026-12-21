@@ -1,6 +1,6 @@
 from rules.classes import CharacterClass
 from rules.abilities import Skill
-from engine.features.feature import Feature, FeatureUses, RegainedOn
+from engine.features.feature import Feature, FeatureUses, RegainedOn, FeatureTrigger
 from engine.features.improvements import SkillExpertiseChoice
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
@@ -85,7 +85,9 @@ class Scholar(Feature):
     ]
 
     def __init__(self, skill: Skill):
-        super().__init__(name="Scholar", origin="Wizard Level 2", passive=True)
+        super().__init__(
+            name="Scholar", origin="Wizard Level 2", trigger=FeatureTrigger.PASSIVE
+        )
         self._expertise = SkillExpertiseChoice(
             [skill],
             self.SKILL_POOL,

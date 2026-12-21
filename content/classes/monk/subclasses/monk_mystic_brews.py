@@ -18,6 +18,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.features.improvements import GrantToolProficiency, SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
@@ -48,7 +49,7 @@ class BonusProficiencies(Feature):
         super().__init__(
             name="Bonus Proficiencies",
             origin="Warrior of Mystic Brews Monk Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
         self._skill = skill
         self._skill_proficiency = SkillProficiencyChoice(

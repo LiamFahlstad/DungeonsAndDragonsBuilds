@@ -8,6 +8,7 @@ from engine.features.feature import (
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
+    FeatureTrigger,
 )
 from engine.features.improvements import SkillProficiencyChoice, GrantWeaponProficiency
 from content.items.weapons import WeaponProficiency
@@ -118,7 +119,7 @@ class TrainingInWarAndSong(Feature):
         super().__init__(
             name="Training in War and Song",
             origin="Bladesinger Wizard Level 3",
-            passive=True,
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def apply(self, ledger_writer: LedgerWriter):
