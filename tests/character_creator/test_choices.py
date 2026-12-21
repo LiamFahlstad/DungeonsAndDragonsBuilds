@@ -22,7 +22,10 @@ def _annotations_the_creator_edits() -> list:
     Creator builds: its starter args and the level classes' fields."""
     registry = get_registry()
     annotations = []
-    for info in [*registry.classes().values(), *registry.subclasses().values()]:
+    infos = []
+    for character_class, class_info in registry.classes().items():
+        infos += [class_info, *registry.subclasses_for(character_class).values()]
+    for info in infos:
         annotations += [a for _, a, _ in signature_params(info.args_class)]
         for level_class in info.level_classes.values():
             annotations += [a for _, a, _ in registry.level_params(level_class)]

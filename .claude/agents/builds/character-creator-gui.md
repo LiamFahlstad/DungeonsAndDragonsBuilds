@@ -25,7 +25,7 @@ You are an expert on the Character Creator UI in this codebase: a PyQt6 app that
 run_character_creator_ui.py                  — entry point (argparse, --load-build)
   └─ character_creator/ui.py           — CreatorApp (QMainWindow), all editors, QSS theme
        ├─ build_spec.py — BuildSpec dataclass: the UI ⇄ file interchange format
-       ├─ registry.py  — runtime introspection: discovers classes/subclasses/species/feats/equipment
+       ├─ registry.py  — what the UI offers, read from the catalogs (classes/subclasses/species/feats/equipment)
        ├─ code_gen.py   — BuildSpec -> build-file source; validates it in a subprocess
        └─ loader.py    — existing build file -> BuildSpec (AST only, never imports the build)
 ```
@@ -54,13 +54,15 @@ Optional params (`X | None` or has a default) get wrapped in `OptionalEditor` (c
 
 **Adding a new editor kind touches three places:** `EditorKind` + `resolve_annotation()` in `registry.py`, and the dispatch in `make_editor()` in `ui.py`.
 
-## Registry (registry.py) — discovery by convention, no hardcoding
+## Registry (registry.py) — reads explicit lists, discovers nothing
 
-- Classes and subclasses: every module under `content/classes/` (`<class>/<class>.py`, `<class>/subclasses/*.py`, `<class>/subclasses_2014/*.py`). A class's module defines one `*CustomStarterClassArgs` that extends `CustomStarterClassArgs` itself, and attrs `BaseClassLevelN` subclasses (keyed by `level` default); a subclass's module defines a `*CustomStarterClassArgs` that extends its class's, which gives its class key.
-- Species: concrete `SpeciesBuilder` subclasses in `content/species/*.py`.
-- Class skills: read from `ClassProficiencies.CLASS_SKILL_CHOICES[CharacterClass]` (`(allowed_skills, num_proficiencies)`), keyed by `CharacterClass(key)`.
-- `name_to_import()` maps every identifier usable in an expression to its import line — extend it when codegen emits a `NameError`-ing identifier.
-- Singleton via `get_registry()`; all lookups cached — a new convention needs a new discovery method here, not hardcoded lists in the UI.
+- Classes and subclasses: the entries of `content/classes/catalog.py` (`CLASSES`, `SUBCLASSES`). `classes()` is keyed by `CharacterClass`; subclasses come per class, `subclasses_for(character_class)` keyed by its `Subclass` member. `BuildSpec.class_key` / `subclass_key` hold those enum members (`subclass_key` is `None` until one is picked). Subclass enums are `str` enums (`ClericSubclass.SHADOW == MonkSubclass.SHADOW`): never key a dict or set by `Subclass` across classes.
+- The loader finds a build file's class and subclass by the exact name of its `*CustomStarterClassArgs` among the catalog's entries (unique; `tests/content/classes/test_catalog.py` checks it).
+- Species: `content/species/catalog.py`'s `SPECIES`. Pickers: `CHOICES` in `registry.py`.
+- Class skills: read from `ClassProficiencies.CLASS_SKILL_CHOICES[CharacterClass]` (`(allowed_skills, num_proficiencies)`).
+- `name_to_import()` maps each name a build's expressions can use to an `ImportedName` (import text and the object itself), built from the catalogs, `CHOICES`, the types their parameters are annotated with, `BUILD_RULES_TYPES` and a few named modules. Two different objects wanting one name raise. A rules type a build names needs a line in `BUILD_RULES_TYPES`.
+- The Creator runs from the repo root (`python run_character_creator_ui.py`), like every entry point; no `sys.path` changes.
+- Singleton via `get_registry()`; all lookups cached.
 
 ## UI gotchas
 

@@ -578,16 +578,6 @@ CombatantSpec.names() uses self.monster.__name__ when count > 1 and name is None
 **History**
 - 2026-12-20 main-session: found
 
-### DI-171 · Two Swashbucklers share the module name rogue_swashbuckler (2014 and 2024), so the creator's name map resolves rogue_swashbuckler to the 2024 one only
-- **Status:** open
-- **Area:** character-creator-gui
-- **Where:** `content/classes/rogue/subclasses_2014/rogue_swashbuckler.py (Step 6d: content/classes/rogue/subclasses_2014/rogue_swashbuckler.py); character_creator/registry.py name_to_import`
-
-Both editions of the Swashbuckler exist, with the same module name. Registry.name_to_import keys modules by bare name with setdefault, so an expression naming the module resolves to whichever is walked first (the 2024 one). Before Step 6d the same was true of their rogue_swashbuckler_features modules. A creator-generated 2014 Swashbuckler build whose level params name one of its feature classes would import the 2024 module. Also check the house rule: a 2014 subclass is not added when a 2024 reprint exists; if the 2024 Swashbuckler is that reprint, the 2014 one (and builds/examples/y2014_rogue_swashbuckler_cosimo_duelaire.py) goes; if both stay, give the 2014 module a distinct name.
-
-**History**
-- 2026-12-20 main-session: found
-
 ### DI-172 · move_modules.py leaves a moved file's relative import pointing at its old package
 - **Status:** open
 - **Area:** tooling
@@ -628,6 +618,26 @@ The equipment tab's Weapons/Armor lists (AbstractWeapon, AbstractArmor), the ite
 
 **History**
 - 2026-12-21 main session (explicit-over-implicit Step 4): found
+
+### DI-177 · The Creator imports the Cleric's PotentSpellcastingChoice into Druid builds: two different enums share the name
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `content/classes/cleric/cleric.py`, `content/classes/druid/druid.py`, `character_creator/registry.py`
+
+name_to_import() maps a name to one import. content.classes.cleric.cleric and content.classes.druid.druid each define their own PotentSpellcastingChoice enum; the index keeps the first (the Cleric's), so a Druid build the Creator writes or rewrites imports the Cleric's enum for DruidLevel7's parameter. Registry._KNOWN_NAME_CLASHES lists it so the index keeps the old behaviour instead of raising (explicit-over-implicit Step 6). Fix: one shared enum, or rename one (DruidPotentSpellcastingChoice), then drop it from _KNOWN_NAME_CLASHES.
+
+**History**
+- 2026-12-21 main-session: found
+
+### DI-178 · The Creator's generated build file isn't stable: reloading and regenerating 32 builds drops imports
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `character_creator/code_gen.py`
+
+For 32 of the 158 registered builds, generate(load(build)) written to a file, loaded and generated again differs from the first output: the second drops import names (general_feats, epic_boons, DivineStrikeChoice, ...). The first generation imports names used only by level params above spec.level, which it doesn't write, so the second load never sees them. Harmless (unused imports) but the output isn't a fixed point. Same on HEAD 9e61a66d. Fix: collect identifiers only from the levels code_gen writes.
+
+**History**
+- 2026-12-21 main-session: found
 
 ## Fixed
 
@@ -1961,6 +1971,17 @@ CombatTrigger.reaction's docstring says the row is 'not offered once it's used, 
 - 2026-12-17 main session (Claude Opus 5.5): found
 - 2026-12-17 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/lasting_effects/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
+
+### DI-171 · Two Swashbucklers share the module name rogue_swashbuckler (2014 and 2024), so the creator's name map resolves rogue_swashbuckler to the 2024 one only
+- **Status:** fixed · 2026-12-21 · uncommitted
+- **Area:** character-creator-gui
+- **Where:** `content/classes/rogue/subclasses_2014/rogue_swashbuckler.py (Step 6d: content/classes/rogue/subclasses_2014/rogue_swashbuckler.py); character_creator/registry.py name_to_import`
+
+Both editions of the Swashbuckler exist, with the same module name. Registry.name_to_import keys modules by bare name with setdefault, so an expression naming the module resolves to whichever is walked first (the 2024 one). Before Step 6d the same was true of their rogue_swashbuckler_features modules. A creator-generated 2014 Swashbuckler build whose level params name one of its feature classes would import the 2024 module. Also check the house rule: a 2014 subclass is not added when a 2024 reprint exists; if the 2024 Swashbuckler is that reprint, the 2014 one (and builds/examples/y2014_rogue_swashbuckler_cosimo_duelaire.py) goes; if both stay, give the 2014 module a distinct name.
+
+**History**
+- 2026-12-20 main-session: found
+- 2026-12-21 main-session: marked fixed; The 2014 Swashbuckler went (741fcb36); explicit-over-implicit Step 6: name_to_import() is built from the catalogs and raises when two objects want one name (one known clash left, DI-177).
 
 ### DI-174 · The Character Creator silently doesn't offer the 2024 Swashbuckler: its module has no RogueSwashbucklerCustomStarterClassArgs, so discovery skips it
 - **Status:** fixed · 2026-12-21 · uncommitted

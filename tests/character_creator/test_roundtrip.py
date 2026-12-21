@@ -21,13 +21,13 @@ from pathlib import Path
 
 import pytest
 
-from building.character_builder import BuildClass, CharacterBuilder
+from building.character_builder import BuildClass
+from character_creator.build_spec import BuildSpec, builder_class_name
 from character_creator.code_gen import generate
 from character_creator.loader import load_build_file
 from tests._builds import ALL_BUILDS, BUILD_PARAMS
 from tests._snapshot_helpers import STATS_PATH, compute_stats
 from tests._snapshot_helpers import load as load_json
-from tests._source_sweep import classes_defined_in
 
 GOLDEN_STATS = load_json(STATS_PATH)
 
@@ -40,10 +40,7 @@ NOT_REPRODUCED = {
     "SpellSlotTestWizard3Warlock3": _MULTICLASS,
     "Y2024_Paladin_Devotion_ElricPactsworn": _MULTICLASS,
     "Y2024_Warlock_Archfey_CaelumBladefey": _MULTICLASS,
-    "Y2024_Rogue_ShadowMonk_KagenVoidstep": (
-        "the Loader doesn't know RogueCustomStarterClassArgs (it guesses Fighter), "
-        "and " + _MULTICLASS
-    ),
+    "Y2024_Rogue_ShadowMonk_KagenVoidstep": _MULTICLASS,
     "Y2024_Artificer_Cartographer_ObmarStalskagg": (
         _MULTICLASS + ", and " + _ADVENTURING_GEAR
     ),
@@ -84,10 +81,9 @@ def _import_generated(source: str, folder: Path, module_name: str):
     return module
 
 
-def _builder_class(module) -> BuildClass:
-    builders = classes_defined_in(module, CharacterBuilder)
-    assert len(builders) == 1, f"Expected one CharacterBuilder, found {builders}"
-    return builders[0]
+def _builder_class(module, spec: BuildSpec) -> BuildClass:
+    """The builder class generate() wrote for `spec`, by the name it gave it."""
+    return getattr(module, builder_class_name(spec.name))
 
 
 def test_every_not_reproduced_build_exists():
@@ -101,7 +97,7 @@ def test_creator_reproduces_build(name: str, tmp_path: Path):
     spec, _warnings = load_build_file(build_file)
     source = generate(spec)
     module = _import_generated(source, tmp_path, f"creator_roundtrip_{name}")
-    character = _builder_class(module)().build()
+    character = _builder_class(module, spec)().build()
 
     # Through JSON, like the golden file, so tuples compare equal to lists.
     stats = json.loads(json.dumps(compute_stats(character)))

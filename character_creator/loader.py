@@ -11,6 +11,7 @@ from pathlib import Path
 
 from character_creator import registry as registry_module
 from character_creator.build_spec import BuildSpec
+from content.classes.catalog import CLASSES, SUBCLASSES
 
 
 class LoadError(Exception):
@@ -234,11 +235,7 @@ def _parse_starter_call(spec, call, seg, warnings):
     args_node = take("non_generic_arguments")
     if isinstance(args_node, ast.Call):
         args_class_name = _dotted_name(args_node.func).split(".")[-1]
-        subclass_info = registry.subclass_by_args_class_name(args_class_name)
-        if subclass_info is not None:
-            spec.subclass_key = subclass_info.key
-            spec.class_key = subclass_info.class_key
-        else:
+        if not _select_class_by_args_class(spec, args_class_name):
             warnings.append(
                 f"Unknown starter args class {args_class_name!r}; "
                 "class/subclass selection may be wrong."
@@ -320,7 +317,7 @@ def _parse_starter_call(spec, call, seg, warnings):
             seg,
             warnings,
         )
-        subclass_info = registry.subclasses().get(spec.subclass_key)
+        subclass_info = registry.subclass_info(spec.class_key, spec.subclass_key)
         _parse_levels(
             spec.subclass_level_params,
             feature_kwargs.get("subclass_features_by_level"),
@@ -343,6 +340,23 @@ def _parse_starter_call(spec, call, seg, warnings):
     for name, value in kwargs.items():
         if name not in handled:
             spec.extra_starter_kwargs[name] = seg(value)
+
+
+def _select_class_by_args_class(spec, args_class_name) -> bool:
+    """Set the spec's class and subclass from the catalog entry whose args
+    class the build file names (exactly; test_catalog checks the names are
+    unique). False when no entry has it."""
+    for entry in SUBCLASSES:
+        if entry.args_class.__name__ == args_class_name:
+            spec.class_key = entry.character_class
+            spec.subclass_key = entry.subclass
+            return True
+    for entry in CLASSES:
+        if entry.args_class.__name__ == args_class_name:
+            spec.class_key = entry.character_class
+            spec.subclass_key = None
+            return True
+    return False
 
 
 def _parse_skills(spec, node, seg, warnings):

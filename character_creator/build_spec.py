@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from content.feats import origin_feats
+from rules.classes import CharacterClass, Subclass
 
 
 def module_name(module: types.ModuleType) -> str:
@@ -38,8 +39,9 @@ DEFAULT_ORIGIN_FEAT_EXPR = f"{name_in_build(origin_feats.Tough)}()"
 @dataclass
 class BuildSpec:
     name: str = "New Character"
-    class_key: str = "Fighter"  # e.g. "Cleric"
-    subclass_key: str = ""  # e.g. "ClericKnowledge" (module stem)
+    class_key: CharacterClass = CharacterClass.FIGHTER
+    # A member of class_key's Subclass enum, e.g. ClericSubclass.KNOWLEDGE.
+    subclass_key: Subclass | None = None
     level: int = 4
 
     # lowercase ability name -> score

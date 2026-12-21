@@ -9,7 +9,6 @@ verifies it by importing it and running .build() in a subprocess.
 
 import ast
 import functools
-import importlib
 import typing
 from pathlib import Path
 
@@ -55,6 +54,7 @@ from sheets.creature_stat_blocks import feature_description
 from engine.features.fighting_style import FightingStyle
 from engine.items.item import Item
 from engine.items.weapon import AbstractWeapon
+from rules.classes import CharacterClass, Subclass
 from rules.numbers import (
     POINT_BUY_BUDGET,
     POINT_BUY_MAX_SCORE,
@@ -396,10 +396,9 @@ def _instantiate_from_expr(expr, registry):
 
     Resolves identifiers via registry.name_to_import() -- the same mapping
     codegen uses to build import statements -- then evaluates the expression
-    in a namespace built from those imports. Returns None for text that
-    isn't Python, a name the mapping doesn't know, or a constructor that
-    fails on the parameters filled in so far. A module the mapping names
-    that fails to import is a bug in the content, so it raises.
+    in a namespace of the objects it maps them to. Returns None for text
+    that isn't Python, a name the mapping doesn't know, or a constructor
+    that fails on the parameters filled in so far.
     """
     if not expr:
         return None
@@ -413,10 +412,7 @@ def _instantiate_from_expr(expr, registry):
     for name in names:
         if name not in mapping:
             return None
-        module_name, imported_name = mapping[name]
-        real_name = imported_name.split(" as ")[0]
-        module = importlib.import_module(module_name)
-        namespace[name] = getattr(module, real_name)
+        namespace[name] = mapping[name].value
     try:
         return eval(expr, {"__builtins__": {}}, namespace)
     except Exception:
@@ -1559,10 +1555,9 @@ class CreatorApp(QMainWindow):
         # <Subclass>CustomStarterClassArgs, so a class with no discovered
         # subclasses (e.g. a *Base.py without any SubClasses module) would
         # KeyError in generate.
-        class_keys = sorted(self.registry.classes())
         self.class_combo.addItem("Choose a class…", None)
-        for key in class_keys:
-            self.class_combo.addItem(self._readable_display_name(key), key)
+        for key in sorted(self.registry.classes(), key=lambda key: key.value):
+            self.class_combo.addItem(key.value, key)
         self.class_combo.setCurrentIndex(0)
         self.class_combo.setFixedWidth(110)
         # `activated` fires only on user interaction, so programmatic
@@ -1795,13 +1790,11 @@ class CreatorApp(QMainWindow):
     def current_level(self):
         return self.level_spin.value()
 
-    def current_class_key(self):
-        data = self.class_combo.currentData()
-        return data if data is not None else ""
+    def current_class_key(self) -> CharacterClass | None:
+        return self.class_combo.currentData()
 
-    def current_subclass_key(self):
-        data = self.subclass_combo.currentData()
-        return data if data is not None else ""
+    def current_subclass_key(self) -> Subclass | None:
+        return self.subclass_combo.currentData()
 
     def set_class_key(self, class_key):
         index = self.class_combo.findData(class_key)
@@ -1841,29 +1834,23 @@ class CreatorApp(QMainWindow):
         if index >= 0:
             self.species_combo.setCurrentIndex(index)
 
-    @staticmethod
-    def _subclass_display_name(subclass_key, class_key=None):
-        name = subclass_key
-        if class_key and name.startswith(class_key):
-            name = name[len(class_key) :]
-        if name.startswith("PathOfThe"):
-            name = name[len("PathOfThe") :]
-        return CreatorApp._readable_display_name(name)
+    def _subclasses_in_menu_order(self, class_key) -> list:
+        """class_key's subclasses in the order the menu lists them: by args
+        class name, as when the menu was keyed by it."""
+        infos = self.registry.subclasses_for(class_key).values()
+        return [
+            info.key
+            for info in sorted(infos, key=lambda info: info.args_class.__name__)
+        ]
 
     def on_class_changed(self, initial=False):
         class_key = self.current_class_key()
-        subclasses = (
-            sorted(self.registry.subclasses_for(class_key)) if class_key else []
-        )
         self.subclass_combo.clear()
-        if class_key:
+        if class_key is not None:
             self.subclass_combo.setEnabled(True)
             self.subclass_combo.addItem("Choose a subclass…", None)
-            for subclass_key in subclasses:
-                self.subclass_combo.addItem(
-                    self._subclass_display_name(subclass_key, class_key),
-                    subclass_key,
-                )
+            for subclass_key in self._subclasses_in_menu_order(class_key):
+                self.subclass_combo.addItem(subclass_key.value, subclass_key)
             self.subclass_combo.setCurrentIndex(0)
         else:
             self.subclass_combo.setEnabled(False)
@@ -1878,12 +1865,12 @@ class CreatorApp(QMainWindow):
         self.class_skill_combos = []
         self._class_skill_value_to_name = {}
         class_key = self.current_class_key()
-        if not class_key:
+        if class_key is None:
             no_class_label = QLabel("(choose a class to configure skills)")
             no_class_label.setObjectName("secondary")
             self.class_skills_layout.addWidget(no_class_label)
             return
-        info = self.registry.classes().get(class_key)
+        info = self.registry.class_info(class_key)
         if info is None:
             no_class_label = QLabel("(unknown class)")
             no_class_label.setObjectName("secondary")
@@ -1974,14 +1961,16 @@ class CreatorApp(QMainWindow):
         self.level_editors = {}
 
         class_key = self.current_class_key()
-        class_info = self.registry.classes().get(class_key)
+        class_info = self.registry.class_info(class_key)
         if class_info is None:
             no_class_label = QLabel("(choose a class to configure level features)")
             no_class_label.setObjectName("secondary")
             self.levels_layout.addWidget(no_class_label)
             self.levels_layout.addStretch()
             return
-        subclass_info = self.registry.subclasses().get(self.current_subclass_key())
+        subclass_info = self.registry.subclass_info(
+            class_key, self.current_subclass_key()
+        )
         level = self.current_level()
         context = self._context()
         preferred_skills = []
@@ -2069,7 +2058,7 @@ class CreatorApp(QMainWindow):
                 if name != "skills"
             ]
             if args_params:
-                box = QGroupBox(f"{subclass_info.key} starter arguments")
+                box = QGroupBox(f"{subclass_info.key.value} starter arguments")
                 box_layout = QVBoxLayout(box)
                 box_layout.setSpacing(2)
                 add_param_rows(
@@ -2085,7 +2074,9 @@ class CreatorApp(QMainWindow):
         sections = []
         for lvl, cls in sorted(class_info.level_classes.items()):
             if lvl <= level:
-                sections.append((lvl, 0, "base", f"{class_key} level {lvl}", cls))
+                sections.append(
+                    (lvl, 0, "base", f"{class_info.key.value} level {lvl}", cls)
+                )
         if subclass_info is not None:
             for lvl, cls in sorted(subclass_info.level_classes.items()):
                 if lvl <= level:
@@ -2094,7 +2085,7 @@ class CreatorApp(QMainWindow):
                             lvl,
                             1,
                             "sub",
-                            f"{subclass_info.key} level {lvl} (subclass)",
+                            f"{subclass_info.key.value} level {lvl} (subclass)",
                             cls,
                         )
                     )
@@ -2126,11 +2117,13 @@ class CreatorApp(QMainWindow):
         spec = BuildSpec()
         problems = []
         spec.name = self.name_edit.text().strip() or "New Character"
-        spec.class_key = self.current_class_key()
-        spec.subclass_key = self.current_subclass_key()
-        if not spec.class_key:
+        class_key = self.current_class_key()
+        if class_key is None:
             problems.append("No class selected.")
-        if spec.class_key and not spec.subclass_key:
+        else:
+            spec.class_key = class_key
+        spec.subclass_key = self.current_subclass_key()
+        if class_key is not None and spec.subclass_key is None:
             problems.append("No subclass selected.")
         spec.level = self.current_level()
 
@@ -2167,7 +2160,7 @@ class CreatorApp(QMainWindow):
                         f"it must spend exactly {POINT_BUY_BUDGET}."
                     )
 
-        info = self.registry.classes().get(spec.class_key)
+        info = self.registry.class_info(class_key)
         picked = []
         if info is not None:
             info = info.skills_block
@@ -2189,7 +2182,7 @@ class CreatorApp(QMainWindow):
             problems.append("Duplicate class skill picks.")
         if info is not None and len(set(picked)) != info.num_proficiencies:
             problems.append(
-                f"{spec.class_key} needs exactly {info.num_proficiencies} class "
+                f"{spec.class_key.value} needs exactly {info.num_proficiencies} class "
                 f"skills ({len(set(picked))} selected)."
             )
 
@@ -2226,8 +2219,8 @@ class CreatorApp(QMainWindow):
                 target[level][name] = expr
 
         # Report required level params that are still empty.
-        class_info = self.registry.classes().get(spec.class_key)
-        subclass_info = self.registry.subclasses().get(spec.subclass_key)
+        class_info = self.registry.class_info(class_key)
+        subclass_info = self.registry.subclass_info(class_key, spec.subclass_key)
         if class_info is not None:
             for kind, info_levels in (
                 ("base", class_info.level_classes),
@@ -2282,22 +2275,14 @@ class CreatorApp(QMainWindow):
             self.level_spin.setValue(spec.level)
             if spec.class_key in self.registry.classes():
                 self.set_class_key(spec.class_key)
-            subclasses = sorted(self.registry.subclasses_for(self.current_class_key()))
+            class_key = self.current_class_key()
             self.subclass_combo.clear()
-            if self.current_class_key():
+            if class_key is not None:
                 self.subclass_combo.setEnabled(True)
                 self.subclass_combo.addItem("Choose a subclass…", None)
-                for subclass_key in subclasses:
-                    self.subclass_combo.addItem(
-                        self._subclass_display_name(
-                            subclass_key, self.current_class_key()
-                        ),
-                        subclass_key,
-                    )
-                if spec.subclass_key in subclasses:
-                    self.set_subclass_key(spec.subclass_key)
-                else:
-                    self.set_subclass_key("")
+                for subclass_key in self._subclasses_in_menu_order(class_key):
+                    self.subclass_combo.addItem(subclass_key.value, subclass_key)
+                self.set_subclass_key(spec.subclass_key)
             else:
                 self.subclass_combo.setEnabled(False)
                 self.subclass_combo.addItem("Choose a class first", None)
@@ -2327,7 +2312,9 @@ class CreatorApp(QMainWindow):
             # starter-argument editors (via the level cache); anything else
             # is not represented by any widget and is simply dropped.
             args_param_names = set()
-            subclass_info = self.registry.subclasses().get(self.current_subclass_key())
+            subclass_info = self.registry.subclass_info(
+                self.current_class_key(), self.current_subclass_key()
+            )
             if subclass_info is not None:
                 args_param_names = {
                     name
@@ -2458,7 +2445,7 @@ class CreatorApp(QMainWindow):
         QApplication.processEvents()
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            ok, output = codegen.validate_build_file(path)
+            ok, output = codegen.validate_build_file(path, spec)
         finally:
             QApplication.restoreOverrideCursor()
         if ok:

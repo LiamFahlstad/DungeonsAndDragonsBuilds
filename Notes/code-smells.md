@@ -238,21 +238,6 @@ Fix: have source_of record `type(value).__module__` for each class it writes (re
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-041 · The Creator links subclasses to classes by file-name prefix and finds their args class by a name suffix
-- **Status:** open
-- **Kind:** string-for-name
-- **Area:** character-creator-gui
-- **Where:** `character_creator/registry.py:338`, `character_creator/registry.py:383`, `character_creator/registry.py:403`, `character_creator/registry.py:409`, `character_creator/ui.py:1839`, `character_creator/code_gen.py:254`
-
-What: Registry.classes() makes the class key from the file stem ('ClericBase.py' -> 'Cleric') and turns it back into a CharacterClass with CharacterClass(key); subclasses() gives each module the class whose key its file stem starts with (longest first) and takes the first class whose name ends with 'CustomStarterClassArgs'; it also scans a 'SubClasses' folder that no longer exists. CodeGen writes `from content.classes.base_classes.{class_key}Base import ...`; Ui._subclass_display_name strips the class prefix and a hard-coded 'PathOfThe' to make a label.
-
-Why fragile: a subclass file named another way ('BladesingerWizard.py'), or a helper class whose name happens to end in CustomStarterClassArgs, is silently dropped or attached to the wrong class; a new class whose file stem differs from its enum value loses its skill block. None of it errors.
-
-Fix: read the link from the code: give each <X>CustomStarterClassArgs a class attribute `base_class: ClassVar[CharacterClass]` (it is passed to super().__init__ today) and key ClassInfo by CharacterClass; drop the 'SubClasses' path. Display names belong with CS-020's structured subclass label.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-045 · What each logged event adds to a combatant's stats is written three times: live, on replay, and for lifetime stats; they already disagree
 - **Status:** open
 - **Kind:** duplication
@@ -341,17 +326,6 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 - **Where:** `combat/definitions.py:80`, `combat_effects/rules_conditions.py:40`
 
 ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/folder-structure-plan.md Step 4, which only moves.
-
-**History**
-- 2026-12-20 main-session: found
-
-### CS-066 · The Creator's registry puts the repo on sys.path and counts its own parents for REPO_ROOT
-- **Status:** open
-- **Kind:** other
-- **Area:** character-creator-gui
-- **Where:** `character_creator/registry.py:19`, `character_creator/registry.py:22`
-
-REPO_ROOT = Path(__file__).resolve().parent.parent counts folders up from the file, and ensure_repo_on_path() inserts it into sys.path at import time. A move changes the count silently: folder plan Step 7 moved builds/character_creator/ up one level and the count had to be fixed by hand (a wrong root would point GENERATED_DIR and the Load dialog at a folder outside the repo). The app is started from the repo root (run_character_creator_ui.py), so the sys.path insert does nothing there. Fix: drop ensure_repo_on_path, and take the root from a shared definition (or from the run script) instead of a parent count.
 
 **History**
 - 2026-12-20 main-session: found
@@ -789,6 +763,22 @@ Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass
 - 2026-12-14 main-session: marked fixed; rules/spellcasting.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
 - 2026-12-14 main-session: marked fixed in fe8e51b9
 
+### CS-041 · The Creator links subclasses to classes by file-name prefix and finds their args class by a name suffix
+- **Status:** fixed · 2026-12-21 · uncommitted
+- **Kind:** string-for-name
+- **Area:** character-creator-gui
+- **Where:** `character_creator/registry.py:338`, `character_creator/registry.py:383`, `character_creator/registry.py:403`, `character_creator/registry.py:409`, `character_creator/ui.py:1839`, `character_creator/code_gen.py:254`
+
+What: Registry.classes() makes the class key from the file stem ('ClericBase.py' -> 'Cleric') and turns it back into a CharacterClass with CharacterClass(key); subclasses() gives each module the class whose key its file stem starts with (longest first) and takes the first class whose name ends with 'CustomStarterClassArgs'; it also scans a 'SubClasses' folder that no longer exists. CodeGen writes `from content.classes.base_classes.{class_key}Base import ...`; Ui._subclass_display_name strips the class prefix and a hard-coded 'PathOfThe' to make a label.
+
+Why fragile: a subclass file named another way ('BladesingerWizard.py'), or a helper class whose name happens to end in CustomStarterClassArgs, is silently dropped or attached to the wrong class; a new class whose file stem differs from its enum value loses its skill block. None of it errors.
+
+Fix: read the link from the code: give each <X>CustomStarterClassArgs a class attribute `base_class: ClassVar[CharacterClass]` (it is passed to super().__init__ today) and key ClassInfo by CharacterClass; drop the 'SubClasses' path. Display names belong with CS-020's structured subclass label.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-21 main-session: marked fixed; explicit-over-implicit Step 6: classes and subclasses come from content/classes/catalog.py entries, keyed by CharacterClass / Subclass; the loader matches the args class name exactly; labels show the enum value.
+
 ### CS-042 · RunCombatSimulator's main block holds the encounter-difficulty report, including an ally-XP rule EncounterDifficulty doesn't know
 - **Status:** fixed · 2026-12-14 · c7b46590
 - **Kind:** unclean-code
@@ -1091,6 +1081,18 @@ What: the dataclass field is annotated ActionType | Literal['action', 'bonus_act
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; FeatureActivation is an attr.define with converter=_to_action_type: it takes the text, and its action_type is ActionType | None. costs.py's feature_action_cost no longer converts it again, and FeatureCards._action_tag_html takes the member (_ACTION_LABELS is keyed by member).
 - 2026-12-14 main-session: marked fixed in 712eacb1
+
+### CS-066 · The Creator's registry puts the repo on sys.path and counts its own parents for REPO_ROOT
+- **Status:** fixed · 2026-12-21 · uncommitted
+- **Kind:** other
+- **Area:** character-creator-gui
+- **Where:** `character_creator/registry.py:19`, `character_creator/registry.py:22`
+
+REPO_ROOT = Path(__file__).resolve().parent.parent counts folders up from the file, and ensure_repo_on_path() inserts it into sys.path at import time. A move changes the count silently: folder plan Step 7 moved builds/character_creator/ up one level and the count had to be fixed by hand (a wrong root would point GENERATED_DIR and the Load dialog at a folder outside the repo). The app is started from the repo root (run_character_creator_ui.py), so the sys.path insert does nothing there. Fix: drop ensure_repo_on_path, and take the root from a shared definition (or from the run script) instead of a parent count.
+
+**History**
+- 2026-12-20 main-session: found
+- 2026-12-21 main-session: marked fixed; explicit-over-implicit Step 6: ensure_repo_on_path() and the validation subprocess's sys.path.insert went; the Creator runs from the repo root. REPO_ROOT keeps its parent count, as the tools' ROOT do (no shared definition exists).
 
 ## Won't fix
 

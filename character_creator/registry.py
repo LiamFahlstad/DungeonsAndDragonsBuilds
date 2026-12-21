@@ -1,8 +1,9 @@
-"""Runtime introspection of the codebase for the Character Creator UI.
+"""What the Character Creator UI offers, read from the catalogs.
 
-Discovers character classes, subclasses, spell enums and equipment, and
-reads the species catalog (content/species/catalog.py) and the class pickers'
-CHOICES, so the UI can offer them as choices.
+Reads the class and subclass catalog (content/classes/catalog.py), the
+species catalog (content/species/catalog.py) and the class pickers' CHOICES,
+so the UI can offer them as choices, and indexes the names a build file can
+use (name_to_import).
 """
 
 import ast
@@ -17,39 +18,27 @@ from pathlib import Path
 
 import attr
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-
-
-def ensure_repo_on_path():
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-
-
-ensure_repo_on_path()
-
-# Folders without an __init__.py (namespace packages), so imported whole.
-import content.classes as Classes  # noqa: E402
-import content.feats as Feats  # noqa: E402
-from content.classes import class_builder  # noqa: E402
-from content.classes.catalog import CLASSES, SUBCLASSES  # noqa: E402
-from content import backgrounds  # noqa: E402
-from content.feats import (  # noqa: E402
+import content.classes as Classes
+from content.classes import class_builder
+from content.classes.catalog import CLASSES, SUBCLASSES
+from content import backgrounds
+from content.feats import (
     epic_boons,
     fighting_styles,
     general_feats,
     origin_feats,
 )
-from content.classes import spell_slots  # noqa: E402
-from content.classes.fighter import maneuvers  # noqa: E402
-from content.classes.fighter.subclasses import fighter_arcane_archer  # noqa: E402
-from content.species.catalog import SPECIES  # noqa: E402
+from content.classes import spell_slots
+from content.classes.fighter import maneuvers
+from content.classes.fighter.subclasses import fighter_arcane_archer
+from content.species.catalog import SPECIES
 from content.classes.warlock.invocations import (
     invocation_names as InvocationDefinitions,
-)  # noqa: E402
-from content.items import armor, gear, weapons  # noqa: E402
-from content.spells import spell_classes  # noqa: E402
-from content import tool_proficiencies  # noqa: E402
-from rules import (  # noqa: E402
+)
+from content.items import armor, gear, weapons
+from content.spells import spell_classes
+from content import tool_proficiencies
+from rules import (
     abilities,
     armor as armor_rules,
     classes as class_rules,
@@ -60,17 +49,20 @@ from rules import (  # noqa: E402
     sourcebooks,
     species as species_rules,
 )
-from rules.abilities import Skill  # noqa: E402
-from character_creator.build_spec import import_of, module_name  # noqa: E402
-from engine.character import ability_scores  # noqa: E402
-from engine.features import improvements  # noqa: E402
-from engine.features.feature import FeatureActivation  # noqa: E402
-from engine.features.fighting_style import FightingStyle  # noqa: E402
-from engine.items.armor import AbstractArmor  # noqa: E402
-from engine.items.item import Item  # noqa: E402
-from engine.items.weapon import AbstractWeapon  # noqa: E402
-from engine.records.tool_proficiency import ToolProficiency  # noqa: E402
-from engine.spells.spell_list import choice_list  # noqa: E402
+from rules.abilities import Skill
+from rules.classes import CharacterClass, Subclass
+from character_creator.build_spec import import_of, module_name
+from engine.character import ability_scores
+from engine.features import improvements
+from engine.features.feature import FeatureActivation
+from engine.features.fighting_style import FightingStyle
+from engine.items.armor import AbstractArmor
+from engine.items.item import Item
+from engine.items.weapon import AbstractWeapon
+from engine.records.tool_proficiency import ToolProficiency
+from engine.spells.spell_list import choice_list
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # What a class picker (the Creator's ClassPickerEditor) offers for each base
 # class: one per base a parameter is annotated with, plus the Creator's own
@@ -95,32 +87,66 @@ CHOICES: dict[type, tuple[type, ...]] = {
     AbstractWeapon: (),
 }
 
-# A class's or subclass's <Name>CustomStarterClassArgs names it: its key is
-# <Name>, the name its level classes go by too (ClericKnowledgeLevel3).
-ARGS_CLASS_SUFFIX = "CustomStarterClassArgs"
-
-
-def _modules_under(package: types.ModuleType) -> list:
-    """Every module in `package` and its subpackages, by path."""
-    folder = Path(next(iter(package.__path__)))
-    modules = []
-    for path in sorted(folder.rglob("*.py")):
-        if path.stem == "__init__" or "__pycache__" in path.parts:
-            continue
-        parts = path.relative_to(folder).with_suffix("").parts
-        modules.append(importlib.import_module(".".join((package.__name__, *parts))))
-    return modules
-
-
-def _key_of(args_class: type) -> str:
-    """A class's or subclass's key: its args class's name without
-    ARGS_CLASS_SUFFIX (ClericKnowledgeCustomStarterClassArgs -> ClericKnowledge)."""
-    return args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
+# The rules types a build file names bare: Ability.STRENGTH, Dice(...),
+# WarlockGenieKind.EFREETI. A type a build should name needs a line here.
+BUILD_RULES_TYPES: tuple[type, ...] = (
+    abilities.Ability,
+    abilities.HomeBrewSkill,
+    abilities.Skill,
+    abilities.SkillConfig,
+    armor_rules.ArmorType,
+    class_rules.ArtificerSubclass,
+    class_rules.BarbarianStormEnvironment,
+    class_rules.BarbarianSubclass,
+    class_rules.BarbarianSubclass2014,
+    class_rules.BardSubclass,
+    class_rules.BardSubclass2014,
+    class_rules.CharacterClass,
+    class_rules.ClericSubclass,
+    class_rules.ClericSubclass2014,
+    class_rules.DruidLandType,
+    class_rules.DruidSubclass,
+    class_rules.DruidSubclass2014,
+    class_rules.FighterSubclass,
+    class_rules.FighterSubclass2014,
+    class_rules.MonkSubclass,
+    class_rules.MonkSubclass2014,
+    class_rules.PaladinEbonBladeRune,
+    class_rules.PaladinSubclass,
+    class_rules.PaladinSubclass2014,
+    class_rules.RangerSubclass,
+    class_rules.RangerSubclass2014,
+    class_rules.RogueSubclass,
+    class_rules.RogueSubclass2014,
+    class_rules.SorcererSubclass,
+    class_rules.SorcererSubclass2014,
+    class_rules.Subclass,
+    class_rules.WarlockGenieKind,
+    class_rules.WarlockSubclass,
+    class_rules.WarlockSubclass2014,
+    class_rules.WarlockVestigeDomain,
+    class_rules.WarlockVestigeType,
+    class_rules.WizardSubclass,
+    class_rules.WizardSubclass2014,
+    conditions.Condition,
+    creatures.CreatureSize,
+    creatures.Language,
+    creatures.Sense,
+    damage.DamageType,
+    dice.Dice,
+    dice.DiceRollCondition,
+    dice.Die,
+    sourcebooks.Sourcebook,
+    species_rules.Species,
+    ability_scores.AbilityScores,
+    ability_scores.PointBuyAbilityScores,
+    ability_scores.StandardArrayAbilityScores,
+)
 
 
 class ClassInfo:
     def __init__(self, key, module, level_classes, skills_block, args_class):
-        self.key = key  # e.g. "Cleric"
+        self.key: CharacterClass = key
         self.module = module
         self.level_classes = level_classes  # dict[int, type]
         self.skills_block = skills_block  # SkillsBlockInfo or None
@@ -129,11 +155,32 @@ class ClassInfo:
 
 class SubclassInfo:
     def __init__(self, key, class_key, module, level_classes, args_class):
-        self.key = key  # e.g. "ClericKnowledge", from its args class
-        self.class_key = class_key  # e.g. "Cleric"
+        # A Subclass member is a str enum: ClericSubclass.SHADOW ==
+        # MonkSubclass.SHADOW. Key by it only within one class.
+        self.key: Subclass = key
+        self.class_key: CharacterClass = class_key
         self.module = module
         self.level_classes = level_classes  # dict[int, type]
         self.args_class = args_class  # <X>CustomStarterClassArgs
+
+
+# Names two different things want today; the index keeps the first one
+# found, as before. Each is a known bug: a build may import the wrong one.
+_KNOWN_NAME_CLASHES = frozenset(
+    {
+        # content.classes.cleric.cleric and content.classes.druid.druid.
+        "PotentSpellcastingChoice",
+    }
+)
+
+
+@attr.frozen
+class ImportedName:
+    """A name a build file can use: the import that binds it and what it is."""
+
+    module: str  # e.g. "rules.abilities", the module it is imported from
+    imported: str  # e.g. "Ability", or "spell_classes as Spells"
+    value: type | types.ModuleType
 
 
 class SpeciesInfo:
@@ -372,33 +419,33 @@ class Registry:
 
     # ------------------------------------------------------------- classes
 
-    def classes(self) -> dict:
-        """dict[class key, ClassInfo], e.g. {"Cleric": ClassInfo, ...}, one per
-        entry of content/classes/catalog.py's CLASSES, in its order."""
+    def classes(self) -> dict[CharacterClass, ClassInfo]:
+        """One ClassInfo per entry of content/classes/catalog.py's CLASSES,
+        by its class, in the catalog's order."""
         if self._classes is not None:
             return self._classes
         result = {}
         for entry in CLASSES:
-            key = _key_of(entry.args_class)
-            result[key] = ClassInfo(
-                key=key,
+            result[entry.character_class] = ClassInfo(
+                key=entry.character_class,
                 # code_gen imports from it; Step 8 removes its source readers.
                 module=inspect.getmodule(entry.args_class),
                 level_classes=dict(entry.levels),
-                skills_block=self._skills_block_for(key),
+                skills_block=self._skills_block_for(entry.character_class),
                 args_class=entry.args_class,
             )
         self._classes = result
         return result
 
-    def _skills_block_for(self, key):
-        from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
-        from rules.classes import CharacterClass
-
-        try:
-            character_class = CharacterClass(key)
-        except ValueError:
+    def class_info(self, character_class: CharacterClass | None) -> ClassInfo | None:
+        """The ClassInfo of `character_class`, or None (also for None)."""
+        if character_class is None:
             return None
+        return self.classes().get(character_class)
+
+    def _skills_block_for(self, character_class: CharacterClass):
+        from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
+
         choice = CLASS_SKILL_CHOICES.get(character_class)
         if choice is None:
             return None
@@ -407,40 +454,35 @@ class Registry:
 
     # ---------------------------------------------------------- subclasses
 
-    def subclasses(self) -> dict:
-        """dict[subclass key, SubclassInfo], one per entry of
-        content/classes/catalog.py's SUBCLASSES, in its order."""
-        if self._subclasses is not None:
-            return self._subclasses
-        class_keys = {
-            entry.character_class: _key_of(entry.args_class) for entry in CLASSES
-        }
-        result = {}
-        for entry in SUBCLASSES:
-            key = _key_of(entry.args_class)
-            result[key] = SubclassInfo(
-                key=key,
-                class_key=class_keys[entry.character_class],
-                # code_gen imports from it; Step 8 removes its source readers.
-                module=inspect.getmodule(entry.args_class),
-                level_classes=dict(entry.levels),
-                args_class=entry.args_class,
-            )
-        self._subclasses = result
-        return result
+    def subclasses_for(
+        self, character_class: CharacterClass
+    ) -> dict[Subclass, SubclassInfo]:
+        """One SubclassInfo per entry of content/classes/catalog.py's
+        SUBCLASSES for `character_class`, by its subclass, in the catalog's
+        order. Per class, because Subclass members of two classes can be
+        equal (ClericSubclass.SHADOW == MonkSubclass.SHADOW)."""
+        if self._subclasses is None:
+            self._subclasses = {}
+            for entry in SUBCLASSES:
+                by_subclass = self._subclasses.setdefault(entry.character_class, {})
+                by_subclass[entry.subclass] = SubclassInfo(
+                    key=entry.subclass,
+                    class_key=entry.character_class,
+                    # code_gen imports from it; Step 8 removes its source readers.
+                    module=inspect.getmodule(entry.args_class),
+                    level_classes=dict(entry.levels),
+                    args_class=entry.args_class,
+                )
+        return self._subclasses.get(character_class, {})
 
-    def subclasses_for(self, class_key) -> dict:
-        return {
-            key: info
-            for key, info in self.subclasses().items()
-            if info.class_key == class_key
-        }
-
-    def subclass_by_args_class_name(self, args_class_name):
-        for info in self.subclasses().values():
-            if info.args_class.__name__ == args_class_name:
-                return info
-        return None
+    def subclass_info(
+        self, character_class: CharacterClass | None, subclass: Subclass | None
+    ) -> SubclassInfo | None:
+        """The SubclassInfo of `subclass` of `character_class`, or None (also
+        when either is None)."""
+        if character_class is None or subclass is None:
+            return None
+        return self.subclasses_for(character_class).get(subclass)
 
     # ------------------------------------------------------------- species
 
@@ -456,43 +498,43 @@ class Registry:
 
     # -------------------------------------------------- import resolution
 
-    def name_to_import(self) -> dict:
-        """Maps top-level identifiers used in expressions to their import.
-
-        Value is (from_module, imported_name).
-        """
+    def name_to_import(self) -> dict[str, ImportedName]:
+        """The names a build file's expressions can use, each with its
+        import: the classes, subclasses and species of the catalogs with
+        their modules, the feats and other CHOICES lists with their modules,
+        BUILD_RULES_TYPES and a few modules builds name. Two different
+        things wanting one name raise (DI-171)."""
         if self._name_to_import is not None:
             return self._name_to_import
-        mapping = {}
+        mapping: dict[str, ImportedName] = {}
 
-        def add_classes_of(module, keep_first=False):
-            for name, obj in vars(module).items():
-                if inspect.isclass(obj) and obj.__module__ == module.__name__:
-                    if keep_first:
-                        mapping.setdefault(name, (module.__name__, name))
-                    else:
-                        mapping[name] = (module.__name__, name)
+        def add(name, module, imported, value):
+            known = mapping.get(name)
+            if known is None:
+                mapping[name] = ImportedName(module, imported, value)
+            elif known.value is not value and name not in _KNOWN_NAME_CLASHES:
+                raise ValueError(
+                    f"Two things want the name {name!r} in a build file: "
+                    f"{known.module}.{known.imported} and {module}.{imported}."
+                )
 
-        # The rules enums a build names: Ability, CharacterClass, Species, ...
-        for module in (
-            abilities,
-            armor_rules,
-            class_rules,
-            conditions,
-            creatures,
-            damage,
-            dice,
-            sourcebooks,
-            species_rules,
-        ):
-            add_classes_of(module)
+        def add_module(module):
+            add(module_name(module), *import_of(module), module)
+
+        def add_class(cls):
+            add(cls.__name__, cls.__module__, cls.__name__, cls)
+            add_module(sys.modules[cls.__module__])
+
+        for cls in BUILD_RULES_TYPES:
+            add(cls.__name__, cls.__module__, cls.__name__, cls)
 
         # A spell picked by the spell editor: Spells.HealingWord.
         package, name = import_of(spell_classes)
-        mapping["Spells"] = (package, f"{name} as Spells")
+        add("Spells", package, f"{name} as Spells", spell_classes)
 
-        # Modules expressions name, e.g. OriginFeats.Tough(); Proficiencies is
-        # the one the tool proficiency picker writes (Proficiencies.ThievesTools()).
+        # Modules expressions name, e.g. origin_feats.Tough(); tool_proficiencies
+        # is the one the tool proficiency picker writes
+        # (tool_proficiencies.ThievesTools()).
         for module in (
             backgrounds,
             epic_boons,
@@ -504,27 +546,42 @@ class Registry:
             spell_slots,
             tool_proficiencies,
         ):
-            mapping[module_name(module)] = import_of(module)
-        mapping["ToolProficiency"] = (tool_proficiencies.__name__, "ToolProficiency")
+            add_module(module)
+        add(
+            "ToolProficiency",
+            tool_proficiencies.__name__,
+            "ToolProficiency",
+            ToolProficiency,
+        )
 
-        add_classes_of(ability_scores)
-
-        # A species module holds its traits too, e.g. goliath.StonesEndurance().
-        for info in self.species().values():
-            mapping[info.module_name] = import_of(info.module)
-            add_classes_of(info.module, keep_first=True)
-
-        # Feature modules referenced inside expressions, e.g.
+        # The feats, fighting styles, maneuvers, ... a picker offers, e.g.
         # fighting_styles.Defense(), maneuvers.PrecisionAttack().
-        for module in _modules_under(Feats) + _modules_under(Classes):
-            mapping.setdefault(module_name(module), import_of(module))
-            add_classes_of(module, keep_first=True)
+        for base, choices in CHOICES.items():
+            if choices == (base,):
+                continue  # the class itself is the one choice, not a list
+            for cls in choices:
+                add_class(cls)
 
-        # Warlock invocations, e.g. InvocationsLevel2.AGONIZING_BLAST.
-        add_classes_of(InvocationDefinitions, keep_first=True)
+        listed = [*SPECIES]
+        for entry in (*CLASSES, *SUBCLASSES):
+            listed += [entry.args_class, *entry.levels.values()]
+        for cls in listed:
+            add_class(cls)
+        # The types their parameters are annotated with, which the editors
+        # write bare: ElvenLineage.HIGH_ELF, InvocationsLevel2.AGONIZING_BLAST.
+        for cls in listed:
+            for annotation in self._parameter_annotations(cls):
+                for named in _classes_named_in(annotation):
+                    add_class(named)
 
         self._name_to_import = mapping
         return mapping
+
+    def _parameter_annotations(self, cls) -> list:
+        """The annotations of the parameters a build passes `cls`."""
+        if attr.has(cls):
+            return [annotation for _, annotation, _ in self.level_params(cls)]
+        return [annotation for _, annotation, _ in signature_params(cls)]
 
     # ------------------------------------------------------- level params
 
@@ -632,6 +689,23 @@ def resolve_annotation(annotation) -> ResolvedAnnotation:
         if len(args) == 2:
             return ResolvedAnnotation(EditorKind.DICT, tuple(args), optional)
     return ResolvedAnnotation(EditorKind.RAW, optional=optional)
+
+
+def _classes_named_in(annotation) -> list[type]:
+    """The classes an annotation names, outside the standard library:
+    [ElvenLineage] for `ElvenLineage | None`, [Skill] for `list[Skill]`."""
+    if inspect.isclass(annotation) and typing.get_origin(annotation) is None:
+        if annotation.__module__.partition(".")[0] in _STANDARD_MODULES:
+            return []
+        return [annotation]
+    named = []
+    for argument in typing.get_args(annotation):
+        named += _classes_named_in(argument)
+    return named
+
+
+# Modules whose classes a build never imports by name (list, typing.Any, ...).
+_STANDARD_MODULES = frozenset({"builtins", "typing", "collections", "types", "enum"})
 
 
 def _union_members(annotation):

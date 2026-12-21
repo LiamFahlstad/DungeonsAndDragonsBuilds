@@ -472,8 +472,8 @@ and say why any count changed.
   picker now offers the 13 styles, see Revisions and DI-176)
 - [x] Step 5. Class and subclass entries (2026-12-21; DI-174 was
   misdiagnosed and stays open, see Revisions)
-- [ ] Step 6. The Creator reads entries, not names (6a, 6b; 6a done
-  2026-12-21, see Revisions)
+- [x] Step 6. The Creator reads entries, not names (6a, 6b; 2026-12-21,
+  one name clash kept as it was, DI-177, see Revisions)
 - [ ] Step 7. Features listed per class and subclass; handouts read the catalog
 - [ ] Step 8. Declare what the Creator infers (CS-032)
 - [ ] Step 9. Keep it that way
@@ -715,3 +715,48 @@ and say why any count changed.
     build file's import, so they outlive Step 8 unless it changes that too.
   - `skills_block` is unchanged: it reads `CLASS_SKILL_CHOICES` by key and
     never scanned modules.
+- **Step 6b and the rest of Step 6 (2026-12-21).** Keys are the rules
+  enums: `BuildSpec.class_key: CharacterClass`, `subclass_key: Subclass |
+  None`; `registry.classes()` is keyed by `CharacterClass`, and subclasses
+  come per class (`subclasses_for`, keyed by `Subclass`; `subclasses()`,
+  `subclass_by_args_class_name`, `ARGS_CLASS_SUFFIX` and `_key_of` went).
+  The loader matches the args class name over `SUBCLASSES`, then `CLASSES`;
+  two new tests in `test_catalog.py` check the args class names are unique
+  and no class has two equal subclass members. Compared with the dump taken
+  before: the same 13 classes and 136 subclasses (args classes, levels), and
+  all 158 builds' generated files byte-identical.
+  - UI labels show the enum value ("the Elements", "Scion of the Three").
+    The subclass menu keeps today's order, by args class name: sorting by
+    the value would reorder 7 classes ("Path of Wild Magic" before "Path of
+    the ...").
+  - `name_to_import()`: **2956 names before, 1811 after.** It no longer
+    walks modules (`_modules_under` went); it reads `CLASSES`/`SUBCLASSES`
+    (args and level classes), `SPECIES`, the `CHOICES` lists, the new
+    `BUILD_RULES_TYPES` tuple (the rules modules' classes, written out;
+    `rules.dice._Random` left out) and the named modules as before. Not in
+    the brief but needed: **the types those classes' parameters are
+    annotated with** (`ElvenLineage`, `DivineOrderProtectorChoice`,
+    `InvocationsLevel2`, ...), which the enum editors write bare; without
+    them the round trip broke. The 1208 names dropped are feature classes
+    and helpers in class modules that no build or editor names; 63 were
+    added (the `improvements` classes from `CHOICES`); 5 now name another
+    object than the old first-found one (`ArcaneRecovery`,
+    `DamageResistance`, `EmpoweredHealing`, `SpellResistance`: the
+    `improvements` class; `FightingStyle`: `engine.features.fighting_style`).
+    Each value is an `ImportedName` holding the object too, so
+    `ui._instantiate_from_expr` no longer imports by string.
+  - **One real clash:** `PotentSpellcastingChoice` is two enums (cleric
+    and druid modules). The index keeps the first (the Cleric's) as before,
+    listed in `_KNOWN_NAME_CLASHES`, so Druid builds still import the
+    Cleric's (DI-177). Any other clash raises. DI-171 (the Swashbuckler
+    module names) is fixed.
+  - `validate_build_file(path, spec)` and `test_roundtrip._builder_class`
+    take the builder by `builder_class_name(spec.name)`.
+    `ensure_repo_on_path()` and the subprocess's `sys.path.insert` went; the
+    subprocess runs with `cwd=REPO_ROOT`. CS-041 and CS-066 closed.
+  - Generate, reload the generated file, generate again: 32 builds differ
+    (imports of names used only above the build's level), the same on HEAD
+    before this step: DI-178.
+  - The `Y2024_Rogue_ShadowMonk_KagenVoidstep` xfail now fails only for
+    multiclassing: the loader finds `RogueCustomStarterClassArgs` in
+    `CLASSES`.

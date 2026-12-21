@@ -36,21 +36,24 @@ def generate(spec: BuildSpec) -> str:
     if spec.class_key not in registry.classes():
         raise ValueError(f"Unknown class {spec.class_key!r}.")
     class_info = registry.classes()[spec.class_key]
-    if not spec.subclass_key:
-        available = sorted(registry.subclasses_for(spec.class_key))
-        if available:
+    subclasses = registry.subclasses_for(spec.class_key)
+    if spec.subclass_key is None:
+        if subclasses:
+            available = sorted(subclass.value for subclass in subclasses)
             raise ValueError(
-                f"No subclass selected for {spec.class_key}. "
+                f"No subclass selected for {spec.class_key.value}. "
                 f"Pick one of: {', '.join(available)}."
             )
         raise ValueError(
-            f"{spec.class_key} has no subclasses implemented yet "
-            f"(no content/classes/<class>/subclasses module with a "
-            f"*CustomStarterClassArgs class), so a build cannot be generated."
+            f"{spec.class_key.value} has no subclasses implemented yet "
+            f"(no entry in content/classes/catalog.py's SUBCLASSES), "
+            f"so a build cannot be generated."
         )
-    if spec.subclass_key not in registry.subclasses():
-        raise ValueError(f"Unknown subclass {spec.subclass_key!r}.")
-    subclass_info = registry.subclasses()[spec.subclass_key]
+    if spec.subclass_key not in subclasses:
+        raise ValueError(
+            f"Unknown {spec.class_key.value} subclass {spec.subclass_key!r}."
+        )
+    subclass_info = subclasses[spec.subclass_key]
 
     body = _starter_builder_source(spec, class_info, subclass_info)
     class_source = _character_builder_source(spec, registry)
@@ -276,8 +279,8 @@ def _imports_source(spec, registry, class_info, subclass_info):
 
     for name in sorted(referenced):
         if name in name_to_import:
-            module, imported = name_to_import[name]
-            add(module, imported)
+            imported = name_to_import[name]
+            add(imported.module, imported.imported)
 
     lines = []
     plain = sorted(from_imports.pop("", set()))
@@ -301,26 +304,22 @@ def _imports_source(spec, registry, class_info, subclass_info):
     return "\n".join(lines)
 
 
-def validate_build_file(path) -> tuple:
-    """Import the generated file in a subprocess and run .build().
+def validate_build_file(path, spec: BuildSpec) -> tuple:
+    """Import the build file generated from `spec` in a subprocess and run
+    .build() on the builder class generate() named for it.
 
     Returns (ok: bool, output: str).
     """
     code = (
-        "import importlib.util, sys\n"
-        f"sys.path.insert(0, {str(registry_module.REPO_ROOT)!r})\n"
+        "import importlib.util\n"
         f"spec = importlib.util.spec_from_file_location('generated_build', {str(path)!r})\n"
         "module = importlib.util.module_from_spec(spec)\n"
         "spec.loader.exec_module(module)\n"
-        f"from {character_builder.__name__} import CharacterBuilder\n"
-        "builders = [obj for obj in vars(module).values()\n"
-        "            if isinstance(obj, type)\n"
-        "            and issubclass(obj, CharacterBuilder)\n"
-        "            and obj is not CharacterBuilder]\n"
-        "assert builders, 'No CharacterBuilder subclass found'\n"
-        "data = builders[0]().build()\n"
+        f"data = module.{builder_class_name(spec.name)}().build()\n"
         "print('OK:', data.character_name)\n"
     )
+    # From the repo root, like every entry point: `python -c` puts the
+    # working folder first on sys.path.
     result = subprocess.run(
         [sys.executable, "-c", code],
         capture_output=True,

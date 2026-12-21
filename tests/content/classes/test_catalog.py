@@ -250,3 +250,26 @@ def _check_levels(
         if cls not in levels.values()
     ]
     assert not missing, f"Add {missing} to {module.__name__}.{declaration}'s levels"
+
+
+def test_no_two_subclasses_of_one_class_have_equal_members():
+    """The Creator keys a class's subclasses by their Subclass member. The
+    members are str enums (ClericSubclass.SHADOW == MonkSubclass.SHADOW), so
+    two equal members of one class would merge into one key."""
+    for character_class in CharacterClass:
+        members = [
+            entry.subclass
+            for entry in catalog.SUBCLASSES
+            if entry.character_class is character_class
+        ]
+        merged = [m for i, m in enumerate(members) if m in members[:i]]
+        assert not merged, f"{character_class.value}: equal subclass members {merged}"
+
+
+def test_args_class_names_are_unique():
+    """The Creator's loader finds a build file's entry by the name of its
+    args class, so no two entries' args classes may share a name."""
+    names = [entry.args_class.__name__ for entry in catalog.CLASSES]
+    names += [entry.args_class.__name__ for entry in catalog.SUBCLASSES]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    assert not repeated, f"Args class names used by two entries: {repeated}"
