@@ -37,7 +37,9 @@ Three rules keep the layers clean:
   subclasses `building.character_builder.CharacterBuilder`.
 - **A class's modules never import its subclasses.** When a class needs to
   know about a subclass's feature, the feature tells it (an extension, or a
-  value it grants that the class reads).
+  value it grants that the class reads). `content/classes/catalog.py` is no
+  class's module: it is the package's index, and imports every class and
+  subclass module to list their entries.
 - **A package's `__init__.py` holds only its docstring**, so importing one
   module never imports its whole package. The campaign registry is the one
   exception; the test lists today's other re-exports, and that list only
@@ -48,8 +50,17 @@ Three rules keep the layers clean:
 - **A subclass:** its enum member in `rules/classes.py` (`<Class>Subclass`,
   or `<Class>Subclass2014`), and one module with its features and its level
   builders in `content/classes/<class>/subclasses/<class>_<name>.py` (2014:
-  `subclasses_2014/`). An example build goes in `builds/examples/`. The
-  `subclass-implementer` agent has the whole procedure.
+  `subclasses_2014/`). The module ends with
+  `SUBCLASS = class_builder.SubclassEntry(...)`: its enum member, class,
+  args class and each level class by level. List the module in
+  `SUBCLASSES` in `content/classes/catalog.py`, which
+  `tests/content/classes/test_catalog.py` checks. An example build goes in
+  `builds/examples/`. The `subclass-implementer` agent has the whole
+  procedure.
+- **A class:** `content/classes/<class>/<class>.py`, ending with
+  `CLASS = class_builder.ClassEntry(...)` (its `CharacterClass` member,
+  args class and level classes by level), listed in `CLASSES` in
+  `content/classes/catalog.py`.
 - **A spell:** its class in `content/spells/spell_classes/` (`cantrips.py`,
   `level1.py`, ...). Its rules name the classes that cast it, which puts it
   on their lists (`content/spells/lists.py`).

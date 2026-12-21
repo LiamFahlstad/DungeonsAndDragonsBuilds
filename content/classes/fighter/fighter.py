@@ -259,3 +259,31 @@ class FighterMulticlassBuilder(class_builder.MulticlassBuilder):
             replace_spells=replace_spells,
             caster_type=caster_type,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterCustomStarterClassArgs,
+    levels={
+        1: FighterLevel1,
+        2: FighterLevel2,
+        3: FighterLevel3,
+        4: FighterLevel4,
+        5: FighterLevel5,
+        6: FighterLevel6,
+        7: FighterLevel7,
+        8: FighterLevel8,
+        9: FighterLevel9,
+        10: FighterLevel10,
+        11: FighterLevel11,
+        12: FighterLevel12,
+        13: FighterLevel13,
+        14: FighterLevel14,
+        15: FighterLevel15,
+        16: FighterLevel16,
+        17: FighterLevel17,
+        18: FighterLevel18,
+        19: FighterLevel19,
+        20: FighterLevel20,
+    },
+)

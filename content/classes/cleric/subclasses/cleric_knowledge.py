@@ -25,7 +25,7 @@ from content.classes.cleric.cleric import (
     ClericCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ClericSubclass
+from rules.classes import ClericSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.cleric import cleric_features
 from content.spells import spell_classes as Spells
@@ -382,3 +382,18 @@ class ClericKnowledgeMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass.KNOWLEDGE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass.KNOWLEDGE,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericKnowledgeCustomStarterClassArgs,
+    levels={
+        3: ClericKnowledgeLevel3,
+        5: ClericKnowledgeLevel5,
+        6: ClericKnowledgeLevel6,
+        7: ClericKnowledgeLevel7,
+        9: ClericKnowledgeLevel9,
+        17: ClericKnowledgeLevel17,
+    },
+)

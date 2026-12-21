@@ -7,14 +7,12 @@ rebuild side effects across all ~160 builds, not per-build numbers.
 No sheet is written to Output/.
 """
 
-import inspect
-import sys
-
 import pytest
 
 from engine.character.character import Character
 
 from content.classes import class_builder as builder_types
+from content.classes.catalog import SUBCLASSES
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from tests._builds import ALL_BUILDS, BUILD_PARAMS
@@ -164,18 +162,11 @@ def _class_builders(build):
     return builders
 
 
-def _subclass_levels_defined(module) -> dict[int, str]:
-    """{level: class name} for every SubclassLevelN builder in a subclass module."""
-    levels = {}
-    for name, cls in inspect.getmembers(module, inspect.isclass):
-        if cls.__module__ != module.__name__:
-            continue
-        for base in cls.__mro__[1:]:
-            suffix = base.__name__.removeprefix("SubclassLevel")
-            if base.__name__.startswith("SubclassLevel") and suffix.isdigit():
-                levels[int(suffix)] = name
-                break
-    return levels
+def _subclass_levels_defined(level_class: type) -> dict[int, str]:
+    """{level: class name} for every level of the subclass whose catalog
+    entry lists `level_class`."""
+    (entry,) = [e for e in SUBCLASSES if level_class in e.levels.values()]
+    return {level: cls.__name__ for level, cls in entry.levels.items()}
 
 
 @pytest.mark.parametrize("name", BUILD_PARAMS)
@@ -189,10 +180,10 @@ def test_no_subclass_level_is_skipped(name):
         )
         if not subclass_levels:
             continue
-        module = sys.modules[type(next(iter(subclass_levels.values()))).__module__]
+        level_class = type(next(iter(subclass_levels.values())))
         missing = [
             (level, cls_name)
-            for level, cls_name in sorted(_subclass_levels_defined(module).items())
+            for level, cls_name in sorted(_subclass_levels_defined(level_class).items())
             if level <= class_builder.base_class_level and level not in subclass_levels
         ]
         assert not missing, f"{name}: missing subclass levels {missing}"

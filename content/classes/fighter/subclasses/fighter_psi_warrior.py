@@ -471,3 +471,17 @@ class FighterPsiWarriorMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass.PSI_WARRIOR.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.PSI_WARRIOR,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterPsiWarriorCustomStarterClassArgs,
+    levels={
+        3: FighterPsiWarriorLevel3,
+        7: FighterPsiWarriorLevel7,
+        10: FighterPsiWarriorLevel10,
+        15: FighterPsiWarriorLevel15,
+        18: FighterPsiWarriorLevel18,
+    },
+)

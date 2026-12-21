@@ -509,3 +509,15 @@ class BardCreationMulticlassBuilder(BardMulticlassBuilder):
             subclass=BardSubclass2014.CREATION.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BardSubclass2014.CREATION,
+    character_class=CharacterClass.BARD,
+    args_class=BardCreationCustomStarterClassArgs,
+    levels={
+        3: BardCreationLevel3,
+        6: BardCreationLevel6,
+        14: BardCreationLevel14,
+    },
+)

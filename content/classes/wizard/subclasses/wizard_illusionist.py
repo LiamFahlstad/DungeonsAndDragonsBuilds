@@ -18,7 +18,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass
+from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
@@ -339,3 +339,23 @@ class IllusionistWizardMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.ILLUSIONIST.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.ILLUSIONIST,
+    character_class=CharacterClass.WIZARD,
+    args_class=IllusionistWizardCustomStarterClassArgs,
+    levels={
+        3: IllusionistWizardLevel3,
+        5: IllusionistWizardLevel5,
+        6: IllusionistWizardLevel6,
+        7: IllusionistWizardLevel7,
+        9: IllusionistWizardLevel9,
+        10: IllusionistWizardLevel10,
+        11: IllusionistWizardLevel11,
+        13: IllusionistWizardLevel13,
+        14: IllusionistWizardLevel14,
+        15: IllusionistWizardLevel15,
+        17: IllusionistWizardLevel17,
+    },
+)

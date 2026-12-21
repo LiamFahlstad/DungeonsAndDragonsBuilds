@@ -1,4 +1,4 @@
-from rules.classes import WarlockGenieKind
+from rules.classes import WarlockGenieKind, CharacterClass
 from rules.damage import DamageType
 from engine.features.feature import (
     RegainedOn,
@@ -425,3 +425,16 @@ class WarlockTheGenieMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass2014.THE_GENIE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass2014.THE_GENIE,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockTheGenieCustomStarterClassArgs,
+    levels={
+        3: WarlockTheGenieLevel3,
+        6: WarlockTheGenieLevel6,
+        10: WarlockTheGenieLevel10,
+        14: WarlockTheGenieLevel14,
+    },
+)

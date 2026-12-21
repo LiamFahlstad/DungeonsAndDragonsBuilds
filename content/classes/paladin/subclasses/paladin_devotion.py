@@ -20,7 +20,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinSubclass
+from rules.classes import PaladinSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.paladin import paladin_features
 from content.spells import spell_classes as Spells
@@ -393,3 +393,20 @@ class PaladinDevotionMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_DEVOTION.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_DEVOTION,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinDevotionCustomStarterClassArgs,
+    levels={
+        3: PaladinDevotionLevel3,
+        5: PaladinDevotionLevel5,
+        7: PaladinDevotionLevel7,
+        9: PaladinDevotionLevel9,
+        13: PaladinDevotionLevel13,
+        15: PaladinDevotionLevel15,
+        17: PaladinDevotionLevel17,
+        20: PaladinDevotionLevel20,
+    },
+)

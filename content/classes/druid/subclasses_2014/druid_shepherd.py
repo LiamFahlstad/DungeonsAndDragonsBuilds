@@ -358,3 +358,16 @@ class DruidShepherdMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass2014.SHEPHERD.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass2014.SHEPHERD,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidShepherdCustomStarterClassArgs,
+    levels={
+        3: DruidShepherdLevel3,
+        6: DruidShepherdLevel6,
+        10: DruidShepherdLevel10,
+        14: DruidShepherdLevel14,
+    },
+)

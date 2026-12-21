@@ -298,3 +298,31 @@ class ArtificerMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerCustomStarterClassArgs,
+    levels={
+        1: ArtificerLevel1,
+        2: ArtificerLevel2,
+        3: ArtificerLevel3,
+        4: ArtificerLevel4,
+        5: ArtificerLevel5,
+        6: ArtificerLevel6,
+        7: ArtificerLevel7,
+        8: ArtificerLevel8,
+        9: ArtificerLevel9,
+        10: ArtificerLevel10,
+        11: ArtificerLevel11,
+        12: ArtificerLevel12,
+        13: ArtificerLevel13,
+        14: ArtificerLevel14,
+        15: ArtificerLevel15,
+        16: ArtificerLevel16,
+        17: ArtificerLevel17,
+        18: ArtificerLevel18,
+        19: ArtificerLevel19,
+        20: ArtificerLevel20,
+    },
+)

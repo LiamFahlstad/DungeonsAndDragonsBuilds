@@ -16,7 +16,7 @@ from content.classes.sorcerer.sorcerer import (
     SorcererCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import SorcererSubclass
+from rules.classes import SorcererSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -301,3 +301,16 @@ class SorcererWildMagicMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass.WILD_MAGIC.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass.WILD_MAGIC,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererWildMagicCustomStarterClassArgs,
+    levels={
+        3: SorcererWildMagicLevel3,
+        6: SorcererWildMagicLevel6,
+        14: SorcererWildMagicLevel14,
+        18: SorcererWildMagicLevel18,
+    },
+)

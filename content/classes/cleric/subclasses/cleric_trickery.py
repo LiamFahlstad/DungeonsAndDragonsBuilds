@@ -17,7 +17,7 @@ from content.classes.cleric.cleric import (
     ClericCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ClericSubclass
+from rules.classes import ClericSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.cleric import cleric_features
 from content.spells import spell_classes as Spells
@@ -320,3 +320,18 @@ class ClericTrickeryMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass.TRICKERY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass.TRICKERY,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericTrickeryCustomStarterClassArgs,
+    levels={
+        3: ClericTrickeryLevel3,
+        5: ClericTrickeryLevel5,
+        6: ClericTrickeryLevel6,
+        7: ClericTrickeryLevel7,
+        9: ClericTrickeryLevel9,
+        17: ClericTrickeryLevel17,
+    },
+)

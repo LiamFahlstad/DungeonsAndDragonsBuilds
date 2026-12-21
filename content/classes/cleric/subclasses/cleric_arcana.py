@@ -312,3 +312,18 @@ class ClericArcanaMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass.ARCANA.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass.ARCANA,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericArcanaCustomStarterClassArgs,
+    levels={
+        3: ClericArcanaLevel3,
+        5: ClericArcanaLevel5,
+        6: ClericArcanaLevel6,
+        7: ClericArcanaLevel7,
+        9: ClericArcanaLevel9,
+        17: ClericArcanaLevel17,
+    },
+)

@@ -19,7 +19,7 @@ from content.classes.rogue.rogue import (
     RogueCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RogueSubclass
+from rules.classes import RogueSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.rogue import rogue_features
 from engine.spells.spell_list import SpellPick
@@ -366,3 +366,16 @@ class RoguePhantomMulticlassBuilder(RogueMulticlassBuilder):
             subclass=RogueSubclass.PHANTOM.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RogueSubclass.PHANTOM,
+    character_class=CharacterClass.ROGUE,
+    args_class=RoguePhantomCustomStarterClassArgs,
+    levels={
+        3: RoguePhantomLevel3,
+        9: RoguePhantomLevel9,
+        13: RoguePhantomLevel13,
+        17: RoguePhantomLevel17,
+    },
+)

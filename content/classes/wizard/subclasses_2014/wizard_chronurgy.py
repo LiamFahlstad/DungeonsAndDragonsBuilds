@@ -20,7 +20,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass2014
+from rules.classes import WizardSubclass2014, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -285,3 +285,16 @@ class WizardChronurgyMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass2014.CHRONURGY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass2014.CHRONURGY,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardChronurgyCustomStarterClassArgs,
+    levels={
+        3: WizardChronurgyLevel3,
+        6: WizardChronurgyLevel6,
+        10: WizardChronurgyLevel10,
+        14: WizardChronurgyLevel14,
+    },
+)

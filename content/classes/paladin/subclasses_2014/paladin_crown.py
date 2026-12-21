@@ -18,7 +18,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinSubclass2014
+from rules.classes import PaladinSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -363,3 +363,20 @@ class PaladinCrownMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass2014.CROWN.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass2014.CROWN,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinCrownCustomStarterClassArgs,
+    levels={
+        3: PaladinCrownLevel3,
+        5: PaladinCrownLevel5,
+        7: PaladinCrownLevel7,
+        9: PaladinCrownLevel9,
+        13: PaladinCrownLevel13,
+        15: PaladinCrownLevel15,
+        17: PaladinCrownLevel17,
+        20: PaladinCrownLevel20,
+    },
+)

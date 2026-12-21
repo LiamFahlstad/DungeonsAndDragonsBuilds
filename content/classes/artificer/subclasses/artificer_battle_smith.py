@@ -595,3 +595,18 @@ class ArtificerBattleSmithMulticlassBuilder(ArtificerMulticlassBuilder):
             subclass=ArtificerSubclass.BATTLE_SMITH.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ArtificerSubclass.BATTLE_SMITH,
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerBattleSmithCustomStarterClassArgs,
+    levels={
+        3: ArtificerBattleSmithLevel3,
+        5: ArtificerBattleSmithLevel5,
+        9: ArtificerBattleSmithLevel9,
+        13: ArtificerBattleSmithLevel13,
+        15: ArtificerBattleSmithLevel15,
+        17: ArtificerBattleSmithLevel17,
+    },
+)

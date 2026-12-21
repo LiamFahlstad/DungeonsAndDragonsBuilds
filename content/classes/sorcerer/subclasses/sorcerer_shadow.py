@@ -19,7 +19,7 @@ from content.classes.sorcerer.sorcerer import (
     SorcererCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import SorcererSubclass
+from rules.classes import SorcererSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.sorcerer import sorcerer_features
 from content.spells import spell_classes as Spells
@@ -323,3 +323,19 @@ class SorcererShadowMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass.SHADOW.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass.SHADOW,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererShadowCustomStarterClassArgs,
+    levels={
+        3: SorcererShadowLevel3,
+        5: SorcererShadowLevel5,
+        6: SorcererShadowLevel6,
+        7: SorcererShadowLevel7,
+        9: SorcererShadowLevel9,
+        14: SorcererShadowLevel14,
+        18: SorcererShadowLevel18,
+    },
+)

@@ -301,3 +301,31 @@ class WizardMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardCustomStarterClassArgs,
+    levels={
+        1: WizardLevel1,
+        2: WizardLevel2,
+        3: WizardLevel3,
+        4: WizardLevel4,
+        5: WizardLevel5,
+        6: WizardLevel6,
+        7: WizardLevel7,
+        8: WizardLevel8,
+        9: WizardLevel9,
+        10: WizardLevel10,
+        11: WizardLevel11,
+        12: WizardLevel12,
+        13: WizardLevel13,
+        14: WizardLevel14,
+        15: WizardLevel15,
+        16: WizardLevel16,
+        17: WizardLevel17,
+        18: WizardLevel18,
+        19: WizardLevel19,
+        20: WizardLevel20,
+    },
+)

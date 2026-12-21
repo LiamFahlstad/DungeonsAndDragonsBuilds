@@ -284,3 +284,16 @@ class BarbarianSpiritualGuardianMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass.PATH_OF_THE_SPIRITUAL_GUARDIAN.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass.PATH_OF_THE_SPIRITUAL_GUARDIAN,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianSpiritualGuardianCustomStarterClassArgs,
+    levels={
+        3: BarbarianSpiritualGuardianLevel3,
+        6: BarbarianSpiritualGuardianLevel6,
+        10: BarbarianSpiritualGuardianLevel10,
+        14: BarbarianSpiritualGuardianLevel14,
+    },
+)

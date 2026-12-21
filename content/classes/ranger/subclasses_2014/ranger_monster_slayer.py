@@ -18,7 +18,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass2014
+from rules.classes import RangerSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -395,3 +395,20 @@ class RangerMonsterSlayerMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass2014.MONSTER_SLAYER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass2014.MONSTER_SLAYER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerMonsterSlayerCustomStarterClassArgs,
+    levels={
+        3: RangerMonsterSlayerLevel3,
+        5: RangerMonsterSlayerLevel5,
+        7: RangerMonsterSlayerLevel7,
+        9: RangerMonsterSlayerLevel9,
+        11: RangerMonsterSlayerLevel11,
+        13: RangerMonsterSlayerLevel13,
+        15: RangerMonsterSlayerLevel15,
+        17: RangerMonsterSlayerLevel17,
+    },
+)

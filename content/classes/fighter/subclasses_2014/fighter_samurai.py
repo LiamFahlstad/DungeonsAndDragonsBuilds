@@ -361,3 +361,17 @@ class FighterSamuraiMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass2014.SAMURAI.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass2014.SAMURAI,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterSamuraiCustomStarterClassArgs,
+    levels={
+        3: FighterSamuraiLevel3,
+        7: FighterSamuraiLevel7,
+        10: FighterSamuraiLevel10,
+        15: FighterSamuraiLevel15,
+        18: FighterSamuraiLevel18,
+    },
+)

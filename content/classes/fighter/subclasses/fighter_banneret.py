@@ -20,7 +20,7 @@ from content.classes.fighter.fighter import (
     FighterCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import FighterSubclass
+from rules.classes import FighterSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.fighter import fighter_features
 from engine.spells.spell_list import SpellPick
@@ -347,3 +347,17 @@ class FighterBanneretMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass.BANNERET.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.BANNERET,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterBanneretCustomStarterClassArgs,
+    levels={
+        3: FighterBanneretLevel3,
+        7: FighterBanneretLevel7,
+        10: FighterBanneretLevel10,
+        15: FighterBanneretLevel15,
+        18: FighterBanneretLevel18,
+    },
+)

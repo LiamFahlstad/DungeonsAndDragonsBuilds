@@ -812,3 +812,17 @@ ARCANE_SHOT_OPTIONS: tuple[type[ArcaneShotOption], ...] = (
     SeekingShot,
     ShadowShot,
 )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.ARCANE_ARCHER,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterArcaneArcherCustomStarterClassArgs,
+    levels={
+        3: FighterArcaneArcherLevel3,
+        7: FighterArcaneArcherLevel7,
+        10: FighterArcaneArcherLevel10,
+        15: FighterArcaneArcherLevel15,
+        18: FighterArcaneArcherLevel18,
+    },
+)

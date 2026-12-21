@@ -410,3 +410,16 @@ class DruidStarsMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass.STARS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass.STARS,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidStarsCustomStarterClassArgs,
+    levels={
+        3: DruidStarsLevel3,
+        6: DruidStarsLevel6,
+        10: DruidStarsLevel10,
+        14: DruidStarsLevel14,
+    },
+)

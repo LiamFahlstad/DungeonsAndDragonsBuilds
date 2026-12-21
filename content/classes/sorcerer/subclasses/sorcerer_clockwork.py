@@ -19,7 +19,7 @@ from content.classes.sorcerer.sorcerer import (
     SorcererCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import SorcererSubclass
+from rules.classes import SorcererSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -386,3 +386,19 @@ class SorcererClockworkMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass.CLOCKWORK.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass.CLOCKWORK,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererClockworkCustomStarterClassArgs,
+    levels={
+        3: SorcererClockworkLevel3,
+        5: SorcererClockworkLevel5,
+        6: SorcererClockworkLevel6,
+        7: SorcererClockworkLevel7,
+        9: SorcererClockworkLevel9,
+        14: SorcererClockworkLevel14,
+        18: SorcererClockworkLevel18,
+    },
+)

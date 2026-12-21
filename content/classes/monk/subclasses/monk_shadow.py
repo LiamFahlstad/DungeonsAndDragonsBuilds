@@ -21,7 +21,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkMulticlassBuilder, MonkCustomStarterClassArgs
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass
+from rules.classes import MonkSubclass, CharacterClass
 from content.classes.monk import monk_features
 from engine.spells.spell_list import SpellPick
 
@@ -312,3 +312,16 @@ class MonkShadowMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass.SHADOW.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass.SHADOW,
+    character_class=CharacterClass.MONK,
+    args_class=MonkShadowCustomStarterClassArgs,
+    levels={
+        3: MonkShadowLevel3,
+        6: MonkShadowLevel6,
+        11: MonkShadowLevel11,
+        17: MonkShadowLevel17,
+    },
+)

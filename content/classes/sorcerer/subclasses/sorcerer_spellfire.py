@@ -15,7 +15,7 @@ from content.classes.sorcerer.sorcerer import (
     SorcererCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import SorcererSubclass
+from rules.classes import SorcererSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.sorcerer import sorcerer_features
 from content.spells import spell_classes as Spells
@@ -329,3 +329,19 @@ class SorcererSpellfireMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass.SPELLFIRE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass.SPELLFIRE,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererSpellfireCustomStarterClassArgs,
+    levels={
+        3: SorcererSpellfireLevel3,
+        5: SorcererSpellfireLevel5,
+        6: SorcererSpellfireLevel6,
+        7: SorcererSpellfireLevel7,
+        9: SorcererSpellfireLevel9,
+        14: SorcererSpellfireLevel14,
+        18: SorcererSpellfireLevel18,
+    },
+)

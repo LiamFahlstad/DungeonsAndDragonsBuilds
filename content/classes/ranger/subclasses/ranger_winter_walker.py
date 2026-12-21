@@ -30,7 +30,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass
+from rules.classes import RangerSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -406,3 +406,20 @@ class RangerWinterWalkerMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass.WINTER_WALKER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass.WINTER_WALKER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerWinterWalkerCustomStarterClassArgs,
+    levels={
+        3: RangerWinterWalkerLevel3,
+        5: RangerWinterWalkerLevel5,
+        7: RangerWinterWalkerLevel7,
+        9: RangerWinterWalkerLevel9,
+        11: RangerWinterWalkerLevel11,
+        13: RangerWinterWalkerLevel13,
+        15: RangerWinterWalkerLevel15,
+        17: RangerWinterWalkerLevel17,
+    },
+)

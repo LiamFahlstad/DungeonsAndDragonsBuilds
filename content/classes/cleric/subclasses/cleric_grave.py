@@ -17,7 +17,7 @@ from content.classes.cleric.cleric import (
     ClericCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ClericSubclass
+from rules.classes import ClericSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.cleric import cleric_features
 from content.spells import spell_classes as Spells
@@ -333,3 +333,18 @@ class ClericGraveMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass.GRAVE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass.GRAVE,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericGraveCustomStarterClassArgs,
+    levels={
+        3: ClericGraveLevel3,
+        5: ClericGraveLevel5,
+        6: ClericGraveLevel6,
+        7: ClericGraveLevel7,
+        9: ClericGraveLevel9,
+        17: ClericGraveLevel17,
+    },
+)

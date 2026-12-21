@@ -307,3 +307,31 @@ class SorcererMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererCustomStarterClassArgs,
+    levels={
+        1: SorcererLevel1,
+        2: SorcererLevel2,
+        3: SorcererLevel3,
+        4: SorcererLevel4,
+        5: SorcererLevel5,
+        6: SorcererLevel6,
+        7: SorcererLevel7,
+        8: SorcererLevel8,
+        9: SorcererLevel9,
+        10: SorcererLevel10,
+        11: SorcererLevel11,
+        12: SorcererLevel12,
+        13: SorcererLevel13,
+        14: SorcererLevel14,
+        15: SorcererLevel15,
+        16: SorcererLevel16,
+        17: SorcererLevel17,
+        18: SorcererLevel18,
+        19: SorcererLevel19,
+        20: SorcererLevel20,
+    },
+)

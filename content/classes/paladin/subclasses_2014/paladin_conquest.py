@@ -406,3 +406,21 @@ class PaladinConquestMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass2014.CONQUEST.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass2014.CONQUEST,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinConquestCustomStarterClassArgs,
+    levels={
+        3: PaladinConquestLevel3,
+        5: PaladinConquestLevel5,
+        7: PaladinConquestLevel7,
+        9: PaladinConquestLevel9,
+        13: PaladinConquestLevel13,
+        15: PaladinConquestLevel15,
+        17: PaladinConquestLevel17,
+        18: PaladinConquestLevel18,
+        20: PaladinConquestLevel20,
+    },
+)

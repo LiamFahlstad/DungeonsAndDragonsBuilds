@@ -22,7 +22,7 @@ from content.classes.warlock.warlock import (
     WarlockCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WarlockSubclass
+from rules.classes import WarlockSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -378,3 +378,19 @@ class WarlockGreatOldOneMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass.THE_GREAT_OLD_ONE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass.THE_GREAT_OLD_ONE,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockGreatOldOneCustomStarterClassArgs,
+    levels={
+        3: WarlockGreatOldOneLevel3,
+        5: WarlockGreatOldOneLevel5,
+        6: WarlockGreatOldOneLevel6,
+        7: WarlockGreatOldOneLevel7,
+        9: WarlockGreatOldOneLevel9,
+        10: WarlockGreatOldOneLevel10,
+        14: WarlockGreatOldOneLevel14,
+    },
+)

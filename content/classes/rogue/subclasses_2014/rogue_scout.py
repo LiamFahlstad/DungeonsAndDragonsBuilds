@@ -23,7 +23,7 @@ from content.classes.rogue.rogue import (
     RogueCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RogueSubclass2014
+from rules.classes import RogueSubclass2014, CharacterClass
 from engine.spells.spell_list import SpellPick
 
 
@@ -264,3 +264,16 @@ class RogueScoutMulticlassBuilder(RogueMulticlassBuilder):
             subclass=RogueSubclass2014.SCOUT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RogueSubclass2014.SCOUT,
+    character_class=CharacterClass.ROGUE,
+    args_class=RogueScoutCustomStarterClassArgs,
+    levels={
+        3: RogueScoutLevel3,
+        9: RogueScoutLevel9,
+        13: RogueScoutLevel13,
+        17: RogueScoutLevel17,
+    },
+)

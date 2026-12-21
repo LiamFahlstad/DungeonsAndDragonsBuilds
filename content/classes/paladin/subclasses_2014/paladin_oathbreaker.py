@@ -412,3 +412,21 @@ class PaladinOathbreakerMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass2014.OATHBREAKER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass2014.OATHBREAKER,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinOathbreakerCustomStarterClassArgs,
+    levels={
+        3: PaladinOathbreakerLevel3,
+        5: PaladinOathbreakerLevel5,
+        7: PaladinOathbreakerLevel7,
+        9: PaladinOathbreakerLevel9,
+        13: PaladinOathbreakerLevel13,
+        15: PaladinOathbreakerLevel15,
+        17: PaladinOathbreakerLevel17,
+        18: PaladinOathbreakerLevel18,
+        20: PaladinOathbreakerLevel20,
+    },
+)

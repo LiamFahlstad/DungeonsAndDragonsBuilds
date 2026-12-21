@@ -567,3 +567,16 @@ class RangerDrakewardenMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass2014.DRAKEWARDEN.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass2014.DRAKEWARDEN,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerDrakewardenCustomStarterClassArgs,
+    levels={
+        3: RangerDrakewardenLevel3,
+        7: RangerDrakewardenLevel7,
+        11: RangerDrakewardenLevel11,
+        15: RangerDrakewardenLevel15,
+    },
+)

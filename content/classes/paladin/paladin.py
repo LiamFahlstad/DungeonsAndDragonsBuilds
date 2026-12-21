@@ -282,3 +282,31 @@ class PaladinMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinCustomStarterClassArgs,
+    levels={
+        1: PaladinLevel1,
+        2: PaladinLevel2,
+        3: PaladinLevel3,
+        4: PaladinLevel4,
+        5: PaladinLevel5,
+        6: PaladinLevel6,
+        7: PaladinLevel7,
+        8: PaladinLevel8,
+        9: PaladinLevel9,
+        10: PaladinLevel10,
+        11: PaladinLevel11,
+        12: PaladinLevel12,
+        13: PaladinLevel13,
+        14: PaladinLevel14,
+        15: PaladinLevel15,
+        16: PaladinLevel16,
+        17: PaladinLevel17,
+        18: PaladinLevel18,
+        19: PaladinLevel19,
+        20: PaladinLevel20,
+    },
+)

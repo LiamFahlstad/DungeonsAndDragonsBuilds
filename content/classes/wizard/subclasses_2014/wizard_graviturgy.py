@@ -19,7 +19,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass2014
+from rules.classes import WizardSubclass2014, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -318,3 +318,16 @@ class WizardGraviturgyMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass2014.GRAVITURGY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass2014.GRAVITURGY,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardGraviturgyCustomStarterClassArgs,
+    levels={
+        3: WizardGraviturgyLevel3,
+        6: WizardGraviturgyLevel6,
+        10: WizardGraviturgyLevel10,
+        14: WizardGraviturgyLevel14,
+    },
+)

@@ -17,7 +17,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass2014
+from rules.classes import WizardSubclass2014, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -398,3 +398,16 @@ class WizardOrderOfScribesMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass2014.ORDER_OF_SCRIBES.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass2014.ORDER_OF_SCRIBES,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardOrderOfScribesCustomStarterClassArgs,
+    levels={
+        3: WizardOrderOfScribesLevel3,
+        6: WizardOrderOfScribesLevel6,
+        10: WizardOrderOfScribesLevel10,
+        14: WizardOrderOfScribesLevel14,
+    },
+)

@@ -347,3 +347,16 @@ class BarbarianBerserkerMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass.PATH_OF_THE_BERSERKER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass.PATH_OF_THE_BERSERKER,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianBerserkerCustomStarterClassArgs,
+    levels={
+        3: BarbarianBerserkerLevel3,
+        6: BarbarianBerserkerLevel6,
+        10: BarbarianBerserkerLevel10,
+        14: BarbarianBerserkerLevel14,
+    },
+)

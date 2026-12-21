@@ -340,3 +340,23 @@ class EvokerWizardMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.EVOKER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.EVOKER,
+    character_class=CharacterClass.WIZARD,
+    args_class=EvokerWizardCustomStarterClassArgs,
+    levels={
+        3: EvokerWizardLevel3,
+        5: EvokerWizardLevel5,
+        6: EvokerWizardLevel6,
+        7: EvokerWizardLevel7,
+        9: EvokerWizardLevel9,
+        10: EvokerWizardLevel10,
+        11: EvokerWizardLevel11,
+        13: EvokerWizardLevel13,
+        14: EvokerWizardLevel14,
+        15: EvokerWizardLevel15,
+        17: EvokerWizardLevel17,
+    },
+)

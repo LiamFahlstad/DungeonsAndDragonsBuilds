@@ -470,7 +470,8 @@ and say why any count changed.
   (2026-12-21; every tier's `MONSTERS` added by hand, see Revisions)
 - [x] Step 4. Species and choice lists (2026-12-21; the Fighting Style
   picker now offers the 13 styles, see Revisions and DI-176)
-- [ ] Step 5. Class and subclass entries
+- [x] Step 5. Class and subclass entries (2026-12-21; DI-174 was
+  misdiagnosed and stays open, see Revisions)
 - [ ] Step 6. The Creator reads entries, not names (6a, 6b)
 - [ ] Step 7. Features listed per class and subclass; handouts read the catalog
 - [ ] Step 8. Declare what the Creator infers (CS-032)
@@ -654,3 +655,36 @@ and say why any count changed.
   - `multiclass_report.py` takes a catalog key, a class name or a build
     file, and `run-apps/screenshot.py` and `snapshot-diffs/snapshot_diff.py`
     read `builds.catalog`.
+- **Step 5 (2026-12-21).** **13 class entries** (`CLASSES`) and **137
+  subclass entries** (`SUBCLASSES`), not 153: the 3 Psion subclass modules
+  have no `SUBCLASS` until the Psion class exists, and are listed as
+  known-missing in `tests/content/classes/test_catalog.py`. One `Subclass`
+  enum member has no module: `SorcererSubclass2014.DRACONIC`, reprinted by
+  the 2024 `SorcererSubclass.DRACONIC`, so the 2014 version is not added
+  (known-missing too). 138 members, 140 subclass modules. The Creator's
+  `registry.classes()` / `subclasses()` are unchanged (13 / 136, compared
+  in full): Step 5 changes nothing it reads. No `SITES` entry left.
+  - **DI-174 was misdiagnosed.** The 2024 `rogue_swashbuckler.py` already
+    has `RogueSwashbucklerCustomStarterClassArgs`. The 2014 module defines
+    a class of the same name, the registry keys subclasses by args-class
+    name, and the 2014 one overwrites the 2024 one. Both modules have their
+    own entry now; the fix (rename the 2014 args class, key by entry in
+    Step 6, or drop the 2014 reprint) waits for a decision. The
+    `subclass-implementer` prompt's "no year suffix needed, the folder
+    disambiguates" is what allows the clash.
+  - The entries were written by a scratch script from today's code (each
+    level class's `SubclassLevelN` / `BaseClassLevelN` base, the args
+    class's `subclass=` member, the class whose args class it extends),
+    then spot-checked. 84 modules gained `CharacterClass` in their
+    `rules.classes` import.
+  - The records sit after `CustomStarterClassArgs`, not beside
+    `LevelFeatures`: their annotations name it.
+  - `Subclass` enums are `str` enums, so `ClericSubclass.SHADOW ==
+    MonkSubclass.SHADOW` and `RogueSubclass.SWASHBUCKLER ==
+    RogueSubclass2014.SWASHBUCKLER`. The tests and `catalog.py` compare
+    members and entries by identity; a set or dict keyed by members would
+    merge them.
+  - `catalog.py` imports the 2014 Swashbuckler `as rogue_swashbuckler_2014`
+    (the one file name both editions share).
+  - `test_all_builds._subclass_levels_defined` finds the catalog entry that
+    lists the build's level class, so its `inspect` and `sys` imports went.

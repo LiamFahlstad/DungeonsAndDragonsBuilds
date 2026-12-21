@@ -33,7 +33,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass
+from rules.classes import RangerSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -406,3 +406,20 @@ class RangerGloomStalkerMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass.GLOOM_STALKER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass.GLOOM_STALKER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerGloomStalkerCustomStarterClassArgs,
+    levels={
+        3: RangerGloomStalkerLevel3,
+        5: RangerGloomStalkerLevel5,
+        7: RangerGloomStalkerLevel7,
+        9: RangerGloomStalkerLevel9,
+        11: RangerGloomStalkerLevel11,
+        13: RangerGloomStalkerLevel13,
+        15: RangerGloomStalkerLevel15,
+        17: RangerGloomStalkerLevel17,
+    },
+)

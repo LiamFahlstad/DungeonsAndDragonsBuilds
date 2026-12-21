@@ -496,3 +496,19 @@ class DruidLandMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass.LAND.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass.LAND,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidLandCustomStarterClassArgs,
+    levels={
+        3: DruidLandLevel3,
+        5: DruidLandLevel5,
+        6: DruidLandLevel6,
+        7: DruidLandLevel7,
+        9: DruidLandLevel9,
+        10: DruidLandLevel10,
+        14: DruidLandLevel14,
+    },
+)

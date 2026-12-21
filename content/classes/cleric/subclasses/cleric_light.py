@@ -409,3 +409,18 @@ class ClericLightMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass.LIGHT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass.LIGHT,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericLightCustomStarterClassArgs,
+    levels={
+        3: ClericLightLevel3,
+        5: ClericLightLevel5,
+        6: ClericLightLevel6,
+        7: ClericLightLevel7,
+        9: ClericLightLevel9,
+        17: ClericLightLevel17,
+    },
+)

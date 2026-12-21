@@ -353,3 +353,16 @@ class SorcererStormSorceryMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass2014.STORM.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass2014.STORM,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererStormSorceryCustomStarterClassArgs,
+    levels={
+        3: SorcererStormSorceryLevel3,
+        6: SorcererStormSorceryLevel6,
+        14: SorcererStormSorceryLevel14,
+        18: SorcererStormSorceryLevel18,
+    },
+)

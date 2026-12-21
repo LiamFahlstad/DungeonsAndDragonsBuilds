@@ -15,7 +15,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass
+from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
@@ -350,3 +350,23 @@ class AbjurerWizardMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.ABJURER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.ABJURER,
+    character_class=CharacterClass.WIZARD,
+    args_class=AbjurerWizardCustomStarterClassArgs,
+    levels={
+        3: AbjurerWizardLevel3,
+        5: AbjurerWizardLevel5,
+        6: AbjurerWizardLevel6,
+        7: AbjurerWizardLevel7,
+        9: AbjurerWizardLevel9,
+        10: AbjurerWizardLevel10,
+        11: AbjurerWizardLevel11,
+        13: AbjurerWizardLevel13,
+        14: AbjurerWizardLevel14,
+        15: AbjurerWizardLevel15,
+        17: AbjurerWizardLevel17,
+    },
+)

@@ -336,3 +336,31 @@ class DruidMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.DRUID,
+    args_class=DruidCustomStarterClassArgs,
+    levels={
+        1: DruidLevel1,
+        2: DruidLevel2,
+        3: DruidLevel3,
+        4: DruidLevel4,
+        5: DruidLevel5,
+        6: DruidLevel6,
+        7: DruidLevel7,
+        8: DruidLevel8,
+        9: DruidLevel9,
+        10: DruidLevel10,
+        11: DruidLevel11,
+        12: DruidLevel12,
+        13: DruidLevel13,
+        14: DruidLevel14,
+        15: DruidLevel15,
+        16: DruidLevel16,
+        17: DruidLevel17,
+        18: DruidLevel18,
+        19: DruidLevel19,
+        20: DruidLevel20,
+    },
+)

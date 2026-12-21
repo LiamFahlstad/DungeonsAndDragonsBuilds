@@ -438,3 +438,18 @@ class ArtificerAlchemistMulticlassBuilder(ArtificerMulticlassBuilder):
             subclass=ArtificerSubclass.ALCHEMIST.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ArtificerSubclass.ALCHEMIST,
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerAlchemistCustomStarterClassArgs,
+    levels={
+        3: ArtificerAlchemistLevel3,
+        5: ArtificerAlchemistLevel5,
+        9: ArtificerAlchemistLevel9,
+        13: ArtificerAlchemistLevel13,
+        15: ArtificerAlchemistLevel15,
+        17: ArtificerAlchemistLevel17,
+    },
+)

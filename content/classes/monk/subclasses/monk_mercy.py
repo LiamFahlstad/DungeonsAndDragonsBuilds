@@ -29,7 +29,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkMulticlassBuilder, MonkCustomStarterClassArgs
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass
+from rules.classes import MonkSubclass, CharacterClass
 from content.classes.monk import monk_features
 from engine.spells.spell_list import SpellPick
 
@@ -452,3 +452,16 @@ class MonkMercyMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass.MERCY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass.MERCY,
+    character_class=CharacterClass.MONK,
+    args_class=MonkMercyCustomStarterClassArgs,
+    levels={
+        3: MonkMercyLevel3,
+        6: MonkMercyLevel6,
+        11: MonkMercyLevel11,
+        17: MonkMercyLevel17,
+    },
+)

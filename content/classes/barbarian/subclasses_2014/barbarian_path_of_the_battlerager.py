@@ -17,7 +17,7 @@ from content.classes.barbarian.barbarian import (
     BarbarianCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import BarbarianSubclass2014
+from rules.classes import BarbarianSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.classes.barbarian import barbarian_features
 from engine.spells.spell_list import SpellPick
@@ -239,3 +239,16 @@ class BarbarianBattleragerMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass2014.PATH_OF_THE_BATTLERAGER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass2014.PATH_OF_THE_BATTLERAGER,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianBattleragerCustomStarterClassArgs,
+    levels={
+        3: BarbarianBattleragerLevel3,
+        6: BarbarianBattleragerLevel6,
+        10: BarbarianBattleragerLevel10,
+        14: BarbarianBattleragerLevel14,
+    },
+)

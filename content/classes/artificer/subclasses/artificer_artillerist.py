@@ -490,3 +490,18 @@ class ArtificerArtilleristMulticlassBuilder(ArtificerMulticlassBuilder):
             subclass=ArtificerSubclass.ARTILLERIST.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ArtificerSubclass.ARTILLERIST,
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerArtilleristCustomStarterClassArgs,
+    levels={
+        3: ArtificerArtilleristLevel3,
+        5: ArtificerArtilleristLevel5,
+        9: ArtificerArtilleristLevel9,
+        13: ArtificerArtilleristLevel13,
+        15: ArtificerArtilleristLevel15,
+        17: ArtificerArtilleristLevel17,
+    },
+)

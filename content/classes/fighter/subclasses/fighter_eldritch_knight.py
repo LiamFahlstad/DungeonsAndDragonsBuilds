@@ -20,7 +20,7 @@ from content.classes.fighter.fighter import (
     FighterCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import FighterSubclass
+from rules.classes import FighterSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes import spell_slots
 from engine.spells.spell_list import SpellPick
@@ -334,3 +334,17 @@ class FighterEldritchKnightMulticlassBuilder(FighterMulticlassBuilder):
             replace_spells=replace_spells,
             caster_type=spell_slots.CasterType.THIRD_CASTER,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.ELDRITCH_KNIGHT,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterEldritchKnightCustomStarterClassArgs,
+    levels={
+        3: FighterEldritchKnightLevel3,
+        7: FighterEldritchKnightLevel7,
+        10: FighterEldritchKnightLevel10,
+        15: FighterEldritchKnightLevel15,
+        18: FighterEldritchKnightLevel18,
+    },
+)

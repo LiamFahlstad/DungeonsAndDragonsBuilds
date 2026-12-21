@@ -272,3 +272,31 @@ class RangerMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.RANGER,
+    args_class=RangerCustomStarterClassArgs,
+    levels={
+        1: RangerLevel1,
+        2: RangerLevel2,
+        3: RangerLevel3,
+        4: RangerLevel4,
+        5: RangerLevel5,
+        6: RangerLevel6,
+        7: RangerLevel7,
+        8: RangerLevel8,
+        9: RangerLevel9,
+        10: RangerLevel10,
+        11: RangerLevel11,
+        12: RangerLevel12,
+        13: RangerLevel13,
+        14: RangerLevel14,
+        15: RangerLevel15,
+        16: RangerLevel16,
+        17: RangerLevel17,
+        18: RangerLevel18,
+        19: RangerLevel19,
+        20: RangerLevel20,
+    },
+)

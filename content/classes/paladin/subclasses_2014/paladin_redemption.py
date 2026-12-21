@@ -388,3 +388,21 @@ class PaladinRedemptionMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass2014.REDEMPTION.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass2014.REDEMPTION,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinRedemptionCustomStarterClassArgs,
+    levels={
+        3: PaladinRedemptionLevel3,
+        5: PaladinRedemptionLevel5,
+        7: PaladinRedemptionLevel7,
+        9: PaladinRedemptionLevel9,
+        13: PaladinRedemptionLevel13,
+        15: PaladinRedemptionLevel15,
+        17: PaladinRedemptionLevel17,
+        18: PaladinRedemptionLevel18,
+        20: PaladinRedemptionLevel20,
+    },
+)

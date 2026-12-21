@@ -372,3 +372,19 @@ class SorcererDraconicMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass.DRACONIC.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass.DRACONIC,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererDraconicCustomStarterClassArgs,
+    levels={
+        3: SorcererDraconicLevel3,
+        5: SorcererDraconicLevel5,
+        6: SorcererDraconicLevel6,
+        7: SorcererDraconicLevel7,
+        9: SorcererDraconicLevel9,
+        14: SorcererDraconicLevel14,
+        18: SorcererDraconicLevel18,
+    },
+)

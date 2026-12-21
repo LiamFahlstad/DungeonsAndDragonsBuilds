@@ -27,7 +27,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass2014
+from rules.classes import RangerSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -385,3 +385,20 @@ class RangerSwarmkeeperMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass2014.SWARMKEEPER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass2014.SWARMKEEPER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerSwarmkeeperCustomStarterClassArgs,
+    levels={
+        3: RangerSwarmkeeperLevel3,
+        5: RangerSwarmkeeperLevel5,
+        7: RangerSwarmkeeperLevel7,
+        9: RangerSwarmkeeperLevel9,
+        11: RangerSwarmkeeperLevel11,
+        13: RangerSwarmkeeperLevel13,
+        15: RangerSwarmkeeperLevel15,
+        17: RangerSwarmkeeperLevel17,
+    },
+)

@@ -418,3 +418,20 @@ class PaladinAncientsMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_THE_ANCIENTS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_THE_ANCIENTS,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinAncientsCustomStarterClassArgs,
+    levels={
+        3: PaladinAncientsLevel3,
+        5: PaladinAncientsLevel5,
+        7: PaladinAncientsLevel7,
+        9: PaladinAncientsLevel9,
+        13: PaladinAncientsLevel13,
+        15: PaladinAncientsLevel15,
+        17: PaladinAncientsLevel17,
+        20: PaladinAncientsLevel20,
+    },
+)

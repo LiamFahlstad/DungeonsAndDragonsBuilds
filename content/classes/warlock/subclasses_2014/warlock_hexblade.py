@@ -354,3 +354,16 @@ class WarlockHexbladeMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass2014.HEXBLADE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass2014.HEXBLADE,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockHexbladeCustomStarterClassArgs,
+    levels={
+        3: WarlockHexbladeLevel3,
+        6: WarlockHexbladeLevel6,
+        10: WarlockHexbladeLevel10,
+        14: WarlockHexbladeLevel14,
+    },
+)

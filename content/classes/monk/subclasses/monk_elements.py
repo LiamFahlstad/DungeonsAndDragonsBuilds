@@ -30,7 +30,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkCustomStarterClassArgs, MonkMulticlassBuilder
 from content.classes.monk import monk_features
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass
+from rules.classes import MonkSubclass, CharacterClass
 from engine.spells.spell_list import SpellPick
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
@@ -412,3 +412,16 @@ class MonkElementsMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass.ELEMENTS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass.ELEMENTS,
+    character_class=CharacterClass.MONK,
+    args_class=MonkElementsCustomStarterClassArgs,
+    levels={
+        3: MonkElementsLevel3,
+        6: MonkElementsLevel6,
+        11: MonkElementsLevel11,
+        17: MonkElementsLevel17,
+    },
+)

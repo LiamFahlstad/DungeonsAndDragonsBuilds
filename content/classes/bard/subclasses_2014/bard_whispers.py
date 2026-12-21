@@ -321,3 +321,15 @@ class BardWhispersMulticlassBuilder(BardMulticlassBuilder):
             subclass=BardSubclass2014.WHISPERS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BardSubclass2014.WHISPERS,
+    character_class=CharacterClass.BARD,
+    args_class=BardWhispersCustomStarterClassArgs,
+    levels={
+        3: BardWhispersLevel3,
+        6: BardWhispersLevel6,
+        14: BardWhispersLevel14,
+    },
+)

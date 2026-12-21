@@ -387,3 +387,20 @@ class RangerHorizonWalkerMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass2014.HORIZON_WALKER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass2014.HORIZON_WALKER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerHorizonWalkerCustomStarterClassArgs,
+    levels={
+        3: RangerHorizonWalkerLevel3,
+        5: RangerHorizonWalkerLevel5,
+        7: RangerHorizonWalkerLevel7,
+        9: RangerHorizonWalkerLevel9,
+        11: RangerHorizonWalkerLevel11,
+        13: RangerHorizonWalkerLevel13,
+        15: RangerHorizonWalkerLevel15,
+        17: RangerHorizonWalkerLevel17,
+    },
+)

@@ -15,7 +15,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkMulticlassBuilder, MonkCustomStarterClassArgs
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass2014
+from rules.classes import MonkSubclass2014, CharacterClass
 from engine.spells.spell_list import SpellPick
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
@@ -388,3 +388,16 @@ class MonkKenseiMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass2014.KENSEI.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass2014.KENSEI,
+    character_class=CharacterClass.MONK,
+    args_class=MonkKenseiCustomStarterClassArgs,
+    levels={
+        3: MonkKenseiLevel3,
+        6: MonkKenseiLevel6,
+        11: MonkKenseiLevel11,
+        17: MonkKenseiLevel17,
+    },
+)

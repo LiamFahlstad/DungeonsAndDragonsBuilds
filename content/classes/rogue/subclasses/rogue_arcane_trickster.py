@@ -20,7 +20,7 @@ from content.classes.rogue.rogue import (
     RogueCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RogueSubclass
+from rules.classes import RogueSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes import spell_slots
 from content.classes.rogue import rogue_features
@@ -418,3 +418,25 @@ class RogueArcaneTricksterMulticlassBuilder(RogueMulticlassBuilder):
             replace_spells=replace_spells,
             caster_type=spell_slots.CasterType.THIRD_CASTER,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RogueSubclass.ARCANE_TRICKSTER,
+    character_class=CharacterClass.ROGUE,
+    args_class=RogueArcaneTricksterCustomStarterClassArgs,
+    levels={
+        3: RogueArcaneTricksterLevel3,
+        4: RogueArcaneTricksterLevel4,
+        7: RogueArcaneTricksterLevel7,
+        8: RogueArcaneTricksterLevel8,
+        9: RogueArcaneTricksterLevel9,
+        10: RogueArcaneTricksterLevel10,
+        11: RogueArcaneTricksterLevel11,
+        13: RogueArcaneTricksterLevel13,
+        14: RogueArcaneTricksterLevel14,
+        16: RogueArcaneTricksterLevel16,
+        17: RogueArcaneTricksterLevel17,
+        19: RogueArcaneTricksterLevel19,
+        20: RogueArcaneTricksterLevel20,
+    },
+)

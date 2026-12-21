@@ -37,7 +37,7 @@ from content.classes.druid.druid import (
     DruidMulticlassBuilder,
 )
 from engine.character.grants import Grants
-from rules.classes import DruidSubclass
+from rules.classes import DruidSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.druid import druid_features
 from content.spells import spell_classes as Spells
@@ -464,3 +464,19 @@ class DruidVerminMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass.VERMIN.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass.VERMIN,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidVerminCustomStarterClassArgs,
+    levels={
+        3: DruidVerminLevel3,
+        5: DruidVerminLevel5,
+        6: DruidVerminLevel6,
+        7: DruidVerminLevel7,
+        9: DruidVerminLevel9,
+        10: DruidVerminLevel10,
+        14: DruidVerminLevel14,
+    },
+)

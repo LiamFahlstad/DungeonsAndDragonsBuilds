@@ -433,3 +433,19 @@ class DruidSeaMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass.SEA.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass.SEA,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidSeaCustomStarterClassArgs,
+    levels={
+        3: DruidSeaLevel3,
+        5: DruidSeaLevel5,
+        6: DruidSeaLevel6,
+        7: DruidSeaLevel7,
+        9: DruidSeaLevel9,
+        10: DruidSeaLevel10,
+        14: DruidSeaLevel14,
+    },
+)

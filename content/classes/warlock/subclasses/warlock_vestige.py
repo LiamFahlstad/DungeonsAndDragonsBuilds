@@ -617,3 +617,19 @@ class WarlockVestigeMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass.THE_VESTIGE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass.THE_VESTIGE,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockVestigeCustomStarterClassArgs,
+    levels={
+        3: WarlockVestigeLevel3,
+        5: WarlockVestigeLevel5,
+        6: WarlockVestigeLevel6,
+        7: WarlockVestigeLevel7,
+        9: WarlockVestigeLevel9,
+        10: WarlockVestigeLevel10,
+        14: WarlockVestigeLevel14,
+    },
+)

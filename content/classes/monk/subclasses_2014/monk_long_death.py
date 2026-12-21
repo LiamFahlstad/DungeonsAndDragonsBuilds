@@ -12,7 +12,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkMulticlassBuilder, MonkCustomStarterClassArgs
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass2014
+from rules.classes import MonkSubclass2014, CharacterClass
 from engine.spells.spell_list import SpellPick
 
 
@@ -220,3 +220,16 @@ class MonkLongDeathMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass2014.LONG_DEATH.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass2014.LONG_DEATH,
+    character_class=CharacterClass.MONK,
+    args_class=MonkLongDeathCustomStarterClassArgs,
+    levels={
+        3: MonkLongDeathLevel3,
+        6: MonkLongDeathLevel6,
+        11: MonkLongDeathLevel11,
+        17: MonkLongDeathLevel17,
+    },
+)

@@ -345,3 +345,16 @@ class BarbarianElementsMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass.PATH_OF_THE_ELEMENTS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass.PATH_OF_THE_ELEMENTS,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianElementsCustomStarterClassArgs,
+    levels={
+        3: BarbarianElementsLevel3,
+        6: BarbarianElementsLevel6,
+        10: BarbarianElementsLevel10,
+        14: BarbarianElementsLevel14,
+    },
+)

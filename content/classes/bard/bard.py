@@ -317,3 +317,31 @@ class BardMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.BARD,
+    args_class=BardCustomStarterClassArgs,
+    levels={
+        1: BardLevel1,
+        2: BardLevel2,
+        3: BardLevel3,
+        4: BardLevel4,
+        5: BardLevel5,
+        6: BardLevel6,
+        7: BardLevel7,
+        8: BardLevel8,
+        9: BardLevel9,
+        10: BardLevel10,
+        11: BardLevel11,
+        12: BardLevel12,
+        13: BardLevel13,
+        14: BardLevel14,
+        15: BardLevel15,
+        16: BardLevel16,
+        17: BardLevel17,
+        18: BardLevel18,
+        19: BardLevel19,
+        20: BardLevel20,
+    },
+)

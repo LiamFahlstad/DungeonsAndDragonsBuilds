@@ -19,7 +19,7 @@ from content.classes.cleric.cleric import (
     ClericCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ClericSubclass
+from rules.classes import ClericSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.cleric import cleric_features
 from content.spells import spell_classes as Spells
@@ -338,3 +338,18 @@ class ClericShadowMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass.SHADOW.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass.SHADOW,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericShadowCustomStarterClassArgs,
+    levels={
+        3: ClericShadowLevel3,
+        5: ClericShadowLevel5,
+        6: ClericShadowLevel6,
+        7: ClericShadowLevel7,
+        9: ClericShadowLevel9,
+        17: ClericShadowLevel17,
+    },
+)

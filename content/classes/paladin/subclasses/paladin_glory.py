@@ -22,7 +22,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinSubclass
+from rules.classes import PaladinSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.paladin import paladin_features
 from content.spells import spell_classes as Spells
@@ -414,3 +414,20 @@ class PaladinGloryMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_GLORY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_GLORY,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinGloryCustomStarterClassArgs,
+    levels={
+        3: PaladinGloryLevel3,
+        5: PaladinGloryLevel5,
+        7: PaladinGloryLevel7,
+        9: PaladinGloryLevel9,
+        13: PaladinGloryLevel13,
+        15: PaladinGloryLevel15,
+        17: PaladinGloryLevel17,
+        20: PaladinGloryLevel20,
+    },
+)

@@ -29,7 +29,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass
+from rules.classes import RangerSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -436,3 +436,20 @@ class RangerFeyWandererMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass.FEY_WANDERER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass.FEY_WANDERER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerFeyWandererCustomStarterClassArgs,
+    levels={
+        3: RangerFeyWandererLevel3,
+        5: RangerFeyWandererLevel5,
+        7: RangerFeyWandererLevel7,
+        9: RangerFeyWandererLevel9,
+        11: RangerFeyWandererLevel11,
+        13: RangerFeyWandererLevel13,
+        15: RangerFeyWandererLevel15,
+        17: RangerFeyWandererLevel17,
+    },
+)

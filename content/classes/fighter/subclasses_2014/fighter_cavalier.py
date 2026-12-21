@@ -391,3 +391,17 @@ class FighterCavalierMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass2014.CAVALIER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass2014.CAVALIER,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterCavalierCustomStarterClassArgs,
+    levels={
+        3: FighterCavalierLevel3,
+        7: FighterCavalierLevel7,
+        10: FighterCavalierLevel10,
+        15: FighterCavalierLevel15,
+        18: FighterCavalierLevel18,
+    },
+)

@@ -527,3 +527,16 @@ class MonkMysticBrewsMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass.MYSTIC_BREWS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass.MYSTIC_BREWS,
+    character_class=CharacterClass.MONK,
+    args_class=MonkMysticBrewsCustomStarterClassArgs,
+    levels={
+        3: MonkMysticBrewsLevel3,
+        6: MonkMysticBrewsLevel6,
+        11: MonkMysticBrewsLevel11,
+        17: MonkMysticBrewsLevel17,
+    },
+)

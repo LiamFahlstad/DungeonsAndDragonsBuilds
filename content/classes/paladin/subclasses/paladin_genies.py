@@ -29,7 +29,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinSubclass
+from rules.classes import PaladinSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.paladin import paladin_features
 from content.spells import spell_classes as Spells
@@ -454,3 +454,20 @@ class PaladinGeniesMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_GENIES.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_GENIES,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinGeniesCustomStarterClassArgs,
+    levels={
+        3: PaladinGeniesLevel3,
+        5: PaladinGeniesLevel5,
+        7: PaladinGeniesLevel7,
+        9: PaladinGeniesLevel9,
+        13: PaladinGeniesLevel13,
+        15: PaladinGeniesLevel15,
+        17: PaladinGeniesLevel17,
+        20: PaladinGeniesLevel20,
+    },
+)

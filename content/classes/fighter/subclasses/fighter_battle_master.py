@@ -352,3 +352,17 @@ class FighterBattleMasterMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass.BATTLE_MASTER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.BATTLE_MASTER,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterBattleMasterCustomStarterClassArgs,
+    levels={
+        3: FighterBattleMasterLevel3,
+        7: FighterBattleMasterLevel7,
+        10: FighterBattleMasterLevel10,
+        15: FighterBattleMasterLevel15,
+        18: FighterBattleMasterLevel18,
+    },
+)

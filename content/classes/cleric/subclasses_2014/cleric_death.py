@@ -242,3 +242,15 @@ class ClericDeathMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass2014.DEATH.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass2014.DEATH,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericDeathCustomStarterClassArgs,
+    levels={
+        3: ClericDeathLevel3,
+        6: ClericDeathLevel6,
+        17: ClericDeathLevel17,
+    },
+)

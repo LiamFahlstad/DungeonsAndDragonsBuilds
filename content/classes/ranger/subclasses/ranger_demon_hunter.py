@@ -707,3 +707,21 @@ class RangerDemonHunterMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass.DEMON_HUNTER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass.DEMON_HUNTER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerDemonHunterCustomStarterClassArgs,
+    levels={
+        3: RangerDemonHunterLevel3,
+        5: RangerDemonHunterLevel5,
+        7: RangerDemonHunterLevel7,
+        9: RangerDemonHunterLevel9,
+        11: RangerDemonHunterLevel11,
+        13: RangerDemonHunterLevel13,
+        15: RangerDemonHunterLevel15,
+        17: RangerDemonHunterLevel17,
+        18: RangerDemonHunterLevel18,
+    },
+)

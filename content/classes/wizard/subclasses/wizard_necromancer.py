@@ -511,3 +511,23 @@ class WizardNecromancerMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.NECROMANCER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.NECROMANCER,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardNecromancerCustomStarterClassArgs,
+    levels={
+        3: WizardNecromancerLevel3,
+        5: WizardNecromancerLevel5,
+        6: WizardNecromancerLevel6,
+        7: WizardNecromancerLevel7,
+        9: WizardNecromancerLevel9,
+        10: WizardNecromancerLevel10,
+        11: WizardNecromancerLevel11,
+        13: WizardNecromancerLevel13,
+        14: WizardNecromancerLevel14,
+        15: WizardNecromancerLevel15,
+        17: WizardNecromancerLevel17,
+    },
+)

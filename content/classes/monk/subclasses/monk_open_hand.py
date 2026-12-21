@@ -453,3 +453,16 @@ class MonkOpenHandMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass.OPEN_HAND.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass.OPEN_HAND,
+    character_class=CharacterClass.MONK,
+    args_class=MonkOpenHandCustomStarterClassArgs,
+    levels={
+        3: MonkOpenHandLevel3,
+        6: MonkOpenHandLevel6,
+        11: MonkOpenHandLevel11,
+        17: MonkOpenHandLevel17,
+    },
+)

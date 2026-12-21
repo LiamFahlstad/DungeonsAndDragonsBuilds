@@ -29,7 +29,7 @@ from content.classes.warlock.warlock import (
     WarlockCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WarlockSubclass
+from rules.classes import WarlockSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -366,3 +366,19 @@ class WarlockArchfeyMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass.THE_ARCHFEY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass.THE_ARCHFEY,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockArchfeyCustomStarterClassArgs,
+    levels={
+        3: WarlockArchfeyLevel3,
+        5: WarlockArchfeyLevel5,
+        6: WarlockArchfeyLevel6,
+        7: WarlockArchfeyLevel7,
+        9: WarlockArchfeyLevel9,
+        10: WarlockArchfeyLevel10,
+        14: WarlockArchfeyLevel14,
+    },
+)

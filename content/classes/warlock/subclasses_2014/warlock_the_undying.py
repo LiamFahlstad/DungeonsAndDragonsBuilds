@@ -286,3 +286,16 @@ class WarlockTheUndyingMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass2014.THE_UNDYING.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass2014.THE_UNDYING,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockTheUndyingCustomStarterClassArgs,
+    levels={
+        3: WarlockTheUndyingLevel3,
+        6: WarlockTheUndyingLevel6,
+        10: WarlockTheUndyingLevel10,
+        14: WarlockTheUndyingLevel14,
+    },
+)

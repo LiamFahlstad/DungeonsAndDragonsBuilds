@@ -29,7 +29,7 @@ from content.classes.sorcerer.sorcerer import (
     SorcererCustomStarterClassArgs,
     SorcererMulticlassBuilder,
 )
-from rules.classes import SorcererSubclass
+from rules.classes import SorcererSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -391,3 +391,19 @@ class SorcererAberrantMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass.ABERRANT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass.ABERRANT,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererAberrantCustomStarterClassArgs,
+    levels={
+        3: SorcererAberrantLevel3,
+        5: SorcererAberrantLevel5,
+        6: SorcererAberrantLevel6,
+        7: SorcererAberrantLevel7,
+        9: SorcererAberrantLevel9,
+        14: SorcererAberrantLevel14,
+        18: SorcererAberrantLevel18,
+    },
+)

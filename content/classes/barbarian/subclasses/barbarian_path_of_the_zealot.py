@@ -406,3 +406,16 @@ class BarbarianZealotMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass.PATH_OF_THE_ZEALOT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass.PATH_OF_THE_ZEALOT,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianZealotCustomStarterClassArgs,
+    levels={
+        3: BarbarianZealotLevel3,
+        6: BarbarianZealotLevel6,
+        10: BarbarianZealotLevel10,
+        14: BarbarianZealotLevel14,
+    },
+)

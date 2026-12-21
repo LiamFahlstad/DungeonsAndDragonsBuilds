@@ -248,3 +248,16 @@ class BarbarianWorldTreeMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass.PATH_OF_THE_WORLD_TREE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass.PATH_OF_THE_WORLD_TREE,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianWorldTreeCustomStarterClassArgs,
+    levels={
+        3: BarbarianWorldTreeLevel3,
+        6: BarbarianWorldTreeLevel6,
+        10: BarbarianWorldTreeLevel10,
+        14: BarbarianWorldTreeLevel14,
+    },
+)

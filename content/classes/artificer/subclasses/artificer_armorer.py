@@ -569,3 +569,18 @@ class ArtificerArmorerMulticlassBuilder(ArtificerMulticlassBuilder):
             subclass=ArtificerSubclass.ARMORER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ArtificerSubclass.ARMORER,
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerArmorerCustomStarterClassArgs,
+    levels={
+        3: ArtificerArmorerLevel3,
+        5: ArtificerArmorerLevel5,
+        9: ArtificerArmorerLevel9,
+        13: ArtificerArmorerLevel13,
+        15: ArtificerArmorerLevel15,
+        17: ArtificerArmorerLevel17,
+    },
+)

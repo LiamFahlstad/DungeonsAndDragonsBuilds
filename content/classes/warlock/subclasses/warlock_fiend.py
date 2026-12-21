@@ -334,3 +334,19 @@ class WarlockFiendMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass.THE_FIEND.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass.THE_FIEND,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockFiendCustomStarterClassArgs,
+    levels={
+        3: WarlockFiendLevel3,
+        5: WarlockFiendLevel5,
+        6: WarlockFiendLevel6,
+        7: WarlockFiendLevel7,
+        9: WarlockFiendLevel9,
+        10: WarlockFiendLevel10,
+        14: WarlockFiendLevel14,
+    },
+)

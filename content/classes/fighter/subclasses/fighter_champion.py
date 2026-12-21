@@ -14,7 +14,7 @@ from content.classes.fighter.fighter import (
     FighterCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import FighterSubclass
+from rules.classes import FighterSubclass, CharacterClass
 from content.classes.fighter import fighter_features
 from engine.spells.spell_list import SpellPick
 
@@ -275,3 +275,17 @@ class FighterChampionMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass.CHAMPION.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.CHAMPION,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterChampionCustomStarterClassArgs,
+    levels={
+        3: FighterChampionLevel3,
+        7: FighterChampionLevel7,
+        10: FighterChampionLevel10,
+        15: FighterChampionLevel15,
+        18: FighterChampionLevel18,
+    },
+)

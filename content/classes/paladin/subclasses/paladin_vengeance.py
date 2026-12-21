@@ -30,7 +30,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinSubclass
+from rules.classes import PaladinSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.paladin import paladin_features
 from content.spells import spell_classes as Spells
@@ -428,3 +428,20 @@ class PaladinVengeanceMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_VENGEANCE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_VENGEANCE,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinVengeanceCustomStarterClassArgs,
+    levels={
+        3: PaladinVengeanceLevel3,
+        5: PaladinVengeanceLevel5,
+        7: PaladinVengeanceLevel7,
+        9: PaladinVengeanceLevel9,
+        13: PaladinVengeanceLevel13,
+        15: PaladinVengeanceLevel15,
+        17: PaladinVengeanceLevel17,
+        20: PaladinVengeanceLevel20,
+    },
+)

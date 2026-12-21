@@ -414,3 +414,16 @@ class RogueSoulKnifeMulticlassBuilder(RogueMulticlassBuilder):
             subclass=RogueSubclass.SOUL_KNIFE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RogueSubclass.SOUL_KNIFE,
+    character_class=CharacterClass.ROGUE,
+    args_class=RogueSoulKnifeCustomStarterClassArgs,
+    levels={
+        3: RogueSoulKnifeLevel3,
+        9: RogueSoulKnifeLevel9,
+        13: RogueSoulKnifeLevel13,
+        17: RogueSoulKnifeLevel17,
+    },
+)

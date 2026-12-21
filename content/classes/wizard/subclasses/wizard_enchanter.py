@@ -22,7 +22,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass
+from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.character.character_sources import SpellSource
 from content.spells import lists
@@ -479,3 +479,23 @@ class WizardEnchanterMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.ENCHANTER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.ENCHANTER,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardEnchanterCustomStarterClassArgs,
+    levels={
+        3: WizardEnchanterLevel3,
+        5: WizardEnchanterLevel5,
+        6: WizardEnchanterLevel6,
+        7: WizardEnchanterLevel7,
+        9: WizardEnchanterLevel9,
+        10: WizardEnchanterLevel10,
+        11: WizardEnchanterLevel11,
+        13: WizardEnchanterLevel13,
+        14: WizardEnchanterLevel14,
+        15: WizardEnchanterLevel15,
+        17: WizardEnchanterLevel17,
+    },
+)

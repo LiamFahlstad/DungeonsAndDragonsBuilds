@@ -26,7 +26,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass
+from rules.classes import RangerSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -405,3 +405,16 @@ class RangerHunterMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass.HUNTER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass.HUNTER,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerHunterCustomStarterClassArgs,
+    levels={
+        3: RangerHunterLevel3,
+        7: RangerHunterLevel7,
+        11: RangerHunterLevel11,
+        15: RangerHunterLevel15,
+    },
+)

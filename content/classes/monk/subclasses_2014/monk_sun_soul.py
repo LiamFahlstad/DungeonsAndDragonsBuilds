@@ -13,7 +13,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkMulticlassBuilder, MonkCustomStarterClassArgs
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass2014
+from rules.classes import MonkSubclass2014, CharacterClass
 from engine.spells.spell_list import SpellPick
 
 
@@ -263,3 +263,16 @@ class MonkSunSoulMulticlassBuilder(MonkMulticlassBuilder):
             subclass=MonkSubclass2014.SUN_SOUL.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass2014.SUN_SOUL,
+    character_class=CharacterClass.MONK,
+    args_class=MonkSunSoulCustomStarterClassArgs,
+    levels={
+        3: MonkSunSoulLevel3,
+        6: MonkSunSoulLevel6,
+        11: MonkSunSoulLevel11,
+        17: MonkSunSoulLevel17,
+    },
+)

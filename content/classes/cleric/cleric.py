@@ -350,3 +350,31 @@ class ClericMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericCustomStarterClassArgs,
+    levels={
+        1: ClericLevel1,
+        2: ClericLevel2,
+        3: ClericLevel3,
+        4: ClericLevel4,
+        5: ClericLevel5,
+        6: ClericLevel6,
+        7: ClericLevel7,
+        8: ClericLevel8,
+        9: ClericLevel9,
+        10: ClericLevel10,
+        11: ClericLevel11,
+        12: ClericLevel12,
+        13: ClericLevel13,
+        14: ClericLevel14,
+        15: ClericLevel15,
+        16: ClericLevel16,
+        17: ClericLevel17,
+        18: ClericLevel18,
+        19: ClericLevel19,
+        20: ClericLevel20,
+    },
+)

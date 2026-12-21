@@ -407,3 +407,19 @@ class WarlockCelestialMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass.THE_CELESTIAL.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass.THE_CELESTIAL,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockCelestialCustomStarterClassArgs,
+    levels={
+        3: WarlockCelestialLevel3,
+        5: WarlockCelestialLevel5,
+        6: WarlockCelestialLevel6,
+        7: WarlockCelestialLevel7,
+        9: WarlockCelestialLevel9,
+        10: WarlockCelestialLevel10,
+        14: WarlockCelestialLevel14,
+    },
+)

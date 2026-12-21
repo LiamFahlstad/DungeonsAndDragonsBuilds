@@ -658,3 +658,18 @@ class ArtificerReanimatorMulticlassBuilder(ArtificerMulticlassBuilder):
             subclass=ArtificerSubclass.REANIMATOR.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ArtificerSubclass.REANIMATOR,
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerReanimatorCustomStarterClassArgs,
+    levels={
+        3: ArtificerReanimatorLevel3,
+        5: ArtificerReanimatorLevel5,
+        9: ArtificerReanimatorLevel9,
+        13: ArtificerReanimatorLevel13,
+        15: ArtificerReanimatorLevel15,
+        17: ArtificerReanimatorLevel17,
+    },
+)

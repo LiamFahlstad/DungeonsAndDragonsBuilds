@@ -243,3 +243,31 @@ class RogueMulticlassBuilder(class_builder.MulticlassBuilder):
             replace_spells=replace_spells,
             caster_type=caster_type,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.ROGUE,
+    args_class=RogueCustomStarterClassArgs,
+    levels={
+        1: RogueLevel1,
+        2: RogueLevel2,
+        3: RogueLevel3,
+        4: RogueLevel4,
+        5: RogueLevel5,
+        6: RogueLevel6,
+        7: RogueLevel7,
+        8: RogueLevel8,
+        9: RogueLevel9,
+        10: RogueLevel10,
+        11: RogueLevel11,
+        12: RogueLevel12,
+        13: RogueLevel13,
+        14: RogueLevel14,
+        15: RogueLevel15,
+        16: RogueLevel16,
+        17: RogueLevel17,
+        18: RogueLevel18,
+        19: RogueLevel19,
+        20: RogueLevel20,
+    },
+)

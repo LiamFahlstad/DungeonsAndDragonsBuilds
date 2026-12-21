@@ -25,7 +25,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinEbonBladeRune, PaladinSubclass
+from rules.classes import PaladinEbonBladeRune, PaladinSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.paladin import paladin_features
 from engine.spells.spell_list import SpellClass, SpellPick
@@ -818,3 +818,22 @@ class PaladinEbonBladeMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_THE_EBON_BLADE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_THE_EBON_BLADE,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinEbonBladeCustomStarterClassArgs,
+    levels={
+        3: PaladinEbonBladeLevel3,
+        5: PaladinEbonBladeLevel5,
+        7: PaladinEbonBladeLevel7,
+        9: PaladinEbonBladeLevel9,
+        11: PaladinEbonBladeLevel11,
+        13: PaladinEbonBladeLevel13,
+        14: PaladinEbonBladeLevel14,
+        15: PaladinEbonBladeLevel15,
+        17: PaladinEbonBladeLevel17,
+        20: PaladinEbonBladeLevel20,
+    },
+)

@@ -332,3 +332,31 @@ class WarlockMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockCustomStarterClassArgs,
+    levels={
+        1: WarlockLevel1,
+        2: WarlockLevel2,
+        3: WarlockLevel3,
+        4: WarlockLevel4,
+        5: WarlockLevel5,
+        6: WarlockLevel6,
+        7: WarlockLevel7,
+        8: WarlockLevel8,
+        9: WarlockLevel9,
+        10: WarlockLevel10,
+        11: WarlockLevel11,
+        12: WarlockLevel12,
+        13: WarlockLevel13,
+        14: WarlockLevel14,
+        15: WarlockLevel15,
+        16: WarlockLevel16,
+        17: WarlockLevel17,
+        18: WarlockLevel18,
+        19: WarlockLevel19,
+        20: WarlockLevel20,
+    },
+)

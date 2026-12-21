@@ -17,7 +17,7 @@ from content.classes.artificer.artificer import (
     ArtificerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ArtificerSubclass
+from rules.classes import ArtificerSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.artificer import artificer_features
 from content.spells import spell_classes as Spells
@@ -440,3 +440,18 @@ class ArtificerCartographerMulticlassBuilder(ArtificerMulticlassBuilder):
             subclass=ArtificerSubclass.CARTOGRAPHER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ArtificerSubclass.CARTOGRAPHER,
+    character_class=CharacterClass.ARTIFICER,
+    args_class=ArtificerCartographerCustomStarterClassArgs,
+    levels={
+        3: ArtificerCartographerLevel3,
+        5: ArtificerCartographerLevel5,
+        9: ArtificerCartographerLevel9,
+        13: ArtificerCartographerLevel13,
+        15: ArtificerCartographerLevel15,
+        17: ArtificerCartographerLevel17,
+    },
+)

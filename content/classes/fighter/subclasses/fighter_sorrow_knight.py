@@ -617,3 +617,17 @@ class FighterSorrowKnightMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass.SORROW_KNIGHT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass.SORROW_KNIGHT,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterSorrowKnightCustomStarterClassArgs,
+    levels={
+        3: FighterSorrowKnightLevel3,
+        7: FighterSorrowKnightLevel7,
+        10: FighterSorrowKnightLevel10,
+        15: FighterSorrowKnightLevel15,
+        18: FighterSorrowKnightLevel18,
+    },
+)

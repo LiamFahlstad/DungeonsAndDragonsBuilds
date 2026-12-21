@@ -428,3 +428,21 @@ class PaladinWatchersMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass2014.WATCHERS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass2014.WATCHERS,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinWatchersCustomStarterClassArgs,
+    levels={
+        3: PaladinWatchersLevel3,
+        5: PaladinWatchersLevel5,
+        7: PaladinWatchersLevel7,
+        9: PaladinWatchersLevel9,
+        13: PaladinWatchersLevel13,
+        15: PaladinWatchersLevel15,
+        17: PaladinWatchersLevel17,
+        18: PaladinWatchersLevel18,
+        20: PaladinWatchersLevel20,
+    },
+)

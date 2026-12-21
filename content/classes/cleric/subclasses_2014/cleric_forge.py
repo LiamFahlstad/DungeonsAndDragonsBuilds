@@ -26,7 +26,7 @@ from content.classes.cleric.cleric import (
     ClericCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ClericSubclass2014
+from rules.classes import ClericSubclass2014, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -319,3 +319,15 @@ class ClericForgeMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass2014.FORGE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass2014.FORGE,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericForgeCustomStarterClassArgs,
+    levels={
+        3: ClericForgeLevel3,
+        6: ClericForgeLevel6,
+        17: ClericForgeLevel17,
+    },
+)

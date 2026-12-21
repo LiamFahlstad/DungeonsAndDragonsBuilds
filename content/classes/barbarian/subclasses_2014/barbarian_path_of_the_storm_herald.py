@@ -424,3 +424,16 @@ class BarbarianStormHeraldMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass2014.PATH_OF_THE_STORM_HERALD.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass2014.PATH_OF_THE_STORM_HERALD,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianStormHeraldCustomStarterClassArgs,
+    levels={
+        3: BarbarianStormHeraldLevel3,
+        6: BarbarianStormHeraldLevel6,
+        10: BarbarianStormHeraldLevel10,
+        14: BarbarianStormHeraldLevel14,
+    },
+)

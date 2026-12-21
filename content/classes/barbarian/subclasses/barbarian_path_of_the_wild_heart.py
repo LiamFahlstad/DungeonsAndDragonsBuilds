@@ -13,7 +13,7 @@ from content.classes.barbarian.barbarian import (
     BarbarianCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import BarbarianSubclass
+from rules.classes import BarbarianSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.barbarian import barbarian_features
 from engine.spells.spell_list import SpellPick
@@ -325,3 +325,16 @@ class BarbarianWildHeartMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass.PATH_OF_THE_WILD_HEART.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass.PATH_OF_THE_WILD_HEART,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianWildHeartCustomStarterClassArgs,
+    levels={
+        3: BarbarianWildHeartLevel3,
+        6: BarbarianWildHeartLevel6,
+        10: BarbarianWildHeartLevel10,
+        14: BarbarianWildHeartLevel14,
+    },
+)

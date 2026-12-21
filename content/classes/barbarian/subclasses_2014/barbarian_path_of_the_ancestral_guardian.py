@@ -257,3 +257,16 @@ class BarbarianAncestralGuardianMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass2014.PATH_OF_THE_ANCESTRAL_GUARDIAN.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass2014.PATH_OF_THE_ANCESTRAL_GUARDIAN,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianAncestralGuardianCustomStarterClassArgs,
+    levels={
+        3: BarbarianAncestralGuardianLevel3,
+        6: BarbarianAncestralGuardianLevel6,
+        10: BarbarianAncestralGuardianLevel10,
+        14: BarbarianAncestralGuardianLevel14,
+    },
+)

@@ -18,7 +18,7 @@ from content.classes.paladin.paladin import (
     PaladinCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import PaladinSubclass
+from rules.classes import PaladinSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.paladin import paladin_features
 from content.spells import spell_classes as Spells
@@ -302,3 +302,20 @@ class PaladinHolyMulticlassBuilder(PaladinMulticlassBuilder):
             subclass=PaladinSubclass.OATH_OF_THE_HOLY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=PaladinSubclass.OATH_OF_THE_HOLY,
+    character_class=CharacterClass.PALADIN,
+    args_class=PaladinHolyCustomStarterClassArgs,
+    levels={
+        3: PaladinHolyLevel3,
+        5: PaladinHolyLevel5,
+        7: PaladinHolyLevel7,
+        9: PaladinHolyLevel9,
+        13: PaladinHolyLevel13,
+        15: PaladinHolyLevel15,
+        17: PaladinHolyLevel17,
+        20: PaladinHolyLevel20,
+    },
+)

@@ -20,7 +20,7 @@ from content.classes.cleric.cleric import (
     ClericCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import ClericSubclass2014
+from rules.classes import ClericSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.classes.cleric import cleric_features
 from engine.character.feature_grants import IfParentMissing
@@ -323,3 +323,15 @@ class ClericOrderMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass2014.ORDER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass2014.ORDER,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericOrderCustomStarterClassArgs,
+    levels={
+        3: ClericOrderLevel3,
+        6: ClericOrderLevel6,
+        17: ClericOrderLevel17,
+    },
+)

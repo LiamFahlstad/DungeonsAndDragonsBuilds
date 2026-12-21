@@ -292,3 +292,16 @@ class DruidDreamsMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass2014.DREAMS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass2014.DREAMS,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidDreamsCustomStarterClassArgs,
+    levels={
+        3: DruidDreamsLevel3,
+        6: DruidDreamsLevel6,
+        10: DruidDreamsLevel10,
+        14: DruidDreamsLevel14,
+    },
+)

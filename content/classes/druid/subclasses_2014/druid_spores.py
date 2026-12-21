@@ -449,3 +449,16 @@ class DruidSporesMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass2014.SPORES.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass2014.SPORES,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidSporesCustomStarterClassArgs,
+    levels={
+        3: DruidSporesLevel3,
+        6: DruidSporesLevel6,
+        10: DruidSporesLevel10,
+        14: DruidSporesLevel14,
+    },
+)

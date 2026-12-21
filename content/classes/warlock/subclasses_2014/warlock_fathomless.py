@@ -426,3 +426,16 @@ class WarlockFathomlessMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass2014.THE_FATHOMLESS.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass2014.THE_FATHOMLESS,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockFathomlessCustomStarterClassArgs,
+    levels={
+        3: WarlockFathomlessLevel3,
+        6: WarlockFathomlessLevel6,
+        10: WarlockFathomlessLevel10,
+        14: WarlockFathomlessLevel14,
+    },
+)

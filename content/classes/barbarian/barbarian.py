@@ -255,3 +255,31 @@ class BarbarianMulticlassBuilder(class_builder.MulticlassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianCustomStarterClassArgs,
+    levels={
+        1: BarbarianLevel1,
+        2: BarbarianLevel2,
+        3: BarbarianLevel3,
+        4: BarbarianLevel4,
+        5: BarbarianLevel5,
+        6: BarbarianLevel6,
+        7: BarbarianLevel7,
+        8: BarbarianLevel8,
+        9: BarbarianLevel9,
+        10: BarbarianLevel10,
+        11: BarbarianLevel11,
+        12: BarbarianLevel12,
+        13: BarbarianLevel13,
+        14: BarbarianLevel14,
+        15: BarbarianLevel15,
+        16: BarbarianLevel16,
+        17: BarbarianLevel17,
+        18: BarbarianLevel18,
+        19: BarbarianLevel19,
+        20: BarbarianLevel20,
+    },
+)

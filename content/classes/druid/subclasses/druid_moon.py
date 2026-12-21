@@ -360,3 +360,19 @@ class DruidMoonMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass.MOON.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass.MOON,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidMoonCustomStarterClassArgs,
+    levels={
+        3: DruidMoonLevel3,
+        5: DruidMoonLevel5,
+        6: DruidMoonLevel6,
+        7: DruidMoonLevel7,
+        9: DruidMoonLevel9,
+        10: DruidMoonLevel10,
+        14: DruidMoonLevel14,
+    },
+)

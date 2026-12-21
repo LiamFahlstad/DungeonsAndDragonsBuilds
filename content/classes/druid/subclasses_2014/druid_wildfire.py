@@ -521,3 +521,16 @@ class DruidWildfireMulticlassBuilder(DruidMulticlassBuilder):
             subclass=DruidSubclass2014.WILDFIRE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=DruidSubclass2014.WILDFIRE,
+    character_class=CharacterClass.DRUID,
+    args_class=DruidWildfireCustomStarterClassArgs,
+    levels={
+        3: DruidWildfireLevel3,
+        6: DruidWildfireLevel6,
+        10: DruidWildfireLevel10,
+        14: DruidWildfireLevel14,
+    },
+)

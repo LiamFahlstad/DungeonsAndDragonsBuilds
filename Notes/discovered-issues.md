@@ -617,6 +617,7 @@ registry.subclasses() keeps only subclass modules that define exactly one *Custo
 
 **History**
 - 2026-12-20 main-session: found
+- 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
 
 ### DI-175 · Two build classes are in no build list: MulticlassTestCharacterBuilder and Y2024FighterBardValorCloverCharacterBuilder
 - **Status:** open

@@ -29,7 +29,7 @@ from content.classes.ranger.ranger import (
     RangerCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RangerSubclass
+from rules.classes import RangerSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -368,3 +368,20 @@ class RangerHollowWardenMulticlassBuilder(RangerMulticlassBuilder):
             subclass=RangerSubclass.HOLLOW_WARDEN.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RangerSubclass.HOLLOW_WARDEN,
+    character_class=CharacterClass.RANGER,
+    args_class=RangerHollowWardenCustomStarterClassArgs,
+    levels={
+        3: RangerHollowWardenLevel3,
+        5: RangerHollowWardenLevel5,
+        7: RangerHollowWardenLevel7,
+        9: RangerHollowWardenLevel9,
+        11: RangerHollowWardenLevel11,
+        13: RangerHollowWardenLevel13,
+        15: RangerHollowWardenLevel15,
+        17: RangerHollowWardenLevel17,
+    },
+)

@@ -22,7 +22,7 @@ from content.classes import class_builder
 from content.classes.monk.monk import MonkMulticlassBuilder, MonkCustomStarterClassArgs
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
-from rules.classes import MonkSubclass
+from rules.classes import MonkSubclass, CharacterClass
 from content.classes import spell_slots
 from content.classes.monk import monk_features
 from engine.spells.spell_list import SpellPick
@@ -354,3 +354,16 @@ class MonkMysticArtsMulticlassBuilder(MonkMulticlassBuilder):
             replace_spells=replace_spells,
             caster_type=spell_slots.CasterType.THIRD_CASTER,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=MonkSubclass.MYSTIC_ARTS,
+    character_class=CharacterClass.MONK,
+    args_class=MonkMysticArtsCustomStarterClassArgs,
+    levels={
+        3: MonkMysticArtsLevel3,
+        6: MonkMysticArtsLevel6,
+        11: MonkMysticArtsLevel11,
+        17: MonkMysticArtsLevel17,
+    },
+)

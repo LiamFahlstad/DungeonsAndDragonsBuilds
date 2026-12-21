@@ -72,6 +72,8 @@ Copy the structure of the nearest existing module in that same folder (see `cont
 
 **Level builders**, after the features. Copy the nearest existing subclass module for the same base class field-for-field (imports, one `@attr.dataclass class <Class><Subclass>LevelN(ClassBuilder.SubclassLevelN)` per feature level with an `add_features(self, data: Grants) -> None` method (no `return`) (a `Grants` scope from `engine/character/grants.py`: it stamps every spell with the level and class it's granted by), then `<Class><Subclass>CustomStarterClassArgs` and `<Class><Subclass>MulticlassBuilder`). The features are in the same module, so the levels name them directly; import the enum member from the matching edition's enum (`<Class>Subclass` or `<Class>Subclass2014`). No year suffix needed on the Python class/method names themselves — the folder (`subclasses` vs `subclasses_2014`) already disambiguates two same-named subclasses from different editions.
 
+**Entry and catalog**, last: end the module with `SUBCLASS = class_builder.SubclassEntry(subclass=<Class>Subclass.<MEMBER>, character_class=CharacterClass.<CLASS>, args_class=<Class><Subclass>CustomStarterClassArgs, levels={3: <Class><Subclass>Level3, ...})`, every level class written by name, and add the module to `content/classes/catalog.py` (its import and a `SUBCLASSES` line; if another edition's module has the same file name, import it `as <name>_2014`). `tests/content/classes/test_catalog.py` fails until both are there.
+
 **Spells a feature grants** (a ritual, an always-prepared spell, a cantrip the player picks for a feature) are declared on that feature, not added in the builder: override `granted_spells(self) -> list[FeatureSpell]` (`from engine.character.known_spells import FeatureSpell`) and the character grants them with the feature, stamped like it - e.g. `FighterBanneretFeatures.KnightlyEnvoy`, `WizardTransmuterFeatures.ShapeShifter`. The subclass's own spell table (Domain/Oath/Patron/Circle Spells, one batch per level) stays `data.add_spell(...)` in the level builder.
 
 **Critical gotcha — feature nesting**: an upgrade to an earlier feature is a declared extension: `data.add_feature(Upgrade(), extends=ParentFeature)`. A type parent matches a top-level feature of that type (granted plainly with `data.add_feature(...)`) first; if there is none, it matches the one extension of that type (`engine/character/feature_grants._find_parent`; e.g. Circle of Vermin's Vermin Companions extends `WildCompanion`, itself an extension of `WildShape`, and Strengthened Swarm extends Vermin Companions). `Character.get_features_by_type()` still lists top-level features only. So:
@@ -100,7 +102,7 @@ from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y20xx<Class><Subclass><Name>CharacterBuilder().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```
-Fix any errors before finishing. Then run `python run_character_creator.py` once to confirm nothing else broke.
+Fix any errors before finishing. Then run `./run_tests.sh -q tests/content/classes/test_catalog.py` and `python run_character_creator.py` once to confirm nothing else broke.
 
 A new example has no golden snapshots, so `test_build_snapshots`, `test_combatant_snapshots` and `test_creator_roundtrip` fail for it until they're created. If `tests/snapshots/` is in your scope, create them with `UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -n 0 tests/sheets/test_build_snapshots.py tests/combat/fight/test_combatant_snapshots.py -k <CharacterName>` (`-n 0` matters: parallel workers writing the same JSON corrupt it), then rerun those tests plus `tests/character_creator/test_roundtrip.py -k <CharacterName>` without the variable. Otherwise report the command under Not done.
 
@@ -113,7 +115,8 @@ A new example has no golden snapshots, so `test_build_snapshots`, `test_combatan
 | `content\classes\class_builder.py` | `SubclassLevel3`..`SubclassLevel20` and the builder bases, shared |
 | `content\classes\<class>\<class>.py` | The class's base level features and Builder ABCs, edition-agnostic |
 | `content\classes\<class>\<class>_features.py` | Base class features, shared/edition-agnostic — not part of subclass work |
-| `content\classes\<class>\subclasses\` / `content\classes\<class>\subclasses_2014\` | One module per subclass per edition: its features, then its level features + `CustomStarterClassArgs` + `MulticlassBuilder` |
+| `content\classes\<class>\subclasses\` / `content\classes\<class>\subclasses_2014\` | One module per subclass per edition: its features, then its level features + `CustomStarterClassArgs` + `MulticlassBuilder`, then `SUBCLASS` |
+| `content\classes\catalog.py` | `CLASSES` and `SUBCLASSES`: every class module's `CLASS` and every subclass module's `SUBCLASS`, imported explicitly |
 | `engine\features\improvements.py` | Reusable mechanical helpers (AC, skill/save proficiency & expertise choices, resistances, senses, bonuses), shared |
 | `builds\examples\` | `_template.py` (heavily commented) + one `y2024_<class>_<subclass>_<name>.py` per 2024 subclass, `Y2014_...` per 2014 subclass — each listed in `EXAMPLES` in `builds/catalog.py` |
 | `content\classes\class_proficiencies.py` | `CLASS_SKILL_CHOICES` (per-class skill pool + pick count) and the saving-throw table, read by `ClassBuilder.StarterClassBuilder`; `CustomStarterClassArgs.skills` takes the chosen `list[Skill]` directly, shared |

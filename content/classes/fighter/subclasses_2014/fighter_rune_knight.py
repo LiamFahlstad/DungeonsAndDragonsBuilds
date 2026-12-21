@@ -493,3 +493,17 @@ class FighterRuneKnightMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass2014.RUNE_KNIGHT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass2014.RUNE_KNIGHT,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterRuneKnightCustomStarterClassArgs,
+    levels={
+        3: FighterRuneKnightLevel3,
+        7: FighterRuneKnightLevel7,
+        10: FighterRuneKnightLevel10,
+        15: FighterRuneKnightLevel15,
+        18: FighterRuneKnightLevel18,
+    },
+)

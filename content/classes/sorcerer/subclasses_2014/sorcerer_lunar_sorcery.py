@@ -25,7 +25,7 @@ from content.classes.sorcerer.sorcerer import (
     SorcererCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import SorcererSubclass2014
+from rules.classes import SorcererSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.classes.sorcerer import sorcerer_features
 from content.spells import spell_classes as Spells
@@ -498,3 +498,19 @@ class SorcererLunarSorceryMulticlassBuilder(SorcererMulticlassBuilder):
             subclass=SorcererSubclass2014.LUNAR_SORCERY.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=SorcererSubclass2014.LUNAR_SORCERY,
+    character_class=CharacterClass.SORCERER,
+    args_class=SorcererLunarSorceryCustomStarterClassArgs,
+    levels={
+        3: SorcererLunarSorceryLevel3,
+        5: SorcererLunarSorceryLevel5,
+        6: SorcererLunarSorceryLevel6,
+        7: SorcererLunarSorceryLevel7,
+        9: SorcererLunarSorceryLevel9,
+        14: SorcererLunarSorceryLevel14,
+        18: SorcererLunarSorceryLevel18,
+    },
+)

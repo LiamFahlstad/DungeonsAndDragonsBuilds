@@ -274,3 +274,31 @@ class MonkMulticlassBuilder(class_builder.MulticlassBuilder):
             replace_spells=replace_spells,
             caster_type=caster_type,
         )
+
+
+CLASS = class_builder.ClassEntry(
+    character_class=CharacterClass.MONK,
+    args_class=MonkCustomStarterClassArgs,
+    levels={
+        1: MonkLevel1,
+        2: MonkLevel2,
+        3: MonkLevel3,
+        4: MonkLevel4,
+        5: MonkLevel5,
+        6: MonkLevel6,
+        7: MonkLevel7,
+        8: MonkLevel8,
+        9: MonkLevel9,
+        10: MonkLevel10,
+        11: MonkLevel11,
+        12: MonkLevel12,
+        13: MonkLevel13,
+        14: MonkLevel14,
+        15: MonkLevel15,
+        16: MonkLevel16,
+        17: MonkLevel17,
+        18: MonkLevel18,
+        19: MonkLevel19,
+        20: MonkLevel20,
+    },
+)

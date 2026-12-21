@@ -29,7 +29,7 @@ from content.classes.barbarian.barbarian import (
     BarbarianCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import BarbarianSubclass2014
+from rules.classes import BarbarianSubclass2014, CharacterClass
 from rules.abilities import Skill
 from content.classes.barbarian import barbarian_features
 from engine.spells.spell_list import SpellPick
@@ -374,3 +374,16 @@ class BarbarianWildMagicMulticlassBuilder(BarbarianMulticlassBuilder):
             subclass=BarbarianSubclass2014.PATH_OF_WILD_MAGIC.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BarbarianSubclass2014.PATH_OF_WILD_MAGIC,
+    character_class=CharacterClass.BARBARIAN,
+    args_class=BarbarianWildMagicCustomStarterClassArgs,
+    levels={
+        3: BarbarianWildMagicLevel3,
+        6: BarbarianWildMagicLevel6,
+        10: BarbarianWildMagicLevel10,
+        14: BarbarianWildMagicLevel14,
+    },
+)

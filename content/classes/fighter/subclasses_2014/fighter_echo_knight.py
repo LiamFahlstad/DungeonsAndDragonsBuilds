@@ -31,7 +31,7 @@ from content.classes.fighter.fighter import (
     FighterCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import FighterSubclass2014
+from rules.classes import FighterSubclass2014, CharacterClass
 from rules.abilities import Skill
 from engine.spells.spell_list import SpellPick
 
@@ -467,3 +467,17 @@ class FighterEchoKnightMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass2014.ECHO_KNIGHT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=FighterSubclass2014.ECHO_KNIGHT,
+    character_class=CharacterClass.FIGHTER,
+    args_class=FighterEchoKnightCustomStarterClassArgs,
+    levels={
+        3: FighterEchoKnightLevel3,
+        7: FighterEchoKnightLevel7,
+        10: FighterEchoKnightLevel10,
+        15: FighterEchoKnightLevel15,
+        18: FighterEchoKnightLevel18,
+    },
+)

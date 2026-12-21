@@ -16,7 +16,7 @@ import attr
 from content.classes import class_builder
 from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
 from engine.character.grants import Grants
-from rules.classes import BardSubclass
+from rules.classes import BardSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.bard import bard_features
 from content.spells import spell_classes as Spells
@@ -276,3 +276,15 @@ class BardGlamourMulticlassBuilder(BardMulticlassBuilder):
             subclass=BardSubclass.GLAMOUR.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=BardSubclass.GLAMOUR,
+    character_class=CharacterClass.BARD,
+    args_class=BardGlamourCustomStarterClassArgs,
+    levels={
+        3: BardGlamourLevel3,
+        6: BardGlamourLevel6,
+        14: BardGlamourLevel14,
+    },
+)

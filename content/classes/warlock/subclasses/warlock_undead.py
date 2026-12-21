@@ -30,7 +30,7 @@ from content.classes.warlock.warlock import (
     WarlockCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WarlockSubclass
+from rules.classes import WarlockSubclass, CharacterClass
 from rules.abilities import Skill
 from content.spells import spell_classes as Spells
 from engine.spells.spell_list import SpellPick
@@ -409,3 +409,19 @@ class WarlockUndeadMulticlassBuilder(WarlockMulticlassBuilder):
             subclass=WarlockSubclass.THE_UNDEAD.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WarlockSubclass.THE_UNDEAD,
+    character_class=CharacterClass.WARLOCK,
+    args_class=WarlockUndeadCustomStarterClassArgs,
+    levels={
+        3: WarlockUndeadLevel3,
+        5: WarlockUndeadLevel5,
+        6: WarlockUndeadLevel6,
+        7: WarlockUndeadLevel7,
+        9: WarlockUndeadLevel9,
+        10: WarlockUndeadLevel10,
+        14: WarlockUndeadLevel14,
+    },
+)

@@ -19,7 +19,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass
+from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
 from engine.character.character_sources import SpellSource
 from content.spells import lists
@@ -533,3 +533,23 @@ class WizardTransmuterMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.TRANSMUTER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.TRANSMUTER,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardTransmuterCustomStarterClassArgs,
+    levels={
+        3: WizardTransmuterLevel3,
+        5: WizardTransmuterLevel5,
+        6: WizardTransmuterLevel6,
+        7: WizardTransmuterLevel7,
+        9: WizardTransmuterLevel9,
+        10: WizardTransmuterLevel10,
+        11: WizardTransmuterLevel11,
+        13: WizardTransmuterLevel13,
+        14: WizardTransmuterLevel14,
+        15: WizardTransmuterLevel15,
+        17: WizardTransmuterLevel17,
+    },
+)

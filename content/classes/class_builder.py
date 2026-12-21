@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from typing import Optional
 
 import attr
@@ -6,7 +7,7 @@ import attr
 from rules.armor import ArmorType
 from engine.character.character_sources import CharacterSources
 from engine.character.grants import Grants
-from rules.classes import CharacterClass
+from rules.classes import CharacterClass, Subclass
 from rules.abilities import Skill
 from content import backgrounds
 from content.feats import origin_feats
@@ -453,6 +454,30 @@ class CustomStarterClassArgs:
         # The equipment pack (Dungeoneer's, Explorer's, ...) granted by this
         # class's Starting Equipment option A, per SourceTexts/ClassTexts.
         self.default_pack = default_pack
+
+
+@attr.frozen
+class ClassEntry:
+    """What a class module declares about its class, as its CLASS: the
+    class, its args class and its level classes by level
+    ({1: ClericLevel1, ...}). content/classes/catalog.py lists them all."""
+
+    character_class: CharacterClass
+    args_class: type[CustomStarterClassArgs]
+    levels: Mapping[int, type[LevelFeatures]]
+
+
+@attr.frozen
+class SubclassEntry:
+    """What a subclass module declares about its subclass, as its SUBCLASS:
+    the subclass, the class it belongs to, its args class and its level
+    classes by level ({3: ClericKnowledgeLevel3, ...}).
+    content/classes/catalog.py lists them all."""
+
+    subclass: Subclass
+    character_class: CharacterClass
+    args_class: type[CustomStarterClassArgs]
+    levels: Mapping[int, type[LevelFeatures]]
 
 
 class StarterClassBuilder(ClassBuilder):

@@ -23,7 +23,7 @@ from content.classes.wizard.wizard import (
     WizardCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import WizardSubclass
+from rules.classes import WizardSubclass, CharacterClass
 from engine.spells.spell_list import SpellPick
 
 
@@ -307,3 +307,16 @@ class WizardBladesingerMulticlassBuilder(WizardMulticlassBuilder):
             subclass=WizardSubclass.BLADESINGER.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=WizardSubclass.BLADESINGER,
+    character_class=CharacterClass.WIZARD,
+    args_class=WizardBladesingerCustomStarterClassArgs,
+    levels={
+        3: WizardBladesingerLevel3,
+        6: WizardBladesingerLevel6,
+        10: WizardBladesingerLevel10,
+        14: WizardBladesingerLevel14,
+    },
+)

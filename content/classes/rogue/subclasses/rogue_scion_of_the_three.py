@@ -27,7 +27,7 @@ from content.classes.rogue.rogue import (
     RogueCustomStarterClassArgs,
 )
 from engine.character.grants import Grants
-from rules.classes import RogueSubclass
+from rules.classes import RogueSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes.rogue import rogue_features
 from engine.spells.spell_list import SpellPick
@@ -305,3 +305,16 @@ class RogueScionOfTheThreeMulticlassBuilder(RogueMulticlassBuilder):
             subclass=RogueSubclass.SCION_OF_THE_THREE.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=RogueSubclass.SCION_OF_THE_THREE,
+    character_class=CharacterClass.ROGUE,
+    args_class=RogueScionOfTheThreeCustomStarterClassArgs,
+    levels={
+        3: RogueScionOfTheThreeLevel3,
+        9: RogueScionOfTheThreeLevel9,
+        13: RogueScionOfTheThreeLevel13,
+        17: RogueScionOfTheThreeLevel17,
+    },
+)

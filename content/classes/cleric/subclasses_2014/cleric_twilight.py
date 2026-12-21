@@ -378,3 +378,15 @@ class ClericTwilightMulticlassBuilder(ClericMulticlassBuilder):
             subclass=ClericSubclass2014.TWILIGHT.value,
             replace_spells=replace_spells,
         )
+
+
+SUBCLASS = class_builder.SubclassEntry(
+    subclass=ClericSubclass2014.TWILIGHT,
+    character_class=CharacterClass.CLERIC,
+    args_class=ClericTwilightCustomStarterClassArgs,
+    levels={
+        3: ClericTwilightLevel3,
+        6: ClericTwilightLevel6,
+        17: ClericTwilightLevel17,
+    },
+)
