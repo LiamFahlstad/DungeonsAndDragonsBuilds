@@ -115,6 +115,18 @@ def save_dc(ability_modifier: int, proficiency_bonus: int) -> int:
     return SAVE_DC_BASE + ability_modifier + proficiency_bonus
 
 
+# A Concentration save's DC: half the damage taken, between these.
+MIN_CONCENTRATION_DC = 10
+MAX_CONCENTRATION_DC = 30
+
+
+def concentration_save_dc(damage: int) -> int:
+    """The DC of the Constitution save that keeps Concentration after taking
+    `damage`: 10 or half the damage (rounded down), whichever is higher, up
+    to 30."""
+    return min(MAX_CONCENTRATION_DC, max(MIN_CONCENTRATION_DC, damage // 2))
+
+
 # A creature can be attuned to at most three magic items at once.
 MAX_ATTUNED_ITEMS = 3
 

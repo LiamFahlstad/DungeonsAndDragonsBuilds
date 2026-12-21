@@ -22,6 +22,7 @@ from combat.lasting_effects.roll_modes import NEUTRAL
 from combat.lasting_effects.sight import Seen
 from rules.abilities import Ability
 from rules.conditions import Condition
+from rules.numbers import concentration_save_dc
 from combat.fight.amounts import AmountError, parse_amount, parse_damage
 from combat.fight.attacks import (
     answered_reduction,
@@ -57,10 +58,6 @@ from combat.fight.step import Step
 from .state import CombatWindowState
 from .steps import run_step, show_step
 from .undo import undoable
-
-# A Concentration save's DC: half the damage taken, between these.
-MIN_CONCENTRATION_DC = 10
-MAX_CONCENTRATION_DC = 30
 
 
 class DamageMixin(CombatWindowState):
@@ -663,7 +660,7 @@ class DamageMixin(CombatWindowState):
     def _ask_concentration_save(self, char: dict, dmg: int):
         """Ask for the Constitution save that dmg forces: on char's card, or
         rolled here for a monster with the setting on."""
-        dc = min(MAX_CONCENTRATION_DC, max(MIN_CONCENTRATION_DC, dmg // 2))
+        dc = concentration_save_dc(dmg)
         if self.settings.monsters_roll_concentration and not char.get("_is_player"):
             self._roll_concentration(char, dc)
             return
