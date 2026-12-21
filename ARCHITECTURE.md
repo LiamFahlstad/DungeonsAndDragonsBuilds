@@ -53,10 +53,19 @@ Three rules keep the layers clean:
 - **A spell:** its class in `content/spells/spell_classes/` (`cantrips.py`,
   `level1.py`, ...). Its rules name the classes that cast it, which puts it
   on their lists (`content/spells/lists.py`).
-- **A feat:** `content/feats/` (`origin_feats.py`, `general_feats.py`,
-  `fighting_styles.py`, `epic_boons.py`).
+- **A feat:** its class in `content/feats/` (`origin_feats.py`,
+  `general_feats.py`, `fighting_styles.py`, `epic_boons.py`), added to that
+  module's list at the bottom (`ORIGIN_FEATS`, `GENERAL_FEATS`,
+  `FIGHTING_STYLES`, `EPIC_BOONS`) in class-name order: the Character
+  Creator offers what the list names. A maneuver goes in `MANEUVERS`
+  (`content/classes/fighter/maneuvers.py`) the same way. A new kind of
+  choice (a new base class a parameter is annotated with) gets its own list
+  and an entry in `CHOICES` (`character_creator/registry.py`).
+  `tests/character_creator/test_choices.py` names any left out.
 - **A species:** one module in `content/species/`, its traits and its
-  builder together.
+  builder together, and the builder imported and added to `SPECIES` in
+  `content/species/catalog.py`, which `tests/content/species/test_catalog.py`
+  checks.
 - **A monster:** a homebrew one in
   `content/monsters/cr_<x>/monsters_homebrew.py` (see the
   `monster-stat-blocks` skill), and its class added to that module's

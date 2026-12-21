@@ -104,11 +104,7 @@ SITES: dict[tuple[str, str, str], str] = {
         "_write_checked",
         "import_module",
     ): "stays: re-imports its own package (PACKAGE) by its fixed name after rewriting it",
-    # Step 4: species and choice lists.
-    (_REGISTRY, "Registry.concrete_subclasses", "import_module"): "step 4",
     # Step 6: the Creator reads entries, not names.
-    (_REGISTRY, "_modules_in", "folder listing"): "step 6",
-    (_REGISTRY, "_modules_in", "import_module"): "step 6",
     (_REGISTRY, "_modules_under", "folder listing"): "step 6",
     (_REGISTRY, "_modules_under", "import_module"): "step 6",
     (_REGISTRY, "_classes_defined_in", "vars"): "step 6",

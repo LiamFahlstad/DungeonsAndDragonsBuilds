@@ -468,7 +468,8 @@ and say why any count changed.
   were never listed, see Revisions and DI-175)
 - [x] Step 3. Monsters, and generators that write what they know
   (2026-12-21; every tier's `MONSTERS` added by hand, see Revisions)
-- [ ] Step 4. Species and choice lists
+- [x] Step 4. Species and choice lists (2026-12-21; the Fighting Style
+  picker now offers the 13 styles, see Revisions and DI-176)
 - [ ] Step 5. Class and subclass entries
 - [ ] Step 6. The Creator reads entries, not names (6a, 6b)
 - [ ] Step 7. Features listed per class and subclass; handouts read the catalog
@@ -593,6 +594,35 @@ and say why any count changed.
   - `tools/spell_class_converter.py` names the levels in a local
     `SPELL_LEVELS = range(10)`; `rules/numbers.py` has no spell-level
     constant yet (`engine/spells/spell_list.py` keeps a private `_LEVELS`).
+- **Step 4 (2026-12-21).** `content/species/catalog.py` lists **37
+  species** in `SPECIES`, in the order `registry.species()` found them
+  (module name, then definition order), so its dict and `name_to_import()`
+  (2954 names) are unchanged. `CHOICES` in `character_creator/registry.py`
+  maps each of the **13 bases** a class picker opens with to its list.
+  Before -> after, compared in full by a scratch dump that walks every
+  class's, subclass's and species' parameters and each choice's own:
+  `OriginFeat` 58, `GeneralFeat` 112, `EpicBoon` 30, `Maneuver` 24,
+  `ArcaneShotOption` 8, `CharacterImprovement` 54 (all the same names),
+  `FeatureActivation`, `Item`, `ToolProficiency` and a bare `list` 1 each
+  (the class itself, as the UI's fallback gave), `AbstractArmor` and
+  `AbstractWeapon` 0, and **`FightingStyle` 0 -> 13**.
+  - **The one change:** `FightingStyle` lives in
+    `engine/features/fighting_style.py`, so `concrete_subclasses()`, which
+    looked in the base's module, offered no fighting style at all. Its entry
+    is `fighting_styles.FIGHTING_STYLES`. The equipment and tool pickers
+    have the same cause (bases in `engine/`, choices in `content/items/`
+    and `content/tool_proficiencies.py`); they keep today's behavior and
+    are logged as DI-176, since listing every item is its own change.
+  - Lists the plan didn't name: `MANEUVERS` (`fighter/maneuvers.py`),
+    `ARCANE_SHOT_OPTIONS` (`fighter_arcane_archer.py`) and
+    `CHARACTER_IMPROVEMENTS` (`engine/features/improvements.py`). Each
+    tuple is in class-name order.
+  - The UI's fallback ("a concrete base with no subclasses is its own
+    choice") is now data: those bases' entries name the class itself.
+    `ClassPickerEditor` reads `CHOICES[base]`, so a base without an entry
+    raises, and `tests/character_creator/test_choices.py` names it first.
+  - `_modules_in` had no caller left and went with its two `"step 6"`
+    `SITES` entries; `_classes_defined_in` stays for `classes()`.
 - **Prep for Step 2 (2026-12-21).** `ALL_BUILDS`, `BUILD_PARAMS` and
   `build(name)` moved unchanged from `tests/_snapshot_helpers.py` to the new
   `tests/_builds.py` (159 builds before and after), and every test importer

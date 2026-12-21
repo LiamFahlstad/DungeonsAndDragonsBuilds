@@ -10,7 +10,6 @@ verifies it by importing it and running .build() in a subprocess.
 import ast
 import functools
 import importlib
-import inspect
 import typing
 from pathlib import Path
 
@@ -1185,12 +1184,9 @@ class ClassPickerEditor(Editor):
         self.base_class = base_class
         self.context = context or {}
         self.optional = optional
-        registry = registry_module.get_registry()
         self.classes = {
-            cls.__name__: cls for cls in registry.concrete_subclasses(base_class)
+            cls.__name__: cls for cls in registry_module.CHOICES[base_class]
         }
-        if not self.classes and not inspect.isabstract(base_class):
-            self.classes = {base_class.__name__: base_class}
         self.module_prefix = base_class.__module__.split(".")[-1]
 
         layout = QVBoxLayout(self.widget)

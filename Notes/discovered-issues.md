@@ -629,6 +629,16 @@ Found by explicit-over-implicit Step 2's tests/builds/test_catalog.py. Neither w
 - 2026-12-21 main-session: found
 - 2026-12-21 main-session: Until listed, multiclass_report.py (which now reads builds/catalog.py) can't report on them, though the multiclass-builds skill names both as reference builds.
 
+### DI-176 · Character Creator's weapon, armor, item and tool pickers offer nothing to pick (only «code»)
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `character_creator/registry.py`, `character_creator/ui.py`
+
+The equipment tab's Weapons/Armor lists (AbstractWeapon, AbstractArmor), the items list (Item) and the tool proficiency pickers (ToolProficiency, also gnome_warcraft's tools: list[ToolProficiency]) offer no real choices: the old concrete_subclasses() looked for subclasses in the base's own module, and these bases moved to engine/ while the choices are in content/items/ and content/tool_proficiencies.py. Item and ToolProficiency offer only the base class itself; the armor and weapon pickers offer only «code». Step 4 kept that behavior in CHOICES. Fix: give content/items/armor, weapons, gear and content/tool_proficiencies.py explicit lists (as ORIGIN_FEATS) and point their CHOICES entries at them.
+
+**History**
+- 2026-12-21 main session (explicit-over-implicit Step 4): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

@@ -752,3 +752,33 @@ class TripAttack(ManeuverWithSavingThrow):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
+
+
+# The Battle Master maneuvers this module defines, in class-name order: the choices
+# for a Maneuver parameter. A new one goes here too.
+MANEUVERS: tuple[type[Maneuver], ...] = (
+    Ambush,
+    BaitAndSwitch,
+    Brace,
+    CommandersStrike,
+    CommandingPresence,
+    DisarmingAttack,
+    DistractingStrike,
+    EvasiveFootwork,
+    FeintingAttack,
+    GoadingAttack,
+    GrapplingStrike,
+    LungingAttack,
+    ManeuverWithSavingThrow,
+    ManeuveringAttack,
+    MenacingAttack,
+    Parry,
+    PrecisionAttack,
+    PushingAttack,
+    QuickToss,
+    Rally,
+    Riposte,
+    SweepingAttack,
+    TacticalAssessment,
+    TripAttack,
+)

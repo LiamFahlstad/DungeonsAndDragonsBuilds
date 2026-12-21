@@ -409,3 +409,22 @@ class ProneFighting(FightingStyle):
                 )
             ),
         ]
+
+
+# The fighting styles this module defines, in class-name order: the choices
+# for a FightingStyle parameter. A new one goes here too.
+FIGHTING_STYLES: tuple[type[FightingStyle], ...] = (
+    ArcaneWarrior,
+    Archery,
+    BlindFighting,
+    Defense,
+    Dueling,
+    GreatWeaponFighting,
+    Interception,
+    PackFighting,
+    ProneFighting,
+    Protection,
+    ThrownWeaponFighting,
+    TwoWeaponFighting,
+    UnarmedFighting,
+)

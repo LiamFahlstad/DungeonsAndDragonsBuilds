@@ -798,3 +798,17 @@ class FighterArcaneArcherMulticlassBuilder(FighterMulticlassBuilder):
             subclass=FighterSubclass.ARCANE_ARCHER.value,
             replace_spells=replace_spells,
         )
+
+
+# The Arcane Shot options this module defines, in class-name order: the choices
+# for a ArcaneShotOption parameter. A new one goes here too.
+ARCANE_SHOT_OPTIONS: tuple[type[ArcaneShotOption], ...] = (
+    BanishingShot,
+    BeguilingShot,
+    BurstingShot,
+    EnfeeblingShot,
+    GraspingShot,
+    PiercingShot,
+    SeekingShot,
+    ShadowShot,
+)

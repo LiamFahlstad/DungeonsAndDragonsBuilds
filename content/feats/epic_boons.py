@@ -1358,3 +1358,39 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
             "Siberys Dragonmark Spells:\n"
             f"{table}"
         )
+
+
+# The Epic Boons this module defines, in class-name order: the choices
+# for a EpicBoon parameter. A new one goes here too.
+EPIC_BOONS: tuple[type[EpicBoon], ...] = (
+    BoonOfBloodshed,
+    BoonOfBountifulHealth,
+    BoonOfCombatProwess,
+    BoonOfCommunication,
+    BoonOfDesperateResilience,
+    BoonOfDimensionalTravel,
+    BoonOfEnergyResistance,
+    BoonOfEruptingSpellpower,
+    BoonOfExquisiteRadiance,
+    BoonOfFate,
+    BoonOfFluidForms,
+    BoonOfFortitude,
+    BoonOfFortunesFavor,
+    BoonOfIrresistibleOffense,
+    BoonOfMagicSchoolMastery,
+    BoonOfPoisonMastery,
+    BoonOfRecovery,
+    BoonOfRevelry,
+    BoonOfSiberys,
+    BoonOfSkill,
+    BoonOfSpeed,
+    BoonOfSpellRecall,
+    BoonOfTerror,
+    BoonOfTheBrightSun,
+    BoonOfTheFuriousStorm,
+    BoonOfTheIronMind,
+    BoonOfTheNightSpirit,
+    BoonOfTheSoulDrinker,
+    BoonOfTruesight,
+    DummyEpicBoon,
+)

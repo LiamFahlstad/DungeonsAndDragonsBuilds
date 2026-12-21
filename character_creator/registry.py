@@ -1,7 +1,8 @@
 """Runtime introspection of the codebase for the Character Creator UI.
 
-Discovers character classes, subclasses, species, feats, spell enums and
-equipment so the UI can offer them as choices without hardcoding anything.
+Discovers character classes, subclasses, spell enums and equipment, and
+reads the species catalog (content/species/catalog.py) and the class pickers'
+CHOICES, so the UI can offer them as choices.
 """
 
 import ast
@@ -29,11 +30,18 @@ ensure_repo_on_path()
 # Folders without an __init__.py (namespace packages), so imported whole.
 import content.classes as Classes  # noqa: E402
 import content.feats as Feats  # noqa: E402
-import content.species as Species  # noqa: E402
 from content.classes import class_builder  # noqa: E402
 from content import backgrounds  # noqa: E402
-from content.feats import epic_boons, general_feats, origin_feats  # noqa: E402
+from content.feats import (  # noqa: E402
+    epic_boons,
+    fighting_styles,
+    general_feats,
+    origin_feats,
+)
 from content.classes import spell_slots  # noqa: E402
+from content.classes.fighter import maneuvers  # noqa: E402
+from content.classes.fighter.subclasses import fighter_arcane_archer  # noqa: E402
+from content.species.catalog import SPECIES  # noqa: E402
 from content.classes.warlock.invocations import (
     invocation_names as InvocationDefinitions,
 )  # noqa: E402
@@ -55,19 +63,41 @@ from rules.abilities import Skill  # noqa: E402
 from rules.numbers import ALL_LEVELS  # noqa: E402
 from character_creator.build_spec import import_of, module_name  # noqa: E402
 from engine.character import ability_scores  # noqa: E402
+from engine.features import improvements  # noqa: E402
+from engine.features.feature import FeatureActivation  # noqa: E402
+from engine.features.fighting_style import FightingStyle  # noqa: E402
+from engine.items.armor import AbstractArmor  # noqa: E402
+from engine.items.item import Item  # noqa: E402
+from engine.items.weapon import AbstractWeapon  # noqa: E402
+from engine.records.tool_proficiency import ToolProficiency  # noqa: E402
 from engine.spells.spell_list import choice_list  # noqa: E402
+
+# What a class picker (the Creator's ClassPickerEditor) offers for each base
+# class: one per base a parameter is annotated with, plus the Creator's own
+# pickers (origin feat, equipment, tools). A new base needs an entry;
+# tests/character_creator/test_choices.py names one that has none.
+CHOICES: dict[type, tuple[type, ...]] = {
+    origin_feats.OriginFeat: origin_feats.ORIGIN_FEATS,
+    general_feats.GeneralFeat: general_feats.GENERAL_FEATS,
+    epic_boons.EpicBoon: epic_boons.EPIC_BOONS,
+    FightingStyle: fighting_styles.FIGHTING_STYLES,
+    maneuvers.Maneuver: maneuvers.MANEUVERS,
+    fighter_arcane_archer.ArcaneShotOption: fighter_arcane_archer.ARCANE_SHOT_OPTIONS,
+    improvements.CharacterImprovement: improvements.CHARACTER_IMPROVEMENTS,
+    # No list of their own: the class itself is the one choice.
+    FeatureActivation: (FeatureActivation,),
+    Item: (Item,),
+    ToolProficiency: (ToolProficiency,),
+    # DruidLevel2's known_forms is annotated a bare `list`.
+    list: (list,),
+    # Abstract, and no list yet: only the «code» entry (DI-176).
+    AbstractArmor: (),
+    AbstractWeapon: (),
+}
 
 # A class's or subclass's <Name>CustomStarterClassArgs names it: its key is
 # <Name>, the name its level classes go by too (ClericKnowledgeLevel3).
 ARGS_CLASS_SUFFIX = "CustomStarterClassArgs"
-
-
-def _modules_in(package: types.ModuleType) -> list:
-    """The modules directly in `package` (not in its subpackages), by name.
-    Read from the package itself, so a module or folder rename can't break it."""
-    folder = Path(next(iter(package.__path__)))
-    names = sorted(path.stem for path in folder.glob("*.py") if path.stem != "__init__")
-    return [importlib.import_module(f"{package.__name__}.{name}") for name in names]
 
 
 def _modules_under(package: types.ModuleType) -> list:
@@ -488,43 +518,14 @@ class Registry:
     # ------------------------------------------------------------- species
 
     def species(self) -> dict:
-        """dict[species builder class name, SpeciesInfo]"""
-        if self._species is not None:
-            return self._species
-        from content.species.species_builder import SpeciesBuilder
-
-        result = {}
-        for module in _modules_in(Species):
-            for cls in _classes_defined_in(module):
-                if (
-                    issubclass(cls, SpeciesBuilder)
-                    and cls is not SpeciesBuilder
-                    and not inspect.isabstract(cls)
-                ):
-                    result[cls.__name__] = SpeciesInfo(module, cls)
-        self._species = result
-        return result
-
-    # ----------------------------------------------------- feats and spells
-
-    def concrete_subclasses(self, base) -> list:
-        """Non-abstract, public subclasses of `base` defined in base's module.
-
-        Private helpers (a name starting with "_", e.g. _DragonmarkFeat) are
-        shared bases, not choices, and can't be constructed on their own.
-        """
-        module = importlib.import_module(base.__module__)
-        result = []
-        for cls in _classes_defined_in(module):
-            if (
-                issubclass(cls, base)
-                and cls is not base
-                and not cls.__name__.startswith("_")
-                and not inspect.isabstract(cls)
-            ):
-                result.append(cls)
-        result.sort(key=lambda c: c.__name__)
-        return result
+        """dict[species builder class name, SpeciesInfo], one per SPECIES
+        entry (content/species/catalog.py), in its order."""
+        if self._species is None:
+            self._species = {
+                cls.__name__: SpeciesInfo(sys.modules[cls.__module__], cls)
+                for cls in SPECIES
+            }
+        return self._species
 
     # -------------------------------------------------- import resolution
 

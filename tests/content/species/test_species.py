@@ -19,8 +19,6 @@ never touch ability scores. Every builder here is written to the 2024 rule
 TestSpeciesNeverChangeAbilityScores asserts that directly.
 """
 
-import importlib
-import inspect
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -65,6 +63,7 @@ from content.species.lupin import LupinSpeciesBuilder
 from content.species.orc import OrcSpeciesBuilder
 from content.species.reborn import RebornSpeciesBuilder
 from content.species.shifter import ShifterSpeciesBuilder
+from content.species.catalog import SPECIES
 from content.species.species_builder import SpeciesBuilder
 from content.species.tiefling import FiendishLineage, TieflingSpeciesBuilder
 from content.species.warforged import WarforgedSpeciesBuilder
@@ -1705,8 +1704,6 @@ class TestNonHumanoidSpeciesCreatureType:
 # ── Sourcebook ──────────────────────────────────────────────────────────────
 
 
-SPECIES_DIR = REPO_ROOT / "content" / "species"
-
 # Each species' "Source:" line in species.txt, by its section heading.
 SOURCE_BY_SECTION = {
     section.casefold(): Sourcebook(source)
@@ -1775,26 +1772,10 @@ EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
 ]
 
 
-def species_builder_classes() -> set[type[SpeciesBuilder]]:
-    """Every species builder class defined in content/species."""
-    classes = set()
-    for path in SPECIES_DIR.glob("*.py"):
-        module = importlib.import_module(f"content.species.{path.stem}")
-        for cls in vars(module).values():
-            if (
-                inspect.isclass(cls)
-                and issubclass(cls, SpeciesBuilder)
-                and cls is not SpeciesBuilder
-                and cls.__module__ == module.__name__
-            ):
-                classes.add(cls)
-    return classes
-
-
 class TestSpeciesSource:
     def test_every_species_builder_is_checked(self):
         checked = {type(build()) for build in EVERY_SPECIES}
-        assert species_builder_classes() == checked
+        assert set(SPECIES) == checked
 
     @pytest.mark.parametrize(
         "build", EVERY_SPECIES, ids=lambda build: type(build()).__name__
