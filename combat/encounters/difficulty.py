@@ -253,8 +253,8 @@ def evaluate_encounter_combatants(
 
 
 def combatant_cr(combatant: BasicCombatantData) -> str:
-    """A combatant's CR string. Only `ExtendedCombatantData` stat blocks carry
-    one, so a plain `BasicCombatantData` raises ValueError."""
-    if not isinstance(combatant, ExtendedCombatantData) or not combatant.cr:
-        raise ValueError(f"Combatant {combatant!r} has no usable `cr` attribute")
+    """A combatant's CR string. Every monster (`ExtendedCombatantData`) has
+    one; a plain `BasicCombatantData` has none and raises ValueError."""
+    if not isinstance(combatant, ExtendedCombatantData):
+        raise ValueError(f"{combatant.combatant_type} is not a monster and has no CR")
     return combatant.cr

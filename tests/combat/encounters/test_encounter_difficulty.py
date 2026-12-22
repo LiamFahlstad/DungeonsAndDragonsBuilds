@@ -138,7 +138,7 @@ def test_stat_blocks_are_rated_by_their_cr():
 
 
 def test_a_stat_block_without_a_cr_is_refused():
-    with pytest.raises(ValueError, match="cr"):
+    with pytest.raises(ValueError, match="no CR"):
         evaluate_encounter_combatants([1], [Priest()])
 
 

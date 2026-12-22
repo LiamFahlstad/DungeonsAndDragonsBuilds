@@ -59,6 +59,7 @@ def test_the_combat_dict_carries_every_field():
     char = combatant_from_stat_block(
         ExtendedCombatantData(
             combatant_type="Bat",
+            cr="0",
             hp=1,
             ac=12,
             temp_hp=0,

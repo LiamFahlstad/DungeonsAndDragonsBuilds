@@ -151,7 +151,9 @@ class BasicCombatantData:
 class ExtendedCombatantData(BasicCombatantData):
     """Extended combatant data with additional monster stat block information."""
 
-    cr: str = ""
+    # Every monster has a challenge rating ("1/4", "5"); keyword-only so it
+    # can be required after the base class's defaulted fields.
+    cr: str = attr.ib(kw_only=True)
     monster_type: Optional[MonsterType] = None
     monster_type_note: str = (
         ""  # e.g. "Metallic" or "Swarm of Tiny" -- subtype/swarm qualifier alongside monster_type

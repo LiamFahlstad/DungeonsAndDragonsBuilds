@@ -5,7 +5,7 @@ own card and stat block."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from combat.encounters.basic_stat_blocks import Bull, Pirate, Tiger
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.fight import initiative_units, unit_label
 from combat.encounters.config import (
     CampaignSpec,
@@ -41,7 +41,7 @@ def _config(monsters, allies=()) -> CampaignSpec:
 def test_a_group_reaches_every_combatant_it_names():
     tigers = CombatantSpec(Tiger, "Tiger", count=3, group="Tigers")
     encounter = EncounterSpec(
-        id="pack", title="Pack", monsters=[tigers, CombatantSpec(Bull)]
+        id="pack", title="Pack", monsters=[tigers, CombatantSpec(Pirate)]
     )
     assert tigers.summary() == "3× Tiger (one turn: Tigers)"
     chars = [
@@ -54,7 +54,7 @@ def test_a_group_reaches_every_combatant_it_names():
 
 def test_validate_rejects_empty_groups_and_groups_across_sides():
     config = _config(
-        [CombatantSpec(Tiger, group=""), CombatantSpec(Bull, group="Pack")],
+        [CombatantSpec(Tiger, group=""), CombatantSpec(Pirate, group="Pack")],
         allies=[CombatantSpec(Tiger, group="Pack")],
     )
     problems = validate(config)

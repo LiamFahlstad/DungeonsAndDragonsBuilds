@@ -190,7 +190,7 @@ def test_report_without_a_player_log_says_so(tmp_path, monkeypatch):
     monkeypatch.setattr(
         sys,
         "argv",
-        ["report", "--campaign", "grims_castle", "--log", str(tmp_path / "none.json")],
+        ["report", "--campaign", "time_loop_pr", "--log", str(tmp_path / "none.json")],
     )
-    with pytest.raises(SystemExit, match="No player log for campaign 'grims_castle'"):
+    with pytest.raises(SystemExit, match="No player log for campaign 'time_loop_pr'"):
         report.main()
