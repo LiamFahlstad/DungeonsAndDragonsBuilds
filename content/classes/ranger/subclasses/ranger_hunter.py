@@ -15,6 +15,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph
@@ -34,7 +35,10 @@ from engine.spells.spell_list import SpellPick
 class HuntersLore(Feature):
     def __init__(self):
         super().__init__(
-            name="Hunter's Lore", origin="Hunter Ranger Level 3", usage_tags=["utility"]
+            name="Hunter's Lore",
+            origin="Hunter Ranger Level 3",
+            trigger=FeatureTrigger.PASSIVE,
+            usage_tags=["utility"],
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -70,6 +74,7 @@ class ColossusSlayer(Feature):
         super().__init__(
             name="Colossus Slayer",
             origin="Hunter Ranger Level 3",
+            trigger=FeatureTrigger.ON_HIT,
             usage_tags=["damage"],
         )
 

@@ -212,7 +212,10 @@ class Rage(Feature):
 class UnarmoredDefenseText(Feature):
     def __init__(self):
         super().__init__(
-            name="Unarmored Defense", origin="Barbarian Level 1", usage_tags=["buff"]
+            name="Unarmored Defense",
+            origin="Barbarian Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+            usage_tags=["buff"],
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -246,7 +249,11 @@ class UnarmoredDefense(Feature):
 
 class WeaponMastery(Feature):
     def __init__(self):
-        super().__init__(name="Weapon Mastery", origin="Barbarian Level 1")
+        super().__init__(
+            name="Weapon Mastery",
+            origin="Barbarian Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -277,7 +284,11 @@ class WeaponMastery(Feature):
 
 class DangerSenseText(Feature):
     def __init__(self):
-        super().__init__(name="Danger Sense", origin="Barbarian Level 2")
+        super().__init__(
+            name="Danger Sense",
+            origin="Barbarian Level 2",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on Dexterity saving throws unless you have the Incapacitated
@@ -323,7 +334,10 @@ class RecklessAttack(Feature):
         super().__init__(
             name="Reckless Attack",
             origin="Barbarian Level 2",
-            activation=FeatureActivation(duration="Until Start of Your Next Turn"),
+            activation=FeatureActivation(
+                action_type=ActionType.NO_ACTION,
+                duration="Until Start of Your Next Turn",
+            ),
             usage_tags=["buff"],
         )
 
@@ -385,7 +399,11 @@ class PrimalKnowledgeSkillProficiency(Feature):
 
 class PrimalKnowledge(Feature):
     def __init__(self):
-        super().__init__(name="Primal Knowledge", origin="Barbarian Level 3")
+        super().__init__(
+            name="Primal Knowledge",
+            origin="Barbarian Level 3",
+            activation=FeatureActivation(action_type=ActionType.NO_ACTION),
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

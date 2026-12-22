@@ -2,7 +2,13 @@ from rules.abilities import Ability
 from rules.classes import CharacterClass
 from combat_effects.combat_effect import CombatEffect, CombatHitPoints
 from combat_effects.triggers import CombatTrigger, TriggerEvent
-from engine.features.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from engine.features.feature import (
+    Feature,
+    FeatureTarget,
+    FeatureTrigger,
+    FeatureUses,
+    RegainedOn,
+)
 from rules.numbers import MAX_ABILITY_MODIFIER
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph, Table, dc_formula
@@ -23,7 +29,11 @@ from engine.spells.spell_list import SpellPick
 
 class FiendSpells(Feature):
     def __init__(self):
-        super().__init__(name="Fiend Spells", origin="Fiend Patron Warlock Level 3")
+        super().__init__(
+            name="Fiend Spells",
+            origin="Fiend Patron Warlock Level 3",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -51,6 +61,7 @@ class DarkOnesBlessing(Feature):
         super().__init__(
             name="Dark One's Blessing",
             origin="Fiend Patron Warlock Level 3",
+            trigger=FeatureTrigger.ON_HIT,
             usage_tags=["heal"],
         )
 

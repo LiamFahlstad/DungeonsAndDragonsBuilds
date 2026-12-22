@@ -1,6 +1,8 @@
 from engine.features.feature import (
+    ActionType,
     Feature,
     FeatureActivation,
+    FeatureTrigger,
     FeatureUses,
     RegainedOn,
     FeatureDuration,
@@ -18,7 +20,9 @@ from engine.character.view import CharacterView
 class ReplacingEldritchInvocations(Feature):
     def __init__(self):
         super().__init__(
-            name="Replacing Eldritch Invocations", origin="Warlock Level 1"
+            name="Replacing Eldritch Invocations",
+            origin="Warlock Level 1",
+            trigger=FeatureTrigger.PASSIVE,
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -86,7 +90,11 @@ class ReplacingEldritchInvocations(Feature):
 
 class ReplacingCantripsAndSpells(Feature):
     def __init__(self):
-        super().__init__(name="Replacing Cantrips and Spells", origin="Warlock Level 1")
+        super().__init__(
+            name="Replacing Cantrips and Spells",
+            origin="Warlock Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -109,7 +117,11 @@ class ReplacingCantripsAndSpells(Feature):
 
 class RegainingSpellSlots(Feature):
     def __init__(self):
-        super().__init__(name="Regaining Spell Slots", origin="Warlock Level 1")
+        super().__init__(
+            name="Regaining Spell Slots",
+            origin="Warlock Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -136,7 +148,10 @@ class MagicalCunning(Feature):
         super().__init__(
             name="Magical Cunning",
             origin="Warlock Level 2",
-            activation=FeatureActivation(duration=FeatureDuration(1, TimeUnit.MINUTE)),
+            activation=FeatureActivation(
+                action_type=ActionType.NO_ACTION,
+                duration=FeatureDuration(1, TimeUnit.MINUTE),
+            ),
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 

@@ -13,6 +13,7 @@ from engine.features.feature import (
     FeatureActivation,
     ActionType,
     FeatureTarget,
+    FeatureTrigger,
 )
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph, Table
@@ -36,6 +37,7 @@ class DiscipleOfLife(Feature):
         super().__init__(
             name="Disciple of Life",
             origin="Life Domain Cleric Level 3",
+            trigger=FeatureTrigger.ON_CAST,
             usage_tags=["heal"],
         )
 
