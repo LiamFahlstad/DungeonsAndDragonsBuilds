@@ -111,7 +111,7 @@ class BanditDeceiver(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The bandit casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14):",
+                    description="The bandit casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14): At will: Disguise Self, Mage Hand, Minor Illusion. 1/day each: Hold Person (level 4 version), Mage Armor (included in AC), Major Image.",
                 ),
             ],
             bonus_actions=[],
@@ -289,7 +289,7 @@ class CentaurWarden(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The centaur casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15):",
+                    description="The centaur casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15): At will: Druidcraft, Speak with Animals.",
                 ),
                 MonsterAbility(
                     name="Sun Ray",
@@ -807,7 +807,7 @@ class MindFlayer(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The mind flayer casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 15):",
+                    description="The mind flayer casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 15): At will: Detect Thoughts. 1/day each: Dominate Monster, Plane Shift (self only).",
                 ),
             ],
             bonus_actions=[],
@@ -924,7 +924,7 @@ class Oni(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The oni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13):",
+                    description="The oni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13): 1/Day Each: Charm Person (level 2 version), Darkness, Gaseous Form, Sleep.",
                 ),
             ],
             bonus_actions=[
@@ -1714,7 +1714,7 @@ class YuantiAbomination(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
-                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 15):",
+                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 15): At will: Animal Friendship (snakes only). 3/day: Suggestion.",
                 ),
             ],
             bonus_actions=[

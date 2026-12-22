@@ -119,7 +119,7 @@ class AncientBlackDragon(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks): At Will: Detect Magic, Fear, Melf's Acid Arrow (level 4 version). 1/Day Each: Create Undead, Speak with Dead, Vitriolic Sphere (level 5 version).",
                 ),
             ],
             bonus_actions=[],
@@ -261,7 +261,7 @@ class AncientCopperDragon(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21): At Will: Detect Magic, Mind Spike (level 5 version), Minor Illusion, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Greater Restoration, Major Image, Project Image.",
                 ),
             ],
             bonus_actions=[],
@@ -413,7 +413,7 @@ class Archhag(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The hag casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22):",
+                    description="The hag casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22): At will: Detect Thoughts, Dimension Door, Dispel Magic, Hypnotic Pattern. 2/day each: Mass Suggestion, Modify Memory, Plane Shift.",
                 ),
             ],
             bonus_actions=[
@@ -573,7 +573,7 @@ class Lich(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The lich casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 20):",
+                    description="The lich casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 20): At will: Detect Magic, Detect Thoughts, Dispel Magic, Fireball (level 5 version), Invisibility, Lightning Bolt (level 5 version), Mage Hand, Prestidigitation. 2/day each: Animate Dead, Dimension Door, Plane Shift. 1/day each: Chain Lightning, Finger of Death, Power Word Kill, Scrying.",
                 ),
             ],
             bonus_actions=[],
@@ -722,7 +722,7 @@ class Solar(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The solar casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 25):",
+                    description="The solar casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 25): At Will: Detect Evil and Good. 1/Day Each: Commune, Control Weather, Dispel Evil and Good, Resurrection.",
                 ),
             ],
             bonus_actions=[

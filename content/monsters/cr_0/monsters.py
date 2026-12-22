@@ -4007,7 +4007,7 @@ class GiantOwl(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:",
+                    description="The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability: At will: Detect Evil and Good, Detect Magic. 1/day: Clairvoyance.",
                 ),
             ],
             bonus_actions=[],
@@ -7118,7 +7118,7 @@ class Pixie(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The pixie casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 12):",
+                    description="The pixie casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 12): At will: Dancing Lights, Druidcraft, Invisibility (self only). 1/day each: Detect Thoughts, Fly, Sleep.",
                 ),
             ],
             bonus_actions=[],
@@ -7240,7 +7240,7 @@ class PriestAcolyte(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The priest casts one of the following spells, using Wisdom as the spellcasting ability:",
+                    description="The priest casts one of the following spells, using Wisdom as the spellcasting ability: At will: Light, Thaumaturgy.",
                 ),
             ],
             bonus_actions=[

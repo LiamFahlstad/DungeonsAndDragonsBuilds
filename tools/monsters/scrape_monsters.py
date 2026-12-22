@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment, PageElement, Tag
 
 
 def parse_ability_scores(text: str) -> dict[str, int]:
@@ -175,6 +175,54 @@ def parse_immunities(text: str) -> tuple[list[str], list[str]]:
     return items, []
 
 
+def _is_tag(node: PageElement, name: str) -> bool:
+    """True when node is an HTML element called name (not a text node)."""
+    return isinstance(node, Tag) and node.name == name
+
+
+def _parse_ability_paragraph(paragraph: Tag) -> Optional[dict]:
+    """One ability from a <p> shaped <strong><em>Name</em></strong>. Description text.
+
+    None when the paragraph has no bold name.
+    """
+    strong = paragraph.find("strong")
+    if strong is None:
+        return None
+    em = strong.find("em")
+    ability_name = (em or strong).get_text(strip=True)
+    if not ability_name:
+        return None
+    # Remove the name and leading punctuation from the description
+    full_text = paragraph.get_text()
+    ability_desc = full_text.replace(ability_name, "", 1).lstrip(".,: ").strip()
+    return {"name": ability_name.rstrip(".,:"), "description": ability_desc}
+
+
+def _collect_loose_text(node: PageElement, lines: list[str]) -> None:
+    """Add a loose node's text to lines; a <br> starts a new line."""
+    if _is_tag(node, "br"):
+        lines.append("")
+        return
+    if isinstance(node, Comment):
+        return
+    text = node.get_text() if isinstance(node, Tag) else str(node)
+    if not lines:
+        lines.append("")
+    lines[-1] += text
+
+
+def _attach_loose_lines(abilities: list[dict], lines: list[str]) -> None:
+    """Append the loose lines, as sentences, to the description of the last ability."""
+    sentences = [line.strip().rstrip(".") for line in lines if line.strip()]
+    if not sentences:
+        return
+    if not abilities:
+        print(f"  Warning: text with no ability before it: {' / '.join(sentences)}")
+        return
+    last = abilities[-1]
+    last["description"] = f"{last['description']} {'. '.join(sentences)}.".strip()
+
+
 def parse_ability_sections(soup) -> dict:
     """Parse traits, actions, reactions, legendary actions, etc. from monster stat block HTML.
     Returns a dict with keys: traits, actions, bonus_actions, reactions,
@@ -214,46 +262,23 @@ def parse_ability_sections(soup) -> dict:
         if section_key is None:
             continue
 
-        # Parse all <p> tags following this header until we hit the next h2
-        current = header.find_next_sibling()
-        while current and current.name != "h2":
-            if current.name == "p":
-                # Extract ability name and description from the paragraph
-                # Format is typically: <strong><em>Name</em></strong>. Description text
-                ability_name = ""
-                ability_desc = ""
-
-                # Try to get the bolded/italicized name
-                strong = current.find("strong")
-                if strong:
-                    em = strong.find("em")
-                    if em:
-                        ability_name = em.get_text(strip=True)
-                    else:
-                        ability_name = strong.get_text(strip=True)
-
-                # Get all text and remove the name part if found
-                full_text = current.get_text()
-                if ability_name:
-                    # Remove the name and leading punctuation from the description
-                    ability_desc = full_text.replace(ability_name, "", 1).lstrip(".,: ")
-                else:
-                    ability_desc = full_text
-
-                ability_name = ability_name.rstrip(".,:")
-                ability_desc = ability_desc.strip()
-
-                if ability_name and ability_desc:
-                    result[section_key].append(
-                        {"name": ability_name, "description": ability_desc}
-                    )
-                elif ability_name:
-                    # Some abilities might only have a name
-                    result[section_key].append(
-                        {"name": ability_name, "description": ""}
-                    )
-
-            current = current.find_next_sibling()
+        # Every <p> is one ability. Loose nodes between paragraphs (a Spellcasting
+        # entry's spell lists: text, <em> and <br> after its closing </p>) belong to
+        # the ability before them.
+        abilities = result[section_key]
+        loose_lines: list[str] = []
+        node = header.next_sibling
+        while node is not None and not _is_tag(node, "h2"):
+            if _is_tag(node, "p"):
+                _attach_loose_lines(abilities, loose_lines)
+                loose_lines = []
+                ability = _parse_ability_paragraph(node)
+                if ability is not None:
+                    abilities.append(ability)
+            else:
+                _collect_loose_text(node, loose_lines)
+            node = node.next_sibling
+        _attach_loose_lines(abilities, loose_lines)
 
     # Parse legendary resistances count from traits
     for trait in result["traits"]:

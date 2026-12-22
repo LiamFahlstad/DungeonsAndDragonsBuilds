@@ -110,20 +110,6 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 - 2026-10-28 code-reviewer: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
-### DI-035 · Monster Spellcasting entries have lost their spell lists: the text stops at the colon
-- **Status:** open
-- **Area:** content-scraper
-- **Where:** `combat/monsters_raw.json`, `tools/monsters/generate_monsters.py`
-- **Effort:** medium
-- **Criticality:** high
-
-109 of the 115 Spellcasting entries across the monster classes end at 'casts one of the following spells ...:' with no spell names, for example Pixie, Giant Owl and Priest Acolyte. combat/monsters_raw.json has the same cut text, so the loss is in the scrape, not in generate_monsters.py. Monsters also have no structured spell field. The combat UI therefore can't tell which spells a monster knows. Only hand-written entries such as PriestOfTheBlackTongues list them. Fix: rescrape the lists into monsters_raw.json, then regenerate.
-
-**History**
-- 2026-11-02 main-session: found
-- 2026-11-07 main-session: The Custom Effect picker now offers the spells a monster's other abilities name ('casts Fear', 'uses Spellcasting to cast Mind Spike (level 3 version)') at the Spellcasting DC (effect_options.monster_action_options), but the Spellcasting row itself still has nothing to list until the scraped text has its spells again.
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-
 ### DI-036 · Encounter difficulty treats 2024 XP budgets as floors, so it rates one tier too low
 - **Status:** open
 - **Area:** combat-simulator
@@ -649,6 +635,16 @@ For 32 of the 158 registered builds, generate(load(build)) written to a file, lo
 - 2026-12-21 main-session: found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
+### DI-183 · 13 monster abilities still end at a colon: their list (eye rays, moods, Vampire Weaknesses, effect options) is in other HTML than loose text
+- **Status:** open
+- **Area:** content-scraper
+- **Where:** `tools/monsters/scrape_monsters.py, content/monsters/monsters_raw.json`
+
+After the DI-035 fix, these still stop at ':' because their lists are in another shape (likely <ul>/tables or nested paragraphs): beholder-zombie, death-tyrant, spectator Eye Rays; fey-spirit Fey Step; gibbering-mouther Gibbering; pirate-admiral Scimitar; satyr-revelmaster Fey Melody; sphinx-of-valor Roar; umber-hulk Confusing Gaze; vampire, vampire-spawn, vampire-umbral-lord Vampire Weakness; warrior-commander Greatsword. Also the Legendary Actions intro ('Legendary Action Uses: 3 ...') is dropped since no ability precedes it. Fix: look at one page's HTML, teach parse_ability_sections that shape, re-fetch these 13, sync monsters.py literals as for DI-035.
+
+**History**
+- 2026-12-22 main session (Claude Opus 5.5): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -975,6 +971,21 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 - 2026-11-02 main-session: found
 - 2026-11-09 main-session: marked in-progress; Plan step 3.2: conditions as data (combat/lasting_effects)
 - 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from combat_effects/rules_conditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
+
+### DI-035 · Monster Spellcasting entries have lost their spell lists: the text stops at the colon
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** content-scraper
+- **Where:** `combat/monsters_raw.json`, `tools/monsters/generate_monsters.py`
+- **Effort:** medium
+- **Criticality:** high
+
+109 of the 115 Spellcasting entries across the monster classes end at 'casts one of the following spells ...:' with no spell names, for example Pixie, Giant Owl and Priest Acolyte. combat/monsters_raw.json has the same cut text, so the loss is in the scrape, not in generate_monsters.py. Monsters also have no structured spell field. The combat UI therefore can't tell which spells a monster knows. Only hand-written entries such as PriestOfTheBlackTongues list them. Fix: rescrape the lists into monsters_raw.json, then regenerate.
+
+**History**
+- 2026-11-02 main-session: found
+- 2026-11-07 main-session: The Custom Effect picker now offers the spells a monster's other abilities name ('casts Fear', 'uses Spellcasting to cast Mind Spike (level 3 version)') at the Spellcasting DC (effect_options.monster_action_options), but the Spellcasting row itself still has nothing to list until the scraped text has its spells again.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; scrape_monsters.py now folds the loose text/<em>/<br> nodes after a </p> into the ability before them. Re-fetched the 121 monsters with a colon-ended ability: all 109 Spellcasting lists restored in monsters_raw.json and, as the same string literals the generator writes, in 23 cr_*/monsters.py (regenerating is blocked by DI-156). Text only: no casts= on these entries yet. The 13 other colon-ended lists are a new entry.
 
 ### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
 - **Status:** fixed · 2026-12-11 · 69768e41

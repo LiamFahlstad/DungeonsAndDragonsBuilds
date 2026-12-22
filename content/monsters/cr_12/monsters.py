@@ -149,7 +149,7 @@ class Arcanaloth(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The arcanaloth casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 17):",
+                    description="The arcanaloth casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 17): At will: Alter Self, Detect Magic, Identify, Mage Hand, Prestidigitation. 1/day each: Contact Other Plane, Detect Thoughts, Dimension Door, Mind Blank.",
                 ),
             ],
             bonus_actions=[
@@ -238,7 +238,7 @@ class Archmage(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The archmage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 17):",
+                    description="The archmage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 17): At will: Detect Magic, Detect Thoughts, Disguise Self, Invisibility, Light, Mage Armor (included in AC), Mage Hand, Prestidigitation. 2/day each: Fly, Lightning Bolt (level 7 version). 1/day each: Cone of Cold (level 9 version), Mind Blank (cast before combat), Scrying, Teleport.",
                 ),
             ],
             bonus_actions=[
@@ -357,7 +357,7 @@ class Archpriest(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The archpriest casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 17):",
+                    description="The archpriest casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 17): At will: Light, Thaumaturgy. 1/day each: Flame Strike (level 6 version), Greater Restoration, Raise Dead, Zone of Truth.",
                 ),
             ],
             bonus_actions=[
@@ -561,7 +561,7 @@ class GithzeraiPsion(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The githzerai casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 16):",
+                    description="The githzerai casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 16): At will: Mage Hand (the hand is Invisible). 1/day each: Plane Shift, See Invisibility.",
                 ),
             ],
             bonus_actions=[],
@@ -774,7 +774,7 @@ class QuestingKnight(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The knight casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The knight casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 16): 1/day each: Daylight, Dispel Evil and Good, Greater Restoration, Phantom Steed.",
                 ),
             ],
             bonus_actions=[],

@@ -118,7 +118,7 @@ class AncientGoldDragon(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 24):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 24): At Will: Detect Magic, Guiding Bolt (level 4 version), Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Flame Strike (level 6 version), Word of Recall, Zone of Truth.",
                 ),
                 MonsterAbility(
                     name="Weakening Breath",
@@ -268,7 +268,7 @@ class AncientRedDragon(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks): At Will: Command (level 2 version), Detect Magic, Scorching Ray (level 3 version). 1/Day Each: Fireball (level 6 version), Scrying.",
                 ),
             ],
             bonus_actions=[],

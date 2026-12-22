@@ -239,7 +239,7 @@ class CultistHierophant(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cultist casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 17):",
+                    description="The cultist casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 17): At will: Thaumaturgy. 1/day each: Jallarzi's Storm of Radiance (level 7 version), Mass Suggestion.",
                 ),
             ],
             bonus_actions=[],
@@ -319,7 +319,7 @@ class CyclopsOracle(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cyclops casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 16):",
+                    description="The cyclops casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 16): 2/day each: Arcane Eye, Detect Magic,. 1/day: Legend Lore.",
                 ),
             ],
             bonus_actions=[],
@@ -410,7 +410,7 @@ class DeathSlaad(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Detect Magic, Detect Thoughts, Invisibility (self only), Mage Hand, Major Image. 1/day each: Blight (level 8 version), Cloudkill (level 6 version), Fly, Plane Shift, Tongues.",
                 ),
             ],
             bonus_actions=[
@@ -496,7 +496,7 @@ class Deva(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The deva casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):",
+                    description="The deva casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17): At Will: Detect Evil and Good, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Commune, Raise Dead.",
                 ),
             ],
             bonus_actions=[
@@ -724,7 +724,7 @@ class GuardianNaga(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The naga casts one of the following spells, requiring no Somatic or Material components and using Wisdom as the spellcasting ability (spell save DC 16):",
+                    description="The naga casts one of the following spells, requiring no Somatic or Material components and using Wisdom as the spellcasting ability (spell save DC 16): At Will: Thaumaturgy. 1/Day Each: Clairvoyance, Cure Wounds (level 6 version), Flame Strike (level 6 version), Geas, True Seeing.",
                 ),
             ],
             bonus_actions=[],
@@ -918,7 +918,7 @@ class NobleProdigy(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The noble casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The noble casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Mage Armor (included in AC), Mage Hand, Minor Illusion. 1/day each: Befuddlement, Detect Thoughts, Fly, Scrying, Shatter (level 7 version).",
                 ),
             ],
             bonus_actions=[],
@@ -1022,7 +1022,7 @@ class PerformerLegend(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The performer casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):",
+                    description="The performer casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17): At will: Mage Hand, Minor Illusion, Prestidigitation. 1/day each: Major Image, Project Image.",
                 ),
             ],
             bonus_actions=[],
@@ -1438,7 +1438,7 @@ class Yochlol(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The yochlol casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15):",
+                    description="The yochlol casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At will: Detect Thoughts, Gaseous Form (self only), Web. 1/day: Dominate Person.",
                 ),
             ],
             bonus_actions=[

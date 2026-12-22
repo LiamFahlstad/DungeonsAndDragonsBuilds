@@ -728,7 +728,7 @@ class Dryad(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dryad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14):",
+                    description="The dryad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Animal Friendship, Charm Monster (lasts 24 hours; ends early if the dryad casts the spell again), Druidcraft. 1/Day Each: Entangle, Pass without Trace.",
                 ),
             ],
             bonus_actions=[
@@ -925,7 +925,7 @@ class FaerieDragonYouth(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 12):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 12): At will: Dancing Lights, Mage Hand, Minor Illusion.",
                 ),
             ],
             bonus_actions=[
@@ -3609,7 +3609,7 @@ class YuantiInfiltrator(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12):",
+                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
                 ),
             ],
             bonus_actions=[],

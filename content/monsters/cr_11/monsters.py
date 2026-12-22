@@ -351,7 +351,7 @@ class Dao(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dao casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The dao casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Detect Evil and Good, Detect Magic, Stone Shape. 1/day each: Gaseous Form, Invisibility, Move Earth, Passwall, Plane Shift, Tongues, Wall of Stone.",
                 ),
             ],
             bonus_actions=[],
@@ -461,7 +461,7 @@ class DeathKnightAspirant(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The aspirant casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 15):",
+                    description="The aspirant casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 15): At will: Phantom Steed. 1/day each: Destructive Wave (Necrotic), Dispel Magic.",
                 ),
             ],
             bonus_actions=[],
@@ -602,7 +602,7 @@ class Djinni(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The djinni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):",
+                    description="The djinni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17): At Will: Detect Evil and Good, Detect Magic. 2/Day Each: Create Food and Water (can create wine instead of water), Tongues, Wind Walk. 1/Day Each: Creation, Gaseous Form, Invisibility, Major Image, Plane Shift.",
                 ),
             ],
             bonus_actions=[],
@@ -704,7 +704,7 @@ class Efreeti(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The efreeti casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The efreeti casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At Will: Detect Magic, Elementalism. 1/Day Each: Gaseous Form, Invisibility, Major Image, Plane Shift, Tongues, Wall of Fire (level 7 version).",
                 ),
             ],
             bonus_actions=[],
@@ -913,7 +913,7 @@ class Marid(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The marid casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The marid casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Create or Destroy Water, Detect Evil and Good, Detect Magic, Purify Food and Drink. 1/day each: Control Water, Gaseous Form, Invisibility, Plane Shift, Tongues.",
                 ),
                 MonsterAbility(
                     name="Water Jet",
@@ -1055,7 +1055,7 @@ class MindFlayerArcanist(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The mind flayer casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 17):",
+                    description="The mind flayer casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 17): At will: Detect Magic, Detect Thoughts, Disguise Self, Mage Hand (the hand is Invisible). 1/day each: Clairvoyance, Dimension Door, Fireball (level 5 version), Lightning Bolt (level 5 version), Plane Shift (self only), Sending.",
                 ),
             ],
             bonus_actions=[],
@@ -1382,7 +1382,7 @@ class SphinxOfLore(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The sphinx casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 16):",
+                    description="The sphinx casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 16): At Will: Detect Magic, Identify, Mage Hand, Minor Illusion, Prestidigitation. 1/Day Each: Dispel Magic, Legend Lore, Locate Object, Plane Shift, Remove Curse, Tongues.",
                 ),
             ],
             bonus_actions=[],

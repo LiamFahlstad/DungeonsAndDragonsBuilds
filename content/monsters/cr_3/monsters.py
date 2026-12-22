@@ -944,7 +944,7 @@ class GithyankiWarrior(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The githyanki casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability:",
+                    description="The githyanki casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability: At will: Mage Hand (the hand is Invisible). 2/day: Nondetection (self only).",
                 ),
             ],
             bonus_actions=[
@@ -1023,7 +1023,7 @@ class GoblinHexer(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The goblin casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 13):",
+                    description="The goblin casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 13): At will: Minor Illusion. 1/day each: Blindness/Deafness, Faerie Fire, Grease.",
                 ),
             ],
             bonus_actions=[],
@@ -1233,7 +1233,7 @@ class GreenHag(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):",
+                    description="The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks): At Will: Dancing Lights, Disguise Self (24-hour duration), Invisibility (self only, and the hag leaves no tracks while Invisible), Minor Illusion, Ray of Sickness (level 3 version).",
                 ),
             ],
             bonus_actions=[],
@@ -2425,7 +2425,7 @@ class QuaggothThonot(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The quaggoth casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 12):",
+                    description="The quaggoth casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 12): At will: Mage Hand (the hand is Invisible), Minor Illusion. 2/day: Mind Spike.",
                 ),
             ],
             bonus_actions=[],
@@ -3674,7 +3674,7 @@ class YuantiMalisonType1(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
-                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13):",
+                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
                 ),
             ],
             bonus_actions=[
@@ -3760,7 +3760,7 @@ class YuantiMalisonType2(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
-                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13):",
+                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
                 ),
             ],
             bonus_actions=[
@@ -3860,7 +3860,7 @@ class YuantiMalisonType3(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
-                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13):",
+                    description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
                 ),
             ],
             bonus_actions=[

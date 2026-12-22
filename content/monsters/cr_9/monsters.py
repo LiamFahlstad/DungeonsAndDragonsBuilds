@@ -562,7 +562,7 @@ class CloudGiant(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The giant casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15):",
+                    description="The giant casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At Will: Detect Magic, Fog Cloud, Light. 1/Day Each: Control Weather, Gaseous Form, Telekinesis.",
                 ),
             ],
             bonus_actions=[
@@ -777,7 +777,7 @@ class Glabrezu(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The glabrezu casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 16):",
+                    description="The glabrezu casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 16): At Will: Darkness, Detect Magic, Dispel Magic. 1/Day Each: Confusion, Fly, Power Word Stun.",
                 ),
             ],
             bonus_actions=[],
@@ -871,7 +871,7 @@ class GraySlaad(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):",
+                    description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Detect Magic, Detect Thoughts, Invisibility (self only), Mage Hand, Major Image. 1/day each: Cloudkill, Fly, Plane Shift (self only), Tongues.",
                 ),
             ],
             bonus_actions=[

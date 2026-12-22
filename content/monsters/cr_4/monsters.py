@@ -72,7 +72,7 @@ class AarakocraAeromancer(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The aarakocra casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13):",
+                    description="The aarakocra casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Elementalism, Gust of Wind, Mage Hand, Message. 1/day: Lightning Bolt.",
                 ),
                 MonsterAbility(
                     name="Wind Staff",
@@ -498,7 +498,7 @@ class BoneNaga(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The naga casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 13):",
+                    description="The naga casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 13): At will: Mage Hand, Thaumaturgy. 1/day each: Command, Detect Thoughts, Lightning Bolt.",
                 ),
             ],
             bonus_actions=[],
@@ -586,7 +586,7 @@ class BullywugBogSage(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The bullywug casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13, +5 to hit with spell attacks):",
+                    description="The bullywug casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13, +5 to hit with spell attacks): At Will: Dancing Lights, Druidcraft, Ray of Sickness. 1/Day Each: Speak with Plants, Vitriolic Sphere.",
                 ),
             ],
             bonus_actions=[
@@ -809,7 +809,7 @@ class Couatl(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The couatl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 15):",
+                    description="The couatl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 15): At Will: Detect Evil and Good, Detect Magic, Detect Thoughts, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Create Food and Water, Dream, Greater Restoration, Scrying, Sleep.",
                 ),
             ],
             bonus_actions=[
@@ -1108,7 +1108,7 @@ class Flameskull(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The flameskull casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 13):",
+                    description="The flameskull casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 13): At will: Mage Hand. 2/day: Magic Missile (level 2 version). 1/day: Fireball.",
                 ),
             ],
             bonus_actions=[],
@@ -1688,7 +1688,7 @@ class Incubus(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The incubus casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15):",
+                    description="The incubus casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At Will: Disguise Self, Etherealness. 1/Day Each: Dream, Hypnotic Pattern.",
                 ),
             ],
             bonus_actions=[
@@ -1896,7 +1896,7 @@ class Lamia(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The lamia casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13):",
+                    description="The lamia casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13): At Will: Disguise Self (can appear as a Large or Medium biped), Minor Illusion. 1/Day Each: Geas, Major Image, Scrying.",
                 ),
             ],
             bonus_actions=[

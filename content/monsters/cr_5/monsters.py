@@ -335,7 +335,7 @@ class Barlgura(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The barlgura casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13):",
+                    description="The barlgura casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): 2/day each: Disguise Self, Invisibility (self only). 1/day each: Entangle, Phantasmal Killer (level 6 version).",
                 ),
                 MonsterAbility(
                     name="Thrash",
@@ -704,7 +704,7 @@ class Cambion(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cambion casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14):",
+                    description="The cambion casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14): 2/day each: Alter Self, Command (level 3 version), Detect Magic. 1/day each: Dominate Person (level 8 version), Plane Shift (self only).",
                 ),
             ],
             bonus_actions=[],
@@ -1854,7 +1854,7 @@ class Mezzoloth(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The mezzoloth casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13):",
+                    description="The mezzoloth casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): 1/day each: Cloudkill, Darkness, Dispel Magic.",
                 ),
             ],
             bonus_actions=[
@@ -1957,7 +1957,7 @@ class NightHag(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14):",
+                    description="The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14): At Will: Detect Magic, Etherealness, Magic Missile (level 4 version). 2/Day Each: Phantasmal Killer, Plane Shift (self only).",
                 ),
             ],
             bonus_actions=[
@@ -2185,7 +2185,7 @@ class PixieWonderbringer(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The pixie casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15):",
+                    description="The pixie casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At will: Dancing Lights, Druidcraft, Invisibility (self only). 1/day each: Detect Thoughts, Fly, Major Image.",
                 ),
             ],
             bonus_actions=[
@@ -3170,7 +3170,7 @@ class Unicorn(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14):",
+                    description="The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft. 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall.",
                 ),
             ],
             bonus_actions=[

@@ -70,7 +70,7 @@ class AberrantCultist(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15):",
+                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15): At will: Detect Thoughts, Minor Illusion.",
                 ),
                 MonsterAbility(
                     name="Tentacle Lash",
@@ -796,7 +796,7 @@ class DeathCultist(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 14):",
+                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 14): At will: Speak with Dead, Thaumaturgy.",
                 ),
             ],
             bonus_actions=[
@@ -933,7 +933,7 @@ class ElementalCultist(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15):",
+                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15): At will: Elementalism, Mage Hand.",
                 ),
             ],
             bonus_actions=[],
@@ -1015,7 +1015,7 @@ class FiendCultist(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15, +7 to hit with spell attacks):",
+                    description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15, +7 to hit with spell attacks): At will: Scorching Ray (level 5 version), Thaumaturgy. 2/day: Fireball (level 6 version).",
                 ),
             ],
             bonus_actions=[],
@@ -1284,7 +1284,7 @@ class GithyankiKnight(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The githyanki casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 13):",
+                    description="The githyanki casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 13): At will: Mage Hand (the hand is Invisible). 2/day each: Nondetection (self only), Tongues. 1/day each: Plane Shift, Telekinesis.",
                 ),
             ],
             bonus_actions=[
@@ -1492,7 +1492,7 @@ class GreenSlaad(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14, +6 to hit with spell attacks):",
+                    description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14, +6 to hit with spell attacks): At will: Detect Magic, Detect Thoughts, Mage Hand. 1/day each: Fireball, Invisibility (self only).",
                 ),
             ],
             bonus_actions=[
@@ -1784,7 +1784,7 @@ class SphinxOfSecrets(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The sphinx casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 15):",
+                    description="The sphinx casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 15): At will: Detect Magic, Identify, Prestidigitation. 1/day each: Locate Object, Remove Curse.",
                 ),
             ],
             bonus_actions=[],
@@ -1882,7 +1882,7 @@ class SpiritNaga(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The naga casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 14):",
+                    description="The naga casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 14): At Will: Detect Magic, Mage Hand, Minor Illusion, Water Breathing. 2/Day Each: Detect Thoughts, Dimension Door, Hold Person (level 3 version), Lightning Bolt (level 4 version).",
                 ),
             ],
             bonus_actions=[],
@@ -1962,7 +1962,7 @@ class ThrikreenPsion(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The thri-kreen casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 15):",
+                    description="The thri-kreen casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 15): At will: Mage Hand (the hand is Invisible). 1/day each: Detect Thoughts, Sending, Synaptic Static.",
                 ),
             ],
             bonus_actions=[],

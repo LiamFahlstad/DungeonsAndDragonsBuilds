@@ -124,7 +124,7 @@ class AdultGoldDragon(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks): At will: Detect Magic, Guiding Bolt (level 2 version), Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/day each: Flame Strike, Zone of Truth.",
                 ),
                 SavingThrowEffect(
                     name="Weakening Breath",
@@ -249,7 +249,7 @@ class AdultRedDragon(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks):",
+                    description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks): At will: Command (level 2 version), Detect Magic, Scorching Ray. 1/day: Fireball.",
                 ),
             ],
             bonus_actions=[],
@@ -371,7 +371,7 @@ class DeathKnight(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The death knight casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 18):",
+                    description="The death knight casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 18): At will: Command, Phantom Steed. 2/day each: Destructive Wave (Necrotic), Dispel Magic.",
                 ),
             ],
             bonus_actions=[],
@@ -505,7 +505,7 @@ class Dracolich(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The dracolich casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 19, +11 to hit with spell attacks):",
+                    description="The dracolich casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 19, +11 to hit with spell attacks): At will: Detect Magic, Ray of Sickness (level 2 version). 1/day each: Create Undead (level 8 version), Finger of Death.",
                 ),
             ],
             bonus_actions=[],
@@ -868,7 +868,7 @@ class SphinxOfValor(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="The sphinx casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 20):",
+                    description="The sphinx casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 20): At Will: Detect Evil and Good, Thaumaturgy. 1/Day Each: Detect Magic, Dispel Magic, Greater Restoration, Heroes' Feast, Zone of Truth.",
                 ),
             ],
             bonus_actions=[],
