@@ -3,20 +3,20 @@ campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
 python -m tools.prepare_encounters --campaign a_christmas_guest"""
 
-from builds.characters.y2024_cleric_light_astrid import (
-    Y2024ClericLightAstridCharacterBuilder,
+from builds.characters.y2024_cleric_life_pc2 import (
+    Y2024ClericLifePC2CharacterBuilder,
 )
-from builds.characters.y2024_fighter_battle_master_erik import (
-    Y2024FighterBattleMasterErikCharacterBuilder,
+from builds.characters.y2024_barbarian_berserker_pc1 import (
+    Y2024BarbarianBerserkerPC1CharacterBuilder,
 )
-from builds.characters.y2024_ranger_winter_walker_saga import (
-    Y2024RangerWinterWalkerSagaCharacterBuilder,
+from builds.characters.y2024_ranger_hunter_pc4 import (
+    Y2024RangerHunterPC4CharacterBuilder,
 )
-from builds.characters.y2024_rogue_thief_linnea import (
-    Y2024RogueThiefLinneaCharacterBuilder,
+from builds.characters.y2024_rogue_thief_pc3 import (
+    Y2024RogueThiefPC3CharacterBuilder,
 )
-from builds.characters.y2024_sorcerer_clockwork_olle import (
-    Y2024SorcererClockworkOlleCharacterBuilder,
+from builds.characters.y2024_warlock_fiend_pc5 import (
+    Y2024WarlockFiendPC5CharacterBuilder,
 )
 from combat.encounters.config import (
     CampaignSpec,
@@ -40,17 +40,17 @@ CONFIG = CampaignSpec(
     description=(
         "A Christmas one-shot for five level 3 players: a family on Christmas Eve, "
         "tricked by Krampus posing as Santa into destroying the three heirlooms that "
-        "hold him back. The party is five template characters (Erik, Astrid, Linnea, "
-        "Saga, Olle) for the players to choose from; leave out the ones nobody picks."
+        "hold him back. The party is five unnamed template characters (PC 1-5) for "
+        "the players to choose from and name; leave out the ones nobody picks."
     ),
     party=PartySpec(
         id="main_party",
         members=[
-            Y2024FighterBattleMasterErikCharacterBuilder,
-            Y2024ClericLightAstridCharacterBuilder,
-            Y2024RogueThiefLinneaCharacterBuilder,
-            Y2024RangerWinterWalkerSagaCharacterBuilder,
-            Y2024SorcererClockworkOlleCharacterBuilder,
+            Y2024BarbarianBerserkerPC1CharacterBuilder,
+            Y2024ClericLifePC2CharacterBuilder,
+            Y2024RogueThiefPC3CharacterBuilder,
+            Y2024RangerHunterPC4CharacterBuilder,
+            Y2024WarlockFiendPC5CharacterBuilder,
         ],
     ),
     encounters=[

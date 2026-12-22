@@ -12,18 +12,29 @@ Run from the repo root. Everything for this one-shot lives in
 ## The party
 
 Five level 3 Human template characters for the players to choose from, the
-family on Christmas Eve. Take the ones nobody picks out of `members` in
+family on Christmas Eve. All the players are new, so they play simple
+classes and subclasses: a Berserker Barbarian, a Thief Rogue, a Hunter
+Ranger, a Fiend Warlock (Eldritch Blast, two spell slots) and a Life
+Cleric, the healer with Healing Word. Nobody summons anything, and their
+spells are simple ones.
+Between them they still cover different skills. Take the ones nobody picks out of `members` in
 `encounters.py`. Each carries a Backpack (+8 item slots) and a themed set of
 standard (non-homebrew) gear; the build files' comments say what each item is
 in the house. Every bag has room left for what they pick up.
 
 | Character | Class | Good at | Gear theme |
 |---|---|---|---|
-| Erik | Fighter (Battle Master) | Front line; shoving, tripping and grappling Krampus into the house | Holding him down: Net (Restrains even a Large Krampus), Rope, Chain |
-| Astrid | Cleric (Light) | Healing, and light against the darkness | Lucia's light: 3 Potions of Healing, 2 Holy Water (2d8 Radiant vs Krampus, a Fiend), Healer's Kit |
-| Linnea | Rogue (Thief) | Investigation, stealth, climbing; using objects as a Bonus Action | Toy-box tricks for Fast Hands: Ball Bearings (marbles), Caltrops, 2 Alchemist's Fire, Thieves' Tools |
-| Saga | Ranger (Winter Walker) | Archery, tracking, the cold and the storm | The hunter's kit: Hunting Trap, Spyglass, Climber's Kit, a second bundle of arrows |
-| Olle | Sorcerer (Clockwork) | Blasting, talking, cancelling Advantage/Disadvantage | The watchmaker's eye: Magnifying Glass, Spell Scrolls of Detect Magic, Comprehend Languages and Feather Fall |
+| PC 1 | Barbarian (Berserker) | Front line; Rage, Reckless Attack; shoving, tripping and grappling Krampus into the house | Holding him down: Net (Restrains even a Large Krampus), Rope, Chain |
+| PC 2 | Cleric (Life, Protector) | Healing (Disciple of Life, Preserve Life); a second front-liner in Chain Mail and Shield (AC 18); the Light cantrip against the darkness | Lucia's light: 3 Potions of Healing, 2 Holy Water (2d8 Radiant vs Krampus, a Fiend), Healer's Kit |
+| PC 3 | Rogue (Thief) | Investigation, stealth, climbing; using objects as a Bonus Action | Toy-box tricks for Fast Hands: Ball Bearings (marbles), Caltrops, 2 Alchemist's Fire, Thieves' Tools |
+| PC 4 | Ranger (Hunter) | Archery and tracking; Colossus Slayer's extra 1d8, Hunter's Lore reads Krampus's defenses | The hunter's kit: Hunting Trap, Spyglass, Climber's Kit, a second bundle of arrows |
+| PC 5 | Warlock (Fiend) | Blasting (Eldritch Blast pushes Krampus 10 feet) and talking | The watchmaker's eye: Magnifying Glass, Spell Scrolls of Detect Magic and Comprehend Languages |
+
+Weapons and armor are each the best under 100 GP for the class: PC 1 no
+armor (Unarmored Defense), a Shield and a Battleaxe (AC 17), PC 2 Chain Mail, Shield and Warhammer
+(AC 18), PC 3 Studded Leather, Rapier and Shortbow (AC 15), PC 4 Studded
+Leather, Longbow and Shortsword (AC 15), PC 5 Studded Leather and a
+Quarterstaff (AC 14).
 
 Sheets: `python run_character_creator.py` writes them (with every other
 registered build) to `Output/`.

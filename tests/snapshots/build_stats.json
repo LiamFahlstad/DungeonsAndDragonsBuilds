@@ -20987,6 +20987,155 @@
    ]
   ]
  },
+ "Y2024_Barbarian_Berserker_PC1": {
+  "ac": 17,
+  "carry": 14,
+  "expertise": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "hp": 41,
+  "immune": [],
+  "init": 2,
+  "init_roll": "DiceRollCondition.NEUTRAL",
+  "pact": [],
+  "resist": [],
+  "save_prof": [
+   true,
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "saves": [
+   5,
+   2,
+   5,
+   -1,
+   1,
+   -1
+  ],
+  "scores": [
+   16,
+   14,
+   16,
+   8,
+   12,
+   8
+  ],
+  "senses": [],
+  "skill_abilities": [
+   "Ability.DEXTERITY",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.STRENGTH",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.DEXTERITY",
+   "Ability.DEXTERITY",
+   "Ability.WISDOM"
+  ],
+  "skill_rolls": [
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]"
+  ],
+  "skill_sources": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "skills": [
+   2,
+   3,
+   -1,
+   5,
+   -1,
+   -1,
+   3,
+   1,
+   -1,
+   1,
+   -1,
+   3,
+   -1,
+   -1,
+   -1,
+   2,
+   2,
+   3
+  ],
+  "slots": [],
+  "speed": 30,
+  "weapons": [
+   [
+    "Wood Axe",
+    5,
+    3
+   ],
+   [
+    "Hatchet",
+    5,
+    3
+   ]
+  ]
+ },
  "Y2024_Barbarian_Berserker_YmiraSkullcrusher": {
   "ac": 14,
   "carry": 6,
@@ -22619,9 +22768,9 @@
    ]
   ]
  },
- "Y2024_Cleric_Light_Astrid": {
-  "ac": 15,
-  "carry": 12,
+ "Y2024_Cleric_Life_PC2": {
+  "ac": 18,
+  "carry": 13,
   "expertise": [
    false,
    false,
@@ -22642,9 +22791,9 @@
    false,
    false
   ],
-  "hp": 24,
+  "hp": 27,
   "immune": [],
-  "init": 1,
+  "init": -1,
   "init_roll": "DiceRollCondition.NEUTRAL",
   "pact": [],
   "resist": [],
@@ -22657,20 +22806,20 @@
    true
   ],
   "saves": [
-   1,
-   1,
    2,
    -1,
+   3,
+   -1,
    5,
-   2
+   3
   ],
   "scores": [
-   13,
-   12,
-   15,
+   14,
    8,
-   17,
-   10
+   16,
+   8,
+   16,
+   12
   ],
   "senses": [],
   "skill_abilities": [
@@ -22710,15 +22859,12 @@
    "DiceRollCondition.NEUTRAL[]",
    "DiceRollCondition.NEUTRAL[]",
    "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.DISADVANTAGE['Winter Coat']",
    "DiceRollCondition.NEUTRAL[]"
   ],
   "skill_sources": [
    [],
    [],
-   [
-    "3:Divine Order: Thaumaturge"
-   ],
    [],
    [],
    [],
@@ -22730,31 +22876,30 @@
    [],
    [],
    [],
-   [
-    "3:Divine Order: Thaumaturge"
-   ],
+   [],
+   [],
    [],
    [],
    []
   ],
   "skills": [
-   1,
+   -1,
    3,
+   -1,
    2,
    1,
-   0,
    -1,
    5,
-   0,
-   -1,
-   5,
-   -1,
-   5,
-   2,
-   2,
-   2,
    1,
-   1,
+   -1,
+   5,
+   -1,
+   5,
+   3,
+   3,
+   -1,
+   -1,
+   -1,
    3
   ],
   "slots": [
@@ -22771,13 +22916,13 @@
   "weapons": [
    [
     "Unarmed Strike",
-    3,
-    1
+    4,
+    2
    ],
    [
-    "Brass Candlestick",
-    3,
-    1
+    "Candlestick",
+    4,
+    2
    ]
   ]
  },
@@ -23460,160 +23605,6 @@
     "Quarterstaff",
     1,
     -1
-   ]
-  ]
- },
- "Y2024_Fighter_BattleMaster_Erik": {
-  "ac": 18,
-  "carry": 14,
-  "expertise": [
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false
-  ],
-  "hp": 34,
-  "immune": [],
-  "init": 1,
-  "init_roll": "DiceRollCondition.NEUTRAL",
-  "pact": [],
-  "resist": [],
-  "save_prof": [
-   true,
-   false,
-   true,
-   false,
-   false,
-   false
-  ],
-  "saves": [
-   5,
-   1,
-   4,
-   -1,
-   1,
-   0
-  ],
-  "scores": [
-   17,
-   13,
-   15,
-   8,
-   12,
-   10
-  ],
-  "senses": [],
-  "skill_abilities": [
-   "Ability.DEXTERITY",
-   "Ability.WISDOM",
-   "Ability.INTELLIGENCE",
-   "Ability.STRENGTH",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.CHARISMA",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.DEXTERITY",
-   "Ability.DEXTERITY",
-   "Ability.WISDOM"
-  ],
-  "skill_rolls": [
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.DISADVANTAGE['Winter Coat of Mail']",
-   "DiceRollCondition.NEUTRAL[]"
-  ],
-  "skill_sources": [
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   []
-  ],
-  "skills": [
-   1,
-   1,
-   -1,
-   5,
-   0,
-   -1,
-   3,
-   2,
-   -1,
-   1,
-   -1,
-   3,
-   0,
-   0,
-   -1,
-   1,
-   1,
-   3
-  ],
-  "slots": [],
-  "speed": 30,
-  "weapons": [
-   [
-    "Unarmed Strike",
-    5,
-    3
-   ],
-   [
-    "Woodshed Axe",
-    5,
-    3
-   ],
-   [
-    "Kindling Hatchet",
-    5,
-    3
    ]
   ]
  },
@@ -25818,7 +25809,7 @@
    ]
   ]
  },
- "Y2024_Ranger_WinterWalker_Saga": {
+ "Y2024_Ranger_Hunter_PC4": {
   "ac": 15,
   "carry": 12,
   "expertise": [
@@ -25841,19 +25832,12 @@
    false,
    true
   ],
-  "hp": 25,
+  "hp": 28,
   "immune": [],
   "init": 5,
   "init_roll": "DiceRollCondition.NEUTRAL",
   "pact": [],
-  "resist": [
-   [
-    "DamageType.COLD",
-    [
-     "Frigid Explorer"
-    ]
-   ]
-  ],
+  "resist": [],
   "save_prof": [
    true,
    true,
@@ -25865,17 +25849,17 @@
   "saves": [
    3,
    5,
-   1,
-   0,
    2,
+   -1,
+   3,
    -1
   ],
   "scores": [
    12,
-   17,
-   13,
-   10,
-   15,
+   16,
+   14,
+   8,
+   16,
    8
   ],
   "senses": [],
@@ -25941,23 +25925,23 @@
   ],
   "skills": [
    3,
-   4,
-   0,
+   5,
+   -1,
    3,
    -1,
-   0,
-   2,
    -1,
-   0,
-   2,
-   2,
-   4,
+   3,
    -1,
    -1,
-   0,
+   3,
+   1,
+   5,
+   -1,
+   -1,
+   -1,
    3,
    5,
-   6
+   7
   ],
   "slots": [
    [
@@ -25973,8 +25957,13 @@
     1
    ],
    [
-    "Elk Hunter's Bow",
+    "Hunting Bow",
     7,
+    3
+   ],
+   [
+    "Kitchen Knife",
+    5,
     3
    ]
   ]
@@ -26493,9 +26482,9 @@
    ]
   ]
  },
- "Y2024_Rogue_Thief_Linnea": {
-  "ac": 14,
-  "carry": 12,
+ "Y2024_Rogue_Thief_PC3": {
+  "ac": 15,
+  "carry": 10,
   "expertise": [
    false,
    false,
@@ -26516,7 +26505,7 @@
    true,
    false
   ],
-  "hp": 21,
+  "hp": 24,
   "immune": [],
   "init": 3,
   "init_roll": "DiceRollCondition.NEUTRAL",
@@ -26531,19 +26520,19 @@
    false
   ],
   "saves": [
-   1,
+   -1,
+   5,
+   2,
    5,
    1,
-   4,
-   0,
    -1
   ],
   "scores": [
+   8,
+   16,
+   14,
+   16,
    12,
-   17,
-   13,
-   15,
-   10,
    8
   ],
   "senses": [],
@@ -26609,199 +26598,41 @@
   ],
   "skills": [
    5,
-   0,
-   4,
-   3,
    1,
-   4,
-   2,
+   5,
+   1,
+   1,
+   5,
+   3,
    -1,
-   6,
-   0,
-   2,
-   2,
+   7,
+   1,
+   3,
+   3,
    -1,
    -1,
-   2,
+   3,
    5,
    7,
-   0
+   1
   ],
   "slots": [],
   "speed": 30,
   "weapons": [
    [
     "Unarmed Strike",
-    3,
-    1
-   ],
-   [
-    "Gingerbread Knife",
-    5,
-    3
-   ],
-   [
-    "Game Room Darts",
-    5,
-    3
-   ]
-  ]
- },
- "Y2024_Sorcerer_Clockwork_Olle": {
-  "ac": 11,
-  "carry": 10,
-  "expertise": [
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false
-  ],
-  "hp": 20,
-  "immune": [],
-  "init": 1,
-  "init_roll": "DiceRollCondition.NEUTRAL",
-  "pact": [],
-  "resist": [],
-  "save_prof": [
-   false,
-   false,
-   true,
-   false,
-   false,
-   true
-  ],
-  "saves": [
-   -1,
-   1,
-   4,
-   0,
-   1,
-   5
-  ],
-  "scores": [
-   8,
-   13,
-   15,
-   10,
-   12,
-   17
-  ],
-  "senses": [],
-  "skill_abilities": [
-   "Ability.DEXTERITY",
-   "Ability.WISDOM",
-   "Ability.INTELLIGENCE",
-   "Ability.STRENGTH",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.INTELLIGENCE",
-   "Ability.WISDOM",
-   "Ability.CHARISMA",
-   "Ability.CHARISMA",
-   "Ability.INTELLIGENCE",
-   "Ability.DEXTERITY",
-   "Ability.DEXTERITY",
-   "Ability.WISDOM"
-  ],
-  "skill_rolls": [
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]",
-   "DiceRollCondition.NEUTRAL[]"
-  ],
-  "skill_sources": [
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   [],
-   []
-  ],
-  "skills": [
-   1,
-   1,
-   2,
-   -1,
-   5,
-   2,
-   3,
-   3,
-   0,
-   1,
-   0,
-   1,
-   3,
-   5,
-   0,
-   1,
-   1,
-   1
-  ],
-  "slots": [
-   [
-    1,
-    4
-   ],
-   [
-    2,
-    2
-   ]
-  ],
-  "speed": 30,
-  "weapons": [
-   [
-    "Unarmed Strike",
     1,
     -1
    ],
    [
-    "Walking Cane",
-    1,
-    -1
+    "Fireplace Poker",
+    5,
+    3
+   ],
+   [
+    "Toy Bow",
+    5,
+    3
    ]
   ]
  },
@@ -27299,6 +27130,160 @@
     "Dagger",
     2,
     0
+   ]
+  ]
+ },
+ "Y2024_Warlock_Fiend_PC5": {
+  "ac": 14,
+  "carry": 10,
+  "expertise": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "hp": 27,
+  "immune": [],
+  "init": 2,
+  "init_roll": "DiceRollCondition.NEUTRAL",
+  "pact": [
+   [
+    2,
+    2
+   ]
+  ],
+  "resist": [],
+  "save_prof": [
+   false,
+   false,
+   false,
+   false,
+   true,
+   true
+  ],
+  "saves": [
+   -1,
+   2,
+   3,
+   0,
+   2,
+   5
+  ],
+  "scores": [
+   8,
+   14,
+   16,
+   10,
+   10,
+   16
+  ],
+  "senses": [],
+  "skill_abilities": [
+   "Ability.DEXTERITY",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.STRENGTH",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.DEXTERITY",
+   "Ability.DEXTERITY",
+   "Ability.WISDOM"
+  ],
+  "skill_rolls": [
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]"
+  ],
+  "skill_sources": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "skills": [
+   2,
+   0,
+   2,
+   -1,
+   5,
+   2,
+   2,
+   3,
+   0,
+   0,
+   0,
+   0,
+   3,
+   5,
+   0,
+   2,
+   2,
+   0
+  ],
+  "slots": [],
+  "speed": 30,
+  "weapons": [
+   [
+    "Unarmed Strike",
+    1,
+    -1
+   ],
+   [
+    "Broom",
+    1,
+    -1
    ]
   ]
  },

@@ -1,6 +1,6 @@
 {
- "a_christmas_guest/Y2024FighterBattleMasterErikCharacterBuilder": {
-  "Attacks | Kindling Hatchet": {
+ "a_christmas_guest/Y2024BarbarianBerserkerPC1CharacterBuilder": {
+  "Attacks | Hatchet": {
    "ability": null,
    "action_cost": "Action",
    "amount_kind": "Damage",
@@ -26,7 +26,7 @@
    "until": null,
    "upcast": []
   },
-  "Attacks | Kindling Hatchet: Vex": {
+  "Attacks | Hatchet: Vex": {
    "ability": null,
    "action_cost": null,
    "amount_kind": "Damage",
@@ -60,7 +60,7 @@
    "spell_name": "",
    "summary": "Vex  on a hit, deals damage",
    "trigger": {
-    "after": "Kindling Hatchet",
+    "after": "Hatchet",
     "event": "hit",
     "needs_damage": true,
     "optional": false
@@ -71,111 +71,7 @@
    ],
    "upcast": []
   },
-  "Attacks | Unarmed Strike": {
-   "ability": null,
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": 5,
-   "concentration": false,
-   "condition": "",
-   "counts_uses": false,
-   "damage": "1d4 + 3 Bludgeoning",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": false,
-   "is_unavailable": false,
-   "note": "",
-   "repeat_save": false,
-   "roll": "attack",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "+5  1d4 + 3 Bludgeoning",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Unarmed Strike: Grapple": {
-   "ability": "STR",
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": null,
-   "concentration": false,
-   "condition": "Grappled",
-   "counts_uses": false,
-   "damage": "",
-   "dc": 13,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you. Escape DC 13: its action for a Strength (Athletics) or Dexterity (Acrobatics) check. Needs a hand free.",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "DC 13 STR  Grappled",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Unarmed Strike: Shove (Prone)": {
-   "ability": "STR",
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": null,
-   "concentration": false,
-   "condition": "Prone",
-   "counts_uses": false,
-   "damage": "",
-   "dc": 13,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you.",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "DC 13 STR  Prone",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Unarmed Strike: Shove (push)": {
-   "ability": "STR",
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": null,
-   "concentration": false,
-   "condition": "",
-   "counts_uses": false,
-   "damage": "",
-   "dc": 13,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you.",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "DC 13 STR  pushed 5 ft.",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Woodshed Axe": {
+  "Attacks | Wood Axe": {
    "ability": null,
    "action_cost": "Action",
    "amount_kind": "Damage",
@@ -201,7 +97,7 @@
    "until": null,
    "upcast": []
   },
-  "Attacks | Woodshed Axe: Topple": {
+  "Attacks | Wood Axe: Topple": {
    "ability": "CON",
    "action_cost": null,
    "amount_kind": "Damage",
@@ -225,85 +121,52 @@
    "spell_name": "",
    "summary": "DC 13 CON  Prone  on a hit",
    "trigger": {
-    "after": "Woodshed Axe",
+    "after": "Wood Axe",
     "event": "hit"
    },
    "until": null,
    "upcast": []
   },
-  "Features | Action Surge": {
+  "Features | Frenzy": {
    "ability": null,
    "action_cost": null,
    "amount_kind": "Damage",
-   "badge_modifiers": {
-    "Action Surge": [
-     {
-      "text": "One more action this turn, except the Magic action",
-      "type": "Note"
-     }
-    ]
-   },
-   "bonus": null,
-   "concentration": false,
-   "condition": "Action Surge",
-   "counts_uses": true,
-   "damage": "",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "Action Surge",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted.",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "1/1",
-   "targets_self": true,
-   "until": [
-    "end",
-    "current"
-   ],
-   "upcast": []
-  },
-  "Features | Second Wind": {
-   "ability": null,
-   "action_cost": "Bonus Action",
-   "amount_kind": "Healing",
    "bonus": null,
    "concentration": false,
    "condition": "",
-   "counts_uses": true,
-   "damage": "1d10 + 3",
+   "counts_uses": false,
+   "damage": "2d6",
    "dc": null,
    "duration_seconds": null,
-   "feature_name": "Second Wind",
+   "feature_name": "Rage",
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted.",
+   "note": "The damage is the weapon's or Unarmed Strike's type. Picked by hand after a Critical Hit, roll the dice twice. Its damage is of a type to choose (Bludgeoning, Piercing, Slashing): give one.",
    "repeat_save": false,
    "roll": "save",
    "row_name": "",
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "2/2  heals 1d10 + 3",
-   "targets_self": true,
+   "summary": "2d6",
+   "trigger": {
+    "event": "hit",
+    "once_per_turn": true,
+    "optional": false,
+    "when": "it's your turn, your Rage is active, you used Reckless Attack this turn and the attack used Strength"
+   },
    "until": null,
    "upcast": []
   },
-  "Features | Superiority Dice": {
+  "Features | Primal Knowledge": {
    "ability": null,
    "action_cost": null,
    "amount_kind": "Damage",
    "bonus": null,
    "concentration": false,
    "condition": "",
-   "counts_uses": true,
+   "counts_uses": false,
    "damage": "",
    "dc": null,
    "duration_seconds": null,
@@ -318,7 +181,91 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "4/4",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "Features | Rage": {
+   "ability": null,
+   "action_cost": "Bonus Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Rage": [
+     {
+      "damage_types": [
+       "Bludgeoning",
+       "Piercing",
+       "Slashing"
+      ],
+      "type": "Resistance"
+     },
+     {
+      "abilities": [
+       "Strength"
+      ],
+      "mode": "Advantage",
+      "tests": [
+       "ability check",
+       "saving throw"
+      ],
+      "type": "D20Mode"
+     },
+     {
+      "text": "+2 damage on attacks using Strength (Rage Damage)",
+      "type": "Note"
+     },
+     {
+      "text": "Can't maintain Concentration or cast spells",
+      "type": "Note"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Rage",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 600,
+   "feature_name": "Rage",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. It lasts until the end of your next turn; take it off then unless you attacked an enemy, forced an enemy to save or took a Bonus Action to extend it. It ends early if you don Heavy armor or are Incapacitated.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "3/3",
+   "targets_self": true,
+   "until": null,
+   "upcast": []
+  },
+  "Features | Reckless Attack": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "",
    "until": null,
    "upcast": []
   },

@@ -1,6 +1,6 @@
 {
- "a_christmas_guest/Y2024RogueThiefLinneaCharacterBuilder": {
-  "Attacks | Game Room Darts": {
+ "a_christmas_guest/Y2024RogueThiefPC3CharacterBuilder": {
+  "Attacks | Fireplace Poker": {
    "ability": null,
    "action_cost": "Action",
    "amount_kind": "Damage",
@@ -8,7 +8,7 @@
    "concentration": false,
    "condition": "",
    "counts_uses": false,
-   "damage": "1d4 + 3 Piercing",
+   "damage": "1d8 + 3 Piercing",
    "dc": null,
    "duration_seconds": null,
    "feature_name": "",
@@ -22,11 +22,11 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "+5  1d4 + 3 Piercing",
+   "summary": "+5  1d8 + 3 Piercing",
    "until": null,
    "upcast": []
   },
-  "Attacks | Game Room Darts: Vex": {
+  "Attacks | Fireplace Poker: Vex": {
    "ability": null,
    "action_cost": null,
    "amount_kind": "Damage",
@@ -60,7 +60,7 @@
    "spell_name": "",
    "summary": "Vex  on a hit, deals damage",
    "trigger": {
-    "after": "Game Room Darts",
+    "after": "Fireplace Poker",
     "event": "hit",
     "needs_damage": true,
     "optional": false
@@ -71,7 +71,7 @@
    ],
    "upcast": []
   },
-  "Attacks | Gingerbread Knife": {
+  "Attacks | Toy Bow": {
    "ability": null,
    "action_cost": "Action",
    "amount_kind": "Damage",
@@ -79,33 +79,7 @@
    "concentration": false,
    "condition": "",
    "counts_uses": false,
-   "damage": "1d4 + 3 Piercing",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": false,
-   "is_unavailable": false,
-   "note": "Nick: its Light property's extra attack can be made as part of the Attack action instead of as a Bonus Action, once per turn.",
-   "repeat_save": false,
-   "roll": "attack",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "+5  1d4 + 3 Piercing",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Unarmed Strike": {
-   "ability": null,
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": 3,
-   "concentration": false,
-   "condition": "",
-   "counts_uses": false,
-   "damage": "2 Bludgeoning",
+   "damage": "1d6 + 3 Piercing",
    "dc": null,
    "duration_seconds": null,
    "feature_name": "",
@@ -119,7 +93,78 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "+3  2 Bludgeoning",
+   "summary": "+5  1d6 + 3 Piercing",
+   "until": null,
+   "upcast": []
+  },
+  "Attacks | Toy Bow: Vex": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Vex": [
+     {
+      "by_caster": true,
+      "mode": "Advantage",
+      "once": true,
+      "type": "AttacksAgainst"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Vex",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "Vex  on a hit, deals damage",
+   "trigger": {
+    "after": "Toy Bow",
+    "event": "hit",
+    "needs_damage": true,
+    "optional": false
+   },
+   "until": [
+    "end",
+    "source"
+   ],
+   "upcast": []
+  },
+  "Attacks | Unarmed Strike": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": 1,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "0 Bludgeoning",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "attack",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "+1  0 Bludgeoning",
    "until": null,
    "upcast": []
   },
@@ -132,20 +177,20 @@
    "condition": "Grappled",
    "counts_uses": false,
    "damage": "",
-   "dc": 11,
+   "dc": 9,
    "duration_seconds": null,
    "feature_name": "",
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you. Escape DC 11: its action for a Strength (Athletics) or Dexterity (Acrobatics) check. Needs a hand free.",
+   "note": "It chooses Strength or Dexterity: switch the ability if it picks Dexterity. Only a target within 5 feet and no more than one size larger than you. Escape DC 9: its action for a Strength (Athletics) or Dexterity (Acrobatics) check. Needs a hand free.",
    "repeat_save": false,
    "roll": "save",
    "row_name": "",
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "DC 11 STR  Grappled",
+   "summary": "DC 9 STR  Grappled",
    "until": null,
    "upcast": []
   },
@@ -158,7 +203,7 @@
    "condition": "Prone",
    "counts_uses": false,
    "damage": "",
-   "dc": 11,
+   "dc": 9,
    "duration_seconds": null,
    "feature_name": "",
    "half_on_save": false,
@@ -171,7 +216,7 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "DC 11 STR  Prone",
+   "summary": "DC 9 STR  Prone",
    "until": null,
    "upcast": []
   },
@@ -184,7 +229,7 @@
    "condition": "",
    "counts_uses": false,
    "damage": "",
-   "dc": 11,
+   "dc": 9,
    "duration_seconds": null,
    "feature_name": "",
    "half_on_save": false,
@@ -197,7 +242,7 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "DC 11 STR  pushed 5 ft.",
+   "summary": "DC 9 STR  pushed 5 ft.",
    "until": null,
    "upcast": []
   },

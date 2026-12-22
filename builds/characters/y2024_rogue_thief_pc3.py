@@ -1,5 +1,5 @@
 """
-Linnea: template player character for the one-shot "A Christmas Guest"
+PC 3: template player character for the one-shot "A Christmas Guest"
 (campaigns/a_christmas_guest). Level 3 Thief Rogue.
 
 Concept: the youngest, who peeks at the presents and notices everything,
@@ -14,12 +14,16 @@ Work lets her climb up the chimney.
 Items: her theme is toy-box tricks, things to spill, throw and open with
 Fast Hands: the marbles (Ball Bearings), Caltrops, Alchemist's Fire and
 Thieves' Tools for the locked present cupboard. Her Backpack (+8 slots)
-gives her 12 item slots (3 + Strength modifier + 8); 8 are used: the
-sweater (1), the knife (1), the darts (1), the marbles (1), the caltrops
-(1), two flasks of Alchemist's Fire (1 each) and the tools (1).
+gives her 10 item slots (3 + Strength modifier + 8); 9 are used: the
+sweater (1), the poker (1), the bow (1), the arrows (1), the marbles (1),
+the caltrops (1), two flasks of Alchemist's Fire (1 each) and the tools
+(1). Gear: the best each under 100 GP. Studded Leather (AC 15), a Rapier
+(1d8) and a Shortbow (1d6, 80 feet), both with Vex: a hit gives her
+Advantage on her next attack, which turns on Sneak Attack.
 """
 
 from building.character_builder import CharacterBuilder
+from content import backgrounds
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.rogue.rogue import RogueLevel1, RogueLevel2, RogueLevel3
@@ -27,13 +31,12 @@ from content.classes.rogue.subclasses.rogue_thief import (
     RogueThiefCustomStarterClassArgs,
     RogueThiefLevel3,
 )
-from content import backgrounds
 from content.feats import origin_feats
 from content.items import armor, gear, weapons
 from content.species import human
-from rules.abilities import Ability, Skill
-from engine.character.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import PointBuyAbilityScores
 from engine.items.item_improvements import Reskin
+from rules.abilities import Ability, Skill
 
 
 def get_starter_class_builder():
@@ -47,12 +50,12 @@ def get_starter_class_builder():
             ],
         ),
         base_class_level=3,
-        abilities=StandardArrayAbilityScores(
-            strength=12,
-            dexterity=15,
-            constitution=13,
-            intelligence=14,
-            wisdom=10,
+        abilities=PointBuyAbilityScores(
+            strength=8,
+            dexterity=14,
+            constitution=14,
+            intelligence=15,
+            wisdom=12,
             charisma=8,
         ),
         background_ability_bonuses=backgrounds.FreeBackgroundAbilityBonus(
@@ -76,32 +79,34 @@ def get_starter_class_builder():
             ]
         ),
         armor=[
-            armor.LeatherArmor(
+            armor.StuddedLeatherArmor(
                 armor_improvements=[
                     Reskin(
-                        "Lucky Christmas Sweater",
+                        "Ugly Christmas Sweater",
                         "A thick, itchy, hand-knitted Christmas sweater with a "
-                        "reindeer on it. Counts as Leather Armor.",
+                        "reindeer on it. Said to be lucky. Counts as Studded "
+                        "Leather Armor.",
                     )
                 ]
             ),
         ],
         weapons=[
-            weapons.Dagger(
+            weapons.Rapier(
                 weapon_improvements=[
                     Reskin(
-                        "Gingerbread Knife",
-                        "The sharp little knife for cutting gingerbread dough. "
-                        "Counts as a Dagger.",
+                        "Fireplace Poker",
+                        "The long, thin iron poker from the fireplace, its tip as "
+                        "sharp as a needle since the Christmas magic came. Counts "
+                        "as a Rapier.",
                     )
                 ]
             ),
-            weapons.Dart(
+            weapons.Shortbow(
                 weapon_improvements=[
                     Reskin(
-                        "Game Room Darts",
-                        "A fistful of darts from the dartboard in the game room. "
-                        "Counts as Darts.",
+                        "Toy Bow",
+                        "The toy bow from last year's Christmas presents, now a real one. "
+                        "Counts as a Shortbow.",
                     )
                 ]
             ),
@@ -109,6 +114,7 @@ def get_starter_class_builder():
         items=[
             # A bag of marbles to spill on the floor (Fast Hands: Bonus Action).
             (gear.BallBearings(), 1),
+            (gear.Arrows(), 1),  # one bundle of 20 arrows for the toy bow
             (gear.Backpack(), 1),  # her Christmas stocking
             (gear.Caltrops(), 1),  # sharp tin gingerbread cookie cutters
             (gear.AlchemistsFire(), 2),  # lit Christmas sparklers
@@ -119,8 +125,8 @@ def get_starter_class_builder():
                 1: RogueLevel1(
                     skill_expertise_1=Skill.INVESTIGATION,
                     skill_expertise_2=Skill.STEALTH,
-                    weapon_mastery_1=weapons.Dagger(),
-                    weapon_mastery_2=weapons.Dart(),
+                    weapon_mastery_1=weapons.Rapier(),
+                    weapon_mastery_2=weapons.Shortbow(),
                 ),
                 2: RogueLevel2(),
                 3: RogueLevel3(),
@@ -132,10 +138,10 @@ def get_starter_class_builder():
     )
 
 
-class Y2024RogueThiefLinneaCharacterBuilder(CharacterBuilder):
+class Y2024RogueThiefPC3CharacterBuilder(CharacterBuilder):
     def __init__(self):
         super().__init__(
-            name="Linnea",
+            name="PC 3",
             starter_class_builder=get_starter_class_builder(),
             species_builder=human.HumanSpeciesBuilder(
                 skill_proficiency=Skill.ATHLETICS,

@@ -27,10 +27,10 @@
  "SpellSlotTestWizard3Warlock3": {
   "full": {
    "character.html": "cabb497a0d92630883194ff8b4303db5e769da1d7ae71ea5f134b57d75ac882f",
-   "features/level_01.html": "03501afe4962cc4c9dfa40023767145d46ba9e6426dd443443706b4a5e49ac0d",
-   "features/level_02.html": "95eb95b1add1216bc42904e54994e1149b220341edaeaca5d6c9f4e5f9fde2aa",
+   "features/level_01.html": "c522fd710e63245991e70f5208af00595084d34af26afe09d9b2a9cbab052060",
+   "features/level_02.html": "10041731530f2680587bb46436ed5c7466e2d82474f706e00ecd72f67ed2bead",
    "features/level_03.html": "6a46b2903e82a0512fbbc27f0bb783316380219f15a868dd6a7a120f582fae57",
-   "full_character_sheet.html": "548cd08c28fa274c48f44ac4b17297b763a7fbf8474d0e311ca4c0466f6d83da",
+   "full_character_sheet.html": "8ec898eccc43f0601f65384a4739d8c2ca19412ebd5cd6d98ad73618cbe5ddc8",
    "items.html": "1e273f0b365bb6b02439ad542d1d555f62051f54fd30996e02c30a8edd4c5bd6"
   }
  },
@@ -49,9 +49,9 @@
  "Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder": {
   "full": {
    "character.html": "55f5bf02cad47d12c3ac194ce1176df59431a471d1aab891ab79957fb1cbf851",
-   "features/level_01.html": "e6ae8cad75a591b5dbed02d7f1800f0aa7755d336aa391403d564a04b2d2e261",
-   "features/level_02.html": "921ce4508a8318b6dc4b37e5a0fc428ebe742ca1c821fcff459a631254ef3bf2",
-   "features/level_03.html": "6fd2b230a8c7a35c1fbefb8908d139ae051b20aa4092d6fbbd16af96dce8721c",
+   "features/level_01.html": "f173c00af0fa7ef902c66f65cbed958cfc865d72bac7eb1cbc0d87b00eec759d",
+   "features/level_02.html": "05b22408b90206b1b733566a84767725592f9b97156740cb9508f26c0b51217c",
+   "features/level_03.html": "b31237035e7bd247a0b64e192899d6e37c3912c7abc23805aa83050d8561f8ca",
    "features/level_04.html": "635f61c3990606984aeec71222b0e5c4f3699b7ae687e9fb07158bc267475b20",
    "features/level_05.html": "02ca5b59d906a41a5ef9d4a8e2721fd4614a718825e0f2318b90a8e09853af68",
    "features/level_06.html": "18bd7b468f3fcbf89d92a3194de5bc685c040dd4be0dc449e824bac0e7e493f3",
@@ -69,16 +69,16 @@
    "features/level_18.html": "e183207ae6f0446c4e26558c7de43aa981ad72b70f55f54c57fd55e9592301b6",
    "features/level_19.html": "cd5abea91ed3accec71ee124ac5e32c25f2ab0682a326acbfa1a7f66e31e9b6e",
    "features/level_20.html": "324bc74128dc8d9d28d3c86878ed0e5441bea0d2f9f8843f6a5603f2af423a8e",
-   "full_character_sheet.html": "9f1e53ee54a11841f26b9b5f71f67fe935fc2ec5508b8fa3387a4e077f70c309",
+   "full_character_sheet.html": "abe1b915b8b74f5755453644accae13e4721de77b59930220fa9f7d88d3a95a6",
    "items.html": "b95a7bd71374a0d14c04f73d6bc87ef31a49c97ab92d2332e0cddbaf19767947"
   }
  },
  "Y2014BarbarianBattleragerGruddaIronscarCharacterBuilder": {
   "full": {
    "character.html": "b2f4786643631d9f65f87347399a756ed8f87f97249e45b41907ed3be8da0fea",
-   "features/level_01.html": "2fde7bdf595307ae5275aa3f16cfefd78650f68cd394095320796dac6baf76cd",
-   "features/level_02.html": "eb781ff3d9337b1b3116d5c61090a10c8bb10baef1280699d82291c7e81bccc3",
-   "features/level_03.html": "067cfc686480235a92f38b8b0a10e8ec64c3e00f1667105a5badcb43319d340e",
+   "features/level_01.html": "99438a6da5180296f5022c1e8261a30ad102d3effe466fc38bc3293c166b5eb2",
+   "features/level_02.html": "93b989b252a77226f7e2927558593723bdb09ef7e4ee3fa188568f2a9fe2cb5c",
+   "features/level_03.html": "40a719b0e799e089aa40d8351e143e4bc196e2d1104f745300e0a371b6261a36",
    "features/level_04.html": "bc0218e7e7f455ca664d710bc18938431db9f0cc5e12d7f8d7ecd8b6220c40ca",
    "features/level_05.html": "e8fe58d4034b1f11f080a0cfeff35810edf1b5a39c4e457fb839b23595368818",
    "features/level_06.html": "935359998b7012ace13542b533c5406be69b9081e9f3588ef0f7dacbaec4434e",
@@ -96,16 +96,16 @@
    "features/level_18.html": "0de860006014157332223328e02909d5b5c294425b27075c32928d6b3bdc812c",
    "features/level_19.html": "b939ddc293829f9b6c823749dfbb9b240548bf35b1b0eb83a20d9ccc584cc126",
    "features/level_20.html": "85156d6280b0fcdd12a872c8d98e1eb2318beac6af73786213719a696b0e6eca",
-   "full_character_sheet.html": "e555a48425215f9d6cab5a9fb3ab953a3a3eac0b8fbb9da01d49e71391120b12",
+   "full_character_sheet.html": "f63564c55d4dd147ca29523626123ab1f0fc59e8cc27d8375ce90d3bb90e7955",
    "items.html": "d044c8f27a62a4d6d150f5007d84d06b1585a2c80f86c0215c1cc5b039a8335d"
   }
  },
  "Y2014BarbarianStormHeraldTorvidStormcallerCharacterBuilder": {
   "full": {
    "character.html": "7ddfad8f8ada2bda103d4adb21c0b437638c902c1ce04c09969ea564722bd853",
-   "features/level_01.html": "f3b2436fb8dd4f42c2a20ab886eb4efe3f74e93f19586ad45c4120ead91c9a40",
-   "features/level_02.html": "34fc2a4d30b137c0e0946d7039e43a57cbf1c21c1b4b4a547ac7888653168ad3",
-   "features/level_03.html": "166d3d61e9f0715c42752606a409cbfc7140d27ab72cab27b30d30adcad9b777",
+   "features/level_01.html": "3ccd4d26d04b2b351123e7800e7f419881df0ed5aa8e979b813d11c6b84bfa8c",
+   "features/level_02.html": "0805d1edb0b2671c68656fcb8fedd7847860e35e1c86058475d0c58e35d1d484",
+   "features/level_03.html": "0cf59a98ba982bb5e2a04dd3d8ca8381a748844ed985d0f645da3d6570ca71b3",
    "features/level_04.html": "4ee261d726e31905df98f1f9338f6a49b384a45e54968d8941cf66333917612e",
    "features/level_05.html": "b3a4a7efcfe5e51f2cd0669816c43b0c0ec1f444c7dd32120001b95bcde33e03",
    "features/level_06.html": "ca497b6703a7838b9b68579c345a2174d6abb08ab50d8bd52d888ef333ec06f6",
@@ -123,16 +123,16 @@
    "features/level_18.html": "dc6b8a9283dc9108243643f316cab95e0c76dc3c6ec3a4b05b4dac792bd95d10",
    "features/level_19.html": "85b8ca102c135c8ba47d5efe9f912dfc2dd214274b776f109e1c4161385c9eac",
    "features/level_20.html": "0d4f1389943564a1fc78067c9c45b92e0a9e2493dc0eaab87c4fa727bb18ea68",
-   "full_character_sheet.html": "d5974c26d594f57ed7b5b9cd6aaa0bd00702a1eb568ac90b91fc843b33424899",
+   "full_character_sheet.html": "d07dfda620be2962d1de347698b8dd2b1a2123ed936d885ac73163f6674a41d8",
    "items.html": "873494d120aa6516d3e76836f522516ccac5002c113182dae55d90f93e62ea95"
   }
  },
  "Y2014BarbarianWildMagicFenwickChaosbornCharacterBuilder": {
   "full": {
    "character.html": "fcc0d94d2e79087089c28c2882ea23d6c10a694331b4445422ff354fbb7352fa",
-   "features/level_01.html": "e6c3d992c3cb84c5d0d8ddaf20a91521b8b7a013d6f0077465f708a732895209",
-   "features/level_02.html": "5a0aeecb11172d7b8d8fa11515670e9b37ae06f1d49111563f11fe89f6ceb16b",
-   "features/level_03.html": "bb9f6d5eab1637948a651d401977d0093d7ac27dda7036a698f85182894b78a3",
+   "features/level_01.html": "33797534f060f03b8e78e69a5366824ac4ddaac73cf5da6d9e94247d251118db",
+   "features/level_02.html": "d8c2af47a328ce59b2e57d380739dfb9fd0c0e9c0d2932e973fcf16272e2ce13",
+   "features/level_03.html": "2065687edee06b2637578dd6f61fdec143006e7dd4a95c86cd8e46585715230e",
    "features/level_04.html": "4d7521294215da7601749695a60ae8314ab8370daf112622e2af029fc22eccd1",
    "features/level_05.html": "222a652139eec092f166d60168f4aff7820e8fe83696932401a8be909d23f579",
    "features/level_06.html": "dc6a6992aefcb4f18789a0006e217f39f027e2e24867b6a29c2dba2c8d5f6b0b",
@@ -150,7 +150,7 @@
    "features/level_18.html": "c43a8329c3c10f08f3aa96befc8a65524826b3c8960e69195c26852feb895e07",
    "features/level_19.html": "d3d11646a921f92331ef97696c2f73d62e7fc205142f6de6d2716ac136240677",
    "features/level_20.html": "1edf45adb51b7aee06464ca35e326f2cf4c1999c4190b1228bbedc581ff830e6",
-   "full_character_sheet.html": "88797ac3bb680140f46af3eb11a9dd11e96e5defc76fec5ca991672289e21271",
+   "full_character_sheet.html": "ef12a24f9db06b81d9825f8630fe6dd146daf96466f86e96a964492edb8fbab5",
    "items.html": "2ee59c7e90760a5933dd4cca235cb1729a3c5b448b1ca3d049dcc86365a3891f"
   }
  },
@@ -1022,8 +1022,8 @@
  "Y2014WarlockFathomlessMarrowDeepbindCharacterBuilder": {
   "full": {
    "character.html": "281a5eaf65bf46c3da1f79632e232981ee2e1a21048ca24d8b04b34642e09184",
-   "features/level_01.html": "c2cfcf4b7df8055f87d4ef6f1952ee8b65c426b72a2522f0908ab4b738eb6b3f",
-   "features/level_02.html": "317a5b23dc00778e707b8c62c1cb3f3274872ad0a82ad5cf9bced125f39e201a",
+   "features/level_01.html": "874487aa02d418593cc1b35309a9735b7b8d64b158d4634b7176fa838faf30e2",
+   "features/level_02.html": "4819a81ee2e5c9b1f4aebeab3d5fb495c4ea1b1a827d0a63e378eec0cd55ef56",
    "features/level_03.html": "03eca8a90c199339bac8115db398aaf628831ef8dcb1d72c0715aecdd8b78140",
    "features/level_04.html": "b0e28afdaadc7ead9385b80e5d9689c6ee98d5a8237fa1ca78f94293470f688d",
    "features/level_05.html": "9690e6516fd6ae4a304113e82d6e1ed0da2fa2559eba2005f8d7c9692f5c3fdf",
@@ -1036,15 +1036,15 @@
    "features/level_12.html": "2728813c6763ca03e54ad91510a1a33a1d32b91c812b97b7ccfb76701e69ee57",
    "features/level_13.html": "4a86eec50a9a4ca9e4d7c19a76e37731278120b7b6647c1df5be97adec999ae6",
    "features/level_14.html": "d4712c00e61906bd9b7bcd31ce2761caee3af1419a8cfa6ac899b82129e086e0",
-   "full_character_sheet.html": "922b81a0dd26ec7d203ba1c166a4f99b78eacae03edbd6be44fd474a6dbd9276",
+   "full_character_sheet.html": "89c02ee6d4f41eff524c370ec16e70d0af6a7054eaa2961f7fb7ffdb77390ebd",
    "items.html": "17e271942a20ff4ce8209d5a924121fbfb9c6e83ee32ae07375f8562b845d67e"
   }
  },
  "Y2014WarlockGenieKalindaBottleboundCharacterBuilder": {
   "full": {
    "character.html": "1d6639fa8e96f80e130af36b4d00c10adc0a2cfa9570cdcce6f021977e6fa35e",
-   "features/level_01.html": "8dfb5d90f24b0822f768444ca4185bac42477bd6d585bd235d2a84a8d85ad86a",
-   "features/level_02.html": "36b05b71d4d5e7e16cabf0204cb25856ddb280ea966716b57d19a55eb0ecf5c8",
+   "features/level_01.html": "080990da8f73e828b163d8f1079c969626b24925c216386edf33b41b58da5c98",
+   "features/level_02.html": "bed2960ceb5a65bdfb2f45c95ac8476e8e4504bb5a9e883fb3a09de51de8a894",
    "features/level_03.html": "a669f200fd65c598d4056ee7d3dc06f882369745acce146a334aef43d4847c43",
    "features/level_04.html": "0a62329573883f8f855ac5dedfb2228ad5ca95057b92fc30611ce9a530151305",
    "features/level_05.html": "bf5525055469ccea8192025c285a84e126b919b79e23820ab4110a7199380d46",
@@ -1057,15 +1057,15 @@
    "features/level_12.html": "27cf28326da0f8dd22ddbea3a7e09abe9eec64664fa62ac91f743c48fe99950b",
    "features/level_13.html": "e59fe84e3d04ea3c685f61e1ce3542d7efe9958d6e53575a812734b271a25114",
    "features/level_14.html": "5f6b5f6527ad7771d7017e27e1bb3247ac6973dae305880acef8692711d878bd",
-   "full_character_sheet.html": "19f5fa69c65b9690122f53d470f9400c3855059e1caef00f9c85c66ffd8657d0",
+   "full_character_sheet.html": "f969033ca336ed583ade33a4fa5de16300daf1e7bcf5a10e583b3291eb1c1804",
    "items.html": "b15cf3b83cc4c246a5567d4945cbabfbb9ca8ad8b83d522ca7ae47d5f96e2473"
   }
  },
  "Y2014WarlockHexbladeDravenCursebladeCharacterBuilder": {
   "full": {
    "character.html": "88ab14aa381f282f06f994df9ab99faec1413f1b9f3b4827dac053c2dba03a21",
-   "features/level_01.html": "109314467209e92cc08d88741cf34064648255b35d4e5c18291369bf3fc093ed",
-   "features/level_02.html": "6a0771f9b5f6e42c5bc96c2676d74dfc95e36d8cca789d80f2a5431c07da072c",
+   "features/level_01.html": "575c90de5cb29d1d22be8689a8480ba2f52b9f0e841ee1b94b3c7f0004c721bc",
+   "features/level_02.html": "059204d731789369af8501f5249b317c3223f3caf4668030bba8a9888633587d",
    "features/level_03.html": "16c0a1dcd307ee81a498b7189c7ecc950d144e268f2470a3b65252513a7100c4",
    "features/level_04.html": "4cf3c11e529d87db8142cf9d9f077ed83c15d5986cb5625f6cb0391317c4171b",
    "features/level_05.html": "91aad2ef824738b76a58825fc4cfe933e56891b9818a435555dd5a95c5a7d443",
@@ -1078,15 +1078,15 @@
    "features/level_12.html": "37e6bb0fe04b71c793de002b352f7a216c1d9beb27a41362b2e563108717ac28",
    "features/level_13.html": "94f32e6f362f633d531b07f121ca4ed8b7520d45bc041d64a3973ae36b899868",
    "features/level_14.html": "b13e01198b512bb2cfa910b2b86b9eeec394b5fab495fe98286a1b222458baca",
-   "full_character_sheet.html": "40e62b1f363d4b85e87be30e900136a4d687c1a97aafe526af780862bd8c6155",
+   "full_character_sheet.html": "ef1f542981ffabf7982b12c10ffa98a6dd920c47e1ead268dfabcac0784499f6",
    "items.html": "2f4a63c7552ea77403c0ed21954ef14a49f53d825d184d7e575e4aef5ef9b88b"
   }
  },
  "Y2014WarlockUndyingMortessaGravepactCharacterBuilder": {
   "full": {
    "character.html": "ce22f5c89f371cbae35c593f5b7917227d8c4d46009b6b6a6ada44cfd40f237a",
-   "features/level_01.html": "9d058f06861161e65b4598483bf08f96b45a34185d8d915cb967ebc356de1389",
-   "features/level_02.html": "495eb0d5e39a0d4a85f1e0e967e8703180e815fa7daa6434100372db85bdf3a5",
+   "features/level_01.html": "29406bf2f524ff655b23f2d79575332d5f8b5deef69b836776788d769810ed41",
+   "features/level_02.html": "e40818486ca668e7dfd004bbdefae0b58b004467f90c43383f7b2c6bd7c6d9ff",
    "features/level_03.html": "56f3f4770412f21e29f8cbcdb40d44ed1042629524a6546469998a6363df3e6d",
    "features/level_04.html": "7c6a59d48f7766eacfec0e102e0d4382faa0ab47770edef88d8255960ed312dc",
    "features/level_05.html": "40f7683866e2cadddc8803442c23716a2f0267783c76337e1ca0d8a47d9c9e28",
@@ -1099,7 +1099,7 @@
    "features/level_12.html": "03e79fe4c6dfa00d72dfa6603a437949877d72d3b91de03d101b481f03b50e58",
    "features/level_13.html": "45eb82ba15c9517c8da98258968bf5f8db7843251f6a907b314b0aacb74acd80",
    "features/level_14.html": "234f3a5d962e59933416887b26cee5c15449bf438e254ed7f80816801591e1c6",
-   "full_character_sheet.html": "1a09364ba6ea02d3e6d5a076412e7bded020f6b3b68190ce18650417f71e0463",
+   "full_character_sheet.html": "a24684f5dab3ea896b38cb9722cc192154fb0965758dcef2df2ea7d16c9e75b3",
    "items.html": "98cdba62aee03ada43774d4d6599140c1d8208f724a98d74e6d3ef6a8093c686"
   }
  },
@@ -1179,19 +1179,19 @@
  "Y2024BarbarianBerserkerRurikBloodfangCharacterBuilder": {
   "full": {
    "character.html": "9e748f019c069219046747853a73660f92d2776c7bc33c218f11f4bfd386f5f3",
-   "features/level_01.html": "7724e026257684964306f976a56ea791e5bca0177389ec566476444c0ef30e00",
-   "features/level_02.html": "cdd543728a3a7c6e3af9ffce809d44736cb48b8c2658cce81d19a99c99b4b5fb",
-   "features/level_03.html": "d8be36b40a6e1f80f212cf956a58a0de2e09c54ee806f0a92ce2d3251a531215",
-   "full_character_sheet.html": "7ce030924ce09fa50c0f33cf77b8420e1e6cb1b9a2ca18e5e1046e1b87c802c7",
+   "features/level_01.html": "a275a43f4fbf555fef25aaabe05733f12b757d13fd99a74e4d95422939c64a16",
+   "features/level_02.html": "90e940a1758efc884c986ce4749e78d7d0470c669c44e936352d87d0585044f7",
+   "features/level_03.html": "a80d398ba7e5405f1ce495ea34c1281efeddc765e2935eb43b864975daa89b39",
+   "full_character_sheet.html": "6fa2a7c9d9466d63df450ae718358f95970094435499c0dfb8332612cd2ad585",
    "items.html": "f4df95e0822175dd1ef871c61c5b2fe156a61c07fd2e2003a58921f571cd0ff4"
   }
  },
  "Y2024BarbarianElementsKorgaEmberfrostCharacterBuilder": {
   "full": {
    "character.html": "a96af15b31c2c289e91c6a0827bf3c4e070b22cdf9071e3ddf90299752c64fb2",
-   "features/level_01.html": "a01d2dbcc0445cba3851d00888bd51b3b1d791bdda68913556fd7c435786cbae",
-   "features/level_02.html": "ccc1ad2c009c2e422d8e60dc16d6582fe2dca00ce17eece32880b7885c4cd632",
-   "features/level_03.html": "cc6f3a9b9dc29356cf39855b8a777c561bb23446287895fdbdd3d4b02106a28e",
+   "features/level_01.html": "8b33666201a1a69d196640466f10a80a1193224b6c26691e2ee1f341bebf0d8f",
+   "features/level_02.html": "50e71bb6b1b9eae3d28dd2d65da6c2c7338a2f833994c8ab3551cf35f894672d",
+   "features/level_03.html": "2f8937c797a63a888bf0633be13d30d153bc9045aa8e89b4f7775863d2c7060a",
    "features/level_04.html": "46d06fa0922c2385effe8623b733c93e4a6fa1dcb2c491f21d3676d03fc97abf",
    "features/level_05.html": "b91a1f5e6f30839e5c817351dcf34c52fbe8ea279f8a2d65b138865641e1f93f",
    "features/level_06.html": "8e51d4a88ff3703624f79a70d61a1b457ff17768d9bb69425de99cddef26779d",
@@ -1203,16 +1203,16 @@
    "features/level_12.html": "99abc0ecdf6091393eb015574ee2afa2a6af82f37c2d3028a654ef5f08ae82b5",
    "features/level_13.html": "bb38873b21b45bbff80bace9748b7fba1f79df4e35f1ce4ef9daf8315d89145e",
    "features/level_14.html": "26f5797ba5a7ac0a55fb4256f5e2d74f1bc8b1908908c8f1557846c43def30ed",
-   "full_character_sheet.html": "14763e772210d88ed8e83a8aafe5363281e23f1eb397a1b19e415e0e3538eaad",
+   "full_character_sheet.html": "cc06b180eecd7ba44504287f9969782a5330b7cd4c38ccb4ea3d8f7ddd529e14",
    "items.html": "c9a7f38453aa52da793d4ecbb028f04a464dc544be6d6c6ba72a18d968d9802c"
   }
  },
  "Y2024BarbarianSpiritualGuardianHildaSpiritwardCharacterBuilder": {
   "full": {
    "character.html": "0a977b74ae636e57bc23260c743da68745d3c72bafcbca38e7322277e2a48b66",
-   "features/level_01.html": "5f9bfdf4bd72dd43e82e7a06a581f83724ee60a80a9c9893481aa95b6d13e91a",
-   "features/level_02.html": "832a7d17ba64181793dc5f34687fe865e40042c347c2fb7a53676223adc4720b",
-   "features/level_03.html": "580ee07da36e33ef2fcf0c085c5c9edea8a8a10ee039a0eb7d8e0448028d151e",
+   "features/level_01.html": "1b9f659d157711081928d4ad1393fa4c557270a84d4e65f67f35aa751d482688",
+   "features/level_02.html": "4c293f831a2ae754dca3326fbff1c34489ca8443c11c9fa4f60fad6a61650af8",
+   "features/level_03.html": "9ee464db314d73de5426b944ca36497b6ed4603f1c9851d9efa88932a0ab58f5",
    "features/level_04.html": "ff4b55e6022ac8956a643616a2a071a4b1e45a113689e93a252f5593f87daa8a",
    "features/level_05.html": "2a6d289e247d5486a1591a45964d1f9accbc7961eff9e8bdf7a9c8ef44912b4f",
    "features/level_06.html": "4742a1413708e15028619edb8c5baefed84e88df3733d4d8f71b02cdf74697aa",
@@ -1224,18 +1224,18 @@
    "features/level_12.html": "4ca73d66dfb5cb42dd54a03e3ece3b94af2fce1b589e33ebbf95101a98bdaf20",
    "features/level_13.html": "c63d51f44361cb97f33088f82990a3f6478630f36bd1f565fc50a353bdd8d41e",
    "features/level_14.html": "2b56748720c5367870bd6bd3281a56873b6b033eabf2caacfa1778af2ecfd0fe",
-   "full_character_sheet.html": "38d27c02797be6fa78655bf2dbb8bffceb25f6bd3f6323429d4220ee856c842c",
+   "full_character_sheet.html": "7c2f2f4df29010d454a6c635a950ad5dd876803b13c671445ce98a35dc4754fa",
    "items.html": "82a3a0840c95e6e61290151311203a31e239b0771c435501386447be51c5072a"
   }
  },
  "Y2024BarbarianWorldTreeBrannaRootshieldCharacterBuilder": {
   "full": {
    "character.html": "9f8044a2ff9c95c39a957d7d43c6bf055964b4c5dfa57b568a8ab5a5ec22f8e1",
-   "features/level_01.html": "0a7a1f23e67be9fd02373c761ec97419e857ef07618a52dbc176e0d17ebd000c",
-   "features/level_02.html": "84668fb2b6cf8019b49ad47d7ea6212263f1ec98f14365396d4ed4010c4f77e0",
-   "features/level_03.html": "056e199b14fde14e55215ced6ece9e3d23c05c5b53e243971c94eb5e461b978e",
+   "features/level_01.html": "1e2d3330eee1767cd6d6698a0a156f23749c401be75a61673f62badbf765fc1c",
+   "features/level_02.html": "9b3962aa9dc32eb86dea17db15c764e93ea8db75e4ead922930862c222d9da31",
+   "features/level_03.html": "bf4a71a305e73f488f79908682827991f8bbb5f2fa38c2be63c79586d622d291",
    "features/level_04.html": "02b4770e4c1bafb043f875b5b40cd0d5a980aab05affd8767db36138ec4121e1",
-   "full_character_sheet.html": "b333a45c60f1c298d4aa8859efafcf88e718e036b79508ba28c9a8ee902e4895",
+   "full_character_sheet.html": "a140c1030a37d18675b37f897e8e510df5361cac930c52d7fd1a1edccc89bd27",
    "items.html": "6833a31d1e175c1d81c6366949843d2f30770412e4cdbfa017800df9a529706e"
   }
  },
@@ -2010,9 +2010,9 @@
    "character.html": "ee84c4843d71c21d6d6f5ba45900d1d8a60c792315b32ec99069c9074dcada5e",
    "features/level_01.html": "860df4b4510978cc7a8fc25b1ee0f8bc067dcb0a922b8ba9e4aa972124fa69b1",
    "features/level_02.html": "cd7b1c0ddd4c78958c2e5ff4bd2d75c32c4c7e0b47e600322521610caefa45cb",
-   "features/level_03.html": "5f9cbe00900008552cd7442ff26e61d19d45135ae6b2ad0a42077b46b50ca6fc",
+   "features/level_03.html": "6860cb3007bd79f7159176bc2861be7d0807c7c875274828323d335a826910b2",
    "fighting_styles.html": "68d1349663a8795397837f4d38dc82d1582f415aaaa473a9462cc2b7c071ffe9",
-   "full_character_sheet.html": "a45bd33372db876b4edefc350d5eb8e0a55149f8af7c0c74d21c325e235c81d1",
+   "full_character_sheet.html": "f76543b3134b0e9ad2491ca47b0ac7e4cea6e0884af7d628ae5f4227f5376c1b",
    "items.html": "dc1e900f10d9e874f8da89771d53185a051770b858e6dbde9be2cbf4b96d6bd3"
   }
  },
@@ -2150,18 +2150,18 @@
  "Y2024WarlockArchfeyThistleFeydreamCharacterBuilder": {
   "full": {
    "character.html": "9c8a75bd89edbca2663e9902a3b6aa5983acdd0340fb99f0d6486c4e2cbff7ec",
-   "features/level_01.html": "5cfd8898ba08fc968b1a02d4a4c0be61bd3b3f2fb65e09ca73f6be2e349e9971",
-   "features/level_02.html": "7fd7a06268cf6896753824fee17c6b3fb7185b09fedbbe9d6e10e3c5950e44d4",
+   "features/level_01.html": "e5b1b2c7848a8ea04bcbf5c28dc1ed3dcf914d265b6aa0699e19b1ed2f7a5e0a",
+   "features/level_02.html": "2af20401021f513c3e07d10baa7b6eaab49be7f8f545df48ad885bd0821ffc30",
    "features/level_03.html": "1e93bf6138fc3dd074c434026c1d98249c076ffb229ecfa2fad241f7e0360084",
-   "full_character_sheet.html": "d004a8a191ceb04dea5a77edbc123e8c03d7f49e1b2398893927ec86b0d114af",
+   "full_character_sheet.html": "95968ea39b3176c7f1244536c4cb8994af8a31bb4f4e4cbc58df8d61d97b1d2d",
    "items.html": "08adbac10056bfec7044baf4972e977c96e2c5334f752cabf37aa83c6f3a24a1"
   }
  },
  "Y2024WarlockCelestialSerenStarboundCharacterBuilder": {
   "full": {
    "character.html": "a9f1b88f7897885464bd01ce5f8109f1a9970f7f91bea8bdf7b6f32babb2ea2a",
-   "features/level_01.html": "d72954536f881ba4d1f2f55c926f7006122e0dd4c8d554610339f363faeb8e6f",
-   "features/level_02.html": "8a6d2bcf8cafd9d737b11c4499343737f752bf5d6aedbd7086cae4275dfe9231",
+   "features/level_01.html": "18a35e0da4cc7ba40cefd96900156b8a939ee53c75091eac1535d166ba5d1271",
+   "features/level_02.html": "062298df3895b80db7d8b18e09e0acd504b54a9c8690950f07f644b67824a7fe",
    "features/level_03.html": "1cde5c4d44c5ddb5348255119e4172fbf45e732a910a4c19483b07711f3a6d8b",
    "features/level_04.html": "795cc007d69505da8c474bfb269c16dcc04e10fc5cfe8302ac21c48a37ca228f",
    "features/level_05.html": "7aab6e43b394ee2e86a5686a057bb1c76c0e4a6aa476c762b306ed02deec12a7",
@@ -2174,15 +2174,15 @@
    "features/level_12.html": "ac8b41e7cecdaac47a805bc1f885e3eec2e03a6e1567f59a5bbd58f683522dd9",
    "features/level_13.html": "e213617f334e0e2c710cf579570da986a6478bdd62360d12c2904a4dd3410598",
    "features/level_14.html": "1075d0ac6b8384a67824cb78d4b84497b1a63bdc459defbccab3a1d3613f7f6a",
-   "full_character_sheet.html": "aefa3f5ce8e5786e9ecc613d4622a1224232b1a7790216b3aa3e6621bac43f0c",
+   "full_character_sheet.html": "f2cb35e2e2cccf0ae8e45cd392fbac973412a52ef60ceba29ae3241c4a04ebb5",
    "items.html": "b3b1e800cd5b70c13387be5aaa51eaeb520a074187b5bfb8e60e00ac86105284"
   }
  },
  "Y2024WarlockVestigeOrsolyaHollowvowCharacterBuilder": {
   "full": {
    "character.html": "0624f4a1749366a17d1740783fbe601c8fb9d70f5e783442d655ae35bee0caac",
-   "features/level_01.html": "c48fabbdab175f95eade94839590802bdcdb2431ae4f7f05c4494c06e5c14556",
-   "features/level_02.html": "1f642c50c0dfba7b177f0853749d4426f41b0f391d4ca33348b904cf3b548a8e",
+   "features/level_01.html": "41ea4d3b2abe4ec7a12f105c49fbcbe2e1d1e5467bf754364c024d444d3fbbd4",
+   "features/level_02.html": "965964c1a86916fbf45cef23e649d50c947219af8dfcdbdd1d7a4d25b4afed5a",
    "features/level_03.html": "1ac6af8de4a23e9e4c3c3b721ebca0e0445734148b624eb0d4a1521bb92675ae",
    "features/level_04.html": "3f84463b2f341255f3d3aaf47a90f857848ec0b3923d45631a9b58a115308e08",
    "features/level_05.html": "4397ae9cde2eee6af60741dcf686be9594c5977941c84adb6ded1333097a210f",
@@ -2195,7 +2195,7 @@
    "features/level_12.html": "b84d243b698ccc7c656a06904d78c6358fa170f569f79378664ef7d82b372790",
    "features/level_13.html": "ffb3c0df806860cc89a9ea2fd54b04bb2f47be58aca9eeb9bf14549050c1aa48",
    "features/level_14.html": "628b7f4ccb4eaf2381b50952e1d6b589b2fda1c442f65b4fc2ab5fa82646abc1",
-   "full_character_sheet.html": "cbb46ed35a0622666cc28d5906c127700782547a05fb6515ceb2905ca8422aeb",
+   "full_character_sheet.html": "fd7d04b7eb45825c575a1ecaee274af1eac1aac88073034c0c6e10da39d4d5b9",
    "items.html": "bd13e670e65c0ce03a6ca05c573285355add32cc8c025332d5dc0b1d0ccec9d6"
   }
  },
@@ -2358,24 +2358,34 @@
    "items.html": "8b153d58d5989205a8b2a29b4f53ee70ffca690fc0c658979582e741002628b0"
   }
  },
+ "Y2024_Barbarian_Berserker_PC1": {
+  "full": {
+   "character.html": "eb9aa6c5ba5baf8402fa84da3dfe4dadca7374529f56fb5984a361e7c8216ede",
+   "features/level_01.html": "768386b81de0fc1212e5b3cd84f5418ab2c8cd9b1bed55e7bcad9893320c7692",
+   "features/level_02.html": "8d6de3c6801a6401171f7f95bc8efc44fdba7e78d77e031a8d7f6b871d35cc30",
+   "features/level_03.html": "9b9f1063fe3a54257e426cf2caa734cf37338477ec553d603ac308165c37b3c6",
+   "full_character_sheet.html": "26643b7a0a70342ef34cfd1c977d20bb19a387a9f8da55a0453ba3fc6f5b4744",
+   "items.html": "e1bd078edfe4cc5725a7a619dc80b2ce2d033e45f2a8ef417197ae16dde36ceb"
+  }
+ },
  "Y2024_Barbarian_Berserker_YmiraSkullcrusher": {
   "full": {
    "character.html": "7c019661de08817fc4dde002cf0e911a7b44169ecf042a81013231493ee0f960",
-   "features/level_01.html": "918169c9ff68bf286bbe641266f269df0b9149e890ff50850b225a0507763993",
-   "features/level_02.html": "233311bf750959aec21aade6ecaee4796bf2fcd3a99d54206d0bf1ffa28608f9",
-   "features/level_03.html": "50194280c22ef0d459e4c2f240a3da47841aa768874139dd03922b8aa3d8923b",
-   "full_character_sheet.html": "69f709a3a3e1e5a15a6b0f672b7090ced4827b66fdc9bc2535a792a5d46e730f",
+   "features/level_01.html": "f108d61a2dded8e4d3f559a8cd40818fa6d8c15d1f81feb8a92889ec6474dafc",
+   "features/level_02.html": "7a66d01a2200a9a8c2db7a129153c5f088118d3e20c6ead7402f991511650a53",
+   "features/level_03.html": "bdeae9ca8a78746ff4a1eab62eceedbec44fed62f26fb1af592ecb4a8b37cf15",
+   "full_character_sheet.html": "9ab8367637acd1becd6fb0d1605ab9e55345be1b0d1479ad8f72ac59c29e8f50",
    "items.html": "2a39971681ed3735941c13c6413bbe71011144f77493b4f1d352442410745b2d"
   }
  },
  "Y2024_Barbarian_WorldTree_DagnyEvergrasp": {
   "full": {
    "character.html": "0fe86dcaeab746b3213a3438c921ac74d683f00fed50c676aec0e479471d6ff7",
-   "features/level_01.html": "95dc63e45eb593fb9294eb6b36273388937b2f03f3cfcbffdf5284564f2c5f63",
-   "features/level_02.html": "bf149ed9531ec1da2ec799209d91916fecb2933f83a0b91511d16c2d8a6c9ef4",
-   "features/level_03.html": "124b73273745e6b0887c9bcfc64005151105d8162bfc7b7a6b39a03bdd943168",
+   "features/level_01.html": "d9434dd0efa420185b8360d186a1663fbdb6ee1e4e1187df292bc7e0c85de45c",
+   "features/level_02.html": "bed1125e79cca9525520ef452136c81e585fedcb5280eb821f9648f465af5fd3",
+   "features/level_03.html": "dd88144510d19b158b9e89a69f577b492e1108bf87c64eaeb5cf3efd422671f7",
    "features/level_04.html": "7626e5e9f74d84b5e32190df535f99728af8657d974d21cdc5be4c6e2ef49761",
-   "full_character_sheet.html": "d2753405f951753cd0e4ae59072c979567633985c25b87eeced9c745021b0072",
+   "full_character_sheet.html": "9185353ffd72dcfad3ffe7caa19aefd99cd0068f356ae0eec7488634440eaee3",
    "items.html": "a12f7785cdff3a86bd4e5f4b572db06582001250577d9ad2751cc8e03ea1ef40"
   }
  },
@@ -2470,14 +2480,14 @@
    "items.html": "5e7de66739554a51ca74d543a0e280f526d9bf501769510c7f8bfb0c48ca8141"
   }
  },
- "Y2024_Cleric_Light_Astrid": {
+ "Y2024_Cleric_Life_PC2": {
   "full": {
-   "character.html": "f8ba172d8cb5836d870df18da7cfe577bcf0c46c72b7563425baa5fb9593d183",
-   "features/level_01.html": "37a9a591c5b8a0671241bbcca0a01c596e1db9db728cce921cf43ff19d28c799",
-   "features/level_02.html": "7779be70e14cfdce1dd49520fe78984f2fd922c44ba3c5b1e8002ccd33317634",
-   "features/level_03.html": "d12e441622cfb34c42ff664fdf220f55ab0bb5ab4834c0402e54add6dcda4a5f",
-   "full_character_sheet.html": "820ad940d6b7ec611a532fe9edd93e5d4b38ee3ac460fd4acb8ef0cf38e037b2",
-   "items.html": "65bf2f7d8205888e378f1c732261efec3c7cff9745120b1175a89c6bdccf1ef0"
+   "character.html": "5c5e9350bf0c23e10a5fc41404903e71971634a46e67bc35e95f7023d8eb2bd7",
+   "features/level_01.html": "29eefa6e8934931a30b83c9d0bad3f7bf771bf76f6a085f6fb025fb9fe88e9e2",
+   "features/level_02.html": "822e03aef0c93e73f7bcbfdfb7a672d69d5d19eec3f384d622d77e3b3086f813",
+   "features/level_03.html": "b58054e3b04664bcbef74040de73f227f3acf5946f45d45c3e14d473df72efc1",
+   "full_character_sheet.html": "02ef67fe05c0ee5ff9f8ad0eed6e2fe4c1f13d5d5a9a066421a682607ef0f8c2",
+   "items.html": "22d8e1658407fa7a27804d954e7f3319e2c9a946eb448684e2bc1569a7f5bf08"
   }
  },
  "Y2024_Cleric_Light_GabrielGreybeard": {
@@ -2519,17 +2529,6 @@
    "features/level_03.html": "e922fe221841af5f2589903270687ec76461a55aab8718cecf67f069da79f38f",
    "full_character_sheet.html": "541cb169ffe4ed652f03d723155f585200ac9ffb02855854d645ad82ffa847f7",
    "items.html": "ac1e5e9fcf7a1db446f785a89357abcdc1319c6af9c70a554a270f86592b99a8"
-  }
- },
- "Y2024_Fighter_BattleMaster_Erik": {
-  "full": {
-   "character.html": "58f8e848848b1acd73d1a9ed7ec398c0190e556b9f0d83bd91971532ffbcfb40",
-   "features/level_01.html": "325e82c26268096e10325bf6befd0e7de06bf5231c36bf7c6b49a91fcf30e8e0",
-   "features/level_02.html": "debacb37511505a6e0368b445aef986f7df29ab25bd4c5777029e7bc21356ced",
-   "features/level_03.html": "631715dd8bb1071a2789359aaf1922dee11d551ba5abbeaf3ac49025cd51f005",
-   "fighting_styles.html": "6f0be862a716f39d179c166d387ab93f3f1f27cc42b21e36038ab5f96233835f",
-   "full_character_sheet.html": "49ecc1e4aea8cba8ab02ddda58b7a9d08dcb5e975f61a96cd33b3c4404cf0550",
-   "items.html": "73df6275d1ccc4eaa320c2a1de011f8ca9a9b3b07f8c2a006cd42c6fe49a563f"
   }
  },
  "Y2024_Fighter_BattleMaster_ReynardSteelvow": {
@@ -2612,7 +2611,7 @@
  "Y2024_Paladin_Devotion_ElricPactsworn": {
   "full": {
    "character.html": "5a0a9403ce222c7ab09ffddf1d8741762657f5e5fb8df1f7e16e8dbd03be76da",
-   "features/level_01.html": "5fd5391f5eea990cf678b85d869307b626063d4aa18130b6754536971675be36",
+   "features/level_01.html": "e0972ac32602711551c445f5c1bf6209a29f191d4cae1c2f9b72b06703f7f5de",
    "features/level_02.html": "2549ae891de93e1bbf82427b85bf7950491ec2b5a4975259eabc4b0eca8bfd60",
    "features/level_03.html": "c325a7f711e8c3992b1a4b7c3ab5e86b312196fd8219018e3e6885d2643a6854",
    "features/level_04.html": "809e2e4bcb12fa471b109b1f63b4dc7c66c555ebcc417bd97e326e6108850df3",
@@ -2632,7 +2631,7 @@
    "features/level_18.html": "7891b6b0b0c785009669f216c4149596a5657d30a02cd1bf85717e8d7afebf7c",
    "features/level_19.html": "8593a02ac86e309158250090556e39c856efc204664fe2fa03445cc7a71186f8",
    "fighting_styles.html": "b87cf8b63c9766a100471ca62e5da12fda7015c3a9e69d9f5fb67a0afc0cf550",
-   "full_character_sheet.html": "185010cefa05056968f9c65577c78127bac55d92a30fb7b3b2e3e08153124397",
+   "full_character_sheet.html": "b3044e071eeed57b91a385be3a6d4d061b57bfacee978a0925fcf192f54db6e3",
    "items.html": "c666a34d847174e01037d4f0ad30685fa096ca202be13dc69c2981783b18e80e"
   }
  },
@@ -2725,15 +2724,15 @@
    "items.html": "544fff999c5059dda4205b28ace95d169a636f9b6350bef3fe9ed8ac73a0b378"
   }
  },
- "Y2024_Ranger_WinterWalker_Saga": {
+ "Y2024_Ranger_Hunter_PC4": {
   "full": {
-   "character.html": "d6b491c98eea30ee5aee025621f703fac68483d638698995186a4972f0b15df8",
-   "features/level_01.html": "c5a20cbcea2b5af2216a0d16e9307b2470182aec28eed218310627367587cfd4",
-   "features/level_02.html": "f5c0064f47549d6b4d43a56e2b32302b3e648e9ee0c7e54f8f3cf9715854705f",
-   "features/level_03.html": "c68e5b2a461e42413219d20443e64cbffdca21b3cc75b38010526e90722032e0",
-   "fighting_styles.html": "b877c384190253d2e9dce26c586eee80d415d24a317d44031bae30e09a6b9b92",
-   "full_character_sheet.html": "dd1c05c61fa70d521463cd95ed2abcdbb449f58b8b13aba1dbd67a7371984212",
-   "items.html": "c1ed354d3f6c55c905086a4cd10f9a6aa4acfaec90f2b22e7d0f81e580ac3607"
+   "character.html": "fbf5a12b83f612592e68fef360a3935f51d4132dbda83b443e7e1c3ddd269184",
+   "features/level_01.html": "b3639f113525cacc9988b89c850bb86c7c37078ee00a73719b7e813cd6713b0d",
+   "features/level_02.html": "871a5073f624f9661e1dcb9e2f1e5f002e532cc3d7af89290c997d61bd4200f3",
+   "features/level_03.html": "d25b778cf4901fe5dca10190d0b6d813cf47de5376a3f87a6e258195c0a99e3c",
+   "fighting_styles.html": "9fa61660d91bdae12f2ce82270bc31322102456b137ab1664d9784bb5b795a3d",
+   "full_character_sheet.html": "9643166e42bdbc97d89aa419526d0930dc49e990b2d6bf44ce6fe92ffe3c9078",
+   "items.html": "a4eceb8ebd4b8dc5b807c00011cbc8b7383fb90f1044957040acece9b8555501"
   }
  },
  "Y2024_Rogue_ArcaneTrickster_ThumSchtock": {
@@ -2784,24 +2783,14 @@
    "items.html": "bb325f7206029ef71b6196de150bacba69cefbd7a29aca928ee3ba911a888b12"
   }
  },
- "Y2024_Rogue_Thief_Linnea": {
+ "Y2024_Rogue_Thief_PC3": {
   "full": {
-   "character.html": "d1fe517250fec8644f9331515a3b23f9e2afcda3a48192919d923b9d191e102e",
-   "features/level_01.html": "e5ef1bc67b1c4b4b01fa9cebea13856db63b5cbdfade36b925eed5e6ef9504b6",
-   "features/level_02.html": "ad09f7530b9589618365d2cdd1ef8eb47da775c4be2d30a23d0d575184802f77",
-   "features/level_03.html": "8632c9a790a1597b5c6712a89b8e75c5a3e4cb2dabd5f429c071a0f9235c35ac",
-   "full_character_sheet.html": "b511732486aa1a72fa8e9aad32e574402e43e3da278b3837546ea0a9080ff5f1",
-   "items.html": "aa828c137cc30fb26d88425755f09ac317c7bd6b925e458522a19bb4800bd502"
-  }
- },
- "Y2024_Sorcerer_Clockwork_Olle": {
-  "full": {
-   "character.html": "d5c2dd345537656d3456dd4bc67ee5cfea83319a407641950fe1527f04c7888d",
-   "features/level_01.html": "9d4cca184cdbc9a7be3d616d78cadcdab82938bd86762a59f75e7195c3b8c99d",
-   "features/level_02.html": "0c163fe8b36343fff30d217b0c50adc531dccac49964df9acb64e1b9f2654271",
-   "features/level_03.html": "5a31eb331dc45657c1e337a61dbb1170d5225a24ac1e34c17766a9b209372222",
-   "full_character_sheet.html": "aee41eeba5e929a9ba68f5c74873f5777d0acd34bf4e62ca338409ddd7b716ac",
-   "items.html": "e731aff38d3fff9a4d48b0b24d4382e0fbb07dab79ce2543e1ca0650b83e7ce5"
+   "character.html": "741d06d432beed275ef481fb255477491093d53315b20119c973208948ecca11",
+   "features/level_01.html": "413f372d1959aa1365bf1a9197c192d947495230ff07ccfd771dbe54ececf103",
+   "features/level_02.html": "dd62ecec7f2477302d5994d455f204b330011ae602b3e7f40c5bb9eba058f2dc",
+   "features/level_03.html": "ed905cfe1811ca63a61c9c146684836dd5febf567f4728297a3a3f3fc01e4bb3",
+   "full_character_sheet.html": "2dcc87a4073e66cedbcdb2d31dd52a6ebdcfb1ab9ed66323e37dea6d9528a6b0",
+   "items.html": "fcb87bd7e56aa56dd2606c9ad0ea6957b7b6c514bb7d607d03ecefed80ab7275"
   }
  },
  "Y2024_Sorcerer_Draconic_IgnatiaEmberscale": {
@@ -2819,24 +2808,34 @@
  "Y2024_Warlock_Archfey_CaelumBladefey": {
   "full": {
    "character.html": "46cb00d6eeb1d9729ea86e37308b0cf0535ea7939c300bf941ce9f1e75a35d91",
-   "features/level_01.html": "88dda73914a38c28eb6c6e8855d44101a1b33d893e52e4b565867ff9f5928622",
-   "features/level_02.html": "81197fd7b76a245f97b58627b6f7052ed4755529534c76350b336ed574cf41e4",
+   "features/level_01.html": "06adcdd04f27b04122518e9582bffc35cb56fdc4f4acefe9ecc57aca5256d1ab",
+   "features/level_02.html": "ea5f26d683d5e42a26e0cdb5c02f0fe1a62cf5be2fd122e423d5bae64486b56d",
    "features/level_03.html": "02df5d3d730ba6a6c956cfc95f4e50fab9c1021d55179f4458d8dc0fe3bf288c",
    "features/level_04.html": "6e49f853781f91dc5af53bba8b2f7cd1268c3ec90124efd75e716bc7999b7705",
    "features/level_05.html": "b555d0a3aa8b45dc05fa8ee64b34edb65b006c36ffbe36ea161ef2dc1c2ecc65",
    "fighting_styles.html": "241d974d4ade047ab83d981b638d7d7b1be967d77ac4f7e223717d9f64f2fb34",
-   "full_character_sheet.html": "9b7fe5a357f33d872a75fc2ca1b253965bea2fa23000687921a7f0316c26c7b4",
+   "full_character_sheet.html": "52754b376a29748d0d8756974ebb5dc3c4431830038c21a2b5ff4993f39f7cfb",
    "items.html": "b67fb160c7c9babe6832daa19ed1250de8ac6dd2f2d4a33897af44a708c5956a"
   }
  },
  "Y2024_Warlock_Archfey_WrennaThornpact": {
   "full": {
    "character.html": "ce8cab58e07eeea8ce90969e579dd523785213ab57596f07640c2fd1e5949b77",
-   "features/level_01.html": "e1fbfc89a16c18e90309b676c745a1349218ef2bc6a7abe8d5e80ff62603c8d6",
-   "features/level_02.html": "0b16cc8069d131c60ec33234617acb36b971e77612b9c1474b8ffc23a12a4ebb",
+   "features/level_01.html": "87b378a11bb2c5f3c58aabb08ba1485b59721c156fd197dcf5f51d6aa87cfbe2",
+   "features/level_02.html": "8dab9d724782a39fa8e1e71a0670264b757a6c50cfbf8a4b19cfe5dfcd4a33b9",
    "features/level_03.html": "f62726986166e964521d05d0266f8b848faa2f300a6a7c7bf4f4ac0cd6f3bb76",
-   "full_character_sheet.html": "de6f91bd858213dcc12c964a3914bb8f6f20c5be6b2d7f6caa44b5e9ca4e94f6",
+   "full_character_sheet.html": "762e2f0b9ad57c3ea12e336f352bc7de2d0e2cf098bf8b4633b10e945bfdbd2d",
    "items.html": "207a6c0475f3847d6b25dade5b09f62fe962620489150ba7a6f53bd1984a51a3"
+  }
+ },
+ "Y2024_Warlock_Fiend_PC5": {
+  "full": {
+   "character.html": "25debcb789259845810de989247470d13b97193bbb3516f92d4b9c985d9036ca",
+   "features/level_01.html": "101565d2c3f4c022fb6e5aa07c73044cf9efd99c165f311cc0f82d25f6fea15f",
+   "features/level_02.html": "0d18f53fc3197ee4475b4f0d22775156bf90997b2206399fb074adcf94a8d334",
+   "features/level_03.html": "51af6b0d45eba1cc3026de8f1e51675d6e03fd490c9f2dc1a0f03361a42e4922",
+   "full_character_sheet.html": "3ac3bf49486499bb719deb92f1232bfd31b34e9410e771d94f0440c5b88d3008",
+   "items.html": "43d916287ce663b8e6241411943b5b366603c5340dd5ea7b7da684918eabe4ea"
   }
  },
  "Y2024_Wizard_Bladesinger_IlyanaBladesong": {

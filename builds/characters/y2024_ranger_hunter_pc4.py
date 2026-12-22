@@ -1,31 +1,38 @@
 """
-Saga: template player character for the one-shot "A Christmas Guest"
-(campaigns/a_christmas_guest). Level 3 Winter Walker Ranger.
+PC 4: template player character for the one-shot "A Christmas Guest"
+(campaigns/a_christmas_guest). Level 3 Hunter Ranger, the simplest Ranger
+for a new player: Colossus Slayer adds 1d8 damage once a turn to a
+creature that is already hurt, and Hunter's Lore tells her Krampus's
+immunities, resistances and vulnerabilities while he has her Hunter's Mark.
 
 Concept: the aunt who would rather be out in the forest hunting than
 inside with the family. At every Christmas she is the one standing alone.
 
 Role: the archer and tracker. Expertise in Survival to follow the wet
-footprints through the storm, Frigid Explorer to shrug off the cold, and
-Hunter's Mark with Hunter's Rime for steady damage and temporary hit
-points. Faerie Fire (Magic Initiate) outlines Krampus in the dark, and Fog
-Cloud fills a room with snow.
+footprints through the storm, and Hunter's Mark with Colossus Slayer for
+steady damage. Faerie Fire (Magic Initiate) outlines Krampus in the dark,
+Goodberry feeds and heals the family, and Speak with Animals lets her ask
+the barn animals what they saw (they say animals talk on Christmas Eve).
+Her spells are simple: no summons, no reactions.
 
 Items: her theme is the hunter's kit: a Hunting Trap to set on Krampus's
 path, a Spyglass, a Climber's Kit for the icy roof and a second bundle of
 arrows. Her Backpack (+8 slots) gives her 12 item slots (3 + Strength
-modifier + 8); 11 are used: the jacket (1), the Heavy longbow (2), two
-bundles of arrows (1 each), the trap (3), the spyglass (1) and the
-climber's kit (2).
+modifier + 8); all 12 are used: the sweater (1), the Heavy longbow (2), the
+kitchen knife (1), two bundles of arrows (1 each), the trap (3), the
+spyglass (1) and the climber's kit (2). Gear: the best each under 100 GP.
+The Longbow (1d8, 150 feet) and Studded Leather (AC 15; Scale Mail would
+be AC 16, but with Disadvantage on Stealth for the scout).
 """
 
 from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.ranger.ranger import RangerLevel1, RangerLevel2, RangerLevel3
-from content.classes.ranger.subclasses.ranger_winter_walker import (
-    RangerWinterWalkerCustomStarterClassArgs,
-    RangerWinterWalkerLevel3,
+from content.classes.ranger.subclasses.ranger_hunter import (
+    ColossusSlayerChoice,
+    RangerHunterCustomStarterClassArgs,
+    RangerHunterLevel3,
 )
 from content import backgrounds
 from content.feats import origin_feats
@@ -34,13 +41,13 @@ from content.items import armor, gear, weapons
 from content.species import human
 from content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
-from engine.character.ability_scores import StandardArrayAbilityScores
+from engine.character.ability_scores import PointBuyAbilityScores
 from engine.items.item_improvements import Reskin
 
 
 def get_starter_class_builder():
     return StarterClassBuilder(
-        non_generic_arguments=RangerWinterWalkerCustomStarterClassArgs(
+        non_generic_arguments=RangerHunterCustomStarterClassArgs(
             skills=[
                 Skill.SURVIVAL,
                 Skill.NATURE,
@@ -48,12 +55,12 @@ def get_starter_class_builder():
             ],
         ),
         base_class_level=3,
-        abilities=StandardArrayAbilityScores(
+        abilities=PointBuyAbilityScores(
             strength=12,
-            dexterity=15,
-            constitution=13,
-            intelligence=10,
-            wisdom=14,
+            dexterity=14,
+            constitution=14,
+            intelligence=8,
+            wisdom=15,
             charisma=8,
         ),
         background_ability_bonuses=backgrounds.FreeBackgroundAbilityBonus(
@@ -79,9 +86,9 @@ def get_starter_class_builder():
             armor.StuddedLeatherArmor(
                 armor_improvements=[
                     Reskin(
-                        "Fur-Lined Hunting Jacket",
-                        "Saga's worn hunting jacket, now stiff with frost-hard "
-                        "studs. Counts as Studded Leather Armor.",
+                        "Ugly Christmas Sweater",
+                        "A thick green Christmas sweater with a moose on it, worn "
+                        "under a hunting vest. Counts as Studded Leather Armor.",
                     )
                 ]
             ),
@@ -90,9 +97,18 @@ def get_starter_class_builder():
             weapons.Longbow(
                 weapon_improvements=[
                     Reskin(
-                        "Elk Hunter's Bow",
-                        "Her hunting rifle from the gun cabinet, turned by the "
+                        "Hunting Bow",
+                        "The hunting rifle from the gun cabinet, turned by the "
                         "Christmas magic into a tall bow of birch. Counts as a Longbow.",
+                    )
+                ]
+            ),
+            weapons.Shortsword(
+                weapon_improvements=[
+                    Reskin(
+                        "Kitchen Knife",
+                        "The longest knife from the kitchen block, the one always "
+                        "borrowed for skinning. Counts as a Shortsword.",
                     )
                 ]
             ),
@@ -115,23 +131,24 @@ def get_starter_class_builder():
                 2: RangerLevel2(
                     skill_expertise=Skill.SURVIVAL,
                     fighting_style=fighting_styles.Archery(),
-                    spell=Spells.FogCloud,
+                    spell=Spells.Goodberry,
                 ),
                 3: RangerLevel3(
-                    spell=Spells.AbsorbElements,
+                    spell=Spells.SpeakWithAnimals,
                 ),
             },
             subclass_features_by_level={
-                3: RangerWinterWalkerLevel3(),
+                # Krampus fights alone: Colossus Slayer, not Horde Breaker.
+                3: RangerHunterLevel3(hunters_prey=ColossusSlayerChoice()),
             },
         ),
     )
 
 
-class Y2024RangerWinterWalkerSagaCharacterBuilder(CharacterBuilder):
+class Y2024RangerHunterPC4CharacterBuilder(CharacterBuilder):
     def __init__(self):
         super().__init__(
-            name="Saga",
+            name="PC 4",
             starter_class_builder=get_starter_class_builder(),
             species_builder=human.HumanSpeciesBuilder(
                 skill_proficiency=Skill.STEALTH,

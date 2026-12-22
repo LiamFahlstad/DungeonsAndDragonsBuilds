@@ -5,8 +5,8 @@ import re
 from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder,
 )
-from builds.characters.y2024_fighter_battle_master_erik import (
-    Y2024FighterBattleMasterErikCharacterBuilder,
+from builds.characters.y2024_fighter_battle_master_reynard_steelvow import (
+    Y2024FighterBattleMasterReynardSteelvowCharacterBuilder,
 )
 from sheets.interactive_sheet_writer import (
     INTERACTIVE_PAGE,
@@ -40,7 +40,7 @@ def _group_of(page: str, feature_name: str) -> str:
 
 
 def test_features_are_grouped_by_trigger(tmp_path):
-    character = Y2024FighterBattleMasterErikCharacterBuilder().build()
+    character = Y2024FighterBattleMasterReynardSteelvowCharacterBuilder().build()
 
     InteractiveCharacterSheetWriter().write_character_sheet(
         character, output_folder=str(tmp_path)
