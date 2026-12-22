@@ -32,7 +32,7 @@ class DivineStrikeChoice:
 
 
 @attr.dataclass
-class PotentSpellcastingChoice:
+class ClericPotentSpellcastingChoice:
     pass
 
 
@@ -137,13 +137,13 @@ class ClericLevel6(class_builder.BaseClassLevel6):
 @attr.dataclass
 class ClericLevel7(class_builder.BaseClassLevel7):
     spell: Annotated[SpellPick, lists.CLERIC.up_to(4)]
-    blessed_strikes: DivineStrikeChoice | PotentSpellcastingChoice
+    blessed_strikes: DivineStrikeChoice | ClericPotentSpellcastingChoice
 
     def add_features(
         self,
         data: Grants,
     ) -> None:
-        if isinstance(self.blessed_strikes, PotentSpellcastingChoice):
+        if isinstance(self.blessed_strikes, ClericPotentSpellcastingChoice):
             data.add_feature(cleric_features.PotentSpellcasting())
         else:
             data.add_feature(cleric_features.DivineStrike())

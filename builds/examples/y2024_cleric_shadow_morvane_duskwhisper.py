@@ -25,7 +25,7 @@ from content.classes.cleric.cleric import (
     ClericLevel19,
     ClericLevel20,
     DivineOrderThaumaturgeChoice,
-    PotentSpellcastingChoice,
+    ClericPotentSpellcastingChoice,
 )
 from content.classes.cleric.subclasses.cleric_shadow import (
     ClericShadowCustomStarterClassArgs,
@@ -117,7 +117,7 @@ def get_starter_class_builder():
                 ),
                 7: ClericLevel7(
                     spell=Spells.LesserRestoration,
-                    blessed_strikes=PotentSpellcastingChoice(),
+                    blessed_strikes=ClericPotentSpellcastingChoice(),
                 ),
                 8: ClericLevel8(
                     general_feat=general_feats.AbilityScoreImprovement(

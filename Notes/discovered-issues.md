@@ -692,7 +692,7 @@ Found by explicit-over-implicit Step 2's tests/builds/test_catalog.py. Neither w
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-176 · Character Creator's weapon, armor, item and tool pickers offer nothing to pick (only «code»)
-- **Status:** open
+- **Status:** in-progress
 - **Area:** character-creator-gui
 - **Where:** `character_creator/registry.py`, `character_creator/ui.py`
 - **Effort:** medium
@@ -703,19 +703,7 @@ The equipment tab's Weapons/Armor lists (AbstractWeapon, AbstractArmor), the ite
 **History**
 - 2026-12-21 main session (explicit-over-implicit Step 4): found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-
-### DI-177 · The Creator imports the Cleric's PotentSpellcastingChoice into Druid builds: two different enums share the name
-- **Status:** open
-- **Area:** character-creator-gui
-- **Where:** `content/classes/cleric/cleric.py`, `content/classes/druid/druid.py`, `character_creator/registry.py`
-- **Effort:** medium
-- **Criticality:** high
-
-name_to_import() maps a name to one import. content.classes.cleric.cleric and content.classes.druid.druid each define their own PotentSpellcastingChoice enum; the index keeps the first (the Cleric's), so a Druid build the Creator writes or rewrites imports the Cleric's enum for DruidLevel7's parameter. Registry._KNOWN_NAME_CLASHES lists it so the index keeps the old behaviour instead of raising (explicit-over-implicit Step 6). Fix: one shared enum, or rename one (DruidPotentSpellcastingChoice), then drop it from _KNOWN_NAME_CLASHES.
-
-**History**
-- 2026-12-21 main-session: found
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
 
 ### DI-178 · The Creator's generated build file isn't stable: reloading and regenerating 32 builds drops imports
 - **Status:** open
@@ -2178,6 +2166,21 @@ registry.subclasses() keeps only subclass modules that define exactly one *Custo
 - 2026-12-20 main-session: found
 - 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
 - 2026-12-21 main-session: marked fixed; Fixed by removing the 2014 Swashbuckler (user decision, CLAUDE.md's reprint rule). What it really was: subclasses_2014/rogue_swashbuckler.py defined an args class with the 2024 one's name, RogueSwashbucklerCustomStarterClassArgs; the registry keys subclasses by that name, so the 2014 module overwrote the 2024 one under RogueSwashbuckler. Cosimo Duelaire's example now uses the 2024 subclass (y2024_rogue_swashbuckler_cosimo_duelaire), stats unchanged.
+
+### DI-177 · The Creator imports the Cleric's PotentSpellcastingChoice into Druid builds: two different enums share the name
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-creator-gui
+- **Where:** `content/classes/cleric/cleric.py`, `content/classes/druid/druid.py`, `character_creator/registry.py`
+- **Effort:** medium
+- **Criticality:** high
+
+name_to_import() maps a name to one import. content.classes.cleric.cleric and content.classes.druid.druid each define their own PotentSpellcastingChoice enum; the index keeps the first (the Cleric's), so a Druid build the Creator writes or rewrites imports the Cleric's enum for DruidLevel7's parameter. Registry._KNOWN_NAME_CLASHES lists it so the index keeps the old behaviour instead of raising (explicit-over-implicit Step 6). Fix: one shared enum, or rename one (DruidPotentSpellcastingChoice), then drop it from _KNOWN_NAME_CLASHES.
+
+**History**
+- 2026-12-21 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; Renamed the Cleric's enum to ClericPotentSpellcastingChoice; removed _KNOWN_NAME_CLASHES, so any name clash now raises
 
 ### DI-179 · Printable Items page labels the running gold total 'Starting Gold' and lists the deltas again
 - **Status:** fixed · 2026-12-22 · uncommitted

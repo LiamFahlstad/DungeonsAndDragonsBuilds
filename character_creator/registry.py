@@ -164,16 +164,6 @@ class SubclassInfo:
         self.args_class = args_class  # <X>CustomStarterClassArgs
 
 
-# Names two different things want today; the index keeps the first one
-# found, as before. Each is a known bug: a build may import the wrong one.
-_KNOWN_NAME_CLASHES = frozenset(
-    {
-        # content.classes.cleric.cleric and content.classes.druid.druid.
-        "PotentSpellcastingChoice",
-    }
-)
-
-
 @attr.frozen
 class ImportedName:
     """A name a build file can use: the import that binds it and what it is."""
@@ -512,7 +502,7 @@ class Registry:
             known = mapping.get(name)
             if known is None:
                 mapping[name] = ImportedName(module, imported, value)
-            elif known.value is not value and name not in _KNOWN_NAME_CLASHES:
+            elif known.value is not value:
                 raise ValueError(
                     f"Two things want the name {name!r} in a build file: "
                     f"{known.module}.{known.imported} and {module}.{imported}."
