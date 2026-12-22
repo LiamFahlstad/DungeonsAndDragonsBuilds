@@ -37,6 +37,7 @@ Fix: one table next to ExtendedCombatantData, e.g. ABILITY_SECTIONS: tuple[tuple
 - 2026-12-05 code-smell-hunter: WildShape._STAT_BLOCK_KEYS also mirrors the non-ability keys combatant_from_stat_block (combat/PlayerCombatant.py:75) copies (speeds, senses, ac_note, cr), so a new stat-block field must be added to both; and tools/monsters/generate_monster_cr_distributions.py:53 _ACTION_LIKE_FIELDS is another copy of the section names.
 - 2026-12-13 main-session: Wild Shape's copy (_STAT_BLOCK_KEYS) gone: wild_shape and combatant_from_stat_block share new_combatant.stat_block_statistics (clean-code loose step 8). Seven copies left.
 - 2026-12-13 main-session: combat/tools' copy (_ACTION_LIKE_FIELDS, read with getattr) is gone: monster_stats._action_like_abilities reads the action-like sections as fields, a subset pyright checks (clean-code Tools step 4). Six copies left.
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. arena.py's copy moved to combat/arena/reach.py:28 (_STAT_BLOCK_SECTIONS); others now at combatants.py:231, monster_stat_text.py:118, monster_actions.py:27 and :222, dialogs_mixin.py:629 (also read by player_view.py:271), creature_stat_blocks.py:324/:342.
 
 ### CS-006 · A logged event's action and value are untyped: each Action's payload shape lives only in its writer and in apply_replay_action
 - **Status:** open
@@ -53,6 +54,7 @@ Fix: one small frozen record per action that carries data (DamageLogged(hp_delta
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 code-smell-hunter: Also combat/fight/logger.py:17 (the Logger Protocol and LoggedLine type action: str | None, value: Any) and the payload readers in combat/fight/stats.py:81-125 and :204-228 (counted, newly_dead, source_name, dmg, heal, amount, condition, spell_name, each with an old-log non-dict branch).
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. apply_replay_action moved from combat/fight/log.py to combat/fight/replay.py:35 (still action: str, untyped value); _log_event now logging_mixin.py:115 and state.py:762.
 
 ### CS-008 · Six hand-written attrs-to-JSON codecs with different rules, and a field-name type table for modifiers
 - **Status:** open
@@ -87,6 +89,7 @@ Fix: give the subclass its display name as data (the subclass enum or the builde
 - 2026-12-05 character-engine-dev: marked in-progress
 - 2026-12-05 character-engine-dev: marked open; Stopped: no structured subclass display name exists. 'Light Domain Cleric' is only in feature origin text and the names are irregular ('Path Of The Elements Barbarian', 'Aberrant Sorcerer' vs 'Lunar Sorcery Sorcerer', Monk Shadow shows 'Shadow Monk' in 2 builds and 'Warrior of Shadow Monk' in 1). Recording it needs ClassBuilder._grant_levels/Model/Grants.py (stamp) and a per-subclass label (ClassLevels or subclass builders), all outside this task's scope
 - 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: tools/scrapers/generate_class_handouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (character_creator/ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. The private-import part is gone (the pattern is now the public LEVEL_LABEL in engine/features/feature_labels.py); spell_cards._subclass_label (sheets/spell_cards.py:39) still parses origin labels.
 
 ### CS-029 · BuildSpec's expression fields are listed by hand in the loader and the codegen, two of the lists as attribute-name strings
 - **Status:** open
@@ -254,6 +257,7 @@ Fix: one function in stats.py, count_event(stats_of: Callable[[str], dict], char
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. The replay copy is now combat/fight/replay.py:35; stats.py still has no ENABLE_FEATURE branch, and its docstring (stats.py:160) still points at logging_mixin's _apply_replay_action.
 
 ### CS-049 · Trigger records type their payloads `object`: HitFiring.outcome beside its own Outcome union, TriggerRow.option, PendingAttack.rider and .step
 - **Status:** open
@@ -271,6 +275,7 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): combat/fight/trigger_rows.py:20 is now combat/fight/picker/trigger_rows.py:191 (option_of's isinstance).
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. PendingAttack (step/rider: object) and TriggerRow.option: object moved to combat/lasting_effects/firings.py:55-71 and :100.
 
 ### CS-054 · Walking a log's rounds in order is re-implemented in five places, each re-deciding what to do with an old log's plain-text events
 - **Status:** open
@@ -287,6 +292,7 @@ Fix: one generator in combat/PlayerLog.py, rounds(data) -> Iterator[tuple[int, l
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: combat/logs and summoning done in 19562b50: player_log.rounds(data) gives Round records in order, read by round_events, has_round_events and summoning.dismissed. Fight/stats.py, Fight/log.py, Fight/public_log.py, logging_mixin and log_feed still walk the keys themselves: their own areas.
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. is_round_key now combat/logs/player_log.py:96; the inline copies are at combat/fight/log.py:215, combat/fight/stats.py:173, combat/ui/logging_mixin.py:433; log_feed.py:30 still rebuilds the sorted numbers.
 
 ### CS-055 · generate_monsters.py writes text fields into generated code inside hand-typed quotes instead of repr()
 - **Status:** open
@@ -329,6 +335,7 @@ ConditionRule (combat/definitions.py) stores each condition's Rules Glossary hea
 
 **History**
 - 2026-12-20 main-session: found
+- 2026-12-22 main-session: 2026-12-22 recheck: still open. combat/definitions.py is gone; ConditionRule now lives at combat/statuses.py:23.
 
 ## Fixed
 
