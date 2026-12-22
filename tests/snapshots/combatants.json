@@ -4273,8 +4273,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+9  dmg 1d12 +3",
-   "Spear  1d20+5  dmg 1d6 -1",
-   "Dagger  1d20+9  dmg 1d4 +3"
+   "Spear  1d20+9  dmg 1d12 +3",
+   "Dagger  1d20+9  dmg 1d12 +3"
   ]
  },
  "Y2014MonkDrunkenMasterChenWobblejarCharacterBuilder": {
@@ -4342,8 +4342,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+9  dmg 1d12 +3",
-   "Spear  1d20+6  dmg 1d6 +0",
-   "Dagger  1d20+9  dmg 1d4 +3"
+   "Spear  1d20+9  dmg 1d12 +3",
+   "Dagger  1d20+9  dmg 1d12 +3"
   ]
  },
  "Y2014MonkKenseiHanaSteeldriftCharacterBuilder": {
@@ -4413,8 +4413,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+9  dmg 1d12 +3",
-   "Spear  1d20+6  dmg 1d6 +0",
-   "Dagger  1d20+9  dmg 1d4 +3"
+   "Spear  1d20+9  dmg 1d12 +3",
+   "Dagger  1d20+9  dmg 1d12 +3"
   ]
  },
  "Y2014MonkLongDeathYorrinPaleboneCharacterBuilder": {
@@ -4481,8 +4481,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+9  dmg 1d12 +3",
-   "Spear  1d20+6  dmg 1d6 +0",
-   "Dagger  1d20+9  dmg 1d4 +3"
+   "Spear  1d20+9  dmg 1d12 +3",
+   "Dagger  1d20+9  dmg 1d12 +3"
   ]
  },
  "Y2014MonkSunSoulSolaraBrightpalmCharacterBuilder": {
@@ -4549,8 +4549,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+9  dmg 1d12 +3",
-   "Spear  1d20+6  dmg 1d6 +0",
-   "Dagger  1d20+9  dmg 1d4 +3"
+   "Spear  1d20+9  dmg 1d12 +3",
+   "Dagger  1d20+9  dmg 1d12 +3"
   ]
  },
  "Y2014PaladinConquestMalacharIronwillCharacterBuilder": {
@@ -9203,7 +9203,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
-   "Unarmed Strike  1d20+1  dmg 1d1 -1",
+   "Unarmed Strike  1d20+6  dmg 1d6 +4",
    "Dagger  1d20+6  dmg 1d4 +4"
   ]
  },
@@ -12799,8 +12799,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+11  dmg 1d12 +5",
-   "Spear  1d20+5  dmg 1d6 -1",
-   "Dagger  1d20+11  dmg 1d4 +5"
+   "Spear  1d20+11  dmg 1d12 +5",
+   "Dagger  1d20+11  dmg 1d12 +5"
   ]
  },
  "Y2024MonkMercyAmritaSofthandCharacterBuilder": {
@@ -12893,8 +12893,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+10  dmg 1d12 +4",
-   "Spear  1d20+5  dmg 1d6 -1",
-   "Dagger  1d20+10  dmg 1d4 +4"
+   "Spear  1d20+10  dmg 1d12 +4",
+   "Dagger  1d20+10  dmg 1d12 +4"
   ]
  },
  "Y2024MonkMysticArtsZephyrMoonpetalCharacterBuilder": {
@@ -12993,8 +12993,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+11  dmg 1d12 +5",
-   "Spear  1d20+5  dmg 1d6 -1",
-   "Dagger  1d20+11  dmg 1d4 +5"
+   "Spear  1d20+11  dmg 1d12 +5",
+   "Dagger  1d20+11  dmg 1d12 +5"
   ]
  },
  "Y2024MonkMysticBrewsBarleyStoutfistCharacterBuilder": {
@@ -13072,8 +13072,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+11  dmg 1d12 +5",
-   "Spear  1d20+6  dmg 1d6 +0",
-   "Dagger  1d20+11  dmg 1d4 +5"
+   "Spear  1d20+11  dmg 1d12 +5",
+   "Dagger  1d20+11  dmg 1d12 +5"
   ]
  },
  "Y2024MonkOpenHandWeiStonefistCharacterBuilder": {
@@ -13167,8 +13167,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+11  dmg 1d12 +5",
-   "Spear  1d20+5  dmg 1d6 -1",
-   "Dagger  1d20+11  dmg 1d4 +5"
+   "Spear  1d20+11  dmg 1d12 +5",
+   "Dagger  1d20+11  dmg 1d12 +5"
   ]
  },
  "Y2024MonkShadowKiraNightstepCharacterBuilder": {
@@ -13252,8 +13252,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+5  dmg 1d6 +3",
-   "Spear  1d20+1  dmg 1d6 -1",
-   "Dagger  1d20+5  dmg 1d4 +3"
+   "Spear  1d20+5  dmg 1d6 +3",
+   "Dagger  1d20+5  dmg 1d6 +3"
   ]
  },
  "Y2024PaladinAncientsSylvanaGreenwardCharacterBuilder": {
@@ -20810,7 +20810,7 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+6  dmg 1d6 +4",
-   "Dagger  1d20+6  dmg 1d4 +4"
+   "Dagger  1d20+6  dmg 1d6 +4"
   ]
  },
  "Y2024_Monk_Elements_KragStormfist": {
@@ -20879,8 +20879,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+5  dmg 1d6 +3",
-   "Spear  1d20+3  dmg 1d6 +1",
-   "Dagger  1d20+5  dmg 1d4 +3"
+   "Spear  1d20+5  dmg 1d6 +3",
+   "Dagger  1d20+5  dmg 1d6 +3"
   ]
  },
  "Y2024_Monk_Shadow_UmbraSilentfang": {
@@ -20964,8 +20964,8 @@
   "visibility_states": [],
   "weapons": [
    "Unarmed Strike  1d20+5  dmg 1d6 +3",
-   "Spear  1d20+1  dmg 1d6 -1",
-   "Dagger  1d20+5  dmg 1d4 +3"
+   "Spear  1d20+5  dmg 1d6 +3",
+   "Dagger  1d20+5  dmg 1d6 +3"
   ]
  },
  "Y2024_Paladin_Devotion_Edmund": {
@@ -22493,10 +22493,10 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
-   "Unarmed Strike  1d20+5  dmg 1d4 -1",
-   "Shortsword  1d20+11  dmg 1d6 +5",
-   "Dagger  1d20+11  dmg 1d4 +5",
-   "Scimitar  1d20+11  dmg 1d6 +5",
+   "Unarmed Strike  1d20+11  dmg 1d12 +5",
+   "Shortsword  1d20+11  dmg 1d12 +5",
+   "Dagger  1d20+11  dmg 1d12 +5",
+   "Scimitar  1d20+11  dmg 1d12 +5",
    "Shortbow  1d20+11  dmg 1d6 +5"
   ]
  },

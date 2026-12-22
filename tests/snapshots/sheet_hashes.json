@@ -600,8 +600,8 @@
    "features/level_06.html": "95fb98c38bce8f98ad81aad61e31b39513bd369b022fbf83e82f0f8d16cc01e8",
    "features/level_11.html": "8dab2ee71181265339a006df830504127084cd58b22e340083eb38c0c3501435",
    "features/level_17.html": "613c8b50ba097d83b0b9e47d3e27f3bf19896cd0a87578d8ecd471207cf815e9",
-   "full_character_sheet.html": "faa4d45c8403d750d98cf56b81654f4b181938055746b21c02972e36e23ea454",
-   "items.html": "84f5a96d29de6d48e94e69a9cf51d8c3fe355d63fb3eb04bc8a80e12fbf1b565"
+   "full_character_sheet.html": "8356768fecc3bc415e1cb9f75ab28c47a8372e47dfa6118676d8bf19af13c7e5",
+   "items.html": "31134c9ec873eb92547337ecedecc47efaa170c5084f114c20ab7384bc21e4da"
   }
  },
  "Y2014MonkDrunkenMasterChenWobblejarCharacterBuilder": {
@@ -613,8 +613,8 @@
    "features/level_06.html": "b1fa509c6a52b5eef8993fb64761acf0f1068b57795b43e65e2169d31d707001",
    "features/level_11.html": "5aab7fee2e84144d862ff51838f2cc75938796b0d412a2b7b878cefc643c89f9",
    "features/level_17.html": "361b3a049a5ccbea9f561b2127d99e7766e68a5f5fe19e01b8626925fb4579fc",
-   "full_character_sheet.html": "2a1aad78579ce6f212813c51cd4447910c94bbbc604b6bd7863d6ebdea4ea239",
-   "items.html": "787379f9f4b7e63b23a435e276c02eaaaf43bbbc87468077c8400c79e8d98cd3"
+   "full_character_sheet.html": "626fc231be85c7ef30f3aa46a49adc347ecf7cdf2241534bfb44765d860aaad3",
+   "items.html": "9c1e917e74e327880581b9fd07d3f52a308feb382b40d062a18c8448017622cb"
   }
  },
  "Y2014MonkKenseiHanaSteeldriftCharacterBuilder": {
@@ -626,8 +626,8 @@
    "features/level_06.html": "3c4674ec9bf188ecaf9f8df9d9457a986abc7241f6433d5e83da7ad6d5270eea",
    "features/level_11.html": "01f84f1674ae47000dd998cc8918b4c4cd679e8ed164e0e1741ada5562e87d19",
    "features/level_17.html": "fd5fc2165dd10ff27a50a4b7e983f1538f9e90e5f37ed49188630933fd5a5dd5",
-   "full_character_sheet.html": "efa917d065c490e77f317c150d202c6bcfe3db4c54748d30ffbb6b77bdd51bf0",
-   "items.html": "49043c2a7b0406a6375264d7c186702a68a88826f5b6fb661d57ce91721d5d00"
+   "full_character_sheet.html": "47b55fdc384dd637e6f2bd9560a3d0a4bf4391723a116d9afe835d0e3f4c74d8",
+   "items.html": "c3cbfcc6ee68b65d0c376617fd642bf59eaa46dd3c2131d9e5c8322731815e14"
   }
  },
  "Y2014MonkLongDeathYorrinPaleboneCharacterBuilder": {
@@ -639,8 +639,8 @@
    "features/level_06.html": "cdd7fa27b44f8d208d0e1551938226d9fe7c2716fae88cd6845158bcb13bb254",
    "features/level_11.html": "25e32644e7f256456f956d1463067cf4f0ed2bbdad6c1d7570b2dc24ec2cf5e5",
    "features/level_17.html": "a27a199de62a7a54cbcda5eea71e245418628db32861555b2f944d0e9c8b1e99",
-   "full_character_sheet.html": "5a076225512272a86a2af2aa67213a50405a914ff5520b8b37874f718550d7d7",
-   "items.html": "6b5009b57a5e71c5fb04ba5f1fd88b845cd6d48ae2c3ceb28c66fba64441dafb"
+   "full_character_sheet.html": "f2918a9876c31be7a15a311826b968456c27da35bd1dab6323c84285f4297ae8",
+   "items.html": "1b07f3da195d3c823418d4d4203df5a6004f38f3b89734d8891e9120f8a29f66"
   }
  },
  "Y2014MonkSunSoulSolaraBrightpalmCharacterBuilder": {
@@ -652,8 +652,8 @@
    "features/level_06.html": "4fc79d078dce1f405afdc350cf8790ffdede79f31653f8b52d15938b9e19df56",
    "features/level_11.html": "3ef8c9ad04144ed6c228e298d2e041bfb6dce06ade19f21c11ad774f073f20d9",
    "features/level_17.html": "5f56acd364ecfa569a72246984d05e5eef46d3a6a8c1169467d3b210042f7a03",
-   "full_character_sheet.html": "bf022c16b8ba33a9c17aeeb3cc18d643696b9e18d8e23f4e36752015ffc8cebd",
-   "items.html": "c869529cc0e8c6cdee138191ba7c372f40b84d0f4b3e942e4aa0b5c61cbe0fc9"
+   "full_character_sheet.html": "f0da6b058b735bce78b64ea5047040609db7ad30f73610a65ba303f8476fa900",
+   "items.html": "1b8534137188b5b8ba3866df09b851431ab2f56cdf9654ac7f91d4cb4c7f0430"
   }
  },
  "Y2014PaladinConquestMalacharIronwillCharacterBuilder": {
@@ -1246,8 +1246,8 @@
    "features/level_02.html": "0b72e040bd1347c203a314cfc617c180ae914eb7013b982d1560797b5707715b",
    "features/level_03.html": "f07f1d7c84e9e34f57324e9fa822637db475510df9f9959e22928bf9a87fab37",
    "features/level_04.html": "05b16c6041e4c5b41091d1481e002a972f6d23c380006dab87d975ab109c8957",
-   "full_character_sheet.html": "1c212d7203818a6b7e142ab6a19b4e6493e7ffee7295afdf88442d1cfc76f3f8",
-   "items.html": "9fc18d0d2a4f398aece4e05e43b1006a9836e2e7ff2d8e948c80e18a8a4dc682"
+   "full_character_sheet.html": "6b2c87cf7fead0cd19316c3274546aed77218adc3053344e1edc5e2d0a6d2b6d",
+   "items.html": "77d9b8a212e39f5046ec26cce0a30d5ca05005e1dd478777ad816a2356c6ca1a"
   }
  },
  "Y2024BardGlamourFaelanSilvertongueCharacterBuilder": {
@@ -1678,8 +1678,8 @@
    "features/level_15.html": "e4caa7f8be0888783b123bbac0eb05e1eda6a1c8b68e532d8458413ff815a384",
    "features/level_16.html": "2c125d1aea330c260208e023c9114160a518dc0b1af019f46ded6eda26dd5932",
    "features/level_17.html": "cb4226e31d162b0b9fcf6c7a1ee77ba0ecf792b9f9af7e188b55f1fa24739a88",
-   "full_character_sheet.html": "860dc619df3f78f44fff19557e5ed7ec7bc2323785422f3c3b611ee87afd35a6",
-   "items.html": "b4a4fd6ccfc4f2a71f358aa7d87ac4df41fd03197b7b881b13ccc7a86b1565e7"
+   "full_character_sheet.html": "74e4170cdabd607fb0c58fba5eeccd3fd42ac7a25871dfa751bec133e37ccd0a",
+   "items.html": "413b5e05c92e46d58866476750e9f4f4a39d45cb3f031dbe37b4b67872d0fd9e"
   }
  },
  "Y2024MonkMercyAmritaSofthandCharacterBuilder": {
@@ -1702,8 +1702,8 @@
    "features/level_15.html": "8c83388fb003ca28edf7d83767e2967dd58087fed28695a64b95eeab1e7d763d",
    "features/level_16.html": "e27bd81ce0c055a7649eaacd8b0c5e1d98f4400bb0805da1dc9829eddc7efcfd",
    "features/level_17.html": "e0f6d9d6018d37de2fb9e5066f16095be9c373e1f5d0b37f604048ba7fd39c22",
-   "full_character_sheet.html": "bfa888fc07d3ea8244e2875223299b04ab21dfdb4f75dbab429370223d178b3d",
-   "items.html": "678b79460fcc39a04da97a3aa6f28a68fd94415299ecb51bb13cc21f7ebd0f34"
+   "full_character_sheet.html": "7d6fd50c17816edbc9d11158f3981fcc61f6de4021f500fc878ce58b395ca547",
+   "items.html": "9a4709a360c3dcecfe0e1bc8f52be4f2cf4beba6313ff5b2c0a14b8a3ed04831"
   }
  },
  "Y2024MonkMysticArtsZephyrMoonpetalCharacterBuilder": {
@@ -1726,8 +1726,8 @@
    "features/level_15.html": "b3cc4463ef5887f4d327b83cfa907b4dbd497f2ea24f0f0563ae4d582f910612",
    "features/level_16.html": "58f97acbad34a98ce3da01cf5f2104a9dbdcd53e858b85f592e3d0bd5580c01f",
    "features/level_17.html": "1c7535e58f27879682abf199731059ebd46a1bb247201942fec313a65022d7c0",
-   "full_character_sheet.html": "528a70e2fd0ea457ce16d90a1c0f48e3dc4c353fd088ca7d6bf27f931a21033a",
-   "items.html": "e4f05e08035e321b87ed1286715cc8c3c3fa46d5bf2ff92829c2875560fd1a34"
+   "full_character_sheet.html": "16aeb37197fb93758d25e95731323779df326b28f44728a0d460d8108fd78665",
+   "items.html": "85f43e20d502b9b068193bfcf9fe181d8e3be6bdf78346da2a32576b2823db85"
   }
  },
  "Y2024MonkMysticBrewsBarleyStoutfistCharacterBuilder": {
@@ -1750,8 +1750,8 @@
    "features/level_15.html": "7883e5cadb87324494207973b7b3735afcae08f74bbde82a94b80d9e3d45b3cf",
    "features/level_16.html": "444ac3ba4693fcfa25aeabcebbd2fc7434649eadbc3a797d06c019e0fa8a6603",
    "features/level_17.html": "f05b3bc85bc18c167fa8fab613351e6d7dcd7c3577e58dbf61a1b0d82709268f",
-   "full_character_sheet.html": "3b0bf42e2b0d1d30f2e1bd635396feeb1e718f830e71a752fdae768a256ae836",
-   "items.html": "95973124b4e2fa9af6a8a30bcad7c42ff892535f4dcce7eebdb1fe7efcf5cb90"
+   "full_character_sheet.html": "29b773c12cc9feeec9083a91bef3d018347a1712a3acd945a7380251256d5507",
+   "items.html": "76ab239076fa3a5811cee4ed21f4b5b1d65091ee53a1467c1b3fb93d39b7b753"
   }
  },
  "Y2024MonkOpenHandWeiStonefistCharacterBuilder": {
@@ -1774,8 +1774,8 @@
    "features/level_15.html": "1dea16cd887f8d95752f216f96e38acc61e52629d1786b705f2eadee6757449d",
    "features/level_16.html": "73fcffbe83888f8ab77891ab6444bbb95389e4cdaefeb950b12efd0ee4c81f0c",
    "features/level_17.html": "6fec148b669ba69a3b79814ee5ca80b92dfda0a44295ef87b14015fbf8a732d5",
-   "full_character_sheet.html": "47ab383c8e6cd47ead2b97e52b2fd5cd078bd0cf265734763a7b17fe5a0f9dc1",
-   "items.html": "d4ce86ecf26568b16ebbdf169053482d85914e46dad5933f3e76e621bff0e483"
+   "full_character_sheet.html": "696e97e1e9d34533f3f2a0591d61dde590a6b76422e7959ca628b476c208ec16",
+   "items.html": "3cb4c9151291f37c8a821769e9c23deef46f540784ee185142760b19ecebb713"
   }
  },
  "Y2024MonkShadowKiraNightstepCharacterBuilder": {
@@ -1784,8 +1784,8 @@
    "features/level_01.html": "6d32b1cbcdcc687e3ce4e19a1f1de772d66a405c096aa13731aa798aae21c69d",
    "features/level_02.html": "f54ae4c8390645ac7e891ffcb2227c69f418cdf959a6d35ccee7b7d01d06f28c",
    "features/level_03.html": "0a039e326cc849845259f96406c6686091157c14c326070b603a8a838db0ad63",
-   "full_character_sheet.html": "553e5f9703ab027610c86827d1f1264ac9e3f94e788938970ce7ace293c45b85",
-   "items.html": "956894616911ec5aa0a603171c5ff25177c39474d115192f1963f44d9ab61bec"
+   "full_character_sheet.html": "21b9eeb17d75a82b20fcab995c1fc287cdac0d86105325ae66d58691c17ba0fa",
+   "items.html": "1c88f5b02355243e8985f033ea1fad007f7ff1e9fd0753872bd34cf7c3d91468"
   }
  },
  "Y2024PaladinAncientsSylvanaGreenwardCharacterBuilder": {
@@ -2572,8 +2572,8 @@
    "features/level_02.html": "e0b7d70161b4fc986a409a97985abdead1ba6fc2258fcb93a8feb958ba75b00e",
    "features/level_03.html": "fc3ece09582d7a5f79466b1f3dd376e0e69ddc7cb9776ed8d67d967cef0d6dbc",
    "features/level_04.html": "f22dd9559ea67ba59335a5d483ec30baf0e4260c62877048d390a113204e1aa9",
-   "full_character_sheet.html": "4d7b5c2bb0a6c8c3cd6efc0d37d052d2c681f91b6a649208d089bc5baa6a2c9a",
-   "items.html": "ed9646e4ba11493af82a7aeec677881eba524840f775931e6d85e0fa6de2eba5"
+   "full_character_sheet.html": "02af9bb48371502c530cb1bb0c332dfd8fc5edc945a13ee5cb05ec5f5379eec1",
+   "items.html": "9f804b1f43790091bb7c0e07428c759088d132b97eb68ccbb437f1e1413b23e7"
   }
  },
  "Y2024_Monk_Elements_KragStormfist": {
@@ -2582,8 +2582,8 @@
    "features/level_01.html": "e3d33691c99b9f726605334b25d328711c2e4af065576ffa0f2807e3c87d2794",
    "features/level_02.html": "f97865d3fefb12ef7538fa6e87c7e94743536e6744c97e0ebab4395bfd6446d8",
    "features/level_03.html": "e3756b9e1dfd98b9314ff203c97e6fb346e0b083991069696fad1de7a6adda96",
-   "full_character_sheet.html": "c247989bbabc988e6e8e580aeea5f18a3af46026157ee3371d4928b241ca7b35",
-   "items.html": "0de62ae4d4a15b6b8adeb01ba262f8acda62a3029a1da75595be0bdccbbae523"
+   "full_character_sheet.html": "4d96be26719a33e376fe0f4b2d6170cd5061c670af9c1bea300badf7e2db41e9",
+   "items.html": "5fcf65f4a6d4a51e167eb6485f2d59d8da8af48aecfe7b6ee58580db3f3d7c18"
   }
  },
  "Y2024_Monk_Shadow_UmbraSilentfang": {
@@ -2592,8 +2592,8 @@
    "features/level_01.html": "3116bc0a4bdca988c85e422080b68fc91ef111882d066f3e18c66482271d9b3d",
    "features/level_02.html": "b5f576b4764064c539a5fc2b9a71a46678cb10e8cb951052722bce91f997d962",
    "features/level_03.html": "755893aa1d829a29ba3411cd11bf7e22865348e17734ad07a852c4d2e25e6e9c",
-   "full_character_sheet.html": "d849f29056ac96fd6da61848f48b1a6ad55bc5d3176ad60ed3b08678c3189961",
-   "items.html": "3f78e153251bda9efab9e7ab5d06eef7d4388da31313be99b46fbe2ea659079c"
+   "full_character_sheet.html": "50e1cc36c8fd4b2475de6882552031df4788acde371f861e44f7c5b00db8d838",
+   "items.html": "7db39d2ad0d2c8f8376ed4c918053700ee11ea840e3338c5b81cfaaceace3f46"
   }
  },
  "Y2024_Paladin_Devotion_Edmund": {
@@ -2779,8 +2779,8 @@
    "features/level_17.html": "da9c749bdc8df613f9f10ca1fad96a7dc884c98ebbd7931309a26fe8a6b17a6a",
    "features/level_18.html": "79927c2840f1b2de08b0cf777133598e6c5659f55e1b4f505681e7eb400a5e2e",
    "features/level_19.html": "2b4389299ae1557b523b6c1e5b9e8926d90d7b6944554b6a4bea8d4ae61ea2de",
-   "full_character_sheet.html": "20c213b407b42ebe0b7ccc5c2367fbc7d5025941d131c13eea5820d4c15b556c",
-   "items.html": "bb325f7206029ef71b6196de150bacba69cefbd7a29aca928ee3ba911a888b12"
+   "full_character_sheet.html": "12f69542ee8225cfafe94590a0cc4ff199677184b50cf87fa1ca4de0b6d70097",
+   "items.html": "7ceefabce5c1589e87dd73e4a376ce65388b43f2240d018e9586440f4eecb793"
   }
  },
  "Y2024_Rogue_Thief_PC3": {
