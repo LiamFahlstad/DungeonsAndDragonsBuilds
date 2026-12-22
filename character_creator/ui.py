@@ -1183,7 +1183,9 @@ class ClassPickerEditor(Editor):
         self.classes = {
             cls.__name__: cls for cls in registry_module.CHOICES[base_class]
         }
-        self.module_prefix = base_class.__module__.split(".")[-1]
+        module = registry_module.CHOICE_MODULES.get(base_class)
+        module_name = module.__name__ if module else base_class.__module__
+        self.module_prefix = module_name.split(".")[-1]
 
         layout = QVBoxLayout(self.widget)
         layout.setContentsMargins(0, 0, 0, 0)

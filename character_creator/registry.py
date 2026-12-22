@@ -78,13 +78,23 @@ CHOICES: dict[type, tuple[type, ...]] = {
     improvements.CharacterImprovement: improvements.CHARACTER_IMPROVEMENTS,
     # No list of their own: the class itself is the one choice.
     FeatureActivation: (FeatureActivation,),
-    Item: (Item,),
-    ToolProficiency: (ToolProficiency,),
     # DruidLevel2's known_forms is annotated a bare `list`.
     list: (list,),
-    # Abstract, and no list yet: only the «code» entry (DI-176).
-    AbstractArmor: (),
-    AbstractWeapon: (),
+    Item: gear.GEAR,
+    ToolProficiency: tool_proficiencies.TOOL_PROFICIENCIES,
+    AbstractArmor: armor.ARMOR,
+    AbstractWeapon: weapons.WEAPONS,
+}
+
+# The module a picker's choice is written through when it isn't the base's
+# own: a build names gear.Rope(), not item.Rope(). These choices are named
+# only through it, since gear and tool proficiencies share names (Dice,
+# NavigatorsTools).
+CHOICE_MODULES: dict[type, types.ModuleType] = {
+    Item: gear,
+    ToolProficiency: tool_proficiencies,
+    AbstractArmor: armor,
+    AbstractWeapon: weapons,
 }
 
 # The rules types a build file names bare: Ability.STRENGTH, Dice(...),
@@ -547,8 +557,8 @@ class Registry:
         # The feats, fighting styles, maneuvers, ... a picker offers, e.g.
         # fighting_styles.Defense(), maneuvers.PrecisionAttack().
         for base, choices in CHOICES.items():
-            if choices == (base,):
-                continue  # the class itself is the one choice, not a list
+            if choices == (base,) or base in CHOICE_MODULES:
+                continue  # one choice, or named through its module
             for cls in choices:
                 add_class(cls)
 

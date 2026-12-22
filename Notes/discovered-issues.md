@@ -111,7 +111,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-024 · Multiclass Monks who don't start as Monk get no Martial Arts die or Dexterity on Unarmed Strike (Kagen shows 1d4 -1 instead of 1d12 +5)
-- **Status:** open
+- **Status:** in-progress
 - **Area:** character-engine-dev
 - **Where:** `content/classes/monk/monk.py:225`, `content/classes/monk/monk_features.py:MartialArts`, `builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py:92`
 - **Effort:** medium
@@ -125,6 +125,7 @@ Suggested fix (character-engine-dev): have MartialArts.apply() register a Weapon
 **History**
 - 2026-10-28 rules-checker: found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
 
 ### DI-035 · Monster Spellcasting entries have lost their spell lists: the text stops at the colon
 - **Status:** open
@@ -690,20 +691,6 @@ Found by explicit-over-implicit Step 2's tests/builds/test_catalog.py. Neither w
 - 2026-12-21 main-session: found
 - 2026-12-21 main-session: Until listed, multiclass_report.py (which now reads builds/catalog.py) can't report on them, though the multiclass-builds skill names both as reference builds.
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
-
-### DI-176 · Character Creator's weapon, armor, item and tool pickers offer nothing to pick (only «code»)
-- **Status:** in-progress
-- **Area:** character-creator-gui
-- **Where:** `character_creator/registry.py`, `character_creator/ui.py`
-- **Effort:** medium
-- **Criticality:** high
-
-The equipment tab's Weapons/Armor lists (AbstractWeapon, AbstractArmor), the items list (Item) and the tool proficiency pickers (ToolProficiency, also gnome_warcraft's tools: list[ToolProficiency]) offer no real choices: the old concrete_subclasses() looked for subclasses in the base's own module, and these bases moved to engine/ while the choices are in content/items/ and content/tool_proficiencies.py. Item and ToolProficiency offer only the base class itself; the armor and weapon pickers offer only «code». Step 4 kept that behavior in CHOICES. Fix: give content/items/armor, weapons, gear and content/tool_proficiencies.py explicit lists (as ORIGIN_FEATS) and point their CHOICES entries at them.
-
-**History**
-- 2026-12-21 main session (explicit-over-implicit Step 4): found
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
 
 ### DI-178 · The Creator's generated build file isn't stable: reloading and regenerating 32 builds drops imports
 - **Status:** open
@@ -2166,6 +2153,21 @@ registry.subclasses() keeps only subclass modules that define exactly one *Custo
 - 2026-12-20 main-session: found
 - 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
 - 2026-12-21 main-session: marked fixed; Fixed by removing the 2014 Swashbuckler (user decision, CLAUDE.md's reprint rule). What it really was: subclasses_2014/rogue_swashbuckler.py defined an args class with the 2024 one's name, RogueSwashbucklerCustomStarterClassArgs; the registry keys subclasses by that name, so the 2014 module overwrote the 2024 one under RogueSwashbuckler. Cosimo Duelaire's example now uses the 2024 subclass (y2024_rogue_swashbuckler_cosimo_duelaire), stats unchanged.
+
+### DI-176 · Character Creator's weapon, armor, item and tool pickers offer nothing to pick (only «code»)
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-creator-gui
+- **Where:** `character_creator/registry.py`, `character_creator/ui.py`
+- **Effort:** medium
+- **Criticality:** high
+
+The equipment tab's Weapons/Armor lists (AbstractWeapon, AbstractArmor), the items list (Item) and the tool proficiency pickers (ToolProficiency, also gnome_warcraft's tools: list[ToolProficiency]) offer no real choices: the old concrete_subclasses() looked for subclasses in the base's own module, and these bases moved to engine/ while the choices are in content/items/ and content/tool_proficiencies.py. Item and ToolProficiency offer only the base class itself; the armor and weapon pickers offer only «code». Step 4 kept that behavior in CHOICES. Fix: give content/items/armor, weapons, gear and content/tool_proficiencies.py explicit lists (as ORIGIN_FEATS) and point their CHOICES entries at them.
+
+**History**
+- 2026-12-21 main session (explicit-over-implicit Step 4): found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; Explicit ARMOR/WEAPONS/GEAR tuples in content/items packages and TOOL_PROFICIENCIES in content/tool_proficiencies.py; CHOICES points at them; registry.CHOICE_MODULES names the module a picker writes (gear.Rope(), not item.Rope()) and keeps these choices out of the bare-name index (gear and tools share names). Tests not yet run.
 
 ### DI-177 · The Creator imports the Cleric's PotentSpellcastingChoice into Druid builds: two different enums share the name
 - **Status:** fixed · 2026-12-22 · uncommitted

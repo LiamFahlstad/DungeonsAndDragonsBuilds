@@ -541,6 +541,10 @@ TOOL_ITEMS: dict[type[ToolProficiency], Callable[[], gear.Item]] = {
     WoodcarversTools: gear.WoodcarversTools,
 }
 
+# Every tool proficiency, which the Character Creator's tool picker offers:
+# TOOL_ITEMS already names each one.
+TOOL_PROFICIENCIES: tuple[type[ToolProficiency], ...] = tuple(TOOL_ITEMS)
+
 
 def tool_item(tool: ToolProficiency) -> Optional[gear.Item]:
     """A new instance of the tool itself, or None when it has no item."""
