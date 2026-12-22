@@ -5,7 +5,6 @@ own cheat sheet with the exact commands to run it:
 
 - [Curse of the Lich](curse_of_the_lich/CHEATSHEET.md) (`curse_of_the_lich`, the default campaign)
 - [Time Loop PR (oneshot)](time_loop_pr/CHEATSHEET.md) (`time_loop_pr`)
-- [Grim's Castle](grims_castle/CHEATSHEET.md) (`grims_castle`, placeholder party)
 - [A Christmas Guest (one-shot)](a_christmas_guest/CHEATSHEET.md) (`a_christmas_guest`)
 
 ## Campaign layout

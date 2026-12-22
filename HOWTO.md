@@ -75,7 +75,7 @@ python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per
 | Flag | Effect |
 |---|---|
 | `--scenario <id>` | Play an encounter from its campaign's `encounters.py` (its log is set up from the config when it's opened). Its campaign is picked automatically |
-| `--campaign <name>` | `curse_of_the_lich` (default), `time_loop_pr`, `grims_castle` or `a_christmas_guest`. Used when there's no `--scenario` |
+| `--campaign <name>` | `curse_of_the_lich` (default), `time_loop_pr` or `a_christmas_guest`. Used when there's no `--scenario` |
 | `--player-log [<path>]` | Track the party across sessions. The player log lists where the party has been (encounters, rests); their HP, conditions and slots (and their allies') are replayed from the encounter logs since the last long rest. Who takes part in an encounter comes from `encounters.py`. A log in a campaign's `player_logs/` picks that campaign; with no path, the campaign's own party log (`player_logs/<party id>.json`) |
 | `--rest long\|short` | `long`: record a long rest in the player log (the party is fully rested from then on; statistics still count what came before). `short`: open the healing window. Needs `--player-log` |
 | `--difficulty` | Print the D&D 2024 encounter difficulty against the players taking part (allies' XP subtracted) and exit |
@@ -101,7 +101,7 @@ python run_combat_simulator.py --player-log campaigns/time_loop_pr/player_logs/m
 python run_combat_simulator.py --campaign time_loop_pr --player-log                                   # the same
 ```
 
-Exact per-campaign commands: [CurseOfTheLich](campaigns/curse_of_the_lich/CHEATSHEET.md), [TimeLoopPR](campaigns/time_loop_pr/CHEATSHEET.md), [GrimsCastle](campaigns/grims_castle/CHEATSHEET.md), [AChristmasGuest](campaigns/a_christmas_guest/CHEATSHEET.md).
+Exact per-campaign commands: [CurseOfTheLich](campaigns/curse_of_the_lich/CHEATSHEET.md), [TimeLoopPR](campaigns/time_loop_pr/CHEATSHEET.md), [AChristmasGuest](campaigns/a_christmas_guest/CHEATSHEET.md).
 To add a campaign, create `campaigns/<Name>/` with an `encounters.py`, and make its `Campaign` from it in `campaigns/__init__.py` and add it to `CAMPAIGNS` there.
 
 Every encounter keeps its fight in its `combat_logs/<id>.json`. When that log holds a fight in progress, the window asks **Continue Encounter** (pick up where it stopped) or **Restart Encounter** (set up again from the config, fight undone for the party; the old log is kept as `<id>_restarted_<timestamp>.json`).
@@ -146,7 +146,7 @@ python -m tools.create_player_statistics_report --campaign time_loop_pr
 python -m tools.create_player_statistics_report --log <log.json> --output report.html
 ```
 
-The report goes to `campaigns/<C>/player_statistics_report.html`. Lifetime totals, in both the window and the report, cover every session: every encounter log the player log lists, plus the sessions older long rests archived to `main_party_long_rest_*.json`. A campaign without a player log yet (Grim's Castle) has nothing to report.
+The report goes to `campaigns/<C>/player_statistics_report.html`. Lifetime totals, in both the window and the report, cover every session: every encounter log the player log lists, plus the sessions older long rests archived to `main_party_long_rest_*.json`. A campaign without a player log yet has nothing to report.
 
 ---
 

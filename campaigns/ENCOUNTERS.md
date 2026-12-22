@@ -121,7 +121,7 @@ Each line is one stat block, optionally several of it:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `monster` | yes | The stat block's class, imported from `content/monsters/cr_<x>/` (official `monsters.py` or `monsters_homebrew.py`), e.g. `GoblinBoss`, `GreypawCR1`. A few old ones live in `combat/encounters/basic_stat_blocks.py` (`Bull`, `Player1`); when two modules share a class name, import one under another name, e.g. `import combat.encounters.basic_stat_blocks as Combatants` and `Combatants.Priest`. |
+| `monster` | yes | The stat block's class, imported from `content/monsters/cr_<x>/` (official `monsters.py` or `monsters_homebrew.py`), e.g. `GoblinBoss`, `GreypawCR1`. When two modules share a class name, import one under another name, e.g. `import combat.encounters.basic_stat_blocks as Combatants` and `Combatants.Priest`. |
 | `name` | no | What it's called in the fight. With a `count`, they're numbered: `"Goblin Boss"` ×2 → Goblin Boss 1, Goblin Boss 2. Leave it out to use the stat block's own name. |
 | `count` | no | How many (default 1). |
 | `group` | no | Lines with the same `group` share one turn, as a GM runs a pack of the same monster: one initiative roll (with the first one's modifier), one row on the initiative screen ("Goblin Warriors (4)"), and they all take their turn together. Each keeps its own card and stat block. Monsters and allies can't share a group. |

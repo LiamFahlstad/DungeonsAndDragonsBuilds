@@ -12,7 +12,6 @@ from types import ModuleType
 
 from campaigns.a_christmas_guest import encounters as a_christmas_guest
 from campaigns.curse_of_the_lich import encounters as curse_of_the_lich
-from campaigns.grims_castle import encounters as grims_castle
 from campaigns.time_loop_pr import encounters as time_loop_pr
 from combat.encounters.campaign import Campaign
 from combat.encounters.scenario import CombatScenario
@@ -30,14 +29,13 @@ CURSE_OF_THE_LICH = Campaign.from_config(
     curse_of_the_lich.CONFIG, campaign_folder(curse_of_the_lich)
 )
 TIME_LOOP_PR = Campaign.from_config(time_loop_pr.CONFIG, campaign_folder(time_loop_pr))
-GRIMS_CASTLE = Campaign.from_config(grims_castle.CONFIG, campaign_folder(grims_castle))
 A_CHRISTMAS_GUEST = Campaign.from_config(
     a_christmas_guest.CONFIG, campaign_folder(a_christmas_guest)
 )
 
 CAMPAIGNS: dict[str, Campaign] = {
     campaign.name: campaign
-    for campaign in (CURSE_OF_THE_LICH, TIME_LOOP_PR, GRIMS_CASTLE, A_CHRISTMAS_GUEST)
+    for campaign in (CURSE_OF_THE_LICH, TIME_LOOP_PR, A_CHRISTMAS_GUEST)
 }
 DEFAULT_CAMPAIGN = CURSE_OF_THE_LICH.name
 

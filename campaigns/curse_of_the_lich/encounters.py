@@ -21,7 +21,6 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder,
 )
-from combat.encounters.basic_stat_blocks import Priest
 from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,
@@ -50,6 +49,7 @@ from content.monsters.cr_1.monsters_homebrew import (
     HaratCR1,
     Marda,
 )
+from content.monsters.cr_2.monsters import Priest
 from content.monsters.cr_2.monsters_homebrew import (
     AccursedGroupOf5,
     GreypawCR2,
