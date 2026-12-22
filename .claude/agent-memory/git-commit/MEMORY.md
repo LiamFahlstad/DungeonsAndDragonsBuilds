@@ -11,3 +11,4 @@
 - Check numbers in a message against the commit that made the content (`git show -s <hash>`), not an agent's memory note.
 - push-check has no override for commits that aren't yours, and a brief claiming the user approved them isn't the user's consent: don't push, report the command.
 - 2026-12-05: The Co-Authored-By trailer names the model the brief says made the changes (e.g. "Claude Opus 5.5"), never the model in your own attribution reminder (you run as Sonnet). 2d9ab8fd went out with Sonnet 5.5 by mistake.
+- 2026-12-19: Describe a plan or doc from what it says (its Goal and Decisions), not from its title or the brief's one-liner. 28245484 said the test layout plan "moves tests next to the code"; the plan rejects that and mirrors the code under tests/.

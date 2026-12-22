@@ -40,7 +40,7 @@ Run time is **not** a reason: `test_build_snapshots.py` takes about 11 s and
   A failure names the stat (`ac: golden=16 actual=17`), the file changed in
   only 16 of the same 667 commits, and it catches features that interact in
   real builds, which unit tests miss. See Open question 1.
-- **`tests/test_all_builds.py`**: build, invariants and idempotent rebuild for
+- **`tests/builds/test_all_builds.py`**: build, invariants and idempotent rebuild for
   every build.
 - **The combat UI goldens** (`combatants.json`, `combat_ui_cards.json`,
   `combat_ui_more_info.json`, `picker_rows/`) are out of scope for this
@@ -61,7 +61,7 @@ Run time is **not** a reason: `test_build_snapshots.py` takes about 11 s and
 
 ### Step 1. Render every build and check its structure
 
-New `tests/test_sheet_render.py`, parametrized over `BUILD_PARAMS`:
+New `tests/sheets/test_sheet_render.py`, parametrized over `BUILD_PARAMS`:
 
 - render with `CapturingSheetWriter` (it moves out of `_snapshot_helpers.py`,
   see Step 5), with no hashing;
@@ -79,7 +79,7 @@ Parse with `html.parser` (standard library); don't add a dependency.
 
 ### Step 2. Order invariance without a stored copy
 
-Rewrite `tests/test_order_invariance.py`'s `_assert_sheet_unchanged`: render
+Rewrite `tests/sheets/test_order_invariance.py`'s `_assert_sheet_unchanged`: render
 the build once in its normal order, render it again reordered, and compare the
 two page dicts (bytes or hashes, in memory). Keep the `slow` marks and the
 seeded shuffles. On a difference, report the first differing line of the first
@@ -126,7 +126,7 @@ see Open question 2.
 Only once Steps 1-4 are in and pass:
 
 - delete `test_build_sheets_unchanged` and the `HASHES_PATH` half of
-  `test_no_stale_goldens` in `tests/test_build_snapshots.py`;
+  `test_no_stale_goldens` in `tests/sheets/test_build_snapshots.py`;
 - delete `tests/snapshots/sheet_hashes.json`;
 - in `tests/_snapshot_helpers.py`: remove `render_and_hash`,
   `sheet_differences`, `SHEET_MODES`, `HASHES_PATH` and the
@@ -149,7 +149,7 @@ Every place that tells someone about sheet snapshots. Found with
 - agents: `character-engine-dev`, `equipment-inventory`,
   `subclass-implementer`, `feature-combat-effects`,
   `spell-improved-descriptions`, `code-reviewer`, `test-bughunter`
-- `tests/test_skill_scripts.py`, if it runs `snapshot_diff.py` on pages
+- `tests/tooling/test_skill_scripts.py`, if it runs `snapshot_diff.py` on pages
 - `Model/Character.py`, if its comment points at the sheet hashes
 
 Leave finished plans and revision logs under `Notes/` alone; they record
@@ -175,7 +175,7 @@ fails. Record what was tried under **Revisions**.
 ## Status
 
 - [x] Step 1. Render every build and check its structure
-  (`tests/test_sheet_render.py`, 2026-12-19: 10 checks x 154 builds, all
+  (`tests/sheets/test_sheet_render.py`, 2026-12-19: 10 checks x 154 builds, all
   pass, about 13 s; no sheet bugs found)
 - [ ] Step 2. Order invariance without a stored copy
 - [ ] Step 3. Test the helpers that are already pure
@@ -193,17 +193,45 @@ fails. Record what was tried under **Revisions**.
 ## Open questions
 
 1. **Drop `build_stats.json` too?** It is also a golden file, but a
-   readable one. If it goes, `tests/test_creator_roundtrip.py` compares the
+   readable one. If it goes, `tests/character_creator/test_roundtrip.py` compares the
    generated build's stats with the original build's, computed in the same
    run, instead of with the golden file.
+
+   **Suggestion: keep it, and decide again after Step 4.** Unlike the page
+   hashes, a failure names the stat and both values
+   (`ac: golden=16 actual=17`). It changed in only 16 of the last 667
+   commits, so an update is still worth reading. It is also the only test that
+   catches features interacting in a real build (a feat and a subclass both
+   adding to AC), which unit tests on one feature can't see. Even so, change
+   `tests/character_creator/test_roundtrip.py` to compare with the original build now: that
+   test checks that the Creator reproduces a build, which doesn't need the
+   golden file.
+
 2. **Should the section writers return HTML instead of writing to a file?**
    Returning a string (or a small view-model rendered later) makes Step 4's
    tests simpler and the writer easier to read. That's a refactor of
-   `CharacterSheetWriters.py` (1852 lines), a separate change with its own
-   plan, not part of this one.
-3. **Who does the work?** `test-bughunter` (opus) for Steps 1-4: its rule
-   of expected values from the rules fits. Steps 5-6 are small enough for the
-   main session.
+   `CharacterSheetWriters.py` (1852 lines).
+
+   **Suggestion: yes, as its own plan, started after Step 3 and before
+   Step 4.** Step 3 tests the static helpers, which need no refactor. Step 4
+   is where a `StringIO` and an HTML parser per test start to hurt. Changing
+   one section at a time, each from `_write_x(..., file)` to
+   `x_html(...) -> str` with the caller doing `file.write(...)`, changes no
+   output. Step 1's render tests and the page hashes, which are still there
+   until Step 5, prove that while it happens. Then Step 4's tests call the
+   function and read its return value. Leave view-models for later: a string
+   is enough to test, and it's the smaller step.
+
+3. **Who does the work?**
+
+   **Suggestion:** `test-bughunter` (opus) for Steps 3 and 4: its rule of
+   expected values from the rules fits, and Step 1 showed it works here.
+   `character-engine-dev` for the writer refactor in question 2, since that's
+   presentation code, not tests. The main session for Step 2, which is small
+   and needs a careful diff, and for Steps 5-6. Run them one after another,
+   since all of them touch `tests/` or `Presentation/`. Do the test layout
+   move ([test-layout-plan.md](test-layout-plan.md)) before Step 2, so new
+   test files land in `tests/sheets/` directly.
 
 ## Revisions
 

@@ -639,6 +639,26 @@ For 32 of the 158 registered builds, generate(load(build)) written to a file, lo
 **History**
 - 2026-12-21 main-session: found
 
+### DI-179 · Printable Items page labels the running gold total 'Starting Gold' and lists the deltas again
+- **Status:** open
+- **Area:** sheets
+- **Where:** `sheets/character_sheet_writers.py:1050`
+
+_write_wallet_and_carrying prints character.current_gold under the label 'Starting Gold', but Inventory.current_gold is starting gold plus every entry's gold minus every purchase. The page then lists each entry's gold delta again below it, so the deltas read as if still to be applied. Fix: print inventory.starting_gold as Starting Gold, or label current_gold as the current total and drop the delta lines.
+
+**History**
+- 2026-12-21 main-session: found
+
+### DI-181 · Danger Sense (trigger PASSIVE) is missing from the combat picker's Features list
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `content/classes/barbarian/barbarian_features.py`, `combat/fight/picker/effect_options.py`, `tests/combat/ui/test_effect_options.py:295`
+
+DangerSenseText now has trigger=FeatureTrigger.PASSIVE, and effect_options() leaves it out of a Barbarian's FEATURES options, so test_rage_and_danger_sense_have_no_save fails with StopIteration (Ymira's options: Rage, Frenzy, Reckless Attack, Primal Knowledge, Darkvision, Adrenaline Rush: Dash, Relentless Endurance). Decide whether passive features with a combat badge/modifier belong in the picker; fix the filter or the test.
+
+**History**
+- 2026-12-22 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1994,6 +2014,17 @@ registry.subclasses() keeps only subclass modules that define exactly one *Custo
 - 2026-12-20 main-session: found
 - 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
 - 2026-12-21 main-session: marked fixed; Fixed by removing the 2014 Swashbuckler (user decision, CLAUDE.md's reprint rule). What it really was: subclasses_2014/rogue_swashbuckler.py defined an args class with the 2024 one's name, RogueSwashbucklerCustomStarterClassArgs; the registry keys subclasses by that name, so the 2014 module overwrote the 2024 one under RogueSwashbuckler. Cosimo Duelaire's example now uses the 2024 subclass (y2024_rogue_swashbuckler_cosimo_duelaire), stats unchanged.
+
+### DI-180 · Interactive sheet's Features tab drops features whose action_type is NO_ACTION
+- **Status:** fixed · 2026-12-21 · ad4d63a3
+- **Area:** sheets
+- **Where:** `sheets/interactive_sheet_writer.py:1147`
+
+_write_features_tab groups by _ACTION_GROUPS (Action, Bonus Action, Reaction), then 'Other'/'Passive' only for action_type None. A feature with ActionType.NO_ACTION falls in no group and isn't listed: Action Surge, Lucky (both now NO_ACTION for the No Action trigger) and Worgen's NO_ACTION trait. Fix: group by Feature.trigger (FeatureTrigger, engine/features/feature.py) instead, one group per trigger plus 'Other' for None.
+
+**History**
+- 2026-12-21 main-session: found
+- 2026-12-21 main-session: marked fixed in ad4d63a3; Features tab groups and chips come from Feature.trigger
 
 ## Won't fix
 
