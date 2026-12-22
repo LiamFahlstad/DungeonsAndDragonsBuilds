@@ -15,12 +15,15 @@ python .claude/skills/discovered-issues/issues.py list --grep "temp hp"         
 python .claude/skills/discovered-issues/issues.py show DI-004
 python .claude/skills/discovered-issues/issues.py add --title "Temp HP stack instead of keep-one" \
     --area combat-simulator --where "combat/ui/damage_mixin.py:456" --by rules-checker \
-    --details "What's wrong, a failing scenario with numbers, the suggested fix."
+    --details "What's wrong, a failing scenario with numbers, the suggested fix." \
+    --effort small --criticality high
+python .claude/skills/discovered-issues/issues.py list --status open --criticality high   # also --effort
 python .claude/skills/discovered-issues/issues.py update DI-004 --status in-progress --by combat-simulator
 python .claude/skills/discovered-issues/issues.py update DI-004 --status fixed --commit 03bcecb0 --by combat-simulator
 python .claude/skills/discovered-issues/issues.py update DI-004 --note "Also affects rest.py" --by code-reviewer
 ```
 
+- Rate every new entry. **Effort** (`small`: a few lines in one place; `medium`: several files or a new test; `large`: a new engine concept or a broad sweep). **Criticality** (`high`: wrong numbers on a sheet or in a fight, a crash, failing tests or a broken tool in normal use; `medium`: a wrong result in a less common case; `low`: cosmetic, rare, legacy-only or tooling). Change a rating with `update --effort/--criticality`.
 - Never change the document with Edit or Write. The script holds a lock while it re-reads, changes one entry and swaps the file in, so writes from several agents at once never overwrite each other. A direct edit can.
 - The script always writes to the document in the **main checkout**, even when you run in a `.claude/worktrees/` worktree, so there is one list and no merge conflicts. Don't commit the copy in your worktree.
 - Writing to it is always in scope. It is the one shared file besides your own agent memory that every agent may change, and only through the script.

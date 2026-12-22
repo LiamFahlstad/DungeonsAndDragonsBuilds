@@ -42,6 +42,11 @@ SECTION_TITLES = {title for title, _ in SECTIONS}
 EMPTY_SECTION = "_None._"
 STATUS_LINE = re.compile(r"^- \*\*Status:\*\* (.*)$")
 KIND_LINE = re.compile(r"^- \*\*Kind:\*\* (.*)$")
+# Ratings an entry may carry (the discovered-issues log): how much work the fix is, and how
+# much it matters (high: wrong numbers or a crash in normal play; low: cosmetic or rare).
+EFFORTS = ("small", "medium", "large")
+CRITICALITIES = ("low", "medium", "high")
+RATING_LABELS = {"effort": "Effort", "criticality": "Criticality"}
 LOCK_TIMEOUT_S = 30
 STALE_LOCK_S = 60
 
@@ -58,6 +63,7 @@ class LogSpec:
     )
     noun: str  # "entry", "smell": what the help text calls one entry
     kinds: tuple[str, ...] = ()  # when set, add requires --kind from these
+    rated: bool = False  # entries carry Effort and Criticality ratings
 
     @property
     def heading(self) -> re.Pattern[str]:
@@ -69,6 +75,7 @@ DISCOVERED_ISSUES = LogSpec(
     prefix="DI",
     env_override="DISCOVERED_ISSUES_FILE",
     noun="entry",
+    rated=True,
     preamble="""# Discovered issues
 
 Bugs, rules mismatches and gaps that agents (and people) found but did not fix in the task at
@@ -222,6 +229,35 @@ def entry_kind(block: str) -> str:
     return ""
 
 
+def entry_field(block: str, label: str) -> str:
+    """The value of a "- **<label>:** value" line, or "" when the entry has none."""
+    prefix = f"- **{label}:** "
+    for line in block.splitlines():
+        if line.startswith(prefix):
+            return line[len(prefix) :].strip()
+    return ""
+
+
+def set_field(lines: list[str], label: str, value: str) -> None:
+    """Replace the entry's "- **<label>:**" line, or add it after the last field line."""
+    prefix = f"- **{label}:** "
+    new_line = prefix + value
+    for j, line in enumerate(lines):
+        if line.startswith(prefix):
+            lines[j] = new_line
+            return
+    last_field = max(
+        j for j, line in enumerate(lines) if line.startswith("- **") or j == 0
+    )
+    lines.insert(last_field + 1, new_line)
+
+
+def ratings(args) -> dict[str, str]:
+    """The Effort/Criticality values given on the command line, by label."""
+    given = {label: getattr(args, name, None) for name, label in RATING_LABELS.items()}
+    return {label: value for label, value in given.items() if value}
+
+
 def write_atomically(path: Path, text: str) -> None:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     tmp.write_text(text, encoding="utf-8", newline="\n")
@@ -264,6 +300,8 @@ def cmd_add(log: Log, args) -> None:
         lines.append(f"- **Area:** {args.area}")
         if args.where:
             lines.append(f"- **Where:** {', '.join(f'`{w}`' for w in args.where)}")
+        for label, value in ratings(args).items():
+            lines.append(f"- **{label}:** {value}")
         if details.strip():
             lines += ["", details.strip()]
         lines += ["", "**History**", f"- {today()} {args.by}: found"]
@@ -273,8 +311,8 @@ def cmd_add(log: Log, args) -> None:
 
 
 def cmd_update(log: Log, args) -> None:
-    if not (args.status or args.note):
-        sys.exit("Give --status and/or --note.")
+    if not (args.status or args.note or ratings(args)):
+        sys.exit("Give --status, --note, --effort and/or --criticality.")
     path = doc_path(log.spec)
     with Lock(path):
         preamble, entries = log.load(path)
@@ -293,6 +331,9 @@ def cmd_update(log: Log, args) -> None:
             event.append(
                 f"marked {args.status}" + (f" in {args.commit}" if args.commit else "")
             )
+        for label, value in ratings(args).items():
+            set_field(lines, label, value)
+            event.append(f"{label.lower()} {value}")
         if args.note:
             event.append(args.note.strip())
         if "**History**" not in lines:
@@ -314,13 +355,32 @@ def cmd_list(log: Log, args) -> None:
         if args.grep and args.grep.lower() not in block.lower():
             continue
         heading = log.heading.match(block.splitlines()[0])
+        if log.spec.rated and not all(
+            getattr(args, name) in (None, entry_field(block, label))
+            for name, label in RATING_LABELS.items()
+        ):
+            continue
         kind = f"{entry_kind(block):<20} " if log.spec.kinds else ""
-        print(f"{heading.group(1)}  {status:<11} {kind}{heading.group(3)}")
+        rating = ""
+        if log.spec.rated:
+            effort = entry_field(block, "Effort") or "-"
+            criticality = entry_field(block, "Criticality") or "-"
+            rating = f"{effort:<6} {criticality:<6} "
+        print(f"{heading.group(1)}  {status:<11} {rating}{kind}{heading.group(3)}")
 
 
 def cmd_show(log: Log, args) -> None:
     _, entries = log.load(doc_path(log.spec))
     print(entries[log.find(entries, args.id)])
+
+
+def add_rating_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--effort", choices=EFFORTS, help="how much work the fix is")
+    parser.add_argument(
+        "--criticality",
+        choices=CRITICALITIES,
+        help="how much it matters: high = wrong numbers or a crash in normal play",
+    )
 
 
 def main(spec: LogSpec = DISCOVERED_ISSUES, description: str = __doc__) -> None:
@@ -345,6 +405,8 @@ def main(spec: LogSpec = DISCOVERED_ISSUES, description: str = __doc__) -> None:
     add.add_argument("--details", help="what's wrong, a failing scenario, the fix")
     add.add_argument("--details-file", help="read --details from this file")
     add.add_argument("--status", choices=STATUSES, default="open")
+    if spec.rated:
+        add_rating_arguments(add)
     add.set_defaults(func=cmd_add)
 
     update = sub.add_parser(
@@ -355,6 +417,8 @@ def main(spec: LogSpec = DISCOVERED_ISSUES, description: str = __doc__) -> None:
     update.add_argument("--commit", help="the commit that fixed it")
     update.add_argument("--note", help="one line for the history")
     update.add_argument("--by", required=True, help="who made the change")
+    if spec.rated:
+        add_rating_arguments(update)
     update.set_defaults(func=cmd_update)
 
     lister = sub.add_parser("list", help=f"one line per {spec.noun}")
@@ -362,6 +426,8 @@ def main(spec: LogSpec = DISCOVERED_ISSUES, description: str = __doc__) -> None:
     if spec.kinds:
         lister.add_argument("--kind", choices=spec.kinds)
     lister.add_argument("--grep", help="case-insensitive text it must contain")
+    if spec.rated:
+        add_rating_arguments(lister)
     lister.set_defaults(func=cmd_list, kind=None)
 
     show = sub.add_parser("show", help=f"print one {spec.noun}")
