@@ -670,7 +670,7 @@ class GreatWeaponMaster(_AbilityScoreFeat):
                     ("Ability Score", f"+1 {self.ability.value}, to a maximum of 20"),
                     (
                         "Heavy Weapon Mastery",
-                        "When a Heavy weapon hits a creature as part of the Attack action on your turn, deal extra damage equal to your Proficiency Bonus",
+                        "When a Heavy weapon hits a creature as part of the Attack action on your turn, you can deal extra damage equal to your Proficiency Bonus",
                     ),
                     (
                         "Hew",
@@ -3868,7 +3868,7 @@ class GreaterAberrantMark(_GreaterDragonmarkFeat):
                     ),
                     (
                         "Mark of Inspiration",
-                        "When you cast a cantrip, roll one or two unexpended Hit Point Dice, then expend them. You gain Temporary Hit Points equal to the roll + your Constitution modifier, and one creature of your choice within 30 feet of you (not you) takes Force damage equal to the roll. Proficiency Bonus times per Long Rest.",
+                        "When you cast a cantrip, you can roll one or two unexpended Hit Point Dice, then expend them. You gain Temporary Hit Points equal to the roll + your Constitution modifier, and one creature of your choice within 30 feet of you (not you) takes Force damage equal to the roll. Proficiency Bonus times per Long Rest.",
                     ),
                 )
             ),
@@ -4689,7 +4689,7 @@ class InfernalDragoon(_GreaterPlanarPact):
                     ("Ability Score", f"+1 {self.ability.value}, to a maximum of 20"),
                     (
                         "Devil's Favor",
-                        "When you make a D20 Test, add +2 to the roll. Once per Long Rest.",
+                        "When you make a D20 Test, you can add +2 to the roll. Once per Long Rest.",
                     ),
                     (
                         "Diabolic Empowerment",

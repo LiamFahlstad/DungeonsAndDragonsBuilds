@@ -64,6 +64,20 @@ class TestStartingEquipment:
         strikes = [w for w in inventory.weapons if isinstance(w, weapons.UnarmedStrike)]
         assert len(strikes) == 1
 
+    def test_class_unarmed_strike_kept_without_default_equipment(self):
+        """Every creature can make an Unarmed Strike (Rules Glossary), so a
+        Barbarian or Monk without its default gear keeps the class's own."""
+        strike = weapons.UnarmedStrike()
+        inventory = fighter_inventory(
+            default_equipment=[strike, weapons.Spear()],
+            weapons=[weapons.Maul()],
+        )
+        assert [type(w) for w in inventory.weapons] == [
+            weapons.UnarmedStrike,
+            weapons.Maul,
+        ]
+        assert inventory.weapons[0] is strike
+
     def test_second_call_rejected(self):
         inventory = fighter_inventory()
         with pytest.raises(ValueError):

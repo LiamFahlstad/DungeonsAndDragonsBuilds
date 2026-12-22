@@ -812,6 +812,11 @@
   "speed": 40,
   "weapons": [
    [
+    "Unarmed Strike",
+    13,
+    7
+   ],
+   [
     "Greataxe",
     13,
     7
@@ -967,6 +972,11 @@
   "slots": [],
   "speed": 40,
   "weapons": [
+   [
+    "Unarmed Strike",
+    13,
+    7
+   ],
    [
     "Greataxe",
     13,
@@ -1124,6 +1134,11 @@
   "speed": 40,
   "weapons": [
    [
+    "Unarmed Strike",
+    13,
+    7
+   ],
+   [
     "Greataxe",
     13,
     7
@@ -1272,6 +1287,11 @@
   "slots": [],
   "speed": 40,
   "weapons": [
+   [
+    "Unarmed Strike",
+    13,
+    7
+   ],
    [
     "Greataxe",
     13,
@@ -9619,6 +9639,11 @@
   "speed": 30,
   "weapons": [
    [
+    "Unarmed Strike",
+    5,
+    3
+   ],
+   [
     "Maul",
     5,
     3
@@ -9767,6 +9792,11 @@
   "slots": [],
   "speed": 40,
   "weapons": [
+   [
+    "Unarmed Strike",
+    9,
+    4
+   ],
    [
     "Greataxe",
     9,
@@ -9929,6 +9959,11 @@
   "speed": 40,
   "weapons": [
    [
+    "Unarmed Strike",
+    10,
+    5
+   ],
+   [
     "Maul",
     10,
     5
@@ -10077,6 +10112,11 @@
   "slots": [],
   "speed": 35,
   "weapons": [
+   [
+    "Unarmed Strike",
+    6,
+    4
+   ],
    [
     "War Pick",
     6,
@@ -21125,6 +21165,11 @@
   "speed": 30,
   "weapons": [
    [
+    "Unarmed Strike",
+    5,
+    3
+   ],
+   [
     "Wood Axe",
     5,
     3
@@ -21279,6 +21324,11 @@
   "speed": 30,
   "weapons": [
    [
+    "Unarmed Strike",
+    5,
+    3
+   ],
+   [
     "Maul",
     5,
     3
@@ -21422,6 +21472,11 @@
   "slots": [],
   "speed": 35,
   "weapons": [
+   [
+    "Unarmed Strike",
+    6,
+    4
+   ],
    [
     "War Pick",
     6,

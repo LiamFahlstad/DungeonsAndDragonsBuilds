@@ -209,6 +209,21 @@ class TestChoosableSizeSpecies:
         assert data.base_speed == 30
 
     @pytest.mark.parametrize("size", [CreatureSize.SMALL, CreatureSize.MEDIUM])
+    def test_human_size_choice(self, size):
+        """species.txt, Human: "Medium ... or Small ..., chosen when you
+        select this species"."""
+        data = species_character(
+            HumanSpeciesBuilder(origin_feats.Tough(), Skill.PERCEPTION, size=size)
+        )
+        assert data.size == size
+
+    def test_a_human_cant_be_large(self):
+        with pytest.raises(ValueError):
+            HumanSpeciesBuilder(
+                origin_feats.Tough(), Skill.PERCEPTION, size=CreatureSize.LARGE
+            )
+
+    @pytest.mark.parametrize("size", [CreatureSize.SMALL, CreatureSize.MEDIUM])
     def test_khoravar_size_choice(self, size):
         data = species_character(
             KhoravarSpeciesBuilder(

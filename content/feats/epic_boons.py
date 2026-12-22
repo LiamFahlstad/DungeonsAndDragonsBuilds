@@ -362,7 +362,7 @@ class BoonOfIrresistibleOffense(_AbilityScoreEpicBoon):
                     ),
                     (
                         "Overwhelming Strike",
-                        f"On a 20 on the d20 for an attack roll, deal extra damage of the attack's type equal to your {self.ability.value} score",
+                        f"On a 20 on the d20 for an attack roll, you can deal extra damage of the attack's type equal to your {self.ability.value} score",
                     ),
                 )
             ),
@@ -705,7 +705,7 @@ class BoonOfBloodshed(_AbilityScoreEpicBoon):
                     ),
                     (
                         "Power from Pain",
-                        f"Once per turn, when you make an attack roll while Bloodied, deal extra damage of the attack's type equal to your Proficiency Bonus (+{character.get_proficiency_bonus()})",
+                        f"Once per turn, when you make an attack roll while Bloodied, you can deal extra damage of the attack's type equal to your Proficiency Bonus (+{character.get_proficiency_bonus()})",
                     ),
                 )
             ),
@@ -840,7 +840,7 @@ class BoonOfExquisiteRadiance(_AbilityScoreEpicBoon):
                     ),
                     (
                         "Powerful Radiance",
-                        "When you make a damage roll that deals Radiant damage, use the highest number possible for each damage die",
+                        "When you make a damage roll that deals Radiant damage, you can use the highest number possible for each damage die",
                     ),
                     ("Recharge", "When you finish a Long Rest"),
                 )
@@ -923,7 +923,7 @@ class BoonOfFortunesFavor(_AbilityScoreEpicBoon):
                     ("Ability Score", f"+1 {self.ability.value}, to a maximum of 30"),
                     (
                         "Saving Throw Reroll",
-                        "When you fail a saving throw, reroll it and use the new roll",
+                        "When you fail a saving throw, you can reroll it and must use the new roll",
                     ),
                     ("Limit", "Then not again until the start of your next turn"),
                 )
@@ -964,7 +964,7 @@ class BoonOfPoisonMastery(_AbilityScoreEpicBoon):
                     ),
                     (
                         "Perfect Poisoner",
-                        "Once per turn, when you roll Poison damage a creature takes from your attack, spell or feature, use the highest number possible for each die",
+                        "Once per turn, when you roll Poison damage a creature takes from your attack, spell or feature, you can use the highest number possible for each die",
                     ),
                 )
             ),

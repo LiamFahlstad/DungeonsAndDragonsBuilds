@@ -7,7 +7,6 @@ from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
 # "Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when
 # you select this species."
-HUMAN_SIZES = (CreatureSize.MEDIUM, CreatureSize.SMALL)
 
 
 class HumanWarcraftSpeciesBuilder(SpeciesBuilder):
@@ -21,7 +20,7 @@ class HumanWarcraftSpeciesBuilder(SpeciesBuilder):
         skill_proficiency: Skill,
         size: CreatureSize = CreatureSize.MEDIUM,
     ):
-        if size not in HUMAN_SIZES:
+        if size not in human.HUMAN_SIZES:
             raise ValueError(f"A Human is Medium or Small, not {size.value}.")
         self.origin_feat = origin_feat
         self.skill_proficiency = skill_proficiency

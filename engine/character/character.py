@@ -250,6 +250,10 @@ class Character:
         return self._sources.inventory.starting_equipment_entry
 
     @property
+    def starting_gold(self) -> Optional[float]:
+        return self._sources.inventory.starting_gold
+
+    @property
     def current_gold(self) -> Optional[float]:
         return self._sources.inventory.current_gold
 

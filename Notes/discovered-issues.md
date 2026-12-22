@@ -19,58 +19,75 @@ with Edit/Write. The `discovered-issues` skill has the rules for when to add, fi
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/ui/damage_mixin.py:_apply_bloodied_condition`
+- **Effort:** small
+- **Criticality:** low
 
 should_be_bloodied = hp > 0 and hp <= max_hp / 2. Bloodied.md: 'A creature is Bloodied while it has half its Hit Points or fewer remaining' - 0 counts. Low impact (badge only). User deferred this on 2026-10-28.
 
 **History**
 - 2026-10-28 rules-checker: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; the check is now combat/fight/health.py:44 bloodied_change (hp > 0 and hp <= max_hp / 2).
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-013 · Boon effects that apply only while Bloodied are text only
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/feats/epic_boons.py:768`, `content/feats/epic_boons.py:1121`, `content/feats/epic_boons.py:598`
+- **Effort:** large
+- **Criticality:** low
 
 The engine has no way to express a resistance or immunity that holds only under a condition. So Boon of Desperate Resilience's resistances and Boon of the Furious Storm's immunity (both only while Bloodied), and Boon of the Night Spirit's resistance (only in dim light or darkness), are left out of the sheet's resistance/immunity lists and appear only in the feature text. Fix: a conditional-defense entry (e.g. 'Resistance to X while Bloodied') that the sheet shows with its condition, and that the combat simulator could apply when Bloodied.
 
 **History**
 - 2026-10-28 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality low
 
 ### DI-016 · No way to add spells to a class's spell list, so Dragonmark 'Spells of the Mark' and Potent Dragonmark's extra slot are text only
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/feats/origin_feats.py:_DragonmarkFeat`, `content/feats/general_feats.py:PotentDragonmark`
+- **Effort:** large
+- **Criticality:** medium
 
 Each house Dragonmark feat adds a Spells of the Mark table to the Spellcasting/Pact Magic spell list; the engine has no expanded-spell-list support (2014 Warlock patrons' Expanded Spell List is text only too), so the table is only on the feat card. Potent Dragonmark's 'Dragonmark Preparation' (Spells of the Mark always prepared) and its extra spell slot (half level rounded up, max 5, Short or Long Rest, only for Dragonmark spells) aren't modelled either: the slot is a use box plus a slot-level tile. Fix needs a Model-level hook: a feature declaring extra spells for a class list, and a feature-owned spell slot.
 
 **History**
 - 2026-10-28 character-engine-dev: found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### DI-017 · Feat prerequisites on other feats are not validated (Greater Dragonmarks, Potent Dragonmark, 'Can't have another Dragonmark feat')
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/feats/general_feats.py:_GreaterDragonmarkFeat`
+- **Effort:** medium
+- **Criticality:** low
 
 Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dragonmark feat, and a Dragonmark feat forbids a second one. No feat checks another feat's presence (only character level is checked, in constructors), so a build can take a Greater mark without its base mark or two house marks. Could be a validate() rule: each feat declares required/excluded feat types, checked with has_feature after all grants.
 
 **History**
 - 2026-10-28 character-engine-dev: found
 - 2026-10-28 character-engine-dev: Planar Pact feats (OriginFeats.FeyPact/InfernalPact/ShadowPact, 'Can't have another Planar Pact feat') and the six Greater Planar Pacts (GeneralFeats._GreaterPlanarPact subclasses, which need their base pact feat) have the same gap: not validated, stated on the card only.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-018 · Senses can't express 'gain Darkvision N, or +M if you already have it' with N != M, nor Darkvision unimpeded by magical Darkness
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `engine/ledger/senses.py:39`, `content/feats/origin_feats.py:1809`, `content/feats/origin_feats.py:1759`
+- **Effort:** small
+- **Criticality:** low
 
 Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have Darkvision, its range increases by 30 feet.' GrantOrExtendSense/add_sense_or_extension uses one amount for both cases, so ShadowPact records GrantSense(DARKVISION, 60): a character with 60 ft Darkvision shows 60 instead of 90 (the card states the +30). Suggested fix: an extension_feet argument, range = max(range_feet, best plain grant + extension_feet). Separately, Infernal Pact's Darkvision 'is unimpeded by magical Darkness' (like Devil's Sight); a sense has only a range, so the senses line shows a plain 'Darkvision 30 ft.' and only the card says it sees through magical Darkness.
 
 **History**
 - 2026-10-28 character-engine-dev: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-019 · A feat can't grant a spell at a later character level than the one it is taken at
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/feats/general_feats.py:3788`, `content/feats/general_feats.py:3857`
+- **Effort:** medium
+- **Criticality:** low
 
 Fey Sentinel ('When you reach character level 5, you also always have the Plant Growth spell prepared') and Fey Tormentor (Bestow Curse at character level 5) gate the extra spell on the constructor's character_level. A feat taken at character level 4 is built with character_level=4 (multiclass-builds skill), so a level 5+ build that took it at 4 never gets Plant Growth/Bestow Curse unless the build passes a later level. The feat's Grants scope is stamped with the feat's level and can't add a grant at a later level. Suggested fix: let Grants add a spell 'from character level N', or give grant_to the build's character level like SpeciesGrants.character_level.
 
@@ -78,39 +95,27 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 - 2026-10-28 character-engine-dev: found
 - 2026-10-28 main-session: code-reviewer: wider than Fey Sentinel/Tormentor. _DragonmarkFeat.free_cast_spells (OriginFeats.py:1734) gates the level-3 Spells of the Mark spell the same way (Detection, Finding, Healing, Hospitality, Scribing, Storm, Warding); passing a higher character_level stamps the grant at that level's page instead. Fix in engine/character/grants.py (level-aware grant), then drop character_level from these feats.
 - 2026-10-28 main-session: Feats now declare spells via granted_spells() (FeatureSpell). A level-aware grant could be a FeatureSpell field (e.g. from_character_level) resolved in Character._feature_spell_grants, once the character level at read time is available there.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-022 · Dragonmark/Planar Pact feats: Shadow Weaver use box, duplicated base-class init, no tests
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/feats/general_feats.py:4764`, `content/feats/general_feats.py:4312`
+- **Effort:** small
+- **Criticality:** low
 
 (1) ShadowWeaver._USES (1/Long Rest) is for Create Shadow's free Darkness cast, already on the spell row, but the card's activation is Manipulate Shadow (no limit), so it reads as 'Manipulate Shadow once per Long Rest'; remove _USES like Fey Sentinel/Tormentor. (2) _GreaterPlanarPact.__init__ copies _AbilityScoreFeat.__init__'s validation and calls Feature.__init__ directly, while _GreaterDragonmarkFeat calls super and overwrites usage_tags/activation; give _AbilityScoreFeat.__init__ optional usage_tags/activation and have both call it. (3) No tests for any of the ~40 new feats (e.g. Mark of Passage speed 35, Infernal Bulwark AC 10+Dex+CON with dex14/con16 = 15, Aberrant Anatomy Perception expertise + Blindsight 15, Greater Aberrant Mark rejects non-CON, Fey Sentinel rejects level 3). (4) Optional: literal 8 / 10 instead of SPELL_SAVE_DC_BASE / UNARMORED_AC_BASE at GeneralFeats.py:3935,4507,4540,4688,4750. (5) Greater Aberrant Mark / Greater Mark of Healing change the base feat's recharge but the base card still shows the old one.
 
 **History**
 - 2026-10-28 code-reviewer: found
-
-### DI-023 · Improved descriptions of new feats drop 'you can' on optional, use-limited benefits
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `content/feats/epic_boons.py:817`, `content/feats/epic_boons.py:898`, `content/feats/epic_boons.py:939`, `content/feats/epic_boons.py:682`, `content/feats/general_feats.py:4644`, `content/feats/general_feats.py:3819`, `content/feats/origin_feats.py:2413`
-
-wrong text (rules-checker, source = each feat's own get_description()). Several new improved descriptions turn an optional, use-limited benefit into one that always happens, so a player reading the card thinks the once-per-turn / once-per-rest use is spent automatically on the first qualifying roll. The branch already fixed this pattern for Grappler and Tavern Brawler ("use both" -> "can use both").
-- EpicBoon.py:817 Boon of Exquisite Radiance, Powerful Radiance: card "use the highest number possible for each damage die"; source "you can instead use the highest number possible ... Once you use this benefit, you can't do so again until you finish a Long Rest."
-- EpicBoon.py:898 Boon of Fortune's Favor: card "reroll it and use the new roll"; source "you can reroll it and must use the new roll. Once you use this benefit, you can't do so again until the start of your next turn."
-- EpicBoon.py:939 Boon of Poison Mastery, Perfect Poisoner: card "use the highest number possible for each die"; source "you can instead use the highest number possible for each die" (once per turn).
-- EpicBoon.py:682 Boon of Bloodshed, Power from Pain: card "deal extra damage ..."; source "you can deal extra damage to the target equal to your Proficiency Bonus" (once per turn).
-- GeneralFeats.py:4644 Infernal Dragoon, Devil's Favor: card "When you make a D20 Test, add +2 to the roll. Once per Long Rest."; source "you can add a +2 bonus to the roll. Once you use this benefit, you can't do so again until you finish a Long Rest."
-- GeneralFeats.py:3819 Greater Aberrant Mark, Mark of Inspiration: card "When you cast a cantrip, roll one or two unexpended Hit Point Dice, then expend them ... Proficiency Bonus times per Long Rest."; source "When you cast a cantrip, you can roll one or two of your unexpended Hit Point Dice" (each use spends HP dice and a use).
-- OriginFeats.py:2413 Fey Pact, Honeyed Words: card "reroll it and use the new roll"; source "you can reroll the check, and you must use the new roll."
-Fix: put the choice back in each row ("can use the highest number...", "can reroll it; must use the new roll", "can add +2", "can roll one or two..."). No mechanics change; text only.
-
-**History**
-- 2026-10-28 rules-checker: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-024 · Multiclass Monks who don't start as Monk get no Martial Arts die or Dexterity on Unarmed Strike (Kagen shows 1d4 -1 instead of 1d12 +5)
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/classes/monk/monk.py:225`, `content/classes/monk/monk_features.py:MartialArts`, `builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py:92`
+- **Effort:** medium
+- **Criticality:** high
 
 contradicts (wrong number on a sheet). Source: SourceTexts/ClassTexts/monk.txt:85 "Martial Arts Die. You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die changes as you gain Monk levels" and :87 "Dexterous Attacks. You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons."
 The Martial Arts die and Dexterity reach the Unarmed Strike only through MonkCustomStarterClassArgs.default_equipment (MonkBase.py:225-237); MonkFeatures.MartialArts has no apply() that touches weapons. So a character who doesn't start as Monk keeps the plain 1d1 + Str strike at any Monk level.
@@ -119,266 +124,343 @@ Suggested fix (character-engine-dev): have MartialArts.apply() register a Weapon
 
 **History**
 - 2026-10-28 rules-checker: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-035 · Monster Spellcasting entries have lost their spell lists: the text stops at the colon
 - **Status:** open
 - **Area:** content-scraper
 - **Where:** `combat/monsters_raw.json`, `tools/monsters/generate_monsters.py`
+- **Effort:** medium
+- **Criticality:** high
 
 109 of the 115 Spellcasting entries across the monster classes end at 'casts one of the following spells ...:' with no spell names, for example Pixie, Giant Owl and Priest Acolyte. combat/monsters_raw.json has the same cut text, so the loss is in the scrape, not in generate_monsters.py. Monsters also have no structured spell field. The combat UI therefore can't tell which spells a monster knows. Only hand-written entries such as PriestOfTheBlackTongues list them. Fix: rescrape the lists into monsters_raw.json, then regenerate.
 
 **History**
 - 2026-11-02 main-session: found
 - 2026-11-07 main-session: The Custom Effect picker now offers the spells a monster's other abilities name ('casts Fear', 'uses Spellcasting to cast Mind Spike (level 3 version)') at the Spellcasting DC (effect_options.monster_action_options), but the Spellcasting row itself still has nothing to list until the scraped text has its spells again.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-036 · Encounter difficulty treats 2024 XP budgets as floors, so it rates one tier too low
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/EncounterDifficulty.py:classify_difficulty`
+- **Effort:** medium
+- **Criticality:** medium
 
 classify_difficulty uses the 2014 '>= threshold' convention: 800 XP against four level 3s (Low 600, Moderate 900) is rated Low. In the 2024 DMG the XP Budget per Character is the most XP you may spend for that difficulty, so 800 XP exceeds the Low budget and is a Moderate encounter; anything above the High budget is beyond High. Fix: classify by the lowest tier whose budget the XP does not exceed (and flag XP over the High budget), then update the --difficulty output, tests and campaign difficulty notes. Workaround used in TimeLoopPR: encounters sit exactly on a budget number, which is the same tier under both readings.
 
 **History**
 - 2026-11-02 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open, unchanged; now combat/encounters/difficulty.py:182 classify_difficulty.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; Changes every encounter's rating, needs a tier above High, tests and campaign notes
 
 ### DI-038 · Combat UI: a Wild Shape form's duration (hours = half Druid level) isn't tracked
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/WildShape.py`, `combat/ui/rest.py`
+- **Effort:** small
+- **Criticality:** low
 
 Wild Shape: 'You stay in that form for a number of hours equal to half your Druid level'. The combat UI keeps a form until the Druid leaves it, is Incapacitated, or takes a Long Rest (the player-log replay starts after it). Scenario: a Druid 2-3 (1 hour) ends a fight as a Brown Bear, takes a Short Rest (at least 1 hour) and starts the next encounter still a Brown Bear. Fix: count Short Rests (1 hour each) in the form's state, recorded with a logged event so the replay sees them, and end the form once they reach druid_level // 2 hours.
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; combat/WildShape.py is now combat/fight/wild_shape.py, and nothing counts a form's hours.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-039 · Combat UI: merged equipment's bonuses still apply in a Wild Shape form
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/WildShape.py`
+- **Effort:** medium
+- **Criticality:** medium
 
 Wild Shape: 'Equipment that merges with the form has no effect while you're in that form.' combat/WildShape.py keeps everything a save or skill modifier adds beyond the ability score (character.get_saving_throw_modifier minus the ability modifier), which includes magic items, and the Druid's AC-independent item effects carry over too. Scenario: a Druid with a Cloak of Protection (+1 saves) in Brown Bear form still adds +1 to every save. Fix: separate item bonuses from proficiency and feature bonuses (the ledger's sourced values), and drop items unless the GM marks them as worn by the form.
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now combat/fight/wild_shape.py _saving_throws/_skills (own modifier minus the ability modifier keeps item bonuses).
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-041 · Combat UI: species damage resistances carry into a Wild Shape form
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/WildShape.py`, `combat/PlayerCombatant.py`
+- **Effort:** medium
+- **Criticality:** medium
 
 Wild Shape keeps only creature type, HP, Hit Dice, INT/WIS/CHA, class features, languages and feats; the rest of the game statistics are the Beast's. combat/WildShape.py adds the form's damage resistances/immunities to the Druid's own, because the combatant dict (built from character.damage_resistances()) doesn't say where each came from. Scenario: a Tiefling (Infernal Legacy) Druid in Brown Bear form still resists Fire. Fix: have PlayerCombatant record each resistance's source, and keep only class-feature and feat ones in a form.
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now combat/fight/wild_shape.py _form_statistics (resistances/immunities are the Druid's plus the form's); PlayerCombatant is now combat/fight/new_combatant.py.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; Needs PlayerCombatant to record each resistance's source
 
 ### DI-042 · Combat UI: damage riders on a Wild Shape form's attacks aren't applied
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `content/classes/druid/druid_features.py`, `content/classes/druid/subclasses/druid_moon.py`, `combat/ui/turn_panel_mixin.py`
+- **Effort:** large
+- **Criticality:** medium
 
 The form's attack buttons roll the stat block's damage only. Not applied: Lunar Radiance (Improved Circle Forms, Moon 6: a form's attacks can deal Radiant instead of their type), Primal Strike (Druid 7: once per turn +1d8 Cold/Fire/Lightning/Thunder on a hit with a Beast form's attack; 2d8 from 15) and Improved Lunar Radiance (Lunar Form, Moon 10: once per turn +2d10 Radiant). The GM must remember and add them by hand. Fix: let a feature declare a rider for form attacks (type swap or extra dice, once per turn) and offer it on the turn column's buttons while current_form(char) is set.
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### DI-052 · 2024 spell usage_tags that don't match the spell text (heal on polymorph spells, control on Find Steed); Conjure X summon tags inconsistent
 - **Status:** open
 - **Area:** character-engine
 - **Where:** `content/spells/spells_dnd2024_extended.json`
+- **Effort:** small
+- **Criticality:** low
 
 Several 2024 spells carry usage_tags their own text doesn't support, all looking like one bad batch: Find Steed ['control'], Simulacrum ['heal'], True Polymorph ['heal'], Polymorph ['heal'], Shapechange ['heal'], Animal Shapes ['heal'], Astral Projection ['heal'], Alter Self ['damage'], Conjure Celestial ['heal'] (it also deals damage). Separately, 2024 Conjure Animals is tagged summon (an area of spirits) while the same-shaped 2024 Conjure Celestial, Conjure Constructs, Conjure Elemental, Conjure Fey, Conjure Minor Elementals and Conjure Woodland Beings are not. Found during summon-framework S4.1, which only added summon tags; re-tag through the usage-tags skill.
 
 **History**
 - 2026-11-05 character-engine-dev: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-053 · Combat UI: a summon that vanishes on its own turn skips the next turn's start (and the new round when it was last)
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/ui/summons_mixin.py:466`, `combat/ui/summons_mixin.py:395`
+- **Effort:** medium
+- **Criticality:** medium
 
 When the combatant removed by _vanish_at_zero_hp (S2.10) is the current turn, _remove_from_fight only moves current_turn_idx (at %= len). Nothing Next does runs: no round_number += 1 and no '--- Round N ---' line, no _tick_active_features / _tick_timed_conditions / _tick_active_spells, the next combatant's action_uses isn't reset, _start_monster_turn (recharge) and _on_turn_changed don't run. Scenario (code-reviewer probe): order Tiger, Dessie, Hanna, drake; the drake drops to 0 HP on its round-1 turn (Fire Shield, Armor of Agathys, a reaction, a hazard): the turn goes to Tiger but the round stays 1, so Tiger acts twice in round 1 and every round-based duration is a round off. Mid-order, the next combatant keeps action_uses {'Action': 1}. Dismiss and 'replaced' have the same older flaw, but those are GM-chosen. Fix: in _remove_from_fight, when the current turn group is only the removed combatant, call self._advance_turn() first (nested @undoable, one undo step). Extend test_a_summon_vanishing_on_its_own_turn_passes_the_turn_on (it only checks the name) with the wrap case: round_number == 2 and the next combatant's action_uses == {}.
 
 **History**
 - 2026-11-05 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; the removal is now combat/fight/summons.py:232 remove_from_fight and combat/fight/fight.py:369 Fight.remove, which only moves current_turn_idx.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-054 · Combat UI: conditions timed on a removed summon's turn never end
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/ui/conditions_mixin.py:294`
+- **Effort:** medium
+- **Criticality:** medium
 
 turns_left condition entries whose 'of' is a combatant that leaves the fight (a summon that vanished at 0 HP, or one dismissed), e.g. 'until the end of the drake's next turn', never count down, because that turn never comes. time_left entries already fall back to ticking at the start of a round when ticks_on is gone. Older for Dismiss; S2.10 makes it automatic. Fix: in _remove_from_fight, expire (or tick) entries with of == the removed combatant.
 
 **History**
 - 2026-11-05 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; combat/lasting_effects/active_effects.py:380 tick falls back for time_left entries but a turn-edge entry whose 'of' left the fight never counts down.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-056 · Combat UI: an older log's summon resolves to the first spec when one source has two specs of the same creature type
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/Summons.py (source_for, _earlier_names)`
+- **Effort:** small
+- **Criticality:** low
 
 Since S2.11, summons carry summon_source + summon_spec, so new logs are fine. A summon from a log written before S2.1 has neither key, so source_for falls back to matching the stat block's creature type, and _earlier_names gives the legacy alias "<owner>'s Companion (<type>)" to every spec of that type. With two specs of one type on one source, both resolve to the first spec. No such old log exists today (the four TimeLoopPR logs were rewritten in S2.1, and each companion feature had one spec), so this only matters for logs kept outside the repo.
 
 **History**
 - 2026-11-05 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now combat/fight/summoning.py:267 source_for and combat/fight/summons.py:202 _earlier_names.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-057 · Summon plan: S4.5/S4.7 need Monster Manual stat blocks that CharacterContent can't import
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/spells/spell_summons.py`, `tests/codebase/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
+- **Effort:** large
+- **Criticality:** low
 
 tests/codebase/test_layering.py lets content import only core/helpers/records/model/content, and forbids lazy imports that hide a cycle. So the SPELL_SUMMONS entries for Find Familiar (CR 0 beasts), Animate Dead and Fungal Infestation (Skeleton/Zombie), Create Undead, Danse Macabre etc. can't build their stat blocks from content.monsters. Decide before S4.5 where they come from: handed in by the build as Wild Shape's CreatureForm callables are, or the needed stat blocks moved into a lower layer. Also: an entry must not import a content module that imports SpellFactory (today only CharacterFeats/EpicBoon.py), or Spell.py's import of the registry becomes a cycle.
 
 **History**
 - 2026-11-05 main-session: found
 - 2026-12-02 claude-main-session: 2026-12-02: SPELL_SUMMONS is gone (spell-identity-plan step 2); a summoning spell's class overrides summons() instead. The import constraint is unchanged: the class is content too.
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality low
 
 ### DI-059 · Tests: intermittent UnicodeDecodeError ('charmap' codec, byte 0x8d) in a background thread
 - **Status:** open
 - **Area:** test-bughunter
 - **Where:** `tests/ (unknown test)`
+- **Effort:** medium
+- **Criticality:** low
 
 One full ./run_tests.sh -q run on 2026-11-05 ended '9303 passed ... 1 warning' with a PytestUnhandledThreadExceptionWarning: a thread's codecs.charmap_decode raised UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d in position 39. Two later runs had no warning. Likely a subprocess whose output is read with the Windows default (cp1252) encoding instead of encoding='utf-8' (0x8d is undefined in cp1252). Which test wasn't captured; grep tests/ for subprocess.run/Popen with text=True and no encoding.
 
 **History**
 - 2026-11-05 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-078 · Combat UI: a later step of a casting (spends_use=False) can upcast only by spending a slot
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/ui/conditions_mixin.py (slot_combo, _apply_custom_effect)`
+- **Effort:** medium
+- **Criticality:** low
 
 The Custom Effect dialog's slot box is both the cost and the upcast level. A row that is a later step of one casting (Ice Knife's explosion, Spirit Guardians: damage, Heroism's temp HP) spends no slot, so it starts at 'No spell slot' with the spell's own dice; choosing a higher slot to get the upcast dice also spends that slot. Nothing remembers the slot the spell was cast with. Suggestion: keep the cast's slot level on the caster's active spell (or the badge's record) and fill a later step's damage at that level without spending; Notes/combat-effects-plan/ Q29.
 
 **History**
 - 2026-11-10 main session (combat effects 3.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: partly done. A kept area acting again uses the slot level it was cast with (use_cast/dialog.py again_level, arena step 24). A later-step row picked by hand (Ice Knife's explosion, Heroism's temp HP) still only upcasts by spending a slot.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-089 · A subclass can't replace a base-class feature or the level-2 Fighting Style choice (Demon Hunter: Improved Spectral Sight vs Feral Senses, Void Warrior)
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/classes/ranger/subclasses/ranger_demon_hunter.py`, `content/classes/ranger/ranger.py`
+- **Effort:** large
+- **Criticality:** medium
 
 Ranger Demon Hunter's Improved Spectral Sight (level 18) says 'This feature replaces the Ranger's Feral Senses feature', but RangerLevel18 always grants FeralSenses and Grants has no way to remove or suppress a base-class feature, so the sheet shows Blindsight 30 (Feral Senses) next to Truesight 30. Likewise the Demon Hunter's Void Warrior (two Warlock cantrips, Wisdom) is an alternative to the level-2 Fighting Style feat, but RangerLevel2.fighting_style is a required FightingStyle, so Void Warrior is only a description card (same for Paladin Blessed Warrior / Ranger Druidic Warrior). Fix: a declared 'replaces=' on subclass grants (or a suppression list the base level checks), and an optional cantrip-pair alternative for the level-2 Fighting Style.
 
 **History**
 - 2026-11-14 subclass-implementer: found
 - 2026-11-14 subclass-implementer: Oath of the Ebon Blade (content/classes/paladin/subclasses/paladin_ebon_blade.py) hits this four times: Death Coil replaces Lay On Hands, Runic Smite replaces Paladin's Smite, Runic Strikes replaces Radiant Strikes, Improved Death Coil replaces Restoring Touch. The base features stay on the sheet beside them; each replacing card says what it replaces. Holy's Infusion of Light/Beacon of Light still reference Lay On Hands, which is fine.
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### DI-091 · No Swim/Climb/Fly Speed in the ledger: special movement modes are card text only
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `engine/ledger/ledger.py`, `content/feats/origin_feats.py`
+- **Effort:** large
+- **Criticality:** medium
 
 SpeedBonus only raises walking speed and CharacterView has no speed query besides base_speed. Features granting a Swim/Climb/Fly Speed (e.g. OriginFeats.ChildOfTheSea's 'Swim Speed equal to your Speed') can only state it on the card, so the sheet's speed block never lists them. Fix: a movement-mode grant in Speed (mode, value or 'equal to Speed' formula) read by the sheet.
 
 **History**
 - 2026-11-14 character-engine-dev: found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### DI-095 · Pushes and pulls still written only in text, not as CombatEffect.push
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat_effects/combat_effect.py (CombatPush)`
+- **Effort:** medium
+- **Criticality:** low
 
 Arena step 21 added CombatEffect.push, which the battle map moves targets by. Filled so far: Thunderwave, the Push mastery, the Unarmed Strike's Shove. Still text only, or with no combat effects at all: spells Thunderous Smite (10 + Prone), Gust (up to 5, Medium or smaller), Thorn Whip and Lightning Lure (pulls up to 10), Dust Devil and Gust of Wind (lasting areas); features Pushing Attack maneuver (up to 15, Large or smaller), Open Hand Technique's Push (up to 15), Forceful Blow (15), Marid's Surge (15 + Prone), Tavern Brawler's Push (5), Shield Bash (5 or Prone), Charger (up to 10), Force Demolisher, Force Ballista (up to 5 from the cannon, not the user), Bloated companion's Dreadful Swipe (up to 10), Wrath of the Sea (up to 15, Large or smaller), Thunderbolt Strike (up to 10, Large or smaller), Tempestuous Magic's 20, Mobile Flourish; Repelling Blast (Eldritch Invocation). For spell-combat-effects and feature-combat-effects.
 
 **History**
 - 2026-11-18 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: now with CombatPush: Tavern Brawler's Push, Wrath of the Sea, Elemental Attunement, Open Hand Technique (plus Thunderwave, Push mastery and Shove from before). The other spells and features listed are still text only.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-097 · Kept walls other than Wall of Force and Blade Barrier aren't terrain on the map (Wall of Stone, Wall of Ice walk-through)
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/arena/lasting.py`
+- **Effort:** medium
+- **Criticality:** low
 
 Step 25 reads a kept wall's terrain from its text (wall_terrain): one it calls a barrier or says nothing passes through (Wall of Force) blocks movement and is Total Cover; one that 'provides ... Cover' and whose 'space is Difficult Terrain' (Blade Barrier, Wall of Water) is that. The other walls now read as Walls (parse_area) but give no terrain: Wall of Stone and Wall of Ice are solid (a creature walks through them and has no cover behind them), Prismatic Wall and Wind Wall have rules of their own, Wall of Thorns costs 4 feet a foot and blocks line of sight, Wall of Fire is opaque. Fix: a wall_terrain reading per wording (stone/ice 'panels' with hit points: blocks, Total Cover), or a terrain field on the spell's CombatEffect (the arena plan's Q10); Wall of Thorns' cost needs a cost other than Difficult Terrain's.
 
 **History**
 - 2026-11-18 main session (arena step 25): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Wall of Stone and Wall of Ice now block and give Total Cover (CombatArea blocks=True, cover=TOTAL). Still left: Prismatic Wall, Wind Wall, Wall of Thorns' 4 ft cost, Wall of Fire's opacity.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-098 · Fly and Swim Speeds given by features and spells other than Fly are text only, so the battle map can't move them by it
 - **Status:** open
 - **Area:** feature-combat-effects
 - **Where:** `content/species/aasimar.py`, `content/classes/druid/subclasses/druid_stars.py`
+- **Effort:** medium
+- **Criticality:** low
 
 Step 26 lets a Movement give a speed (combat_effects/modifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by combat/arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
 
 **History**
 - 2026-11-18 main session (arena step 26): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: now given by a Movement: Circle of the Sea's Aquatic Affinity (swim) and Stormborn (fly), Vengeance's Avenging Angel, Draconic Sorcerer's Dragon Wings, Freedom of Movement (swim) and Fly. The rest of the list is still text only.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-099 · Battle map: light that spells and carried sources give (Light, Daylight, Flaming Sphere, Moonbeam, a torch) doesn't light painted Darkness
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/arena/senses.py obscured_cells`
+- **Effort:** large
+- **Criticality:** low
 
 Sight (arena plan step 28) reads only the painted light layer and kept areas that make Darkness or a fog. A creature carrying a torch, or standing in a Daylight's 60-foot Sphere of Bright Light or a Flaming Sphere's light, in a painted dark room is still unseen to eyes without Darkvision; the GM must repaint the light. Fix: kept areas (and a light badge on a creature) whose text gives Bright or Dim Light out to N feet light those cells for obscured_cells, and the Darkness spell's 'nonmagical light can't illuminate it' wins over them.
 
 **History**
 - 2026-11-18 claude-opus-5-5: found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality low
 
 ### DI-100 · Battle map: Devil's Sight (see normally in magical and nonmagical Darkness within 120 ft.) isn't a sense sight reads
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/classes/warlock/invocations`, `combat/arena/senses.py sense_ranges`
+- **Effort:** medium
+- **Criticality:** low
 
 sense_ranges reads a sheet's Senses (Darkvision, Blindsight, Truesight) and badges' Vision. Devil's Sight is an invocation, not a sense grant, so a Warlock with it inside the Darkness spell is read as unseeing (DEEP_DARKNESS stops Darkvision). Fix: a Vision field for 'sees in Darkness, magical too, within N feet' (or a Sense) given by the invocation, read by _seen_in_light like Truesight for Darkness.
 
 **History**
 - 2026-11-18 claude-opus-5-5: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-101 · Combat UI: Invisible's 'Concealed' (effects that need their target seen) isn't warned about when a spell targets a creature the caster can't see
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/ui/arena_mixin.py`, `combat/arena/ranges.py spell_range_warning`
+- **Effort:** medium
+- **Criticality:** low
 
 Step 28 counts sight in attack rolls and triggers' 'you can see it', but a spell that targets 'a creature you can see within range' (Hold Person, Command, Healing Word) cast at a creature the map says the caster doesn't see (Invisible, in Darkness) gets no warning, as a target past its range does. Fix: read 'you can see' in the spell's targeting text and warn like spell_range_warning from DamageMixin._sees.
 
 **History**
 - 2026-11-18 claude-opus-5-5: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-102 · Combat UI: the GM's Heavily Obscured and Darkness visibility states aren't read by the battle map's sight
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `engine/creatures/combatants.py Visibility`, `combat/arena/senses.py sees`
+- **Effort:** medium
+- **Criticality:** medium
 
 Since step 28 the Invisible visibility state is the Invisible condition (DI-068), but a creature the GM marks 'Heavily Obscured' or 'Darkness' in the visibility combo is still seen by everyone on the map; only painted Darkness and kept areas hide it. Fix: count those states as its cells being DARKNESS (Darkness) or FOG (Heavily Obscured) in sees, or drop them from the combo in favour of the map.
 
 **History**
 - 2026-11-18 claude-opus-5-5: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-105 · CombatArea can't say several things spells' areas do
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat_effects/area.py`
+- **Effort:** large
+- **Criticality:** low
 
 Found writing explicit areas (explicit-attributes-plan R9). (1) Difficult Terrain outside a Wall: Dark Star, Grave Ground (enemies only), Spike Growth, Storm of Vengeance (turn 5+), Investiture of Ice, Guardian of Nature. (2) An Emanation from a creature other than the caster, or a Large source's 'within N feet of it': Detonate, Conjure Animals, Conjure Elemental, Guardian of Faith are written as a Sphere aimed at it. (3) An area that never acts: empty acts is DEFAULT_TIMING, so Detect Magic's or Hallow's kept area still gets enters/starts prompts. (4) Movement costing more than Difficult Terrain (Wall of Thorns 4 ft per foot, Wall of Sand 3). (5) A zone beside a wall on both sides that acts on entering it (Prismatic Wall's 20-foot blinding). (6) A Cube that blocks movement (Forcecage's box) or one that only dims light by a step (Shadow of Moil). (7) Several aimed copies of one shape (Fire Storm's ten Cubes, Grave Ground's four squares): written as one.
 
 **History**
 - 2026-11-19 main session (Claude Opus 5.5): found
 - 2026-11-19 main session (Claude Opus 5.5): Plan written: Notes/combat-area-gaps-plan.md (7 steps, one per gap)
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality low
 
 ### DI-106 · Form-only speeds of summoned spirits are all granted, and their Fly Speed is lost
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `content/monsters/cr_0/monsters.py (Elemental Spirit, Draconic/Fiendish/Elemental-style spirits with 'X only' speeds)`
+- **Effort:** medium
+- **Criticality:** medium
 
 Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'Land only); Fly 60 ft. (Air only); Swim 30 ft. (Water only'; Elemental Spirit's 'burrow 40 ft.; Earth only); Fly 40 ft. (hover; Air only); Swim 40 ft.'; Swarm of Insects' 'Climb or Fly 20 ft. (DM's choice)'). Since Phase 4.1 of Notes/explicit-attributes-plan.md the fight reads speed_swim_ft / speed_burrow_ft / hover, so each such spirit always has its swim, burrow and hover whatever form it took, and no longer gets the Fly Speed the old speed-text regex gave it (speed_fly_ft is None). Needs speeds per chosen form (the summon's option), not one set.
 
 **History**
 - 2026-11-19 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-107 · Combat UI: monster abilities that recharge after a rest aren't spent (no per_day)
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `engine/creatures/monster_ability_text.py read_costs; content/monsters/cr_0/monsters.py, CR_5/monsters.py`
+- **Effort:** medium
+- **Criticality:** medium
 
 Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge after a Short or Long Rest)' in their name (Fell Glare, Fey Step, Healing Touch: the CR 0 spirits' forms; Phantasms). read_costs takes only 'Recharge N-6' and 'N/Day', so they get neither recharge nor per_day and the turn column never marks them spent. Within one fight they are once per fight: per_day=1 would track them. Found writing Phase 4.2 of Notes/explicit-attributes-plan.md; left as before (parity).
 
@@ -387,21 +469,28 @@ Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge aft
 - 2026-11-19 main session (Opus 5.5): Where: the three spirit forms are in the files listed by grep 'Recharges after a Long Rest' content/monsters; Phantasms is CR_8/monsters.py (not CR_5).
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked open; Not done: the fix belongs in read_costs plus a regeneration, and regenerating doesn't reproduce today's files (DI-156). Do it after DI-156.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; per_day is an explicit field in generated monsters.py: needs read_costs plus a regeneration, blocked by DI-156
 
 ### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `content/monsters/cr_0/monsters.py`
+- **Effort:** large
+- **Criticality:** high
 
 The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Celestial, Construct, Elemental, Fey, Fiendish, Undead Spirit, Giant Insect, Animated Object, Otherworldly Steed). Their attacks say 'Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 + 3 + the spell's level ...', which the reader (combat/tools/monster_effect_text.py) can't turn into numbers, so they have no combat_effects: the turn column shows no to-hit, and since Phase 4.5 the map reads reach only from an attack effect's reach_ft, so Giant Insect's Poison Jab (reach 10 ft.) now counts as 5 ft. for opportunity attacks and grapples (before, its text was read). Fix: build these from the caster like the feature summons (model/content/summons, dice_plus), with attack effects that give reach_ft/range_ft; or give the catalog entries effects with a placeholder bonus. The Accursed Group's Grab ('reach 5 ft.' fragment, no effects) is the same gap at the default 5 ft.
 
 **History**
 - 2026-11-19 main session (explicit-attributes plan 4.5): found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality high
 
 ### DI-109 · Homebrew abilities in older save prose have no save or damage effects, so their picker rows roll nothing
 - **Status:** open
 - **Area:** monster-ability-converter
 - **Where:** `content/monsters/cr_1/monsters_homebrew.py`, `content/monsters/cr_15/monsters_homebrew.py`, `tests/content/monsters/test_effect_text.py`
+- **Effort:** large
+- **Criticality:** medium
 
 Homebrew stat blocks written in older prose ("Each creature within 10 feet of it must make a DC 12 Dexterity saving throw, taking 10 (3d6) Force damage on a failed save, or half as much damage on a successful one") were never read by Phase 4.3's reader, which knows the 2024 wording ("Dexterity Saving Throw: DC 12, ..."). So their picker rows roll nothing: 14 have no combat_effects at all, and 8 have only an area effect (CombatEffect(area=...)) with no save, DC or damage. tests/content/monsters/test_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects only checks what that reader finds, so it misses them.
 
@@ -412,11 +501,14 @@ Fix: write each one's CombatEffect by hand (save ability, dc, damage, half_on_su
 
 **History**
 - 2026-11-19 main session (explicit-attributes Phase 6): found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### DI-110 · Monster traits that roll a save (Death Burst, ...) have no combat effects: no picker row, no save table
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/tools/monster_effect_text.py`
+- **Effort:** medium
+- **Criticality:** medium
 
 Phase 4.3 wrote combat_effects only for the action sections (actions, bonus actions, reactions, legendary actions), so a trait that rolls a save has none: the catalog's Death Burst (Dust, Ice, Magma, Mud, Smoke, Steam Mephit, Magmin, Gas Spore Fungus, ...) and others, 30 catalog traits in all. They get no picker row (a trait is listed only with effects) and, since Phase 6.1, no save-chance table in the More Info dialog (it read "DC 10" from the text before). Some traits' DCs aren't saves at all (Kenku's Mimicry is a DC 14 Wisdom (Insight) check), so the old table was wrong for those.
 
@@ -424,240 +516,219 @@ Fix (needs a decision: should a trait like Death Burst be a picker row?): give r
 
 **History**
 - 2026-11-19 main session (explicit-attributes Phase 6): found
-
-### DI-114 · Combat UI: a grappler that leaves the fight (a summon vanishing at 0 HP, dismissed) leaves its target Grappled
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/ui/summons_mixin.py:351`
-
-Rules Glossary, Grappling: the condition ends if the distance between the Grappled target and the grappler exceeds the grapple's range. _remove_from_fight ends what the leaver concentrates on but not its grapples, so a target it held keeps Grappled (and its grappler key) naming a creature no longer in the fight. Repro (time_loop_pr_square): Hanna summons her Drake Companion, the drake grapples Guard Dog 1 (_add_condition_to(dog, 'Grappled', drake)), deal the drake more than its HP: it vanishes, and the dog is still Grappled. Fix: in _remove_from_fight, remove Grappled from grappled_by(char, characters) as Incapacitated does (combat/fight/cascade.py add_condition). Older than step 5.4 (same on 6db2ccba).
-
-**History**
-- 2026-11-24 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-115 · Combat UI: a reopened fight gives a healed-from-0 creature its conditions in another order (Bloodied before Prone)
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/fight/log.py`
+- **Effort:** small
+- **Criticality:** low
 
 Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditions ['Prone', 'Bloodied'] (Unconscious ends, Prone stays, then Bloodied), and the reopened fight (explore.py replay_matches) has ['Bloodied', 'Prone']. Cosmetic (card badge order), but replay_matches reports it. Repro: probe on time_loop_pr_square: knock Maggie out with damage, _apply_heal 5, replay_matches. Older than step 5.4 (same on 6db2ccba).
 
 **History**
 - 2026-11-24 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Re-reproduced 2026-12-10 with the issue's probe: live ['Prone', 'Bloodied'], reopened ['Bloodied', 'Prone']. Left for after the clean-code plan's log steps.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `content/classes/bard/subclasses/bard_dance.py:9`, `content/items/weapons/unarmed.py:10`
+- **Effort:** medium
+- **Criticality:** high
 
 Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (building/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
 
 **History**
 - 2026-11-28 feature-combat-effects: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-147 · Homebrew attacks whose hit forces an old-style save carry it only as a note, with no save row
 - **Status:** open
 - **Area:** monster-ability-converter
 - **Where:** `content/monsters/cr_4/monsters_homebrew.py`, `content/monsters/cr_3/monsters_homebrew.py`, `content/monsters/cr_2/monsters_homebrew.py`, `content/monsters/cr_0/monsters_homebrew.py`
+- **Effort:** medium
+- **Criticality:** medium
 
 Found while moving structured attacks' effects into hit_notes/extra_effects (Notes/monster-ability-effects-plan.md, step 2). These additional_ruling texts use the old 'must succeed on a DC N <Ability> saving throw or ...' prose, which monster_effect_text's reader misses, so the attack's effects have only an 'Also: ...' note and the picker never rolls the save or applies its condition: Marshal Virel's Throat Strike (DC 13 Con, Silenced + no Reactions), Greypaw and Greypaw (Grown)'s Bite (DC 12 Str, Prone, Medium or smaller), the Curse-High Accursed's Clinging Euphoria (DC 11 Str or Dex, attaches). Fix: an extra_effects save row with trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after=<attack>), spends_use=False, as Braud the Broad's Haymaker has; or rewrite the ruling in the 2024 'Strength Saving Throw: DC 12 ...' form.
 
 **History**
 - 2026-12-06 main-session: found
 - 2026-12-17 main session (Claude Opus 5.5): 2026-12-17: Greypaw (Grown) (CR 2) and Greypaw (CR 3) Bites now have the extra_effects save row (HIT, after='Bite', largest_target Medium, Prone); Greypaw (Young) (CR 1) has no rider. Still open: Marshal Virel's Throat Strike and the Curse-High Accursed's Clinging Euphoria
-
-### DI-153 · --difficulty crashes on an encounter with a basic stat block (no CR): yellow_capes_patrol
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/encounters/difficulty.py:267`
-
-python run_combat_simulator.py --scenario yellow_capes_patrol --difficulty raises ValueError from combatant_cr: the encounter's Yellow Cape Enforcers are Priest, a BasicCombatantData from combat/encounters/basic_stat_blocks.py, which has no cr. The ten basic stat blocks are 2014-style NPCs (Priest, Pirate, ...) without a challenge rating, so any encounter that uses one can't be rated. Fix: give the basic stat blocks their CR (the 2024 Monster Manual's for the NPCs that have one), or have the report say which combatant has no CR instead of a traceback.
-
-**History**
-- 2026-12-10 main session (loose Step 6): found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### DI-156 · generate_monsters.py no longer reproduces the committed monsters.py files
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `tools/monsters/generate_monsters.py`, `content/monsters/cr_*/monsters.py`
+- **Effort:** large
+- **Criticality:** medium
 
 Running python -m tools.monsters.generate_monsters and then Black on the output (2026-12-10, HEAD a815ed72) changes all 29 CR_*/monsters.py: about +2,900/-1,500 lines, e.g. a description="" on every stat block, Ability imported on its own line and merged differently, other field differences. So the committed files were changed in place by later migrations, and any regeneration (needed for a reader change such as DI-107's) would bring all of that in. Fix: bring the generator up to what the files hold (diff a regenerated tree against HEAD until it's empty, Black included), then add a test that generating gives the committed files.
 
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
 - 2026-12-21 character-engine-dev: 2026-12-21, explicit-over-implicit Step 3: still true for all 27 tiers (compared generator output, LF and Black, with each file: none matches), so the MONSTERS tuples were added to every cr_*/monsters.py by hand, in exactly the generator's new format (checked: generator + Black gives the same tail). When this is fixed, regenerating must keep the MONSTERS tuple; a test that generating gives the committed files would cover it.
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### DI-159 · Combat UI: a Grappled creature dragged into a kept area is logged as entering it twice, the second time as 'moved onto'
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/fight/moves.py:188`
+- **Effort:** small
+- **Criticality:** low
 
 relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag() calls relocate() for the held creature, which logs 'Goblin enters Clover's Moonbeam.' and records it (ENTERS). The walker's own 'after' then sees the dragged creature as newly in too, so the same line is logged again, put in the status again, and a second AreaEntered goes out as MOVED_ONTO (the window's _offer_area_prompt dedups the button, so only the log/status show it). Probe: Edmund at F6 grappling a Goblin at G6, Moonbeam (5-ft. Cylinder) on G9; move_combatant(step, edmund, Cell(5, 8)) logs 'Goblin enters Clover's Moonbeam.' twice. Same at HEAD 6d3b9b7d (ArenaMixin._relocate), so not caused by the R46 move. Fix: take the walker's 'before' after the drag, or leave out of the walker's entered() whoever drag() moved.
 
 **History**
 - 2026-12-13 code-reviewer: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so effects.py add can't write a gated effect into a module that doesn't import them yet
 - **Status:** open
 - **Area:** spell-combat-effects
 - **Where:** `tools/spell_class_converter.py (_IMPORTS)`
+- **Effort:** small
+- **Criticality:** low
 
 Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (combat_effects.gates) to the names the converter imports when an effect uses them.
 
 **History**
 - 2026-12-15 main-session: found
-
-### DI-162 · PHB Human is always Medium; the 2024 Human chooses Medium or Small
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `content/species/human.py`, `content/species/human.py:9`
-
-species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species'. HumanSpeciesBuilder sets data.size = HumanFeatures.SIZE (MEDIUM) and takes no size choice, so a Small Human can't be built. Fix: a size: CreatureSize = MEDIUM parameter validated to Medium/Small, as HumanWarcraftSpeciesBuilder (content/species/human_warcraft.py) does. Also the comment above OriginFeats.ArathiHeritage ('there is no World of Warcraft Human species') is stale now that HumanWarcraft.py exists.
-
-**History**
-- 2026-12-15 character-engine-dev: found
-
-### DI-164 · A Barbarian or Monk build with add_default_equipment=False has no Unarmed Strike
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `building/starting_equipment.py:38`, `content/classes/barbarian/barbarian.py:225`
-
-set_starting_equipment makes an Unarmed Strike only when the class's default_equipment doesn't list one, but the default one is kept only with add_default_equipment=True. Barbarian and Monk list Weapons.UnarmedStrike() in default_equipment, so with add_default_equipment=False the character has no Unarmed Strike at all: builds/examples/y2024_barbarian_berserker_rurik_bloodfang.py's weapons are [Maul] only, character.unarmed_strike_dc() is None, the sheet and the combat picker have no Unarmed Strike row, and features built on it (Punch and Grab, the Unarmed Strike's Grapple/Shove rows) give nothing. Every creature can make an Unarmed Strike (Rules Glossary). Fix: keep the default Unarmed Strike (or make one) whatever add_default_equipment says.
-
-**History**
-- 2026-12-15 feature-combat-effects: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-165 · A FAILS_SAVE trigger fires only on the creature that failed, so an ally's reroll reaction can't be a combat_effects row
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/lasting_effects/outcomes.py:307`, `combat_effects/combat_effect.py:691`
+- **Effort:** medium
+- **Criticality:** low
 
 FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows answer. CR 1 Curse Channeler's reaction 'Whispered Defiance' (Trigger: Harald fails a saving throw within 60 ft of the channeler and it can see him; Harald rerolls) has no way to be offered when Harald fails a save, and reroll_save requires a FAILS_SAVE trigger, so the reaction is text-only for now. Fix: let a FAILS_SAVE row fire for another creature within within_ft (like REDUCES_TO_ZERO's others_within_ft), rerolling the failer's save.
 
 **History**
 - 2026-12-16 monster-designer: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-166 · Monster sheets always print 3 legendary-action boxes; no field for a monster's legendary action uses
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `sheets/monster_sheet_writer.py:657`, `engine/creatures/combatants.py:201`
+- **Effort:** small
+- **Criticality:** low
 
 ExtendedCombatantData has legendary_actions (the options) but no count of uses per round; the count lives only in description text. MonsterSheetWriter draws LEGENDARY_ACTIONS_PER_ROUND (3) boxes for every monster with legendary actions. Scenario: HaraldCursed (CR 7) has 1 legendary action per round, but Output/MonsterSheets/cursed_harald/harald.html shows 3 boxes. Fix: add a legendary_action_uses field (default 3) to ExtendedCombatantData and draw that many boxes (also usable by the combat UI).
 
 **History**
 - 2026-12-17 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-168 · The trigger pop-up's Apply leaves out a row's damage for some targets (Divine Smite's Fiend or Undead 1d8)
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/fight/picked.py:107 (picked_effect)`
+- **Effort:** medium
+- **Criticality:** high
 
 A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Radiant more if the target is a Fiend or an Undead, Colossus Slayer-style riders on monster attacks) applied from the trigger pop-up's Apply goes through picked_effect, which builds the CustomEffect with no conditional_damage: the extra dice are silently dropped, and since R190 the row has no note about them either. The Use / Cast dialog asks per target (EffectOption.conditional, R190), so Edit works. Fix: in TriggerPrompt, a box under a firing for each ConditionalRoll (unticked), passed through TriggerChoice and picked_effect into CustomEffect.conditional_damage with form.roll_conditional.
 
 **History**
 - 2026-12-17 claude: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-169 · Combat UI structure ratchets fail at HEAD: use_cast/dialog.py, CombatWindowState methods, inline styles
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `tests/codebase/test_combat_ui_structure.py:173`
+- **Effort:** medium
+- **Criticality:** high
 
 At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fail with no working-tree changes under combat/: test_long_files_do_not_grow (combat/ui/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
 
 **History**
 - 2026-12-19 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-170 · A counted CombatantSpec without a name is numbered by its class name
 - **Status:** open
 - **Area:** combat-simulator
 - **Where:** `combat/encounters/config.py:49`
+- **Effort:** small
+- **Criticality:** low
 
 CombatantSpec.names() uses self.monster.__name__ when count > 1 and name is None, so CombatantSpec(MischievousChristmasElf, count=2) shows 'MischievousChristmasElf 1' in the combat window instead of 'Mischievous Christmas Elf 1'. ENCOUNTERS.md says leaving name out uses the stat block's own name (its combatant_type). summary() (line 67) does the same. Workaround: pass a name. Fix: number the stat block's combatant_type.
 
 **History**
 - 2026-12-20 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-172 · move_modules.py leaves a moved file's relative import pointing at its old package
 - **Status:** open
 - **Area:** tooling
 - **Where:** `.claude/skills/coding-guidelines/move_modules.py:893`, `.claude/skills/coding-guidelines/move_modules.py:799`
+- **Effort:** medium
+- **Criticality:** low
 
 A relative import is rewritten only when the module it names moves. Moving a/one.py (from .util import X) alone to c/one.py exits 0 and keeps 'from .util import X', which now means c.util (missing). Merging a/one.py and b/two.py, each 'from .util import X' with a different X, into c/both.py writes one 'from .util import X' with no conflict: _bindings compares the relative spelling, not the absolute module. No effect on the folder plan's moves (every relative import sat in a folder that moved whole). Fix: in _import_from (and the ImportStar branch) set changed when node.relative and self.new_package != self.package, so _spelled re-anchors or absolutizes it; resolve relative imports against each part's old package before merge_texts compares bindings; test with imports_cleanly.
 
 **History**
 - 2026-12-20 code-reviewer: found
-
-### DI-173 · A Christmas Guest party has no combat goldens: 10 picker-row and combatant snapshot tests fail
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/combat/fight/picker/test_picker_rows.py`, `tests/combat/fight/test_combatant_snapshots.py`
-
-Commit 0bc5b84e added campaigns/a_christmas_guest (five template characters: Erik, Astrid, Linnea, Saga, Olle) without golden files. test_a_party_members_rows[a_christmas_guest-*] fails with "No golden 'a_christmas_guest/<Builder>'" and test_combatant_unchanged[Y2024_*] fails for the same five. This was already so before the folder-structure plan started (its first commit, e9a07daf, comes right after 0bc5b84e). Fix: run the two test files with UPDATE_SNAPSHOTS=1, read the new rows and combatants, and commit them.
-
-**History**
-- 2026-12-20 main session (Opus 5.5): found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### DI-175 · Two build classes are in no build list: MulticlassTestCharacterBuilder and Y2024FighterBardValorCloverCharacterBuilder
 - **Status:** open
 - **Area:** character-engine-dev
 - **Where:** `builds/test_characters/multiclass_test.py:125`, `builds/characters/y2024_fighter_bard_valor_clover.py`, `tests/builds/test_catalog.py`
+- **Effort:** small
+- **Criticality:** low
 
 Found by explicit-over-implicit Step 2's tests/builds/test_catalog.py. Neither was in BuildSelector before, so neither is rendered, snapshot-tested (build_stats.json) or smoke-tested by test_all_builds. MulticlassTestCharacterBuilder is used directly by tests/building/test_character_builder.py and tests/engine/character/test_multiclass.py. The Clover one is a 'Fighter 1 / Bard Valor 3 comparison' next to the registered y2024_bard_valor_clover. Step 2 kept the 159 builds and the snapshots unchanged, so test_catalog.py lists both in NOT_IN_CATALOG. Fix: add each to builds/catalog.py (TEST_CHARACTERS / CHARACTERS) and regenerate the snapshots with UPDATE_SNAPSHOTS=1 after checking the diff, or delete the Clover comparison; then empty NOT_IN_CATALOG.
 
 **History**
 - 2026-12-21 main-session: found
 - 2026-12-21 main-session: Until listed, multiclass_report.py (which now reads builds/catalog.py) can't report on them, though the multiclass-builds skill names both as reference builds.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
 ### DI-176 · Character Creator's weapon, armor, item and tool pickers offer nothing to pick (only «code»)
 - **Status:** open
 - **Area:** character-creator-gui
 - **Where:** `character_creator/registry.py`, `character_creator/ui.py`
+- **Effort:** medium
+- **Criticality:** high
 
 The equipment tab's Weapons/Armor lists (AbstractWeapon, AbstractArmor), the items list (Item) and the tool proficiency pickers (ToolProficiency, also gnome_warcraft's tools: list[ToolProficiency]) offer no real choices: the old concrete_subclasses() looked for subclasses in the base's own module, and these bases moved to engine/ while the choices are in content/items/ and content/tool_proficiencies.py. Item and ToolProficiency offer only the base class itself; the armor and weapon pickers offer only «code». Step 4 kept that behavior in CHOICES. Fix: give content/items/armor, weapons, gear and content/tool_proficiencies.py explicit lists (as ORIGIN_FEATS) and point their CHOICES entries at them.
 
 **History**
 - 2026-12-21 main session (explicit-over-implicit Step 4): found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-177 · The Creator imports the Cleric's PotentSpellcastingChoice into Druid builds: two different enums share the name
 - **Status:** open
 - **Area:** character-creator-gui
 - **Where:** `content/classes/cleric/cleric.py`, `content/classes/druid/druid.py`, `character_creator/registry.py`
+- **Effort:** medium
+- **Criticality:** high
 
 name_to_import() maps a name to one import. content.classes.cleric.cleric and content.classes.druid.druid each define their own PotentSpellcastingChoice enum; the index keeps the first (the Cleric's), so a Druid build the Creator writes or rewrites imports the Cleric's enum for DruidLevel7's parameter. Registry._KNOWN_NAME_CLASHES lists it so the index keeps the old behaviour instead of raising (explicit-over-implicit Step 6). Fix: one shared enum, or rename one (DruidPotentSpellcastingChoice), then drop it from _KNOWN_NAME_CLASHES.
 
 **History**
 - 2026-12-21 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
 ### DI-178 · The Creator's generated build file isn't stable: reloading and regenerating 32 builds drops imports
 - **Status:** open
 - **Area:** character-creator-gui
 - **Where:** `character_creator/code_gen.py`
+- **Effort:** medium
+- **Criticality:** medium
 
 For 32 of the 158 registered builds, generate(load(build)) written to a file, loaded and generated again differs from the first output: the second drops import names (general_feats, epic_boons, DivineStrikeChoice, ...). The first generation imports names used only by level params above spec.level, which it doesn't write, so the second load never sees them. Harmless (unused imports) but the output isn't a fixed point. Same on HEAD 9e61a66d. Fix: collect identifiers only from the levels code_gen writes.
 
 **History**
 - 2026-12-21 main-session: found
-
-### DI-179 · Printable Items page labels the running gold total 'Starting Gold' and lists the deltas again
-- **Status:** open
-- **Area:** sheets
-- **Where:** `sheets/character_sheet_writers.py:1050`
-
-_write_wallet_and_carrying prints character.current_gold under the label 'Starting Gold', but Inventory.current_gold is starting gold plus every entry's gold minus every purchase. The page then lists each entry's gold delta again below it, so the deltas read as if still to be applied. Fix: print inventory.starting_gold as Starting Gold, or label current_gold as the current total and drop the delta lines.
-
-**History**
-- 2026-12-21 main-session: found
-
-### DI-181 · Danger Sense (trigger PASSIVE) is missing from the combat picker's Features list
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `content/classes/barbarian/barbarian_features.py`, `combat/fight/picker/effect_options.py`, `tests/combat/ui/test_effect_options.py:295`
-
-DangerSenseText now has trigger=FeatureTrigger.PASSIVE, and effect_options() leaves it out of a Barbarian's FEATURES options, so test_rage_and_danger_sense_have_no_save fails with StopIteration (Ymira's options: Rage, Frenzy, Reckless Attack, Primal Knowledge, Darkvision, Adrenaline Rush: Dash, Relentless Endurance). Decide whether passive features with a combat badge/modifier belong in the picker; fix the filter or the test.
-
-**History**
-- 2026-12-22 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ## Fixed
 
@@ -838,6 +909,28 @@ concrete_subclasses doesn't skip names starting with '_', so _DragonmarkFeat, _G
 - 2026-10-28 code-reviewer: found
 - 2026-11-19 main session (Claude Opus 5.5): marked in-progress
 - 2026-11-19 main session (Claude Opus 5.5): marked fixed; Registry.concrete_subclasses skips names starting with '_'; OriginFeat and _AbilityScoreFeat pickers now list no private bases
+
+### DI-023 · Improved descriptions of new feats drop 'you can' on optional, use-limited benefits
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `content/feats/epic_boons.py:817`, `content/feats/epic_boons.py:898`, `content/feats/epic_boons.py:939`, `content/feats/epic_boons.py:682`, `content/feats/general_feats.py:4644`, `content/feats/general_feats.py:3819`, `content/feats/origin_feats.py:2413`
+- **Effort:** small
+- **Criticality:** medium
+
+wrong text (rules-checker, source = each feat's own get_description()). Several new improved descriptions turn an optional, use-limited benefit into one that always happens, so a player reading the card thinks the once-per-turn / once-per-rest use is spent automatically on the first qualifying roll. The branch already fixed this pattern for Grappler and Tavern Brawler ("use both" -> "can use both").
+- EpicBoon.py:817 Boon of Exquisite Radiance, Powerful Radiance: card "use the highest number possible for each damage die"; source "you can instead use the highest number possible ... Once you use this benefit, you can't do so again until you finish a Long Rest."
+- EpicBoon.py:898 Boon of Fortune's Favor: card "reroll it and use the new roll"; source "you can reroll it and must use the new roll. Once you use this benefit, you can't do so again until the start of your next turn."
+- EpicBoon.py:939 Boon of Poison Mastery, Perfect Poisoner: card "use the highest number possible for each die"; source "you can instead use the highest number possible for each die" (once per turn).
+- EpicBoon.py:682 Boon of Bloodshed, Power from Pain: card "deal extra damage ..."; source "you can deal extra damage to the target equal to your Proficiency Bonus" (once per turn).
+- GeneralFeats.py:4644 Infernal Dragoon, Devil's Favor: card "When you make a D20 Test, add +2 to the roll. Once per Long Rest."; source "you can add a +2 bonus to the roll. Once you use this benefit, you can't do so again until you finish a Long Rest."
+- GeneralFeats.py:3819 Greater Aberrant Mark, Mark of Inspiration: card "When you cast a cantrip, roll one or two unexpended Hit Point Dice, then expend them ... Proficiency Bonus times per Long Rest."; source "When you cast a cantrip, you can roll one or two of your unexpended Hit Point Dice" (each use spends HP dice and a use).
+- OriginFeats.py:2413 Fey Pact, Honeyed Words: card "reroll it and use the new roll"; source "you can reroll the check, and you must use the new roll."
+Fix: put the choice back in each row ("can use the highest number...", "can reroll it; must use the new roll", "can add +2", "can roll one or two..."). No mechanics change; text only.
+
+**History**
+- 2026-10-28 rules-checker: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; you can restored on the 7 cards, plus Overwhelming Strike and Heavy Weapon Mastery
 
 ### DI-025 · Warlock pact magic slots aren't tracked in the combat UI
 - **Status:** fixed · 2026-11-03 · cbf7e0ae
@@ -1532,6 +1625,20 @@ _assume_wild_shape gives the badge with _add_condition_to (which logs, and so wr
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; note_origin now runs before _add_condition_to; the issue's repro (replay_matches after _assume_wild_shape) passes.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in ad560221
 
+### DI-114 · Combat UI: a grappler that leaves the fight (a summon vanishing at 0 HP, dismissed) leaves its target Grappled
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/ui/summons_mixin.py:351`
+- **Effort:** small
+- **Criticality:** medium
+
+Rules Glossary, Grappling: the condition ends if the distance between the Grappled target and the grappler exceeds the grapple's range. _remove_from_fight ends what the leaver concentrates on but not its grapples, so a target it held keeps Grappled (and its grappler key) naming a creature no longer in the fight. Repro (time_loop_pr_square): Hanna summons her Drake Companion, the drake grapples Guard Dog 1 (_add_condition_to(dog, 'Grappled', drake)), deal the drake more than its HP: it vanishes, and the dog is still Grappled. Fix: in _remove_from_fight, remove Grappled from grappled_by(char, characters) as Incapacitated does (combat/fight/cascade.py add_condition). Older than step 5.4 (same on 6db2ccba).
+
+**History**
+- 2026-11-24 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; remove_from_fight ends the leaver's grapples; test in test_damage_dealt.py
+
 ### DI-116 · generate_monster_cr_distributions.py needs a template that .gitignore keeps out of git
 - **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** combat-simulator
@@ -1907,6 +2014,21 @@ The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays N
 - 2026-12-07 main-session: MonsterAbilities.py is now the engine/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 6: derived_options (at_turn_start, uses_ability) aren't arguments, so replace() works them out again; LegendaryResistance and Rampage build their name from per_day itself. test_what_an_ability_works_out_is_worked_out_again_by_replace
 
+### DI-153 · --difficulty crashes on an encounter with a basic stat block (no CR): yellow_capes_patrol
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/encounters/difficulty.py:267`
+- **Effort:** small
+- **Criticality:** high
+
+python run_combat_simulator.py --scenario yellow_capes_patrol --difficulty raises ValueError from combatant_cr: the encounter's Yellow Cape Enforcers are Priest, a BasicCombatantData from combat/encounters/basic_stat_blocks.py, which has no cr. The ten basic stat blocks are 2014-style NPCs (Priest, Pirate, ...) without a challenge rating, so any encounter that uses one can't be rated. Fix: give the basic stat blocks their CR (the 2024 Monster Manual's for the NPCs that have one), or have the report say which combatant has no CR instead of a traceback.
+
+**History**
+- 2026-12-10 main session (loose Step 6): found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; print_difficulty names the stat blocks without a CR via parser.error instead of a traceback; basic stat blocks still have no CR
+- 2026-12-22 main session (Claude Opus 5.5): Correction: the parser.error check was overwritten by the folder-plan session; its basic-stat-block change gives Priest a CR, and yellow_capes_patrol --difficulty now rates Low
+
 ### DI-154 · combat-ui-explore and run-apps screenshot crash: prepare_log no longer takes sheets=
 - **Status:** fixed · 2026-12-10 · a815ed72
 - **Area:** combat-simulator
@@ -1968,6 +2090,20 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 - 2026-12-15 main-session: found
 - 2026-12-17 main session (Claude Opus 5.5): marked fixed; Stale: the golden already has the rows of Bolster from Death, Chilling Fog and Conjure Vermin; regenerating it on 2026-12-17 added only Bane and Blindness/Deafness (commit ec706ec9)
 
+### DI-162 · PHB Human is always Medium; the 2024 Human chooses Medium or Small
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `content/species/human.py`, `content/species/human.py:9`
+- **Effort:** small
+- **Criticality:** medium
+
+species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species'. HumanSpeciesBuilder sets data.size = HumanFeatures.SIZE (MEDIUM) and takes no size choice, so a Small Human can't be built. Fix: a size: CreatureSize = MEDIUM parameter validated to Medium/Small, as HumanWarcraftSpeciesBuilder (content/species/human_warcraft.py) does. Also the comment above OriginFeats.ArathiHeritage ('there is no World of Warcraft Human species') is stale now that HumanWarcraft.py exists.
+
+**History**
+- 2026-12-15 character-engine-dev: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; HumanSpeciesBuilder takes size (Medium/Small), shared HUMAN_SIZES with HumanWarcraft
+
 ### DI-163 · Non-Humanoid species never declare their creature type, so combat gates treat the player as a Humanoid (Forsaken Undead, Mechagnome Construct, Dracthyr Dragon, ...)
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Area:** character-engine-dev
@@ -1979,6 +2115,20 @@ species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Drac
 - 2026-12-15 test-bughunter: found
 - 2026-12-15 main-session: marked in-progress; Fixing all seven: the three Warcraft species plus Changeling and Hexblood (Fey), Warforged (Construct) and Kalashtar (Aberration, missing from the list above).
 - 2026-12-15 main-session: marked fixed; creature_type set on Everlasting (Forsaken, Undead), Mechanical Nature (Mechagnome, Construct), Visage (Dracthyr, Dragon), Shape-Shifter (Changeling, Fey), Eerie Token (Hexblood, Fey), Dual Mind (Kalashtar, Aberration) and Construct Resilience (Warforged, Construct). The xfails pass now; tests for the four older species added.
+
+### DI-164 · A Barbarian or Monk build with add_default_equipment=False has no Unarmed Strike
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `building/starting_equipment.py:38`, `content/classes/barbarian/barbarian.py:225`
+- **Effort:** small
+- **Criticality:** medium
+
+set_starting_equipment makes an Unarmed Strike only when the class's default_equipment doesn't list one, but the default one is kept only with add_default_equipment=True. Barbarian and Monk list Weapons.UnarmedStrike() in default_equipment, so with add_default_equipment=False the character has no Unarmed Strike at all: builds/examples/y2024_barbarian_berserker_rurik_bloodfang.py's weapons are [Maul] only, character.unarmed_strike_dc() is None, the sheet and the combat picker have no Unarmed Strike row, and features built on it (Punch and Grab, the Unarmed Strike's Grapple/Shove rows) give nothing. Every creature can make an Unarmed Strike (Rules Glossary). Fix: keep the default Unarmed Strike (or make one) whatever add_default_equipment says.
+
+**History**
+- 2026-12-15 feature-combat-effects: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; The class's own Unarmed Strike is kept with add_default_equipment=False unless the build lists one; Barbarian goldens gain it
 
 ### DI-167 · A triggered row with reaction=True but no Reaction action never spends its owner's Reaction
 - **Status:** fixed · 2026-12-17 · uncommitted
@@ -2003,6 +2153,20 @@ Both editions of the Swashbuckler exist, with the same module name. Registry.nam
 - 2026-12-20 main-session: found
 - 2026-12-21 main-session: marked fixed; The 2014 Swashbuckler went (741fcb36); explicit-over-implicit Step 6: name_to_import() is built from the catalogs and raises when two objects want one name (one known clash left, DI-177).
 
+### DI-173 · A Christmas Guest party has no combat goldens: 10 picker-row and combatant snapshot tests fail
+- **Status:** fixed · 2026-12-22 · e5db81c6
+- **Area:** combat-simulator
+- **Where:** `tests/combat/fight/picker/test_picker_rows.py`, `tests/combat/fight/test_combatant_snapshots.py`
+- **Effort:** small
+- **Criticality:** high
+
+Commit 0bc5b84e added campaigns/a_christmas_guest (five template characters: Erik, Astrid, Linnea, Saga, Olle) without golden files. test_a_party_members_rows[a_christmas_guest-*] fails with "No golden 'a_christmas_guest/<Builder>'" and test_combatant_unchanged[Y2024_*] fails for the same five. This was already so before the folder-structure plan started (its first commit, e9a07daf, comes right after 0bc5b84e). Fix: run the two test files with UPDATE_SNAPSHOTS=1, read the new rows and combatants, and commit them.
+
+**History**
+- 2026-12-20 main session (Opus 5.5): found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed in e5db81c6; Goldens committed with the PC 1-5 party; both test files pass (180 passed)
+
 ### DI-174 · The Character Creator silently doesn't offer the 2024 Swashbuckler: its module has no RogueSwashbucklerCustomStarterClassArgs, so discovery skips it
 - **Status:** fixed · 2026-12-21 · uncommitted
 - **Area:** character-creator-gui
@@ -2015,6 +2179,20 @@ registry.subclasses() keeps only subclass modules that define exactly one *Custo
 - 2026-12-21 main-session: Diagnosis corrected (explicit-over-implicit Step 5): the 2024 module has defined RogueSwashbucklerCustomStarterClassArgs since 163c5e52. The cause is a name clash: subclasses_2014/rogue_swashbuckler.py defines a class with the same name, the registry keys subclasses by args-class name, and the 2014 module (later in path order) overwrites the 2024 one under key RogueSwashbuckler. Both modules now have their own SUBCLASS entry. The fix (rename the 2014 args class, key the registry by entry in Step 6, or drop the 2014 reprint per CLAUDE.md) is open.
 - 2026-12-21 main-session: marked fixed; Fixed by removing the 2014 Swashbuckler (user decision, CLAUDE.md's reprint rule). What it really was: subclasses_2014/rogue_swashbuckler.py defined an args class with the 2024 one's name, RogueSwashbucklerCustomStarterClassArgs; the registry keys subclasses by that name, so the 2014 module overwrote the 2024 one under RogueSwashbuckler. Cosimo Duelaire's example now uses the 2024 subclass (y2024_rogue_swashbuckler_cosimo_duelaire), stats unchanged.
 
+### DI-179 · Printable Items page labels the running gold total 'Starting Gold' and lists the deltas again
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** sheets
+- **Where:** `sheets/character_sheet_writers.py:1050`
+- **Effort:** small
+- **Criticality:** medium
+
+_write_wallet_and_carrying prints character.current_gold under the label 'Starting Gold', but Inventory.current_gold is starting gold plus every entry's gold minus every purchase. The page then lists each entry's gold delta again below it, so the deltas read as if still to be applied. Fix: print inventory.starting_gold as Starting Gold, or label current_gold as the current total and drop the delta lines.
+
+**History**
+- 2026-12-21 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; Items page shows inventory.starting_gold as Starting Gold, then the deltas
+
 ### DI-180 · Interactive sheet's Features tab drops features whose action_type is NO_ACTION
 - **Status:** fixed · 2026-12-21 · ad4d63a3
 - **Area:** sheets
@@ -2025,6 +2203,20 @@ _write_features_tab groups by _ACTION_GROUPS (Action, Bonus Action, Reaction), t
 **History**
 - 2026-12-21 main-session: found
 - 2026-12-21 main-session: marked fixed in ad4d63a3; Features tab groups and chips come from Feature.trigger
+
+### DI-181 · Danger Sense (trigger PASSIVE) is missing from the combat picker's Features list
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `content/classes/barbarian/barbarian_features.py`, `combat/fight/picker/effect_options.py`, `tests/combat/ui/test_effect_options.py:295`
+- **Effort:** small
+- **Criticality:** high
+
+DangerSenseText now has trigger=FeatureTrigger.PASSIVE, and effect_options() leaves it out of a Barbarian's FEATURES options, so test_rage_and_danger_sense_have_no_save fails with StopIteration (Ymira's options: Rage, Frenzy, Reckless Attack, Primal Knowledge, Darkvision, Adrenaline Rush: Dash, Relentless Endurance). Decide whether passive features with a combat badge/modifier belong in the picker; fix the filter or the test.
+
+**History**
+- 2026-12-22 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; Passive features get no picker row by design (feature_rows.py:119); the test now checks Danger Sense isn't offered
 
 ## Won't fix
 

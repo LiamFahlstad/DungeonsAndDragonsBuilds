@@ -2426,7 +2426,7 @@ class FeyPact(OriginFeat):
                     ),
                     (
                         "Honeyed Words",
-                        "When you fail a Charisma (Deception or Persuasion) check, reroll it and use the new roll. Once the reroll turns a failure into a success, you can't use this again until you finish a Long Rest.",
+                        "When you fail a Charisma (Deception or Persuasion) check, you can reroll it and must use the new roll. Once the reroll turns a failure into a success, you can't use this again until you finish a Long Rest.",
                     ),
                 )
             ),

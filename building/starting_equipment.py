@@ -52,6 +52,14 @@ def set_starting_equipment(
     # Explicit body armor replaces the default one (a character can only
     # wear one armor at a time); default shields still apply.
     has_explicit_body_armor = any(not a.is_shield for a in (armor or []))
+    # Every creature can make an Unarmed Strike, so the class's own one (a
+    # Monk's carries its Martial Arts die) is kept without the rest too.
+    if not add_default_equipment and not any(
+        isinstance(w, weapon_types.UnarmedStrike) for w in weapons or []
+    ):
+        starting_weapons.extend(
+            w for w in default_equipment if isinstance(w, weapon_types.UnarmedStrike)
+        )
     if add_default_equipment:
         for equipment_item in default_equipment:
             if isinstance(equipment_item, weapon_types.AbstractWeapon):

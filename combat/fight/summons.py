@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Callable
 
 import combat.logs.player_log as PlayerLog
+from combat.arena.grapples import grappled_by
 from combat.logged_actions import Action
 from combat.statuses import CombatStatus
 from combat.turns import Phase
@@ -41,10 +42,11 @@ from combat.fight.summoning import (
     vanishes_at_zero_hp,
 )
 from engine.character.character import Character
+from rules.conditions import Condition
 from engine.features.feature import Feature
 from engine.spells.summons import SummonContext, SummonLifetime, SummonSpec
 
-from .cascade import apply_bloodied, end_concentration_spells
+from .cascade import apply_bloodied, end_concentration_spells, remove_condition
 from .falling import land_fallers
 from .fight import Fight
 from .rebuild import note_start
@@ -240,6 +242,10 @@ def remove_from_fight(step: Step, char: dict):
         held_by_concentration(step.fight.characters, char["name"])
     ):
         end_concentration_spells(step, char, reason=f"{char['name']} leaves the fight")
+    # Its grapples end too: the target is out of the grappler's reach (Rules
+    # Glossary, Grappling).
+    for held in grappled_by(char, step.fight.characters):
+        remove_condition(step, held, Condition.GRAPPLED.value, source=char)
     step.fight.remove(char)
     step.result.removed.append(char)
 

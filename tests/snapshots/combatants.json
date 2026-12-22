@@ -688,6 +688,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+13  dmg 1d1 +7",
    "Greataxe  1d20+13  dmg 1d12 +7"
   ]
  },
@@ -772,6 +773,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+13  dmg 1d1 +7",
    "Greataxe  1d20+13  dmg 1d12 +7"
   ]
  },
@@ -857,6 +859,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+13  dmg 1d1 +7",
    "Greataxe  1d20+13  dmg 1d12 +7"
   ]
  },
@@ -934,6 +937,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+13  dmg 1d1 +7",
    "Greataxe  1d20+13  dmg 1d12 +7"
   ]
  },
@@ -8802,6 +8806,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+5  dmg 1d1 +3",
    "Maul  1d20+5  dmg 2d6 +3"
   ]
  },
@@ -8897,6 +8902,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+9  dmg 1d1 +4",
    "Greataxe  1d20+9  dmg 1d12 +4",
    "Javelin  1d20+9  dmg 1d6 +4"
   ]
@@ -8990,6 +8996,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+10  dmg 1d1 +5",
    "Maul  1d20+10  dmg 2d6 +5",
    "Handaxe  1d20+10  dmg 1d6 +5"
   ]
@@ -9057,6 +9064,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+6  dmg 1d1 +4",
    "War Pick  1d20+6  dmg 1d8 +4",
    "Light Crossbow  1d20+4  dmg 1d8 +2"
   ]
@@ -18638,6 +18646,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+5  dmg 1d4 +3",
    "Wood Axe  1d20+5  dmg 1d8 +3",
    "Hatchet  1d20+5  dmg 1d6 +3"
   ]
@@ -18704,6 +18713,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+5  dmg 1d1 +3",
    "Maul  1d20+5  dmg 2d6 +3"
   ]
  },
@@ -18770,6 +18780,7 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
+   "Unarmed Strike  1d20+6  dmg 1d1 +4",
    "War Pick  1d20+6  dmg 1d8 +4",
    "Light Crossbow  1d20+4  dmg 1d8 +2"
   ]

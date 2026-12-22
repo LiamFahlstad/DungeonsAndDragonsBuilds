@@ -1016,7 +1016,7 @@ class HtmlCharacterSheetWriter:
 
         if non_empty_entries:
             self._write_wallet_and_carrying(
-                character, file, non_empty_entries, character.current_gold
+                character, file, non_empty_entries, character.starting_gold
             )
 
         self._write_item_sections(
@@ -1038,7 +1038,7 @@ class HtmlCharacterSheetWriter:
         character: Character,
         file: TextIO,
         entries: list[EquipmentEntry],
-        current_gold: Optional[float],
+        starting_gold: Optional[float],
     ):
         # Wallet pinned to the left, carrying capacity (total + a compact
         # per-source pip breakdown) pinned to the right - keeps the row
@@ -1047,10 +1047,12 @@ class HtmlCharacterSheetWriter:
         carrying_capacity = character.get_carrying_capacity()
         file.write("<div class='wallet-carry-row'>\n")
         file.write("<div class='wallet-block'>\n")
-        if current_gold is not None:
+        # Starting gold, then each entry's gain or spending: the player keeps
+        # the running total in the blank Current Gold box.
+        if starting_gold is not None:
             file.write(
                 f"<span class='overview-detail'><span class='od-label'>Starting Gold</span>"
-                f"{self._format_gold(current_gold)}</span>\n"
+                f"{self._format_gold(starting_gold)}</span>\n"
             )
         # Gold gained or spent per equipment entry - the entries don't get
         # their own headings, so their gold sits with the wallet.

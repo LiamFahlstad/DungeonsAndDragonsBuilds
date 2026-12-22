@@ -9,7 +9,11 @@ Expected values are the 2024 rules: the Rules Glossary
 and Healing it points to."""
 
 from combat.turns import Phase
-from combat.lasting_effects.outcomes import BloodiedOutcome, DamageOutcome, KnockoutOutcome
+from combat.lasting_effects.outcomes import (
+    BloodiedOutcome,
+    DamageOutcome,
+    KnockoutOutcome,
+)
 from combat.fight.asker import ScriptedAsker
 from combat.fight.damage import bloodied_outcomes, deal_damage
 from combat.fight.effects_given import grant_temp_hp
@@ -177,3 +181,22 @@ def test_a_hit_that_leaves_it_bloodied_triggers_that():
     assert orc["hp"] == 8 and "Bloodied" in orc["conditions"]
     assert [type(o) for o in bloodied_outcomes(dealt, orc, ogre)] == [BloodiedOutcome]
     assert bloodied_outcomes(_hit(step, orc, 1, ogre), orc, ogre) == []
+
+
+def test_a_vanishing_grappler_lets_go_of_its_target():
+    """Grappling: the condition ends if the distance between the target and
+    the grappler exceeds the grapple's range; a grappler that leaves the
+    fight is out of every range."""
+    ranger = _creature("Ranger", _is_player=True)
+    drake = _creature(
+        "Drake",
+        hp=4,
+        **{SUMMON_OF_KEY: "Ranger", ON_ZERO_HP_KEY: OnZeroHp.VANISHES.value},
+    )
+    dog = _creature("Guard Dog", "Grappled", grappled_by="Drake")
+    step = _step(ranger, drake, dog)
+
+    _hit(step, drake, 10, dog)
+
+    assert drake not in step.fight.characters
+    assert "Grappled" not in dog["conditions"]

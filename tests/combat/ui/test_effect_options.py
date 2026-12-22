@@ -292,15 +292,16 @@ def test_merely_mentioning_a_save_isnt_one(text):
     assert read_effect_text(text).ability is None
 
 
-def test_rage_and_danger_sense_have_no_save():
+def test_rage_has_no_save_and_passive_danger_sense_has_no_row():
     ymira = combatant_from_character(Ymira().build())
     options = dict(effect_options(ymira, all_spells=[]))[FEATURES]
     # Rage's text says it ends on Incapacitated, which isn't what it gives:
     # its own badge, which its combat effect describes.
-    for name, condition in (("Rage", "Rage"), ("Danger Sense", "")):
-        option = next(o for o in options if o.name == name)
-        assert option.ability is None, name
-        assert option.condition == condition, name
+    rage = next(o for o in options if o.name == "Rage")
+    assert rage.ability is None
+    assert rage.condition == "Rage"
+    # Danger Sense is passive: it works through its combat modifier, not a row.
+    assert all(o.name != "Danger Sense" for o in options)
 
 
 # ---------------------------------------------------------------------------

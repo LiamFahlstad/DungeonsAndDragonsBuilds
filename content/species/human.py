@@ -12,7 +12,7 @@ from content.feats import origin_feats
 from content.species.species_builder import SpeciesBuilder
 
 SPEED = 30  # Given by your species
-SIZE = CreatureSize.MEDIUM  # Given by your species
+HUMAN_SIZES = (CreatureSize.MEDIUM, CreatureSize.SMALL)  # Chosen with the species
 
 
 class Resourceful(Feature):
@@ -79,9 +79,13 @@ class HumanSpeciesBuilder(SpeciesBuilder):
         self,
         origin_feat: origin_feats.OriginFeat,
         skill_proficiency: Skill,
+        size: CreatureSize = CreatureSize.MEDIUM,
     ):
+        if size not in HUMAN_SIZES:
+            raise ValueError(f"A Human is Medium or Small, not {size.value}.")
         self.origin_feat = origin_feat
         self.skill_proficiency = skill_proficiency
+        self.size = size
         super().__init__(
             name="Human",
             source=Sourcebook.PLAYERS_HANDBOOK,
@@ -89,7 +93,7 @@ class HumanSpeciesBuilder(SpeciesBuilder):
 
     def _grant(self, data: Grants) -> None:
         data.base_speed = SPEED  # Given by your species
-        data.size = SIZE  # Given by your species
+        data.size = self.size  # Chosen when you select this species
 
         data.add_feature(Resourceful())
         data.add_feature(Skillful(self.skill_proficiency))
