@@ -2,7 +2,9 @@
 step 6.3): one per Apply, a checkbox per (target, triggered row), every one
 checked to start with. Apply uses the checked ones, Edit opens the Custom
 Effect dialog for each checked one with its row picked, and Skip (or Esc)
-uses none. A row that rolls (Deflect Attacks' 1d10 + 8) has a box for what was
+uses none. A row with damage only some targets take (Divine Smite's 1d8
+more for a Fiend or an Undead) has a box for each such part, unchecked: the
+GM ticks it when it's true of the target. A row that rolls (Deflect Attacks' 1d10 + 8) has a box for what was
 rolled at the table; blank rolls it (plan principle 13).
 TurnPanelMixin._ask_triggers shows it; tests replace that method, so no modal
 event loop runs in them."""
@@ -25,7 +27,7 @@ from PyQt6.QtWidgets import (
 )
 
 from combat.lasting_effects.firings import HitFiring, TriggerChoice
-from combat.fight.saves import EffectOption
+from combat.fight.saves import EffectOption, damage_text
 from combat_effects.combat_effect import HALF_DAMAGE
 from combat_effects.triggers import TriggerAim, TriggerEvent
 
@@ -62,6 +64,9 @@ class TriggerPrompt(QDialog):
         # For a firing aimed at other creatures, a box per creature it can go
         # on, by its index in firings.
         self.aims: dict[int, list[tuple[dict, QCheckBox]]] = {}
+        # For a firing with conditional damage, a box per part, by its index
+        # in firings.
+        self.conditional: dict[int, list[QCheckBox]] = {}
         for index, firing in enumerate(self._firings):
             box = QCheckBox(firing.question)
             box.setObjectName("triggerBox")
@@ -76,6 +81,7 @@ class TriggerPrompt(QDialog):
             dice, what = _own_roll(firing)
             if not dice:
                 layout.addWidget(box)
+                self._add_conditional_boxes(layout, index, firing)
                 continue
             line = QHBoxLayout()
             line.addWidget(box, stretch=1)
@@ -93,6 +99,7 @@ class TriggerPrompt(QDialog):
             line.addWidget(rolled)
             layout.addLayout(line)
             self.rolls[index] = rolled
+            self._add_conditional_boxes(layout, index, firing)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         self.apply_button = QPushButton("Apply")
@@ -139,6 +146,34 @@ class TriggerPrompt(QDialog):
         self.aims[index] = boxes
         return line
 
+    def _add_conditional_boxes(
+        self, layout: QVBoxLayout, index: int, firing: HitFiring
+    ):
+        """Under firing, an unchecked box for each part of its damage only
+        some targets take ("+1d8 Radiant if the target is a Fiend or an
+        Undead"), for the GM to tick when it's true of firing's target."""
+        option = firing.row.option
+        if not isinstance(option, EffectOption):
+            return
+        boxes = []
+        for part in option.conditional_at(option.slot_level):
+            extra = QCheckBox(
+                f"+{damage_text([part.roll])} if {part.when}"
+                f" ({firing.target['name']})"
+            )
+            extra.setObjectName("triggerConditional")
+            extra.setToolTip(
+                f"Tick it if {part.when}: {firing.target['name']} takes"
+                f" {damage_text([part.roll])} more."
+            )
+            row = QHBoxLayout()
+            row.setContentsMargins(24, 0, 0, 0)
+            row.addWidget(extra)
+            layout.addLayout(row)
+            boxes.append(extra)
+        if boxes:
+            self.conditional[index] = boxes
+
     def _close_with(self, answer: str):
         self._answer = answer
         self.accept()
@@ -159,8 +194,17 @@ class TriggerPrompt(QDialog):
             )
             for index, boxes in self.aims.items()
         )
+        conditional = tuple(
+            (
+                self._firings[index],
+                tuple(n for n, box in enumerate(boxes) if box.isChecked()),
+            )
+            for index, boxes in self.conditional.items()
+        )
         if self._answer == "apply":
-            return TriggerChoice(apply=checked, rolled=rolled, aimed=aimed)
+            return TriggerChoice(
+                apply=checked, rolled=rolled, aimed=aimed, conditional=conditional
+            )
         if self._answer == "edit":
             return TriggerChoice(edit=checked)
         return TriggerChoice()

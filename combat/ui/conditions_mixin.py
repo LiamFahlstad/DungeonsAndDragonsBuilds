@@ -520,15 +520,19 @@ class ConditionsMixin(CombatWindowState):
         target: dict,
         option: EffectOption,
         answers: TriggerOutcome | None = None,
+        ticked: tuple[int, ...] = (),
     ) -> bool:
         """Use one picker row of owner's on target, as picking it in the
         Custom Effect dialog and applying it as it's filled in would: what
         it costs (a use, logged), its roll, damage and conditions. What a
         hit triggers comes this way (TurnPanelMixin._use_trigger), with the
-        hit it `answers` (picked.py: a Critical Hit's dice twice). Returns
+        hit it `answers` (picked.py: a Critical Hit's dice twice), and the
+        conditional damage `ticked` for target in the trigger pop-up. Returns
         whether it was applied: not if owner is out of what it spends (no
         uses left, the action used), which the caller says."""
-        effect = picked_effect(option, self._custom_save, answers, owner)
+        effect = picked_effect(
+            option, self._custom_save, answers, owner, ticked=ticked, target=target
+        )
         if effect is None or any(self._effect_lacks(owner, effect)):
             return False
         if option.note:

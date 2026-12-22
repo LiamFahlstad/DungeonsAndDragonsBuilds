@@ -408,6 +408,7 @@ class CombatWindowState:
         target: dict,
         option: EffectOption,
         answers: TriggerOutcome | None = None,
+        ticked: tuple[int, ...] = (),
     ) -> bool:
         raise NotImplementedError("ConditionsMixin._apply_row")
 

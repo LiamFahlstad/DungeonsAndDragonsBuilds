@@ -241,6 +241,10 @@ class TriggerChoice:
     rolled: tuple[tuple[HitFiring, int], ...] = ()
     # For a firing aimed at other creatures (TriggerAim), those picked.
     aimed: tuple[tuple[HitFiring, tuple[dict, ...]], ...] = ()
+    # For a firing with damage only some targets take (EffectOption.
+    # conditional: Divine Smite's 1d8 more for a Fiend or an Undead), the
+    # indexes of the parts the GM ticked for its target.
+    conditional: tuple[tuple[HitFiring, tuple[int, ...]], ...] = ()
 
     def rolled_for(self, firing: HitFiring) -> int | None:
         """What was rolled at the table for firing, if it was."""
@@ -249,6 +253,11 @@ class TriggerChoice:
     def aimed_at(self, firing: HitFiring) -> tuple[dict, ...]:
         """The other creatures picked for firing (none if none were)."""
         return next((chars for f, chars in self.aimed if f is firing), ())
+
+    def conditional_for(self, firing: HitFiring) -> tuple[int, ...]:
+        """The conditional parts ticked for firing's target (none if none
+        were)."""
+        return next((parts for f, parts in self.conditional if f is firing), ())
 
 
 @dataclass(frozen=True)

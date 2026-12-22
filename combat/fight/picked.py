@@ -26,8 +26,10 @@ from combat_effects.modifiers import AttackKind
 from combat_effects.combat_effect import EffectRoll
 from .saves import (
     DEFAULT_SAVE_DC,
+    ConditionalDamage,
     CustomEffect,
     EffectOption,
+    damage_text,
     read_damage,
     read_hit_points,
     AmountKind,
@@ -98,14 +100,19 @@ def picked_effect(
     last_save: dict,
     answers: TriggerOutcome | None = None,
     owner: dict | None = None,
+    ticked: tuple[int, ...] = (),
+    target: dict | None = None,
 ) -> CustomEffect | None:
     """What the Custom Effect dialog applies for `option` picked and nothing
     edited: its roll, damage rolled now (twice over for a Critical Hit),
     conditions, duration and costs. A DC or attack bonus it leaves unset is
     the dialog's last (`last_save`, ConditionsMixin._custom_save). `answers`:
     the hit a fired row of `owner`'s comes with, which counts only if owner
-    made it (see the module docstring). None when its
-    damage can't be applied as it is (a damage type to choose)."""
+    made it (see the module docstring). `ticked`: the indexes of its
+    conditional parts (EffectOption.conditional_at) the GM ticked for
+    `target` (the trigger pop-up's boxes: Divine Smite's 1d8 more for a
+    Fiend or an Undead), rolled for it alone. None when its damage can't be
+    applied as it is (a damage type to choose)."""
     if not isinstance(answers, AttackOutcome) or answers.attacker is not owner:
         answers = None  # not owner's own hit: nothing of it counts here
     option = _typed_like_the_hit(option, answers) if answers is not None else option
@@ -122,8 +129,19 @@ def picked_effect(
         hit_points, problem = read_hit_points(text, option.amount_kind)
     if problem:
         return None
-    if answers is not None and answers.critical and critical:
+    is_critical = answers is not None and answers.critical
+    if is_critical and critical:
         damage = critical
+    conditional = _ticked_conditional(
+        option,
+        ticked,
+        target,
+        damage[0][1] if damage else None,
+        critical=is_critical,
+        is_attack=is_attack,
+    )
+    if conditional is None:
+        return None
     dc = option.dc if option.dc is not None else last_save.get("dc")
     bonus = option.bonus if option.bonus is not None else last_save.get("bonus")
     return CustomEffect(
@@ -145,4 +163,48 @@ def picked_effect(
         pick=option,
         weapon_attack=option.weapon_attack,
         push=option.push,
+        conditional_damage=conditional,
     )
+
+
+def _ticked_conditional(
+    option: EffectOption,
+    ticked: tuple[int, ...],
+    target: dict | None,
+    main_type: str | None,
+    critical: bool,
+    is_attack: bool,
+) -> tuple[ConditionalDamage, ...] | None:
+    """The conditional parts of `option` at its slot level whose indexes
+    are `ticked`, for `target` alone, rolled: twice over when `critical`
+    (the hit it answers was a Critical Hit), and for an attack row also
+    twice over for its own Critical Hit, as form.roll_conditional rolls
+    them. A part with no damage type of its own takes `main_type`, the type
+    of the option's own damage. None when one can't be rolled."""
+    if not ticked:
+        return ()
+    if target is None:
+        raise ValueError("conditional damage ticked with no target to deal it to")
+    parts = option.conditional_at(option.slot_level)
+    picked = []
+    for index in ticked:
+        part = parts[index]
+        text = damage_text([part.roll])
+        damage_type = part.roll.damage_type or main_type
+        rolled, problem = read_damage(text, damage_type, critical=critical)
+        if problem:
+            return None
+        doubled: list[tuple[int, str]] = []
+        if is_attack:
+            doubled, _ = read_damage(text, damage_type, critical=True)
+        picked.append(
+            ConditionalDamage(
+                when=part.when,
+                text=text,
+                damage_type=part.roll.damage_type,
+                target_keys=frozenset({id(target)}),
+                damage=tuple(rolled),
+                critical_damage=tuple(doubled),
+            )
+        )
+    return tuple(picked)

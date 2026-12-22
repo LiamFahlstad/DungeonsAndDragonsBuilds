@@ -930,7 +930,8 @@ class TurnPanelMixin(CombatWindowState):
                         f"{firing.row.name}: no creature picked to go on, not used"
                     )
                     continue
-                if self._use_trigger(firing, notes, targets):
+                ticked = choice.conditional_for(firing)
+                if self._use_trigger(firing, notes, targets, ticked):
                     applied.append((firing, choice.rolled_for(firing)))
             elif (
                 not any(firing is f for f in choice.edit)
@@ -1031,17 +1032,24 @@ class TurnPanelMixin(CombatWindowState):
         )
 
     def _use_trigger(
-        self, firing: HitFiring, notes: list[str], targets: list[dict] | None = None
+        self,
+        firing: HitFiring,
+        notes: list[str],
+        targets: list[dict] | None = None,
+        ticked: tuple[int, ...] = (),
     ) -> bool:
         """Apply a firing's row as picking it in the Custom Effect dialog
         would, on `targets` (its own target if not given), noting in `notes`
-        why it couldn't be. Returns whether it was, on any of them."""
+        why it couldn't be. `ticked`: its conditional parts the GM ticked
+        for firing's own target (TriggerChoice.conditional), dealt to that
+        target only. Returns whether it was, on any of them."""
         option = firing.row.option
         if not isinstance(option, EffectOption):
             return False
         used = False
         for target in targets if targets is not None else [firing.target]:
-            if self._apply_row(firing.owner, target, option, firing.outcome):
+            own = ticked if target is firing.target else ()
+            if self._apply_row(firing.owner, target, option, firing.outcome, own):
                 used = True
                 if _applies_nothing(option):
                     # What it does is done at the table (Push's 10 feet):

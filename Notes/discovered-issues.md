@@ -596,19 +596,6 @@ ExtendedCombatantData has legendary_actions (the options) but no count of uses p
 - 2026-12-17 main-session: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
-### DI-168 · The trigger pop-up's Apply leaves out a row's damage for some targets (Divine Smite's Fiend or Undead 1d8)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/fight/picked.py:107 (picked_effect)`
-- **Effort:** medium
-- **Criticality:** high
-
-A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Radiant more if the target is a Fiend or an Undead, Colossus Slayer-style riders on monster attacks) applied from the trigger pop-up's Apply goes through picked_effect, which builds the CustomEffect with no conditional_damage: the extra dice are silently dropped, and since R190 the row has no note about them either. The Use / Cast dialog asks per target (EffectOption.conditional, R190), so Edit works. Fix: in TriggerPrompt, a box under a firing for each ConditionalRoll (unticked), passed through TriggerChoice and picked_effect into CustomEffect.conditional_damage with form.roll_conditional.
-
-**History**
-- 2026-12-17 claude: found
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-
 ### DI-170 · A counted CombatantSpec without a name is numbered by its class name
 - **Status:** open
 - **Area:** combat-simulator
@@ -661,18 +648,6 @@ For 32 of the 158 registered builds, generate(load(build)) written to a file, lo
 **History**
 - 2026-12-21 main-session: found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
-
-### DI-182 · Layering tests fail at HEAD: engine/ledger/weapon_bonuses.py imports engine.character.class_levels and uses a TYPE_CHECKING block
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `engine/ledger/weapon_bonuses.py:1-8`
-- **Effort:** small
-- **Criticality:** medium
-
-Since 1fca676e (Monk and Dance Bard weapon dice) tests/codebase/test_layering.py fails twice: test_ledger_parts_record_facts_only (ledger parts may import only rules, engine.records, engine.character.view, engine.ledger.bonuses; weapon_bonuses.py now imports ClassLevels from engine.character.class_levels) and test_no_type_checking_blocks (new 'if TYPE_CHECKING: from engine.character.view import CharacterView'). Fix: import CharacterView at module level (check for a cycle) and type damage_roll as Callable[[CharacterView], ...] or move ClassLevels where the ledger may import it.
-
-**History**
-- 2026-12-22 main session (Claude Opus 5.5): found
 
 ## Fixed
 
@@ -2119,6 +2094,21 @@ CombatTrigger.reaction's docstring says the row is 'not offered once it's used, 
 - 2026-12-17 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/lasting_effects/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
 
+### DI-168 · The trigger pop-up's Apply leaves out a row's damage for some targets (Divine Smite's Fiend or Undead 1d8)
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/fight/picked.py:107 (picked_effect)`
+- **Effort:** medium
+- **Criticality:** high
+
+A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Radiant more if the target is a Fiend or an Undead, Colossus Slayer-style riders on monster attacks) applied from the trigger pop-up's Apply goes through picked_effect, which builds the CustomEffect with no conditional_damage: the extra dice are silently dropped, and since R190 the row has no note about them either. The Use / Cast dialog asks per target (EffectOption.conditional, R190), so Edit works. Fix: in TriggerPrompt, a box under a firing for each ConditionalRoll (unticked), passed through TriggerChoice and picked_effect into CustomEffect.conditional_damage with form.roll_conditional.
+
+**History**
+- 2026-12-17 claude: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress; started
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; The trigger pop-up has an unchecked box per conditional part under a firing (triggerConditional); TriggerChoice.conditional carries the ticked indexes through _use_trigger and _apply_row to picked_effect(ticked=, target=), which rolls them for that target alone (twice over on a Critical Hit; an attack row's crit dice too). A firing aimed at other creatures (TriggerAim) gets no boxes: Edit still asks per target. Tests: tests/combat/fight/test_picked.py, tests/combat/ui/test_trigger_prompt.py.
+
 ### DI-169 · Combat UI structure ratchets fail at HEAD: use_cast/dialog.py, CombatWindowState methods, inline styles
 - **Status:** fixed · 2026-12-22 · uncommitted
 - **Area:** combat-simulator
@@ -2239,6 +2229,20 @@ DangerSenseText now has trigger=FeatureTrigger.PASSIVE, and effect_options() lea
 - 2026-12-22 main-session: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality high
 - 2026-12-22 main session (Claude Opus 5.5): marked fixed; Passive features get no picker row by design (feature_rows.py:119); the test now checks Danger Sense isn't offered
+
+### DI-182 · Layering tests fail at HEAD: engine/ledger/weapon_bonuses.py imports engine.character.class_levels and uses a TYPE_CHECKING block
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `engine/ledger/weapon_bonuses.py:1-8`
+- **Effort:** small
+- **Criticality:** medium
+
+Since 1fca676e (Monk and Dance Bard weapon dice) tests/codebase/test_layering.py fails twice: test_ledger_parts_record_facts_only (ledger parts may import only rules, engine.records, engine.character.view, engine.ledger.bonuses; weapon_bonuses.py now imports ClassLevels from engine.character.class_levels) and test_no_type_checking_blocks (new 'if TYPE_CHECKING: from engine.character.view import CharacterView'). Fix: import CharacterView at module level (check for a cycle) and type damage_roll as Callable[[CharacterView], ...] or move ClassLevels where the ledger may import it.
+
+**History**
+- 2026-12-22 main session (Claude Opus 5.5): found
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress; started
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; WeaponDamageDie.damage_roll now takes the CharacterView (the ledger's Formula pattern), imported at module level: no ClassLevels import, no TYPE_CHECKING block. Also fixed the Tavern Brawler tests 1fca676e left stale (Martial Arts now applies, so a Monk's strike is the Martial Arts die + Dex).
 
 ## Won't fix
 
