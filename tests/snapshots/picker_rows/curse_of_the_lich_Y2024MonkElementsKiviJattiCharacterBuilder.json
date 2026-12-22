@@ -8,7 +8,7 @@
    "concentration": false,
    "condition": "",
    "counts_uses": false,
-   "damage": "1d4 + 4 Piercing",
+   "damage": "1d6 + 4 Piercing",
    "dc": null,
    "duration_seconds": null,
    "feature_name": "",
@@ -22,7 +22,7 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "+6  1d4 + 4 Piercing",
+   "summary": "+6  1d6 + 4 Piercing",
    "until": null,
    "upcast": []
   },

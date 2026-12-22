@@ -60,11 +60,13 @@ class TestEnhancedUnarmedStrike:
         ) == strike.calculate_total_attack_roll_bonus_int(without)
 
     def test_martial_arts_die_is_left_alone(self, make_sources):
+        # A level 1 Monk's Martial Arts die (1d6 + Dex) beats the feat's 1d4 + Str.
         character = _character(
             make_sources,
             [TavernBrawler(), MartialArts()],
             strength=16,
             dexterity=18,
+            levels={CharacterClass.MONK: 1},
         )
         strike = weapons.UnarmedStrike(
             ability=Ability.DEXTERITY, damage_roll=WeaponDamageRolls.D6
@@ -91,15 +93,17 @@ class TestEnhancedUnarmedStrike:
 
 
 @pytest.mark.parametrize(
-    "damage_roll, ability, expected",
+    "monk_level, expected",
     [
-        (None, None, (WeaponDamageRolls.D4, 3)),
-        (WeaponDamageRolls.D6, Ability.DEXTERITY, (WeaponDamageRolls.D6, 4)),
-        (WeaponDamageRolls.D4, Ability.DEXTERITY, (WeaponDamageRolls.D4, 4)),
+        (1, (WeaponDamageRolls.D6, 4)),
+        (5, (WeaponDamageRolls.D8, 4)),
+        (11, (WeaponDamageRolls.D10, 4)),
     ],
 )
-def test_order_insensitive(make_sources, damage_roll, ability, expected):
-    """Tavern Brawler before or after Martial Arts gives the same strike."""
+def test_order_insensitive(make_sources, monk_level, expected):
+    """Tavern Brawler before or after Martial Arts gives the same strike: the
+    Martial Arts die for the Monk level + Dexterity, better than the feat's
+    1d4 + Strength."""
     results = set()
     for order in itertools.permutations([TavernBrawler, MartialArts]):
         character = _character(
@@ -107,8 +111,8 @@ def test_order_insensitive(make_sources, damage_roll, ability, expected):
             [feature() for feature in order],
             strength=16,
             dexterity=18,
-            levels={CharacterClass.MONK: 5},
+            levels={CharacterClass.MONK: monk_level},
         )
-        strike = weapons.UnarmedStrike(ability=ability, damage_roll=damage_roll)
+        strike = weapons.UnarmedStrike()
         results.add(_damage(strike, character))
     assert results == {expected}

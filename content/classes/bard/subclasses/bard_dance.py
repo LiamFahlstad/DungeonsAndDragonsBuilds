@@ -40,9 +40,9 @@ class DazzlingFootwork(Feature):
         # your Bardic Inspiration die plus your Dexterity modifier."
         self._bardic_damage = WeaponMinimumDamageDie(
             lambda weapon: weapon.is_unarmed_strike,
-            lambda class_levels: WeaponDamageRolls(
+            lambda character: WeaponDamageRolls(
                 bard_features.BARDIC_INSPIRATION_DIE.at_level(
-                    class_levels.get_class_level(CharacterClass.BARD)
+                    character.class_levels.get_class_level(CharacterClass.BARD)
                 )
             ),
             (Ability.DEXTERITY,),

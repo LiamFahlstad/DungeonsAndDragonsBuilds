@@ -46,7 +46,6 @@ from rules.weapons import WeaponDamageRolls, WeaponProficiency
 from engine.ledger.bonuses import OTHER_SOURCE
 from engine.records.tool_proficiency import ToolProficiency
 from engine.character.view import Formula, CharacterView, Value
-from engine.character.class_levels import ClassLevels
 from engine.features.effect import Effect
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.ledger.weapon_bonuses import WeaponBonus, WeaponDamageDie, WeaponFilter
@@ -365,7 +364,7 @@ class WeaponDamageBonus(CharacterImprovement):
 
 class WeaponMinimumDamageDie(CharacterImprovement):
     """The weapons `applies_to` accepts deal at least the die `damage_roll`
-    gives for the class levels + the best modifier of `abilities`, which
+    gives for the character + the best modifier of `abilities`, which
     their attack rolls use too (e.g. Tavern Brawler: an Unarmed Strike deals
     1d4 + Strength; Martial Arts: a Monk weapon deals the Martial Arts die +
     Strength or Dexterity). Used only where its die is at least the weapon's
@@ -375,7 +374,7 @@ class WeaponMinimumDamageDie(CharacterImprovement):
     def __init__(
         self,
         applies_to: WeaponFilter,
-        damage_roll: Callable[[ClassLevels], WeaponDamageRolls],
+        damage_roll: Callable[[CharacterView], WeaponDamageRolls],
         abilities: tuple[Ability, ...],
         source: str,
     ):

@@ -148,8 +148,8 @@ class MartialArts(Feature):
         # + Strength or Dexterity, whichever class the character started as.
         self._martial_arts_strike = WeaponMinimumDamageDie(
             is_monk_weapon,
-            lambda class_levels: LEVEL_TO_MARTIAL_ARTS_DIE[
-                class_levels.get_class_level(CharacterClass.MONK)
+            lambda character: LEVEL_TO_MARTIAL_ARTS_DIE[
+                character.class_levels.get_class_level(CharacterClass.MONK)
             ],
             (Ability.STRENGTH, Ability.DEXTERITY),
             "Martial Arts",

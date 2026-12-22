@@ -1,11 +1,8 @@
-from typing import TYPE_CHECKING, Callable, NamedTuple
+from typing import Callable, NamedTuple
 
-from engine.character.class_levels import ClassLevels
+from engine.character.view import CharacterView
 from rules.abilities import Ability
 from rules.weapons import WeaponDamageRolls, WeaponTraits
-
-if TYPE_CHECKING:
-    from engine.character.view import CharacterView
 
 # Which weapons a bonus applies to (e.g. "Ranged weapons", "the Longbow and
 # Shortbow"), checked against each weapon's traits on read.
@@ -31,7 +28,7 @@ class WeaponBonus(NamedTuple):
 class WeaponDamageDie(NamedTuple):
     """Damage the wielder may deal instead of the normal damage of the
     weapons `applies_to` accepts: the die `damage_roll` gives for the
-    character's class levels, plus the best modifier of `abilities`, which
+    character (from its class levels), plus the best modifier of `abilities`, which
     the attack roll then uses too. E.g. Tavern Brawler's 1d4 + Strength for
     an Unarmed Strike; Martial Arts' die for the Monk level + Strength or
     Dexterity for a Monk weapon. A weapon uses it only when its die is at
@@ -39,7 +36,7 @@ class WeaponDamageDie(NamedTuple):
     before or after whatever set the weapon's die."""
 
     applies_to: WeaponFilter
-    damage_roll: Callable[[ClassLevels], WeaponDamageRolls]
+    damage_roll: Callable[[CharacterView], WeaponDamageRolls]
     abilities: tuple[Ability, ...]
     source: str
 
@@ -77,14 +74,14 @@ class WeaponBonuses:
         return _labels(self._damage, weapon)
 
     def damage_dice(
-        self, weapon: WeaponTraits, view: "CharacterView"
+        self, weapon: WeaponTraits, view: CharacterView
     ) -> list[tuple[WeaponDamageRolls, Ability, str]]:
         """(die, ability, source) for every alternative damage die that
-        applies to `weapon`, for `view`'s class levels and with the best of
+        applies to `weapon`, for the character `view` and with the best of
         its abilities (the first one on a tie), sorted by source."""
         resolved = [
             (
-                d.damage_roll(view.class_levels),
+                d.damage_roll(view),
                 max(d.abilities, key=view.get_ability_modifier),
                 d.source,
             )
