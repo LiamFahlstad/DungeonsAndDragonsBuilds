@@ -71,7 +71,8 @@ from .state import CombatWindowState
 from .steps import run_step
 from .tree_filter import filter_category_tree
 from .undo import undoable
-from .use_cast.dialog import UseCastDialog, _SUMMARY_COLOR, _ignores_cover, _where_from
+from .use_cast.dialog import UseCastDialog
+from .use_cast.texts import SUMMARY_COLOR, ignores_cover, where_from
 
 
 def hit_rider(option: EffectOption) -> CustomEffect | None:
@@ -98,7 +99,7 @@ def _option_tooltip(option: EffectOption) -> str:
     """A picker row's tooltip: what the row says, then its rules text. Rich
     text, so Qt wraps it."""
     text = escape(option.tooltip, quote=False).replace("\n", "<br>")
-    where = _where_from(option)
+    where = where_from(option)
     source = f"<i>{where}</i><br>" if where else ""
     return f"<b>{escape(option.row_text, quote=False)}</b><br>{source}{text}"
 
@@ -152,15 +153,6 @@ class ConditionsMixin(CombatWindowState):
         """char loses `cond`, logged, and what that sets off:
         combat/fight/cascade.py's remove_condition."""
         run_step(self, remove_condition, char, cond, source)
-
-    @undoable
-    def _remove_all_conditions_from(self, char: dict, source: dict | None = None):
-        """char loses every condition it has, in one undo step, each as
-        _remove_condition_from does it. One ended by another's going (a
-        spell's badges, as its Concentrating ends) isn't removed twice."""
-        for cond in list(char["conditions"]):
-            if cond in char["conditions"]:
-                self._remove_condition_from(char, cond, source=source)
 
     @undoable
     def _add_condition(self):
@@ -374,7 +366,7 @@ class ConditionsMixin(CombatWindowState):
                     roll, notes = roll_planned_attack(effect.attack_bonus, plan)
                 notes = (*notes, *reach.notes, *reach.warnings)
                 hit, attack = self._resolve_attack_roll(
-                    target, roll, source, notes, _ignores_cover(effect.pick)
+                    target, roll, source, notes, ignores_cover(effect.pick)
                 )
                 critical = roll.is_critical or (
                     hit is not False and self._critical_against(source, target)
@@ -393,7 +385,7 @@ class ConditionsMixin(CombatWindowState):
                             total=roll.total,
                             armor=armor_in_use(
                                 self._covered(
-                                    source, target, None, _ignores_cover(effect.pick)
+                                    source, target, None, ignores_cover(effect.pick)
                                 )
                             ),
                         )
@@ -597,7 +589,7 @@ class ConditionsMixin(CombatWindowState):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
         tree.setColumnWidth(1, _SUMMARY_WIDTH)
-        summary_color = QColor(_SUMMARY_COLOR)
+        summary_color = QColor(SUMMARY_COLOR)
         unavailable_color = QColor(_UNAVAILABLE_COLOR)
         category_items: dict[str, QTreeWidgetItem] = {}
         for title, options in effect_options(source, self._all_spells()):
@@ -684,7 +676,7 @@ class ConditionsMixin(CombatWindowState):
         assert effect.ability is not None  # the caller checks
         name = target["name"]
         covered = self._covered(
-            source, target, effect.cover_origin, _ignores_cover(effect.pick)
+            source, target, effect.cover_origin, ignores_cover(effect.pick)
         )
         typed = effect.typed_totals.get(id(target))
         result = roll_effect_save(covered, effect, typed, source)

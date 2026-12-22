@@ -41,6 +41,7 @@ from combat.fight.monster_actions import (
 from combat.fight.badge_text import spell_badge_color, spell_badge_description
 from .state import CombatWindowState, saved_label
 from .styles import QSS
+from .undo import undoable
 
 # The conditions a card's quick menu offers, each one click to add or remove.
 CARD_MENU_CONDITIONS = (
@@ -426,7 +427,6 @@ class CardsMixin(CombatWindowState):
             return None
         submenu = QMenu("Remove condition", parent)
         submenu.setObjectName("removeConditionMenu")
-        submenu.setStyleSheet(QSS)
         source = self.selected_character or self._current_turn_character()
         for cond in conditions:
             submenu.addAction(
@@ -444,6 +444,15 @@ class CardsMixin(CombatWindowState):
                 ),
             )
         return submenu
+
+    @undoable
+    def _remove_all_conditions_from(self, char: dict, source: dict | None = None):
+        """char loses every condition it has, in one undo step, each as
+        _remove_condition_from does it. One ended by another's going (a
+        spell's badges, as its Concentrating ends) isn't removed twice."""
+        for cond in list(char["conditions"]):
+            if cond in char["conditions"]:
+                self._remove_condition_from(char, cond, source=source)
 
     def _toggle_condition_on(self, char: dict, cond: str):
         source = self.selected_character or self._current_turn_character()

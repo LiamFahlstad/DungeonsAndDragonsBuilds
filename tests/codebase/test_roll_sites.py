@@ -51,7 +51,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("saves.py", "read_hit_points", "rolled_damage"): "the Damage field: a total",
     ("turn_panel_mixin.py", "_recharge_roll", "randint"): "helper",
     # The Custom Effect dialog
-    ("use_cast/dialog.py", "_damage_preview", "rolled_damage"): "a preview only",
+    ("use_cast/texts.py", "damage_preview", "rolled_damage"): "a preview only",
     ("use_cast/dialog.py", "show_typed_type", "rolled_damage"): "a preview only",
     (
         "conditions_mixin.py",

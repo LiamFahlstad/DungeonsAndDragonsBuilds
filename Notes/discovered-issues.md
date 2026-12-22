@@ -609,19 +609,6 @@ A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Rad
 - 2026-12-17 claude: found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 
-### DI-169 · Combat UI structure ratchets fail at HEAD: use_cast/dialog.py, CombatWindowState methods, inline styles
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/codebase/test_combat_ui_structure.py:173`
-- **Effort:** medium
-- **Criticality:** high
-
-At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fail with no working-tree changes under combat/: test_long_files_do_not_grow (combat/ui/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
-
-**History**
-- 2026-12-19 main-session: found
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-
 ### DI-170 · A counted CombatantSpec without a name is numbered by its class name
 - **Status:** open
 - **Area:** combat-simulator
@@ -674,6 +661,18 @@ For 32 of the 158 registered builds, generate(load(build)) written to a file, lo
 **History**
 - 2026-12-21 main-session: found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
+
+### DI-182 · Layering tests fail at HEAD: engine/ledger/weapon_bonuses.py imports engine.character.class_levels and uses a TYPE_CHECKING block
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `engine/ledger/weapon_bonuses.py:1-8`
+- **Effort:** small
+- **Criticality:** medium
+
+Since 1fca676e (Monk and Dance Bard weapon dice) tests/codebase/test_layering.py fails twice: test_ledger_parts_record_facts_only (ledger parts may import only rules, engine.records, engine.character.view, engine.ledger.bonuses; weapon_bonuses.py now imports ClassLevels from engine.character.class_levels) and test_no_type_checking_blocks (new 'if TYPE_CHECKING: from engine.character.view import CharacterView'). Fix: import CharacterView at module level (check for a cycle) and type damage_roll as Callable[[CharacterView], ...] or move ClassLevels where the ledger may import it.
+
+**History**
+- 2026-12-22 main session (Claude Opus 5.5): found
 
 ## Fixed
 
@@ -2119,6 +2118,21 @@ CombatTrigger.reaction's docstring says the row is 'not offered once it's used, 
 - 2026-12-17 main session (Claude Opus 5.5): found
 - 2026-12-17 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/lasting_effects/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
+
+### DI-169 · Combat UI structure ratchets fail at HEAD: use_cast/dialog.py, CombatWindowState methods, inline styles
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `tests/codebase/test_combat_ui_structure.py:173`
+- **Effort:** medium
+- **Criticality:** high
+
+At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fail with no working-tree changes under combat/: test_long_files_do_not_grow (combat/ui/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
+
+**History**
+- 2026-12-19 main-session: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress; started
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; use_cast/dialog.py's text helpers moved to use_cast/texts.py (ratchet 1908 -> 1852); _remove_all_conditions_from moved to CardsMixin, its only caller, so its CombatWindowState stub is gone (207); the Remove condition submenu's own setStyleSheet(QSS) dropped, it inherits its parent menu's (checked offscreen; 23)
 
 ### DI-171 · Two Swashbucklers share the module name rogue_swashbuckler (2014 and 2024), so the creator's name map resolves rogue_swashbuckler to the 2024 one only
 - **Status:** fixed · 2026-12-21 · uncommitted

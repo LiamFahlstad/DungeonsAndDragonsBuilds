@@ -56,6 +56,7 @@ LONG_FUNCTIONS = {
 # -1 at the log's (_take_combatants_from is combat/fight/log.py's, R29);
 # -1 at step 11a (_forget_effect_on had no callers, R40);
 # -1 as the card's death-save buttons became DamageMixin's own row.
+# (+1 for the card menu's Remove all conditions, -1 as CardsMixin took it.)
 MAX_WINDOW_STATE_STUBS = 207
 MAX_INLINE_STYLES = 23
 
@@ -130,8 +131,8 @@ MAX_FILE_LINES = 1000  # Q6
 LONG_FILES = {
     "combat/ui/arena_mixin.py": (1660, "split in 9b, after step 7"),
     "combat/ui/use_cast/dialog.py": (
-        1908,
-        "9b moves its text helpers to use_cast/texts.py; UseCastDialog"
+        1852,
+        "9b moved its text helpers to use_cast/texts.py; UseCastDialog"
         " stays whole (R12)",
     ),
     "combat/ui/dialogs_mixin.py": (

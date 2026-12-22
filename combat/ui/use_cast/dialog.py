@@ -5,8 +5,6 @@ typed in, with its roll, damage or healing, condition and duration.
 Moved here from conditions_mixin.py with the helpers only it uses
 (Notes/combat-ui-refactor-plan.md, step 3c)."""
 
-from html import escape
-
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
@@ -28,17 +26,13 @@ from PyQt6.QtWidgets import (
 
 from combat.arena.arena import position
 from combat.arena.ranges import (
-    NO_RANGE_CHECK,
     RangeCheck,
     spell_range_warning,
 )
 from combat.arena.lasting import AREA_KEY, AreaRecord, find_area, record_origin
 from combat.turns import ActionCost, Phase
-from combat.lasting_effects.armor_class import armor_class_notes
 from combat.lasting_effects.hits import extra_text, hit_extras
-from combat.lasting_effects.modifiers import cover
 from combat.lasting_effects.roll_modes import NEUTRAL
-from combat.lasting_effects.roll_plans import RollPlan, attack_plan, bonus_reminder
 from rules.abilities import Ability
 from rules.damage import DamageType
 from rules.numbers import SECONDS_PER_ROUND
@@ -46,12 +40,9 @@ from rules.numbers import SECONDS_PER_ROUND
 from combat.fight.amounts import AmountError
 from combat.fight.attack_rolls import (
     AttackRoll,
-    armor_bonus,
-    cover_bonus,
     has_shield,
     is_shield_off,
     stored_armor,
-    SHIELD_OFF,
 )
 from ..effect_dialog_widgets import (
     SearchKeys,
@@ -75,10 +66,8 @@ from combat.fight.saves import (
     known_save_dc,
     rolled_damage,
     save_against,
-    save_modifier,
     save_reminder,
     AmountKind,
-    OptionKind,
 )
 from ..roll_mode_box import add_roll_modes, roll_mode_in
 from ..state import CombatWindowState
@@ -86,6 +75,16 @@ from ..tree_filter import first_visible_item
 from . import form as use_cast_form
 from .form import DICELESS, read_or_say
 from .hit_point_maximum import rolled_maximum
+from .texts import (
+    option_details,
+    source_text,
+    with_shield,
+    ignores_cover,
+    attack_text,
+    attack_tooltip,
+    save_row,
+    damage_preview,
+)
 
 # The durations the Custom Condition dialog offers, as (label, duration);
 # None lasts until removed. "{source}" in a label is the source's name.
@@ -121,9 +120,6 @@ _SCREEN_MARGIN = 60
 
 
 _PICKER_WIDTH = 340
-
-
-_SUMMARY_COLOR = "#9fb4d0"
 
 
 _DETAILS_MIN_HEIGHT = 90
@@ -205,208 +201,6 @@ def custom_duration(seconds: int) -> tuple[int, str] | None:
         if seconds % per_unit == 0 and seconds // per_unit <= MAX_DURATION_AMOUNT:
             return seconds // per_unit, unit
     return None
-
-
-def _where_from(option: EffectOption) -> str:
-    """Where a spell's or feature's pick got its numbers, or "" for an attack
-    or a monster's action, whose numbers are its own."""
-    if option.kind == OptionKind.SPELL:
-        if option.is_described:
-            return "Filled in from checked spell data."
-        return "Read from its rules text: check the form."
-    if option.kind == OptionKind.FEATURE:
-        of = ""
-        if option.feature_name and option.feature_name != option.name:
-            of = f"{escape(option.feature_name, quote=False)}: "
-        if option.is_described:
-            return f"{of}filled in from the feature's combat data."
-        return f"{of}read from its rules text: check the form."
-    action = option.monster_action
-    if (
-        option.kind == OptionKind.MONSTER_ACTION
-        and option.is_described
-        and action is not None
-    ):
-        of = ""
-        if action.name != option.name:
-            of = f"{escape(action.name, quote=False)}: "
-        return f"{of}filled in from the stat block's combat data."
-    return ""
-
-
-def _option_details(option: EffectOption) -> str:
-    """The Custom Effect dialog's rules text pane for a pick: its name, its
-    numbers, where its numbers came from, and its rules text."""
-    name = escape(option.row_name or option.name, quote=False)
-    lines = [f"<p style='margin:0'><b style='color:#c9a84c'>{name}</b></p>"]
-    if option.summary:
-        summary = escape(option.summary, quote=False)
-        lines.append(f"<p style='margin:0;color:{_SUMMARY_COLOR}'>{summary}</p>")
-    where = _where_from(option)
-    if where:
-        lines.append(f"<p style='margin:0;color:#a0a0b0'><i>{where}</i></p>")
-    if option.tooltip:
-        text = escape(option.tooltip, quote=False).replace("\n", "<br>")
-        lines.append(f"<p style='margin-top:6px'>{text}</p>")
-    return "".join(lines)
-
-
-def _source_text(source: dict | None) -> str:
-    """The Custom Effect dialog's first line, before its target boxes: the
-    source and an arrow to them."""
-    if source is None:
-        return "<span style='color:#a0a0b0'>No source</span> →"
-    who = escape(source["name"], quote=False)
-    return f"<span style='color:#c9a84c'>{who}</span> →"
-
-
-def _with_shield(target: dict, wielding: bool | None) -> dict:
-    """Target as it is with its Shield wielded or set down (`wielding`, the
-    Custom Effect dialog's Shield box), to work its AC out by; target itself
-    for None, or one without a Shield."""
-    if wielding is None or not has_shield(target):
-        return target
-    return {**target, SHIELD_OFF: not wielding}
-
-
-def _ignores_cover(pick: EffectOption | None) -> bool:
-    """Whether a pick takes Half and Three-Quarters Cover away
-    (EffectOption.ignores_cover: Sacred Flame), so only the map's Total
-    Cover is left."""
-    return pick is not None and pick.ignores_cover
-
-
-def _armor_text(target: dict, wielding: bool | None = None) -> str:
-    """What an attack roll against target has to meet: "AC 15", with its
-    cover in it ("AC 17 (cover)"), or "AC ?" when that isn't known.
-    `wielding`: whether it wields its Shield, None as it is now."""
-    target = _with_shield(target, wielding)
-    armor = stored_armor(target)
-    if armor is None:
-        return "AC ?"
-    armor += armor_bonus(target)
-    return f"AC {armor} (cover)" if cover_bonus(target) else f"AC {armor}"
-
-
-def _bonus_notes(plan: RollPlan) -> list[str]:
-    """What adds to a roll, for a tooltip: "Bless: +1d4"."""
-    return [f"{bonus.label}: {bonus.amount.signed}" for bonus in plan.bonuses]
-
-
-def _attack_text(
-    source: dict | None,
-    target: dict,
-    wielding: bool | None = None,
-    distance_ft: int | None = None,
-    covered: dict | None = None,
-    reach: RangeCheck = NO_RANGE_CHECK,
-) -> str:
-    """A target's row for an attack roll: what it has to meet, the mode the
-    modifiers give it and what they add to it, to roll it that way at the
-    table ("AC 15, Advantage", "AC 15, +1d4 to hit"). The extra damage a hit
-    on it deals has a row of its own under it (target_roll_rows' extras).
-    `wielding`: whether it wields its Shield (_armor_text). `distance_ft`:
-    how far the source is on the map, which settles Prone's "within 5
-    feet" (attack_plan). `covered`: target with the map's cover from the
-    source in it (_covered), whose AC it has to meet. `reach`: what the map
-    says of its range (Long range's Disadvantage counted, past its reach
-    warned about after the rest: "AC 15; past the 5 ft. reach")."""
-    plan = attack_plan(
-        source,
-        target,
-        NEUTRAL,
-        distance_ft=distance_ft,
-        extra=reach.modifiers,
-        sight=reach.sight,
-    )
-    parts = [_armor_text(covered or target, wielding)]
-    if plan.mode is not NEUTRAL:
-        parts.append(plan.mode.value)
-    flat, dice = bonus_reminder(plan)
-    added = " ".join(p for p in (f"{flat:+d}" if flat else "", dice) if p)
-    if added:
-        parts.append(f"{added} to hit")
-    return "; ".join([", ".join(parts), *_short_warnings(reach)])
-
-
-def _short_warnings(reach: RangeCheck) -> list[str]:
-    """A range warning as a row says it, without the target's name and
-    distance its row already shows: "past the 5 ft. reach"."""
-    return [w.split(" away, ", 1)[-1] for w in reach.warnings]
-
-
-def _attack_tooltip(
-    source: dict | None,
-    target: dict,
-    distance_ft: int | None = None,
-    cover_text: str = "",
-    reach: RangeCheck = NO_RANGE_CHECK,
-) -> str:
-    """The attack row's tooltip: what changes the AC, with `cover_text`, the
-    map's cover from the source ("Half Cover from Barrel at C4: +2 AC and
-    DEX saves"), how it's rolled (`reach`: the map's range, counted) and
-    what a hit adds."""
-    plan = attack_plan(
-        source,
-        target,
-        NEUTRAL,
-        distance_ft=distance_ft,
-        extra=reach.modifiers,
-        sight=reach.sight,
-    )
-    extras = [f"{label}: {extra_text(m)}" for label, m in hit_extras(source, target)]
-    if extras:
-        extras.append(
-            "Rolled and added to a hit's damage, or typed in its box on this"
-            " row if rolled at the table. A damage total typed in has it"
-            " already, unless it's typed in its box."
-        )
-    return "\n".join(
-        [
-            "What the attack roll has to meet, cover included",
-            *([cover_text] if cover_text else []),
-            *armor_class_notes(target),
-            *plan.notes,
-            *reach.notes,
-            *reach.warnings,
-            *_bonus_notes(plan),
-            *extras,
-        ]
-    )
-
-
-def _save_row(target: dict, ability: Ability, plan: RollPlan) -> tuple[str, str]:
-    """A target's row for a saving throw made as `plan` says, and its tooltip:
-    its bonus with what its modifiers add, and what they do to the roll, to
-    roll it that way at the table ("DEX +3, Disadvantage", "DEX +5 (cover)",
-    "WIS +1 +1d4", "DEX fails"), and why."""
-    why = [plan.auto_fail] if plan.auto_fail else [*plan.notes, *_bonus_notes(plan)]
-    short = ability.short_name
-    tooltip = "\n".join([f"{target['name']}'s {short} saving throw bonus", *why])
-    if plan.auto_fail:
-        return f"{short} fails", tooltip
-    flat, dice = bonus_reminder(plan)
-    text = f"{short} {save_modifier(target, ability) + flat:+d}"
-    if dice:
-        text = f"{text} {dice}"
-    if any(bonus.label == cover(target) for bonus in plan.bonuses):
-        text = f"{text} (cover)"
-    return (text if plan.mode is NEUTRAL else f"{text}, {plan.mode.value}"), tooltip
-
-
-def _damage_preview(text: str, chosen_type: str | None) -> str:
-    """The damage typed, for the preview line, with the dropdown's type when
-    the text names none. Nothing is rolled."""
-    text = text.strip()
-    if not text:
-        return ""
-    try:
-        parts = rolled_damage(DICELESS.sub("1", text))
-    except AmountError:
-        return f"{text} (can't be read)"
-    if chosen_type is None or all(damage_type for _, damage_type in parts):
-        return text
-    return f"{text} {chosen_type}"
 
 
 def _with_slot(record: AreaRecord, slot: int | None) -> AreaRecord:
@@ -516,7 +310,7 @@ class UseCastDialog:
         who_row = QHBoxLayout()
         who_row.setSpacing(8)
         self.outer.addLayout(who_row)
-        who_lbl = QLabel(_source_text(self.source))
+        who_lbl = QLabel(source_text(self.source))
         who_lbl.setObjectName("effectWho")
         who_lbl.setTextFormat(Qt.TextFormat.RichText)
         who_lbl.setToolTip("Left-click a card for the source before opening this.")
@@ -1170,7 +964,7 @@ class UseCastDialog:
 
     def covered(self, target: dict, origin=None) -> dict:
         """Target with the map's cover against what's picked in it."""
-        ignores = _ignores_cover(self.picked["option"])
+        ignores = ignores_cover(self.picked["option"])
         return self.app._covered(self.source, target, origin, ignores)
 
     def spell_range_text(self, target: dict) -> str:
@@ -1199,12 +993,12 @@ class UseCastDialog:
         reach = self.reach_of(target)
         info = self.attack_infos[id(target)]
         info.setText(
-            _attack_text(
+            attack_text(
                 self.source, target, wielding, feet, self.covered(target), reach
             )
         )
         info.setToolTip(
-            _attack_tooltip(
+            attack_tooltip(
                 self.source,
                 target,
                 feet,
@@ -1262,8 +1056,8 @@ class UseCastDialog:
             id(target): (
                 "Shield",
                 f"Whether {target['name']} wields their Shield. The attack is"
-                f" against AC {stored_armor(_with_shield(target, True))} with"
-                f" it and {stored_armor(_with_shield(target, False))} without"
+                f" against AC {stored_armor(with_shield(target, True))} with"
+                f" it and {stored_armor(with_shield(target, False))} without"
                 " it (before effects and cover), and it stays as set here.",
                 wielded.get(id(target), not is_shield_off(target)),
             )
@@ -1505,7 +1299,7 @@ class UseCastDialog:
                 continue
             seen = self.covered(target, self.cover_origin)
             far = self.spell_range_text(target)
-            text, tip = _save_row(seen, ability, save_reminder(seen, ability, against))
+            text, tip = save_row(seen, ability, save_reminder(seen, ability, against))
             info.setText(text + (f"; {far}" if far else ""))
             info.setToolTip(tip)
 
@@ -1570,7 +1364,7 @@ class UseCastDialog:
             parts.append(f"Attack {self.bonus_input.value():+d} vs AC{with_mode}")
         amount = self.amount_kind()
         if amount == AmountKind.DAMAGE:
-            damage = _damage_preview(
+            damage = damage_preview(
                 self.damage_input.text(), self.type_combo.currentData()
             )
             if damage and kind == EffectRoll.SAVE:
@@ -1811,7 +1605,7 @@ class UseCastDialog:
 
     def show_details(self, option: EffectOption | None):
         self.details.setHtml(
-            _option_details(option) if option is not None else _DETAILS_HINT
+            option_details(option) if option is not None else _DETAILS_HINT
         )
 
     def duration_index(self, wanted: DurationRequest) -> int:

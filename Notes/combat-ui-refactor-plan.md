@@ -516,6 +516,8 @@ never touches it:
 - `use_cast/dialog.py`: its 240 lines of text and tooltip helpers
   (`_attack_text`, `_attack_tooltip`, `_save_text`, `_damage_preview`, ...)
   become `use_cast/texts.py`. The dialog class itself stays whole (R12).
+  **Done** 2026-12-22 (DI-169): twelve helpers moved and renamed without the
+  underscore, since `conditions_mixin.py` imports them too; the ratchet is now 1852.
 
 After step 7, measure again and split whatever is still over the limit
 with more than one job. The likely ones, from today's outlines:

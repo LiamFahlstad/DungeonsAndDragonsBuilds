@@ -13,7 +13,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.ranges import AttackRange, check_attack_range
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.lasting_effects.sides import ENCOUNTER_ALLY_KEY
-from combat.ui.use_cast.dialog import _attack_text
+from combat.ui.use_cast.texts import attack_text
 from combat.fight.picker.pick_ranges import pick_attack_range
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import OptionKind
@@ -145,12 +145,10 @@ def test_the_dialogs_row_says_the_disadvantage_and_the_warning(fight):
     attack = pick_attack_range(_pick(SHORTBOW), pirate)
     assert attack == AttackRange(normal_ft=20, long_ft=60, what="Shortbow")
     long = check_attack_range(attack, pirate, tiger, ui.characters, ui.arena_settings)
-    assert _attack_text(pirate, tiger, reach=long) == "AC 10, Disadvantage"
+    assert attack_text(pirate, tiger, reach=long) == "AC 10, Disadvantage"
     tiger[POSITION_KEY] = [13, 0]
     past = check_attack_range(attack, pirate, tiger, ui.characters, ui.arena_settings)
-    assert _attack_text(pirate, tiger, reach=past) == (
-        "AC 10; past its 20/60 ft. range"
-    )
+    assert attack_text(pirate, tiger, reach=past) == ("AC 10; past its 20/60 ft. range")
 
 
 def test_another_monster_beside_it_is_no_enemy(fight, monkeypatch):
