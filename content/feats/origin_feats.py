@@ -531,8 +531,8 @@ class TavernBrawler(OriginFeat):
         # 1, not a Monk's Martial Arts die).
         self._enhanced_unarmed_strike = WeaponMinimumDamageDie(
             lambda weapon: weapon.is_unarmed_strike,
-            WeaponDamageRolls.D4,
-            Ability.STRENGTH,
+            lambda _class_levels: WeaponDamageRolls.D4,
+            (Ability.STRENGTH,),
             "Tavern Brawler",
         )
 

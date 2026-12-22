@@ -5,7 +5,8 @@ from engine.features.feature import (
     ActionType,
     FeatureTarget,
 )
-from engine.features.improvements import MultiAbilityArmorClass
+from engine.features.improvements import MultiAbilityArmorClass, WeaponMinimumDamageDie
+from rules.weapons import WeaponDamageRolls
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph
@@ -33,9 +34,24 @@ class DazzlingFootwork(Feature):
         self._ac = MultiAbilityArmorClass(
             10, [Ability.DEXTERITY, Ability.CHARISMA], allows_shield=False
         )
+        # "Bardic Damage. You can use Dexterity instead of Strength for the
+        # attack rolls of your Unarmed Strikes. When you deal damage with an
+        # Unarmed Strike, you can deal Bludgeoning damage equal to a roll of
+        # your Bardic Inspiration die plus your Dexterity modifier."
+        self._bardic_damage = WeaponMinimumDamageDie(
+            lambda weapon: weapon.is_unarmed_strike,
+            lambda class_levels: WeaponDamageRolls(
+                bard_features.BARDIC_INSPIRATION_DIE.at_level(
+                    class_levels.get_class_level(CharacterClass.BARD)
+                )
+            ),
+            (Ability.DEXTERITY,),
+            "Bardic Damage",
+        )
 
     def apply(self, ledger_writer: LedgerWriter):
         self._ac.apply(ledger_writer)
+        self._bardic_damage.apply(ledger_writer)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

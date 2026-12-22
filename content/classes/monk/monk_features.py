@@ -16,8 +16,10 @@ from engine.features.improvements import (
     MultiAbilityArmorClass,
     SavingThrowProficiency,
     SpeedBonus,
+    WeaponMinimumDamageDie,
 )
 from content.items.weapons import WeaponDamageRolls
+from rules.weapons import WeaponProperty, WeaponTraits, WeaponType
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition
@@ -124,11 +126,37 @@ def unarmed_strike(character: CharacterView) -> tuple[int, Dice]:
     return bonus, MARTIAL_ARTS_DIE.at(character) + modifier
 
 
+def is_monk_weapon(weapon: WeaponTraits) -> bool:
+    """An Unarmed Strike or a Monk weapon: a Simple Melee weapon, or a
+    Martial Melee weapon with the Light property."""
+    if weapon.is_unarmed_strike:
+        return True
+    if weapon.weapon_type == WeaponType.SIMPLE_MELEE:
+        return True
+    return (
+        weapon.weapon_type == WeaponType.MARTIAL_MELEE
+        and WeaponProperty.LIGHT in weapon.properties
+    )
+
+
 class MartialArts(Feature):
     def __init__(self):
         super().__init__(
             name="Martial Arts", origin="Monk Level 1", dice=MARTIAL_ARTS_DIE
         )
+        # Martial Arts Die and Dexterous Attacks: the die for the Monk level
+        # + Strength or Dexterity, whichever class the character started as.
+        self._martial_arts_strike = WeaponMinimumDamageDie(
+            is_monk_weapon,
+            lambda class_levels: LEVEL_TO_MARTIAL_ARTS_DIE[
+                class_levels.get_class_level(CharacterClass.MONK)
+            ],
+            (Ability.STRENGTH, Ability.DEXTERITY),
+            "Martial Arts",
+        )
+
+    def apply(self, ledger_writer: LedgerWriter):
+        self._martial_arts_strike.apply(ledger_writer)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The Martial Arts die is in the panel below.

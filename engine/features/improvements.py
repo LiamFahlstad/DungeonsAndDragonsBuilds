@@ -33,7 +33,7 @@ tests/engine/character/test_feature_apply_order.py enforces this: it applies eve
 every build in shuffled orders and requires the same character.
 """
 
-from typing import Optional, Sequence
+from typing import Callable, Optional, Sequence
 
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
@@ -46,6 +46,7 @@ from rules.weapons import WeaponDamageRolls, WeaponProficiency
 from engine.ledger.bonuses import OTHER_SOURCE
 from engine.records.tool_proficiency import ToolProficiency
 from engine.character.view import Formula, CharacterView, Value
+from engine.character.class_levels import ClassLevels
 from engine.features.effect import Effect
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.ledger.weapon_bonuses import WeaponBonus, WeaponDamageDie, WeaponFilter
@@ -363,19 +364,22 @@ class WeaponDamageBonus(CharacterImprovement):
 
 
 class WeaponMinimumDamageDie(CharacterImprovement):
-    """The weapons `applies_to` accepts deal at least `damage_roll` + the
-    `ability` modifier (e.g. Tavern Brawler: an Unarmed Strike deals 1d4 +
-    Strength). Used only where it beats the weapon's own die, so it never
-    matters whether it applies before or after whatever set that die."""
+    """The weapons `applies_to` accepts deal at least the die `damage_roll`
+    gives for the class levels + the best modifier of `abilities`, which
+    their attack rolls use too (e.g. Tavern Brawler: an Unarmed Strike deals
+    1d4 + Strength; Martial Arts: a Monk weapon deals the Martial Arts die +
+    Strength or Dexterity). Used only where its die is at least the weapon's
+    own, so it never matters whether it applies before or after whatever
+    set that die."""
 
     def __init__(
         self,
         applies_to: WeaponFilter,
-        damage_roll: WeaponDamageRolls,
-        ability: Ability,
+        damage_roll: Callable[[ClassLevels], WeaponDamageRolls],
+        abilities: tuple[Ability, ...],
         source: str,
     ):
-        self.damage_die = WeaponDamageDie(applies_to, damage_roll, ability, source)
+        self.damage_die = WeaponDamageDie(applies_to, damage_roll, abilities, source)
 
     def apply(self, ledger_writer: LedgerWriter):
         ledger_writer.add_weapon_damage_die(self.damage_die)

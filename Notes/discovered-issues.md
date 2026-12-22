@@ -110,23 +110,6 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 - 2026-10-28 code-reviewer: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
-### DI-024 · Multiclass Monks who don't start as Monk get no Martial Arts die or Dexterity on Unarmed Strike (Kagen shows 1d4 -1 instead of 1d12 +5)
-- **Status:** in-progress
-- **Area:** character-engine-dev
-- **Where:** `content/classes/monk/monk.py:225`, `content/classes/monk/monk_features.py:MartialArts`, `builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py:92`
-- **Effort:** medium
-- **Criticality:** high
-
-contradicts (wrong number on a sheet). Source: SourceTexts/ClassTexts/monk.txt:85 "Martial Arts Die. You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die changes as you gain Monk levels" and :87 "Dexterous Attacks. You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons."
-The Martial Arts die and Dexterity reach the Unarmed Strike only through MonkCustomStarterClassArgs.default_equipment (MonkBase.py:225-237); MonkFeatures.MartialArts has no apply() that touches weapons. So a character who doesn't start as Monk keeps the plain 1d1 + Str strike at any Monk level.
-Probe: builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py (Rogue 1 / Monk 19, Str -1, Dex +5, Tavern Brawler) shows Unarmed Strike "1d4 -1" (Tavern Brawler's 1d4 + Str now beats the 1d1). Per the rules it is 1d12 + 5 (Martial Arts d12 at Monk 17+, Dexterous Attacks). Without Tavern Brawler the same gap shows 1d1 -1. The new Tavern Brawler work makes it visible but didn't cause it.
-Suggested fix (character-engine-dev): have MartialArts.apply() register a WeaponDamageDie for weapons with is_unarmed_strike (and Monk weapons) using the Martial Arts die for the character's Monk level, the same "used only where it beats the weapon's own die" mechanism Tavern Brawler uses (WeaponMinimumDamageDie, Improvements.py:370). It also needs Dexterity, or the better of Str/Dex, as the ability, since WeaponDamageDie holds a single ability. Then the starting-class default equipment no longer has to carry the die.
-
-**History**
-- 2026-10-28 rules-checker: found
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
-
 ### DI-035 · Monster Spellcasting entries have lost their spell lists: the text stops at the colon
 - **Status:** open
 - **Area:** content-scraper
@@ -533,19 +516,6 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 - 2026-12-10 main session (Claude Opus 5.5): Re-reproduced 2026-12-10 with the issue's probe: live ['Prone', 'Bloodied'], reopened ['Bloodied', 'Prone']. Left for after the clean-code plan's log steps.
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
-### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `content/classes/bard/subclasses/bard_dance.py:9`, `content/items/weapons/unarmed.py:10`
-- **Effort:** medium
-- **Criticality:** high
-
-Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (building/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
-
-**History**
-- 2026-11-28 feature-combat-effects: found
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
-
 ### DI-147 · Homebrew attacks whose hit forces an old-style save carry it only as a note, with no save row
 - **Status:** open
 - **Area:** monster-ability-converter
@@ -906,6 +876,24 @@ Fix: put the choice back in each row ("can use the highest number...", "can rero
 - 2026-10-28 rules-checker: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
 - 2026-12-22 main session (Claude Opus 5.5): marked fixed; you can restored on the 7 cards, plus Overwhelming Strike and Heavy Weapon Mastery
+
+### DI-024 · Multiclass Monks who don't start as Monk get no Martial Arts die or Dexterity on Unarmed Strike (Kagen shows 1d4 -1 instead of 1d12 +5)
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `content/classes/monk/monk.py:225`, `content/classes/monk/monk_features.py:MartialArts`, `builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py:92`
+- **Effort:** medium
+- **Criticality:** high
+
+contradicts (wrong number on a sheet). Source: SourceTexts/ClassTexts/monk.txt:85 "Martial Arts Die. You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die changes as you gain Monk levels" and :87 "Dexterous Attacks. You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons."
+The Martial Arts die and Dexterity reach the Unarmed Strike only through MonkCustomStarterClassArgs.default_equipment (MonkBase.py:225-237); MonkFeatures.MartialArts has no apply() that touches weapons. So a character who doesn't start as Monk keeps the plain 1d1 + Str strike at any Monk level.
+Probe: builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py (Rogue 1 / Monk 19, Str -1, Dex +5, Tavern Brawler) shows Unarmed Strike "1d4 -1" (Tavern Brawler's 1d4 + Str now beats the 1d1). Per the rules it is 1d12 + 5 (Martial Arts d12 at Monk 17+, Dexterous Attacks). Without Tavern Brawler the same gap shows 1d1 -1. The new Tavern Brawler work makes it visible but didn't cause it.
+Suggested fix (character-engine-dev): have MartialArts.apply() register a WeaponDamageDie for weapons with is_unarmed_strike (and Monk weapons) using the Martial Arts die for the character's Monk level, the same "used only where it beats the weapon's own die" mechanism Tavern Brawler uses (WeaponMinimumDamageDie, Improvements.py:370). It also needs Dexterity, or the better of Str/Dex, as the ability, since WeaponDamageDie holds a single ability. Then the starting-class default equipment no longer has to carry the die.
+
+**History**
+- 2026-10-28 rules-checker: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; MartialArts.apply records a WeaponMinimumDamageDie for Monk weapons: the Martial Arts die for the Monk level (WeaponDamageDie.damage_roll is now a function of ClassLevels) + the better of Str/Dex, which the attack roll uses too. A die equal to the weapon's own now counts, so a d6 Spear still gets Dexterity. Kagen: Unarmed Strike 1d12 +5. Snapshots not yet regenerated; the unarmored/no-Shield requirement is still not modelled.
 
 ### DI-025 · Warlock pact magic slots aren't tracked in the combat UI
 - **Status:** fixed · 2026-11-03 · cbf7e0ae
@@ -1717,6 +1705,21 @@ Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy
 **History**
 - 2026-11-28 feature-combat-effects: found
 - 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: model/feature_grants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (sheets/feature_cards._write_extension_blocks, FeatureOrder.ordered_descendants).
+
+### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
+- **Status:** fixed · 2026-12-22 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `content/classes/bard/subclasses/bard_dance.py:9`, `content/items/weapons/unarmed.py:10`
+- **Effort:** medium
+- **Criticality:** high
+
+Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (building/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
+
+**History**
+- 2026-11-28 feature-combat-effects: found
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-22 main session (Claude Opus 5.5): marked fixed; Dazzling Footwork records Bardic Damage through the same WeaponMinimumDamageDie: Bardic Inspiration die for the Bard level + Dex, Dex on the attack. Sable Quickstep: Unarmed Strike 1d6 +4, +6 to hit. Snapshots not yet regenerated.
 
 ### DI-126 · Dance's Inspiring Movement and Tandem Footwork spend Bardic Inspiration but aren't wired as its extensions
 - **Status:** fixed · 2026-11-29 · uncommitted

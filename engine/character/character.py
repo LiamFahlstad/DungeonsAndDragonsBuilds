@@ -365,7 +365,7 @@ class Character:
         """(die, ability, source) for every damage the wielder may deal
         instead of a weapon's normal damage (e.g. Tavern Brawler's 1d4 +
         Strength for an Unarmed Strike)."""
-        return self._ledger.weapon_bonuses.damage_dice(weapon)
+        return self._ledger.weapon_bonuses.damage_dice(weapon, self)
 
     # ── Evaluation ───────────────────────────────────────────────────────────
 

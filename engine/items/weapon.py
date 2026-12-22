@@ -180,6 +180,12 @@ class AbstractWeapon(Item, ABC):
         if self._ability_override is not None:
             ability = self._ability_override
             return character.get_ability_modifier(ability), ability.value
+        alternative = self._alternative_damage_die(character)
+        if alternative is not None:
+            # Its ability is the one this weapon attacks with too (a Monk's
+            # Dexterous Attacks).
+            ability = alternative[1]
+            return character.get_ability_modifier(ability), ability.value
 
         abilities_to_consider = {self.ability}
 
@@ -328,14 +334,15 @@ class AbstractWeapon(Item, ABC):
         self, character: CharacterView
     ) -> Optional[tuple[WeaponDamageRolls, Ability, str]]:
         """The wielder's alternative damage (e.g. Tavern Brawler's 1d4 +
-        Strength) with the highest average die, if it beats this weapon's
-        own die - else None, and the weapon's normal damage stands. Worked
-        out on read, so it doesn't matter what set the weapon's die or when."""
+        Strength) with the highest average die, if that die is at least this
+        weapon's own (a Monk's d6 Spear still gets Dexterity) - else None,
+        and the weapon's normal damage stands. Worked out on read, so it
+        doesn't matter what set the weapon's die or when."""
         best = None
         best_average = _average_roll(self.damage_roll)
         for alternative in character.get_weapon_damage_dice(self.traits):
             average = _average_roll(alternative[0])
-            if average > best_average:
+            if average > best_average or (best is None and average == best_average):
                 best, best_average = alternative, average
         return best
 
