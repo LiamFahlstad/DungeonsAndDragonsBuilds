@@ -432,8 +432,11 @@ def tick(
         if ticks_on in started or (new_round and ticks_on not in in_order):
             duration["time_left"] = max(duration["time_left"] - SECONDS_PER_ROUND, 0)
         return duration["time_left"] == 0
+    # A turn edge counts on its combatant's turn, or at the round's start if
+    # that combatant has no turn (any more): a summon that vanished, say.
     boundary = ended if duration["until"] == "end" else started
-    if duration["of"] in boundary:
+    of = duration["of"]
+    if of in boundary or (new_round and of not in in_order):
         duration["turns_left"] -= 1
     return duration["turns_left"] <= 0
 

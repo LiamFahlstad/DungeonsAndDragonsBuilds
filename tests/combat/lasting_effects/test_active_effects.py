@@ -214,10 +214,22 @@ def test_tick_a_timer():
 
 
 def test_tick_a_turn_edge():
+    order = {"Pirate", "Tiger"}
     edge = {"until": "end", "of": "Pirate", "turns_left": 2, "text": ""}
-    assert not tick(edge, {"Pirate"}, {"Tiger"}, False, set())
-    assert not tick(edge, {"Tiger"}, {"Pirate"}, True, set())
-    assert tick(edge, {"Pirate"}, {"Tiger"}, False, set())
+    assert not tick(edge, {"Pirate"}, {"Tiger"}, False, order)
+    assert not tick(edge, {"Tiger"}, {"Pirate"}, True, order)
+    assert tick(edge, {"Pirate"}, {"Tiger"}, False, order)
+
+
+def test_a_turn_edge_of_a_combatant_gone_from_the_order_counts_each_round():
+    # "Until the end of the drake's next turn", and the drake vanished: its
+    # turn never comes, so the edge counts down as each round starts.
+    edge = {"until": "end", "of": "Drake", "turns_left": 2, "text": ""}
+    order = {"Pirate", "Tiger"}
+    assert not tick(edge, {"Pirate"}, {"Tiger"}, False, order)
+    assert not tick(edge, {"Tiger"}, {"Pirate"}, True, order)
+    assert edge["turns_left"] == 1
+    assert tick(edge, {"Tiger"}, {"Pirate"}, True, order)
 
 
 def test_a_repeat_save_and_dropping_it():
