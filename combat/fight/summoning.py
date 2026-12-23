@@ -1,6 +1,8 @@
 """A player's summons in the combat simulator: the creatures a player's
 features create or summon (Feature.summons: a Reanimated Companion, a Drake
-Companion), as combatant dicts. The UI side is
+Companion) and the spells they cast summon (Spell.summons: a Bestial
+Spirit), as combatant dicts. Where one comes from is its Summoner (a
+FeatureSummoner or a SpellSummoner). The UI side is
 combat/ui/summons_mixin.py.
 
 A summon is made when it's summoned (create), not before: its card is built
@@ -31,6 +33,7 @@ companion feature, prepared before anything was summoned: a hidden one isn't
 out (is_out). Nothing here imports Qt.
 """
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import NotRequired, TypedDict, TypeGuard
 
@@ -39,10 +42,13 @@ from combat.lasting_effects.active_effects import carried_past_the_fight
 from combat.lasting_effects.sides import SUMMON_OF_KEY, owner_name
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from combat.fight.new_combatant import combatant_from_stat_block
+from combat.fight.saves import CustomEffect, OptionKind
+from combat.fight.spells import spell_called
 from combat.logs.player_log import round_events
 from utils.wording import plural
 from engine.character.character import Character
 from engine.features.feature import Feature
+from engine.spells.spell import Spell
 from engine.spells.summons import (
     OnZeroHp,
     SummonContext,
@@ -51,8 +57,10 @@ from engine.spells.summons import (
     WhenFull,
 )
 
-# The feature a summon comes from: "feature:<feature name>".
+# Where a summon comes from (its Summoner's key): "feature:<feature name>"
+# or "spell:<spell name>".
 SOURCE_KEY = "summon_source"
+SPELL_SOURCE_PREFIX = "spell:"
 # The SummonSpec's name: a source can have several specs.
 SPEC_KEY = "summon_spec"
 # The SummonContext it was made with.
@@ -198,7 +206,8 @@ def summon_event(
 ) -> SummonEvent:
     """The value of an Action.SUMMON or Action.DISMISS event about `summons`
     (all of one source): where they came from, with which choice and slot
-    (SummonContext: for a feature's, the slot that paid for it), and their
+    (SummonContext: for a feature's, the slot that paid for it; for a
+    spell's, the slot it was cast with), and their
     names; "before_combat" for ones that join already summoned,
     "replaced" for ones another summon replaced, the "reason" one left the
     fight on its own ("0 hp": it vanished), and the "initiative" each one
@@ -248,12 +257,148 @@ def feature_source(feature: Feature) -> str:
     return f"feature:{feature.name}"
 
 
+def spell_source(spell_name: str) -> str:
+    """SOURCE_KEY's value for a summon of the spell called `spell_name`."""
+    return f"{SPELL_SOURCE_PREFIX}{spell_name}"
+
+
+class Summoner(ABC):
+    """Where a summon comes from: one of its owner's features, or a spell
+    they cast. Its key is what SOURCE_KEY holds, so a log finds it again
+    (source_for)."""
+
+    @property
+    @abstractmethod
+    def name(self) -> str:
+        """The feature's or the spell's name."""
+
+    @property
+    @abstractmethod
+    def key(self) -> str:
+        """SOURCE_KEY's value for its summons."""
+
+    @abstractmethod
+    def specs(self, sheet: Character, slot_level: int | None) -> list[SummonSpec]:
+        """What it summons for `sheet` (the owner's character), made with a
+        slot of `slot_level` (None: no slot was spent)."""
+
+
+@dataclass(frozen=True)
+class FeatureSummoner(Summoner):
+    """A feature that summons (Feature.summons)."""
+
+    feature: Feature
+
+    @property
+    def name(self) -> str:
+        return self.feature.name
+
+    @property
+    def key(self) -> str:
+        return feature_source(self.feature)
+
+    def specs(self, sheet: Character, slot_level: int | None) -> list[SummonSpec]:
+        # A slot that paid for a feature's summon changes only what its
+        # SummonContext builds, not which specs it has.
+        return self.feature.summons(sheet)
+
+
+@dataclass(frozen=True)
+class SpellSummoner(Summoner):
+    """A spell whose casting summons (Spell.summons); the slot it's cast
+    with is the summon's (SummonContext.slot_level)."""
+
+    spell: Spell
+
+    @property
+    def name(self) -> str:
+        return self.spell.name
+
+    @property
+    def key(self) -> str:
+        return spell_source(self.spell.name)
+
+    def specs(self, sheet: Character, slot_level: int | None) -> list[SummonSpec]:
+        level = self.spell.level if slot_level is None else slot_level
+        return self.spell.summons(sheet, level)
+
+
+def spell_summoner(sheet: Character, spell_name: str) -> SpellSummoner | None:
+    """The spell called `spell_name` as `sheet`'s character casts it: their
+    own copy (with the ability they were granted it with) when they know
+    it, else the game's (one cast from the whole list). None when there's no
+    such spell."""
+    for grant in sheet.spells:
+        if grant.name == spell_name:
+            return SpellSummoner(grant.spell(grant.ability, grant.ruling))
+    spell = spell_called(spell_name)
+    return None if spell is None else SpellSummoner(spell)
+
+
+def summoning_cast(
+    caster: dict, spell_name: str, slot_level: int
+) -> SpellSummoner | None:
+    """The spell `caster` (a combatant dict) casts as `spell_name` with a
+    slot of `slot_level`, when that cast summons (its specs at that level
+    aren't empty). None for most spells, and for a caster who isn't a
+    player: only a player's summons are made."""
+    sheet = caster.get("_stat_block")
+    if not caster.get("_is_player") or not isinstance(sheet, Character):
+        return None
+    summoner = spell_summoner(sheet, spell_name)
+    if summoner is None or not summoner.specs(sheet, slot_level):
+        return None
+    return summoner
+
+
+def cast_level(effect: CustomEffect) -> int:
+    """The level the Use / Cast dialog's `effect` casts its spell at: its
+    slot's, else the spell's own (0 for anything but a spell)."""
+    if effect.slot_level is not None:
+        return effect.slot_level
+    return effect.pick.spell_level if effect.pick is not None else 0
+
+
+def effect_summoner(caster: dict | None, effect: CustomEffect) -> SpellSummoner | None:
+    """The spell the Use / Cast dialog's `effect` casts, when it's caster's
+    cast of a spell that summons (summoning_cast); None for anything else,
+    and for a kept area acting again (from_area: its cast summoned already)."""
+    pick = effect.pick
+    if (
+        caster is None
+        or effect.from_area
+        or pick is None
+        or pick.kind != OptionKind.SPELL
+        or not pick.counts_uses
+    ):
+        return None
+    return summoning_cast(caster, pick.spell_name or pick.name, cast_level(effect))
+
+
+@dataclass(frozen=True)
+class SummonOrigin:
+    """Where a summon comes from: its Summoner, and the SummonSpec of the
+    Summoner's that makes it."""
+
+    summoner: Summoner
+    spec: SummonSpec
+
+    def is_same(self, summoner: Summoner, spec: SummonSpec) -> bool:
+        """Whether this is `summoner`'s `spec`, by their keys and names."""
+        return (self.summoner.key, self.spec.name) == (summoner.key, spec.name)
+
+
 @dataclass(frozen=True)
 class SummonSource:
-    """A feature that summons, and one of its SummonSpecs."""
+    """A feature that summons, and one of its SummonSpecs: what a player's
+    card menu offers to summon."""
 
     feature: Feature
     spec: SummonSpec
+
+    @property
+    def origin(self) -> SummonOrigin:
+        return SummonOrigin(FeatureSummoner(self.feature), self.spec)
 
 
 def feature_summons(sheet: Character) -> list[SummonSource]:
@@ -265,16 +410,33 @@ def feature_summons(sheet: Character) -> list[SummonSource]:
     ]
 
 
-def source_for(sheet: Character, summon: dict) -> SummonSource | None:
-    """The feature of `sheet` (the owner's character) that summons `summon`,
-    and its SummonSpec: by SOURCE_KEY and SPEC_KEY (a feature can have
-    several specs), or in an older log without them by the stat block's
-    type."""
+def _candidates(sheet: Character, summon: dict) -> list[SummonOrigin]:
+    """Where `summon` (one of `sheet`'s character's) could come from: the
+    spell its SOURCE_KEY names, at the slot it was made with, or else each
+    spec of the character's features (an older log has no source)."""
+    source = summon.get(SOURCE_KEY)
+    if source is not None and source.startswith(SPELL_SOURCE_PREFIX):
+        summoner = spell_summoner(sheet, source.removeprefix(SPELL_SOURCE_PREFIX))
+        if summoner is None:
+            return []
+        slot_level = summon.get(SLOT_KEY)
+        return [
+            SummonOrigin(summoner, spec) for spec in summoner.specs(sheet, slot_level)
+        ]
+    return [each.origin for each in feature_summons(sheet)]
+
+
+def source_for(sheet: Character, summon: dict) -> SummonOrigin | None:
+    """Where `summon` comes from, of `sheet`'s (the owner's character):
+    the feature or spell that summons it, and its SummonSpec, by SOURCE_KEY
+    and SPEC_KEY (a source can have several specs; a spell's are the ones of
+    the slot in SLOT_KEY), or in an older log without them by the stat
+    block's type."""
     source = summon.get(SOURCE_KEY)
     spec_name = summon.get(SPEC_KEY)
     found = []
-    for each in feature_summons(sheet):
-        if source is not None and feature_source(each.feature) != source:
+    for each in _candidates(sheet, summon):
+        if source is not None and each.summoner.key != source:
             continue
         if spec_name is not None and each.spec.name != spec_name:
             continue
@@ -323,12 +485,13 @@ def _card(sheet: Character, spec: SummonSpec, ctx: SummonContext) -> dict:
 
 def create(
     sheet: Character,
-    feature: Feature,
+    summoner: Summoner,
     spec: SummonSpec,
     ctx: SummonContext,
     taken: set[str],
 ) -> list[dict]:
-    """The creatures `feature` of `sheet` summons with `ctx`: spec.count of
+    """The creatures `summoner` (a feature of `sheet`'s character, or a spell
+    they cast) summons with `ctx`: spec.count of
     them, out at full Hit Points, each named uniquely among `taken` (the
     names in the fight) and each other."""
     owner = sheet.character_name
@@ -340,7 +503,7 @@ def create(
         taken.add(char["name"])
         char.pop("hidden_from_players", None)
         char["hp"] = char["max_hp"]
-        mark(char, sheet, feature, spec)
+        mark(char, sheet, summoner, spec)
         if ctx.choice is not None:
             char[CHOICE_KEY] = ctx.choice
         if ctx.slot_level is not None:
@@ -348,7 +511,7 @@ def create(
         char[FROM_KEY] = {
             "kind": DefinitionKind.SUMMON.value,
             "owner": owner,
-            "source": feature_source(feature),
+            "source": summoner.key,
             "spec": spec.name,
             "choice": ctx.choice,
             "slot": ctx.slot_level,
@@ -357,11 +520,11 @@ def create(
     return made
 
 
-def mark(char: dict, sheet: Character, feature: Feature, spec: SummonSpec):
-    """Mark `char` as `sheet`'s character's summon from `feature`'s `spec`:
+def mark(char: dict, sheet: Character, summoner: Summoner, spec: SummonSpec):
+    """Mark `char` as `sheet`'s character's summon from `summoner`'s `spec`:
     its owner, its source and the spec's rules it follows."""
     char[SUMMON_OF_KEY] = sheet.character_name
-    char[SOURCE_KEY] = feature_source(feature)
+    char[SOURCE_KEY] = summoner.key
     char[SPEC_KEY] = spec.name
     char[LIFETIME_KEY] = spec.lifetime.value
     char[TURN_KEY] = spec.turn.value

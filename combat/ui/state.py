@@ -483,11 +483,6 @@ class CombatWindowState:
     def _spell_named(self, name: str):
         raise NotImplementedError("SpellsMixin._spell_named")
 
-    def _count_spell_cast(
-        self, caster: dict, name: str, level: int, slot_level: int | None
-    ):
-        raise NotImplementedError("SpellsMixin._count_spell_cast")
-
     def _count_feature_use(
         self, source: dict, name: str, counts_uses: bool, count: int = 1
     ):
@@ -535,6 +530,9 @@ class CombatWindowState:
 
     def _pick_summon(self, owner: dict, feature: Feature):
         raise NotImplementedError("SummonsMixin._pick_summon")
+
+    def _summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
+        raise NotImplementedError("SummonsMixin._summon_from_spell")
 
     def _summons_die_with(self, owner: dict):
         raise NotImplementedError("SummonsMixin._summons_die_with")

@@ -22,9 +22,10 @@ from combat.fight.summoning import (
     CHOICE_KEY,
     SLOT_KEY,
     VANISHED_REASON,
+    FeatureSummoner,
     PlayedLog,
     SummonOption,
-    SummonSource,
+    Summoner,
     carried_state,
     create,
     feature_summons,
@@ -43,7 +44,6 @@ from combat.fight.summoning import (
 )
 from engine.character.character import Character
 from rules.conditions import Condition
-from engine.features.feature import Feature
 from engine.spells.summons import SummonContext, SummonLifetime, SummonSpec
 
 from .cascade import apply_bloodied, end_concentration_spells, remove_condition
@@ -71,42 +71,41 @@ def owner_summons(fight: Fight, owner: dict) -> list[dict]:
 
 def summon_source(
     fight: Fight, summon: dict
-) -> tuple[dict, Character, Feature, SummonSpec] | None:
-    """(owner, the owner's character, the feature that summons it, its
-    SummonSpec)."""
+) -> tuple[dict, Character, Summoner, SummonSpec] | None:
+    """(owner, the owner's character, the feature or spell that summons it,
+    its SummonSpec)."""
     owner = summon_owner(fight, summon)
     sheet = owner.get("_stat_block") if owner is not None else None
     if owner is None or not isinstance(sheet, Character):
         return None
     found = source_for(sheet, summon)
-    return None if found is None else (owner, sheet, found.feature, found.spec)
-
-
-def _same_source(source: SummonSource, feature: Feature, spec: SummonSpec) -> bool:
-    """Whether `source` is `feature`'s `spec`, by their names."""
-    return (source.feature.name, source.spec.name) == (feature.name, spec.name)
+    return None if found is None else (owner, sheet, found.summoner, found.spec)
 
 
 def same_summons(
-    fight: Fight, owner: dict, feature: Feature, spec: SummonSpec
+    fight: Fight, owner: dict, summoner: Summoner, spec: SummonSpec
 ) -> list[dict]:
-    """owner's summons in the fight made by feature's spec, in the fight's
+    """owner's summons in the fight made by summoner's spec, in the fight's
     order (oldest first)."""
     sheet = owner["_stat_block"]
     same = []
     for char in owner_summons(fight, owner):
         found = source_for(sheet, char)
-        if found is not None and _same_source(found, feature, spec):
+        if found is not None and found.is_same(summoner, spec):
             same.append(char)
     return same
 
 
 def room_for(
-    fight: Fight, owner: dict, feature: Feature, spec: SummonSpec, ctx: SummonContext
+    fight: Fight,
+    owner: dict,
+    summoner: Summoner,
+    spec: SummonSpec,
+    ctx: SummonContext,
 ) -> list[dict] | None:
     """Who summoning spec again now replaces ([]: nobody), or None when
     it can't be summoned while the ones out are (make_room)."""
-    out = [c for c in same_summons(fight, owner, feature, spec) if is_out(c)]
+    out = [c for c in same_summons(fight, owner, summoner, spec) if is_out(c)]
     return make_room(out, spec, spec.count(owner["_stat_block"], ctx))
 
 
@@ -165,11 +164,11 @@ def carry_summons_over(
         if not isinstance(sheet, Character):
             continue
         for source in feature_summons(sheet):
-            feature, spec = source.feature, source.spec
+            summoner, spec = FeatureSummoner(source.feature), source.spec
             # Only one that lasts until dismissed outlasts a long rest.
             ends_on_long_rest = spec.lifetime is not SummonLifetime.UNTIL_DISMISSED
             logs = [p for p in played if not (p.rested and ends_on_long_rest)]
-            for name, aliases in _earlier_names(owner, sheet, feature, spec, logs):
+            for name, aliases in _earlier_names(owner, sheet, summoner, spec, logs):
                 seen = last_seen(name, logs, aliases)
                 if seen is None:
                     continue
@@ -184,11 +183,11 @@ def carry_summons_over(
                         choice=state.get(CHOICE_KEY),
                         slot_level=seen.char.get(SLOT_KEY),
                     )
-                    here = create(sheet, feature, spec, ctx, taken)[0]
+                    here = create(sheet, summoner, spec, ctx, taken)[0]
                     here["name"] = numbered(name, taken)
                     new.append(here)
                 else:
-                    mark(here, sheet, feature, spec)
+                    mark(here, sheet, summoner, spec)
                 taken.add(here["name"])
                 here.update(state)
                 del here["hidden_from_players"]
@@ -206,7 +205,7 @@ _CARRIED = ("hp", "temp_hp", "conditions")
 def _earlier_names(
     owner: dict,
     sheet: Character,
-    feature: Feature,
+    summoner: Summoner,
     spec: SummonSpec,
     logs: list[PlayedLog],
 ) -> list[tuple[str, tuple[str, ...]]]:
@@ -222,7 +221,7 @@ def _earlier_names(
             if owner_name(char) != owner["name"]:
                 continue
             found = source_for(sheet, char)
-            if found is None or not _same_source(found, feature, spec):
+            if found is None or not found.is_same(summoner, spec):
                 continue
             name = base if char["name"] == legacy else char["name"]
             if name not in names:

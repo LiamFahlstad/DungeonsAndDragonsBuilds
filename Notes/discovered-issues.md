@@ -443,7 +443,7 @@ Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge aft
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; per_day is an explicit field in generated monsters.py: needs read_costs plus a regeneration, blocked by DI-156
 
 ### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
-- **Status:** open
+- **Status:** in-progress
 - **Area:** combat-simulator
 - **Where:** `content/monsters/cr_0/monsters.py`
 - **Effort:** large
@@ -454,6 +454,11 @@ The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Cel
 **History**
 - 2026-11-19 main session (explicit-attributes plan 4.5): found
 - 2026-12-22 main session (Claude Opus 5.5): effort large; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress; handed to combat-simulator
+- 2026-12-22 combat-simulator (Claude Opus 5.5): marked open; Investigated, not built: the caster-built route is blocked on shared summon code. The combat UI creates no spell summons at all (summon framework plan S4.3 undone): combat/fight/summoning.py's SummonSource holds a Feature, SOURCE_KEY is 'feature:<name>', source_for/feature_summons and summons_mixin read Feature.summons only, and no Spell overrides Spell.summons. CharacterView (engine/character/view.py) has no spell attack bonus. Needs S4.3 (spell source in SummonSource + log key + replay, slot paid by the cast), a view method for the spell attack bonus, then S4.6's scaling helper and one SummonSpec per spell in content/spells/spell_summons.py. Options reported to the main session.
+- 2026-12-22 combat-simulator (Claude Opus 5.5): marked in-progress; Started S4.3: spell summons in the combat UI
+- 2026-12-23 combat-simulator (Claude Opus 5.5): S4.3 first slice: a summon's source is a Summoner (FeatureSummoner/SpellSummoner, combat/fight/summoning.py); Spell.summons(character, slot_level); Cast Spell (_apply_cast_spell) summons via SummonsMixin._summon_from_spell, logged as spell:<name> + slot, undone with the cast, rebuilt on reopen (tests/combat/ui/test_spell_summons.py). Left: the Use / Cast dialog's cast (ConditionsMixin._apply_effect_to_targets, out of that slice's scope; it also stops with no living target, and the summon spells' target is ALLY) doesn't call _summon_from_spell; then the SummonSpecs per spell.
+- 2026-12-23 combat-simulator (Claude Opus 5.5): S4.3 done: the Use / Cast dialog's cast summons too (ConditionsMixin._apply_effect_to_targets via effect_summoner/_summon_from_spell, costs moved to _pay_for_effect), with no target needed; a summoning cast lands on nobody in both cast paths, so the spells' ALLY target puts no badge on an ally. Left for DI-108: one SummonSpec per 2024 summon spell (content/spells/spell_summons.py + summons() overrides) with attack effects giving reach_ft.
 
 ### DI-109 · Homebrew abilities in older save prose have no save or damage effects, so their picker rows roll nothing
 - **Status:** open

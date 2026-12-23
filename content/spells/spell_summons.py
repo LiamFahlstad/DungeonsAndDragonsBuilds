@@ -10,7 +10,9 @@ can't import content, so the class says it itself. Notes/spell-identity-
 plan.md, step 2.)
 
     class SummonBeast(ClassSpell):
-        def summons(self, character: CharacterView) -> list[SummonSpec]:
+        def summons(
+            self, character: CharacterView, slot_level: int
+        ) -> list[SummonSpec]:
             return [bestial_spirit(self.spell_casting_ability)]
 
 A factory takes the casting ability of the spell it summons for (the

@@ -158,14 +158,16 @@ class Spell(ABC):
             if not (isinstance(block, Option) and block.name in UPCAST_OPTION_NAMES)
         ]
 
-    def summons(self, character: CharacterView) -> list[SummonSpec]:
-        """The creatures casting this spell summons (engine/spells/summons.py),
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        """The creatures casting this spell with a slot of `slot_level` (its
+        own level when it isn't upcast) summons (engine/spells/summons.py),
         for the combat simulator, as Feature.summons is for a feature. None
         by default (most spells, and summon spells whose summon is an effect
         rather than a creature); a summoning spell's class overrides it,
-        making its spec with a factory of content/summons/
-        spell_summons.py and the ability this copy is cast with
-        (self.spell_casting_ability)."""
+        making its spec with a factory of content/spells/spell_summons.py
+        and the ability this copy is cast with (self.spell_casting_ability).
+        The spec's build and count get the slot level too
+        (SummonContext.slot_level)."""
         return []
 
     # ---------- Interpreted properties (derived from the raw strings above) ---------- #

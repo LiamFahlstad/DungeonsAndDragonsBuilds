@@ -153,8 +153,9 @@ asking a feature five questions.
 - `Feature.summons(character) -> list[SummonSpec]` replaces `companion()` /
   `companion_choices()`. Default `[]`. Drake Companion and Reanimated
   Companion are migrated in the same change (they're the only overrides).
-- `Spell.summons(character) -> list[SummonSpec]` on the `Spell` base class,
-  default `[]`. A summoning spell's class
+- `Spell.summons(character, slot_level) -> list[SummonSpec]` on the `Spell`
+  base class, default `[]`; `slot_level` is the level it's cast at (its own
+  when not upcast), added by S4.3 so a spell can offer other specs by level. A summoning spell's class
   (`content/spells/spell_classes`) overrides it, as a feature
   overrides `Feature.summons`, and calls its factory in
   `content/spells/spell_summons.py`
@@ -217,7 +218,7 @@ Pure dict functions, no Qt, as today. Keys on a summon's combatant dict:
 | Key | Meaning |
 |---|---|
 | `summon_of` | owner's character name (renamed from `companion_of`, read both while old logs exist) |
-| `summon_source` | `"feature:Drake Companion"` / `"spell:Summon Beast"`, to find the spec again |
+| `summon_source` | `"feature:Drake Companion"` / `"spell:Summon Beast"`, to find the spec again: the key of its `Summoner` (`FeatureSummoner` / `SpellSummoner`, combat/fight/summoning.py); a spell's specs are looked up at its `summon_slot` |
 | `summon_spec` | the spec's name, since one source can have several specs |
 | `summon_choice`, `summon_slot` | the `SummonContext` it was made with |
 | `summon_lifetime`, `summon_turn`, `summon_on_zero_hp` | copied from the spec, so a saved log replays without the sheet |
@@ -287,7 +288,7 @@ and slot) at full HP and spends nothing, logged as `Action.SUMMON` with
 
 | Event | What happens | Where it hooks in |
 |---|---|---|
-| Cast a summon spell | after the slot is chosen: ask the choice (menu at the mouse, as `_pick_companion_summon` does), create, add to turn order | `_apply_cast_spell` (spells_mixin) checks `spell.summons(sheet)` |
+| Cast a summon spell | after the slot is chosen and paid: ask the choice (menu at the mouse), create, add to turn order; the cast lands on nobody (no badge on whoever is targeted, no target needed) | the Use / Cast dialog's `ConditionsMixin._apply_effect_to_targets` (and the test-only `_apply_cast_spell`) checks `summoning_cast` / `effect_summoner` (combat/fight/summoning.py) and calls `SummonsMixin._summon_from_spell` |
 | Enable a summon feature | pay the first affordable `SummonCost`, spend `action_type`, create | `_pick_companion_summon` generalised |
 | Card menu | "Summon <spec.name> (cost)", choice submenu, "Dismiss" | `_add_summon_actions` generalised |
 | Concentration ends | every summon tied to that spell vanishes | `_end_spell_effects`: store summon names in the `active_spells` entry (`"summoned": [...]`) next to `"applied"` |
@@ -448,7 +449,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   the `usage-tags` skill. Add a step below for each creature spell.
 - [x] **S4.2** Add `Spell.summons()` and the registry
   `content/spells/spell_summons.py`.
-- [ ] **S4.3** Make casting a summon spell summon: slot, then choice, then
+- [x] **S4.3** Make casting a summon spell summon: slot, then choice, then
   create (3.5). The slot is the cast's own; nothing else is charged (3.6).
 - [ ] **S4.4** Tie summons to their concentration and duration
   (`"summoned"` on the `active_spells` entry). A concentration summon ends
@@ -806,6 +807,29 @@ them up.
 - 2026-12-15: S5.8 added: the Circle of Vermin swarm familiar (December 2026
   drop). Conjure Vermin, from the same drop, is not a summon step: like
   2024 Conjure Animals, its swarm is an area with no stat block.
+- 2026-12-23: S4.3, first slice. A summon's source is a `Summoner`
+  (`FeatureSummoner` or `SpellSummoner`, an ABC with `name`, `key` and
+  `specs(sheet, slot_level)`), so the fight, the log and the rebuild
+  treat both alike; `SummonOrigin(summoner, spec)` is what `source_for`
+  finds, and `SummonSource(feature, spec)` stays the feature listing the
+  card menus use. A spell summon logs `"spell:<name>"` and its slot
+  (`summon_slot`, the `SUMMON` event's `slot`, `FROM_KEY`'s `slot`), and is
+  found again through the caster's own copy of the spell (its granted
+  ability), else the game's. `Spell.summons` takes the slot level (3.2).
+  Decisions: with several specs or choices the GM picks one from a menu at
+  the mouse (none picked: nothing summoned, the cast stands); a spell
+  summon's card offers only Dismiss (casting again summons again); the
+  cast's own slot and action pay for it. Concentration ending it is still
+  S4.4.
+- 2026-12-23: S4.3 done: the Use / Cast dialog's cast summons too
+  (`ConditionsMixin._apply_effect_to_targets`, its costs moved to
+  `_pay_for_effect`), with nobody targeted. A cast whose spell summons
+  (`summoning_cast`: a player's cast with specs at that level) lands on
+  nobody, in both cast paths, so the summon spells' `FeatureTarget.ALLY`
+  (Summon Beast/Aberration/Construct, Find Familiar, Find Steed, from
+  their JSON records) puts no badge on a targeted ally. The next slice
+  needn't change their target field; if it wants the picker's row to
+  say "no target", that's `spell_rows.py`'s option, not the spell class.
 
 ## Appendix A. Spell classification
 

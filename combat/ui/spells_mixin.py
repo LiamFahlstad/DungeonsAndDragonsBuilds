@@ -22,6 +22,7 @@ from combat.fight.new_combatant import max_pact_slots
 from combat.fight.picker.costs import PactSlot, casting_time_cost
 from engine.features.combat_adjustments import EffectSource, adjusted_effects
 from combat.fight.resources import spell_slot_lack
+from combat.fight.summoning import summoning_cast
 from combat.fight.cascade import (
     clear_concentration_if_unused,
     end_concentration_spells,
@@ -220,9 +221,10 @@ class SpellsMixin(CombatWindowState):
         when the spell's effect lands on a target), and spell.duration_seconds
         (if set) adds a ticking duration bar on every recipient. Every cast also
         adds a condition badge (with the description as a hover tooltip) on its
-        recipient(s) and increments the caster's spells_cast stat. slot_level
-        is the spell slot it uses, higher than the spell's level to upcast it;
-        None uses no slot.
+        recipient(s) and increments the caster's spells_cast stat. A spell
+        that summons (Spell.summons) summons its creature at the level it's
+        cast at (_summon_from_spell). slot_level is the spell slot it uses,
+        higher than the spell's level to upcast it; None uses no slot.
 
         No window path calls it (the Use / Cast dialog casts through
         _apply_effect_to_targets): tests cast a spell through it. Kept until
@@ -234,7 +236,12 @@ class SpellsMixin(CombatWindowState):
         if not self._can_cast_or_say(source, spell.name):
             return
 
-        recipients = spell_recipients(spell, source, self.target_characters)
+        cast_level = spell.level if slot_level is None else slot_level
+        if summoning_cast(source, spell.name, cast_level) is not None:
+            # A summon spell lands on nobody: it makes its creature (below).
+            recipients = []
+        else:
+            recipients = spell_recipients(spell, source, self.target_characters)
         if recipients is None:
             target = spell.target.value if spell.target is not None else ""
             self._show_status(
@@ -314,6 +321,9 @@ class SpellsMixin(CombatWindowState):
                     turn[0]["name"] if turn else None,
                 )
             )
+
+        # A summon spell's creature, made at the level it's cast at.
+        self._summon_from_spell(source, spell.name, cast_level)
 
         self._save_fight_state()
         self._refresh_selected_card()

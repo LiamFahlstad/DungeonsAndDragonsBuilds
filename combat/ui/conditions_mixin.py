@@ -51,6 +51,7 @@ from combat.fight.health import death_state
 from combat.fight.monster_actions import legendary_resistances_left
 from combat.fight.picked import attack_made_with, option_duration, picked_effect
 from combat.fight.resources import effect_lacks, use_pick
+from combat.fight.summoning import cast_level, effect_summoner
 from combat.fight.saves import (
     CustomEffect,
     EffectOption,
@@ -260,39 +261,27 @@ class ConditionsMixin(CombatWindowState):
         neither, everyone takes it all, except those marked ½ Saved, who saved
         by hand and count the same. Healing and Temporary Hit Points go to
         every target first, whatever the roll."""
-        living = [t for t in self.target_characters if death_state(t) != "dead"]
-        if not living and effect.area is None:
-            self._show_status("Nothing applied: every target is dead.")
-            return
         source = self.selected_character or self._current_turn_character()
         caster = self.selected_character
+        # A summon spell lands on nobody, whoever is targeted: it makes its
+        # creature once it's paid for.
+        summoner = effect_summoner(caster, effect)
+        living = [t for t in self.target_characters if death_state(t) != "dead"]
+        if summoner is not None:
+            living = []
+        elif not living and effect.area is None:
+            self._show_status("Nothing applied: every target is dead.")
+            return
         label = effect.name or effect.condition or "the effect"
         logged_use = False
         # A kept area acting again (from_area) spends nothing: its cast did.
         if caster is not None and not effect.from_area:
-            pick = effect.pick
-            if (
-                pick is not None
-                and pick.kind == OptionKind.SPELL
-                and pick.counts_uses
-                and not self._can_cast_or_say(caster, pick.spell_name or pick.name)
-            ):
+            paid = self._pay_for_effect(caster, effect, label)
+            if paid is None:
                 return
-            if not self._go_ahead_anyway(
-                caster, f"Use {label}", self._effect_lacks(caster, effect)
-            ):
-                return
-            if pick is not None:
-                used = self._use_pick(caster, effect)
-                if used is None:
-                    return
-                logged_use = used
-            if effect.slot_level is not None:
-                self._cast_spell_slot_level(effect.slot_level)
-            if effect.action_cost is not None:
-                self._add_action_use(effect.action_cost, ask=False)
-            if effect.concentration:
-                self._start_concentration(caster, label)
+            logged_use = paid
+            if summoner is not None:
+                self._summon_from_spell(caster, summoner.name, cast_level(effect))
         if (
             effect.attack_bonus is not None
             and effect.name
@@ -487,6 +476,40 @@ class ConditionsMixin(CombatWindowState):
             self._refresh_views()  # the turn column's button shows it spent
         if attacks or pushed:  # last, as logging clears the status line
             self._show_status(" ".join(filter(None, ["; ".join(attacks), *pushed])))
+
+    def _pay_for_effect(
+        self, caster: dict, effect: CustomEffect, label: str
+    ) -> bool | None:
+        """What `effect` (called `label`) costs caster, spent: its pick's use
+        (a spell cast, a feature's use), its slot, its action, and the
+        concentration it starts, once the GM has said to go ahead with what
+        caster is out of. Returns whether the pick's use was logged, or None
+        when it isn't used after all (caster can't cast, or the GM said no)."""
+        pick = effect.pick
+        if (
+            pick is not None
+            and pick.kind == OptionKind.SPELL
+            and pick.counts_uses
+            and not self._can_cast_or_say(caster, pick.spell_name or pick.name)
+        ):
+            return None
+        if not self._go_ahead_anyway(
+            caster, f"Use {label}", self._effect_lacks(caster, effect)
+        ):
+            return None
+        logged_use = False
+        if pick is not None:
+            used = self._use_pick(caster, effect)
+            if used is None:
+                return None
+            logged_use = used
+        if effect.slot_level is not None:
+            self._cast_spell_slot_level(effect.slot_level)
+        if effect.action_cost is not None:
+            self._add_action_use(effect.action_cost, ask=False)
+        if effect.concentration:
+            self._start_concentration(caster, label)
+        return logged_use
 
     def _with_hit_extras(
         self,

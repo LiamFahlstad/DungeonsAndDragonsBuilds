@@ -21,7 +21,12 @@ from combat.fight.summons import (
 )
 from combat.fight.new_combatant import combatant_from_character
 from combat.logs.player_log import SessionType, log_ref
-from combat.fight.summoning import CHOICE_KEY, create, feature_summons
+from combat.fight.summoning import (
+    CHOICE_KEY,
+    FeatureSummoner,
+    create,
+    feature_summons,
+)
 from engine.character.character import Character
 from engine.spells.summons import SummonContext
 from tests._builds import build
@@ -55,10 +60,10 @@ def _member(fight: Fight, name: str) -> dict:
 def _summoned(fight: Fight, owner: str, feature_name: str, choice=None) -> dict:
     """owner's summon of feature_name, made and put in the fight."""
     player = _member(fight, owner)
-    feature, spec = _spec(player, feature_name)
+    summoner, spec = _spec(player, feature_name)
     taken = {c["name"] for c in fight.characters}
     (summon,) = create(
-        player["_stat_block"], feature, spec, SummonContext(choice=choice), taken
+        player["_stat_block"], summoner, spec, SummonContext(choice=choice), taken
     )
     fight.characters.append(summon)
     return summon
@@ -70,7 +75,7 @@ def _spec(player: dict, feature_name: str):
         for s in feature_summons(player["_stat_block"])
         if s.feature.name == feature_name
     )
-    return source.feature, source.spec
+    return FeatureSummoner(source.feature), source.spec
 
 
 def test_a_summon_knows_its_owner_and_where_it_came_from():
@@ -82,26 +87,26 @@ def test_a_summon_knows_its_owner_and_where_it_came_from():
     assert owner_summons(fight, hanna) == [drake]
     found = summon_source(fight, drake)
     assert found is not None
-    owner, sheet, feature, spec = found
-    assert (owner, feature.name) == (hanna, "Drake Companion")
-    assert same_summons(fight, hanna, feature, spec) == [drake]
+    owner, sheet, summoner, spec = found
+    assert (owner, summoner.name) == (hanna, "Drake Companion")
+    assert same_summons(fight, hanna, summoner, spec) == [drake]
 
 
 def test_another_drake_replaces_the_one_out():
     fight = _party()
     hanna = _member(fight, "Hanna")
-    feature, spec = _spec(hanna, "Drake Companion")
-    assert room_for(fight, hanna, feature, spec, SummonContext()) == []
+    summoner, spec = _spec(hanna, "Drake Companion")
+    assert room_for(fight, hanna, summoner, spec, SummonContext()) == []
     drake = _summoned(fight, "Hanna", "Drake Companion", "Cold")
-    assert room_for(fight, hanna, feature, spec, SummonContext()) == [drake]
+    assert room_for(fight, hanna, summoner, spec, SummonContext()) == [drake]
 
 
 def test_no_reanimated_companion_beside_the_one_out():
     fight = _party()
     dessie = _member(fight, "Dessie")
-    feature, spec = _spec(dessie, "Reanimated Companion")
+    summoner, spec = _spec(dessie, "Reanimated Companion")
     _summoned(fight, "Dessie", "Reanimated Companion")
-    assert room_for(fight, dessie, feature, spec, SummonContext()) is None
+    assert room_for(fight, dessie, summoner, spec, SummonContext()) is None
 
 
 def test_already_summoned_offers_each_summon_with_each_choice():

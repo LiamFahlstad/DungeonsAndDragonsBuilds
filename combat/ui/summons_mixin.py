@@ -40,8 +40,10 @@ from combat.arena.placement import place_summons
 from combat.logged_actions import Action
 from combat.turns import Phase
 from combat.fight.summoning import (
+    FeatureSummoner,
     SummonOption,
     SummonPayment,
+    Summoner,
     choice_of,
     cost_options,
     create,
@@ -51,6 +53,7 @@ from combat.fight.summoning import (
     owner_name,
     place_after_owners,
     summon_event,
+    summoning_cast,
 )
 from engine.character.character import Character
 from engine.features.feature import Feature
@@ -87,7 +90,7 @@ class SummonsMixin(CombatWindowState):
 
     def _summon_source(
         self, summon: dict
-    ) -> tuple[dict, Character, Feature, SummonSpec] | None:
+    ) -> tuple[dict, Character, Summoner, SummonSpec] | None:
         return summon_source(self.fight, summon)
 
     @staticmethod
@@ -110,10 +113,16 @@ class SummonsMixin(CombatWindowState):
     def _add_summon_actions(self, menu: QMenu, char: dict):
         """On a summon's card, or its owner's: summon it (again), with a
         choice (Draconic Essence) when the feature has them, the current one
-        checked; and on a summon's card, dismiss it."""
+        checked; and on a summon's card, dismiss it. A spell's summon is
+        summoned again by casting the spell, so its card only dismisses it."""
         if owner_name(char) is not None:
             found = self._summon_source(char)
-            entries = [] if found is None else [(*found, choice_of(char))]
+            entries = []
+            if found is not None:
+                owner, sheet, summoner, spec = found
+                if isinstance(summoner, FeatureSummoner):
+                    feature = summoner.feature
+                    entries = [(owner, sheet, feature, spec, choice_of(char))]
         elif char.get("_is_player") and isinstance(char.get("_stat_block"), Character):
             sheet = char["_stat_block"]
             entries = []
@@ -121,7 +130,9 @@ class SummonsMixin(CombatWindowState):
                 feature, spec = source.feature, source.spec
                 out = [
                     c
-                    for c in same_summons(self.fight, char, feature, spec)
+                    for c in same_summons(
+                        self.fight, char, source.origin.summoner, spec
+                    )
                     if is_out(c)
                 ]
                 current = choice_of(out[-1]) if out else None
@@ -151,7 +162,8 @@ class SummonsMixin(CombatWindowState):
         that it can't make another beside. When owner can't pay for it, the
         entry says so, and _summon asks whether to summon it anyway."""
         payments = self._payments(owner, feature, spec)
-        if room_for(self.fight, owner, feature, spec, SummonContext()) is None:
+        summoner = FeatureSummoner(feature)
+        if room_for(self.fight, owner, summoner, spec, SummonContext()) is None:
             action = menu.addAction(f"{_summon_label(spec)} (one is already out)")
             assert action is not None  # addAction with a text always makes one
             action.setEnabled(False)
@@ -220,9 +232,10 @@ class SummonsMixin(CombatWindowState):
             return
         menu = QMenu(self._window)
         menu.setStyleSheet(QSS)
+        summoner = FeatureSummoner(feature)
         for spec in specs:
             out = [
-                c for c in same_summons(self.fight, owner, feature, spec) if is_out(c)
+                c for c in same_summons(self.fight, owner, summoner, spec) if is_out(c)
             ]
             current = choice_of(out[-1]) if out else None
             self._add_spec_summon_actions(menu, owner, sheet, feature, spec, current)
@@ -254,10 +267,11 @@ class SummonsMixin(CombatWindowState):
         # A slot that pays for it is the slot it's made with.
         slot = payment.slot_level if payment is not None else None
         ctx = SummonContext(choice=choice, slot_level=slot)
-        gone = room_for(self.fight, owner, feature, spec, ctx)
+        summoner = FeatureSummoner(feature)
+        gone = room_for(self.fight, owner, summoner, spec, ctx)
         if gone is None:
             out = [
-                c for c in same_summons(self.fight, owner, feature, spec) if is_out(c)
+                c for c in same_summons(self.fight, owner, summoner, spec) if is_out(c)
             ]
             self._show_status(
                 f"No summon: {out[-1]['name']} is still out, and"
@@ -278,7 +292,7 @@ class SummonsMixin(CombatWindowState):
             self._pay_for_summon(owner, payment)
         if action_cost is not None:
             self._add_action_use(action_cost, owner, ask=False)
-        new, rolls = self._bring_in(owner, feature, spec, ctx, gone)
+        new, rolls = self._bring_in(owner, summoner, spec, ctx, gone)
         chosen = f" ({choice})" if choice else ""
         self._log_event(
             f"{owner['name']} summons {_names(new)}{chosen}{_rolled(rolls)}",
@@ -291,10 +305,71 @@ class SummonsMixin(CombatWindowState):
             self._refresh_turn()
         self._refresh_views()
 
+    def _summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
+        """caster has cast the spell `spell_name` with a slot of `slot_level`
+        (its own level when it isn't upcast): what the spell summons
+        (Spell.summons) comes out at full Hit Points in the turn order, as
+        _summon's do, made at that level, replacing the oldest when there's
+        no room for it. With several specs or choices, the GM picks one at
+        the mouse. The cast has paid for it: nothing else is spent. A spell
+        that summons nothing, or a caster who isn't a player, does nothing."""
+        summoner = summoning_cast(caster, spell_name, slot_level)
+        if summoner is None:
+            return
+        sheet = caster["_stat_block"]
+        picked = self._pick_spell_summon(sheet, summoner.specs(sheet, slot_level))
+        if picked is None:
+            self._show_status(f"No summon: nothing picked for {spell_name}.")
+            return
+        spec, choice = picked
+        ctx = SummonContext(choice=choice, slot_level=slot_level)
+        gone = room_for(self.fight, caster, summoner, spec, ctx)
+        if gone is None:
+            self._show_status(
+                f"No summon: {spell_name} can't make another {spec.name} while"
+                f" {caster['name']}'s is out."
+            )
+            return
+        new, rolls = self._bring_in(caster, summoner, spec, ctx, gone)
+        chosen = f" ({choice})" if choice else ""
+        self._log_event(
+            f"{caster['name']} summons {_names(new)}{chosen}{_rolled(rolls)}",
+            character=caster["name"],
+            action=Action.SUMMON,
+            value=summon_event(new, initiative=rolls),
+        )
+        self._rebuild_cards()
+        if self.phase == Phase.COMBAT:
+            self._refresh_turn()
+        self._refresh_views()
+
+    def _pick_spell_summon(
+        self, sheet: Character, specs: list[SummonSpec]
+    ) -> tuple[SummonSpec, str | None] | None:
+        """Which of a spell's `specs` to summon, with which of its choices
+        (a Bestial Spirit's Environment): the only one there is, or the GM's
+        pick from a menu at the mouse. None when they pick nothing."""
+        picks: list[tuple[SummonSpec, str | None]] = [
+            (spec, choice) for spec in specs for choice in spec.choices(sheet) or [None]
+        ]
+        if len(picks) == 1:
+            return picks[0]
+        # Styled by the application's style sheet (CombatAppQt.run).
+        menu = QMenu(self._window)
+        actions = []
+        for spec, choice in picks:
+            label = _summon_label(spec) + (f" ({choice})" if choice else "")
+            actions.append(menu.addAction(label))
+        picked = menu.exec(QCursor.pos())
+        for action, pick in zip(actions, picks):
+            if action is picked:
+                return pick
+        return None
+
     def _bring_in(
         self,
         owner: dict,
-        feature: Feature,
+        summoner: Summoner,
         spec: SummonSpec,
         ctx: SummonContext,
         gone: list[dict],
@@ -312,13 +387,13 @@ class SummonsMixin(CombatWindowState):
                 value=summon_event([char], replaced=True),
             )
             self._remove_from_fight(char)
-        for char in same_summons(self.fight, owner, feature, spec):
+        for char in same_summons(self.fight, owner, summoner, spec):
             if not is_out(char) and (
                 char.get("hidden_from_players") or spec.on_zero_hp is OnZeroHp.VANISHES
             ):
                 self._remove_from_fight(char)
         taken = {c["name"] for c in self.characters}
-        new = create(owner["_stat_block"], feature, spec, ctx, taken)
+        new = create(owner["_stat_block"], summoner, spec, ctx, taken)
         return new, self._join_fight(new)
 
     def _join_fight(self, new: list[dict]) -> dict[str, int]:
@@ -417,16 +492,17 @@ class SummonsMixin(CombatWindowState):
         Hit Points after its owner, spending nothing."""
         if self._nothing_logged_here():
             return
-        owner, feature, spec = option.owner, option.feature, option.spec
+        owner, spec = option.owner, option.spec
+        summoner = FeatureSummoner(option.feature)
         ctx = SummonContext(choice=option.choice)
-        gone = room_for(self.fight, owner, feature, spec, ctx)
+        gone = room_for(self.fight, owner, summoner, spec, ctx)
         if gone is None:
             self._show_status(
-                f"Not added: {feature.name} can't make another while"
+                f"Not added: {summoner.name} can't make another while"
                 f" {owner['name']}'s is out."
             )
             return
-        new, rolls = self._bring_in(owner, feature, spec, ctx, gone)
+        new, rolls = self._bring_in(owner, summoner, spec, ctx, gone)
         self._log_event(
             f"{_names(new)} joins the fight, already summoned{_rolled(rolls)}",
             note_turn=False,

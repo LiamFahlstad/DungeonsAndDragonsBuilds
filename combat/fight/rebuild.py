@@ -27,6 +27,7 @@ from combat.fight.new_combatant import combatant_from_stat_block
 from combat.logs.player_log import has_round_events, round_events
 from combat.encounters.scenario import CombatScenario
 from combat.fight.summoning import (
+    SLOT_KEY,
     SOURCE_KEY,
     SPEC_KEY,
     create,
@@ -184,16 +185,20 @@ def _summon(name: str, origin: dict, sheets: dict[str, Character]) -> dict:
     if sheet is None:
         raise MissingDefinition(f"{name}: its owner, {owner}, isn't in the fight")
     found = source_for(
-        sheet, {SOURCE_KEY: origin.get("source"), SPEC_KEY: origin.get("spec")}
+        sheet,
+        {
+            SOURCE_KEY: origin.get("source"),
+            SPEC_KEY: origin.get("spec"),
+            SLOT_KEY: origin.get("slot"),
+        },
     )
     if found is None:
         raise MissingDefinition(
             f"{name}: {owner}'s sheet no longer summons {origin.get('spec')}"
             f" ({origin.get('source')})"
         )
-    feature, spec = found.feature, found.spec
     ctx = SummonContext(choice=origin.get("choice"), slot_level=origin.get("slot"))
-    char = create(sheet, feature, spec, ctx, set())[0]
+    char = create(sheet, found.summoner, found.spec, ctx, set())[0]
     char["name"] = name
     return char
 

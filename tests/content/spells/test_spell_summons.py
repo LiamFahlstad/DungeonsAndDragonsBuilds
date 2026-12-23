@@ -28,14 +28,15 @@ def _never_built(character: CharacterView, ctx: SummonContext):
 
 
 def test_a_spell_without_an_override_summons_nothing():
-    assert SpellFactory.create("Fireball", Ability.INTELLIGENCE).summons(_sheet()) == []
+    fireball = SpellFactory.create("Fireball", Ability.INTELLIGENCE)
+    assert fireball.summons(_sheet(), 3) == []
 
 
 def test_an_override_gets_the_ability_this_copy_is_cast_with(monkeypatch):
     spec = SummonSpec(name="Bestial Spirit", build=_never_built)
     abilities: list[Ability | None] = []
 
-    def summons(self, character: CharacterView) -> list[SummonSpec]:
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
         abilities.append(self.spell_casting_ability)
         return [spec]
 
@@ -44,7 +45,7 @@ def test_an_override_gets_the_ability_this_copy_is_cast_with(monkeypatch):
     monkeypatch.setattr(summon_beast, "summons", summons)
 
     spell = SpellFactory.create("Summon Beast", Ability.WISDOM)
-    assert spell.summons(_sheet()) == [spec]
+    assert spell.summons(_sheet(), 2) == [spec]
     assert abilities == [Ability.WISDOM]
 
 

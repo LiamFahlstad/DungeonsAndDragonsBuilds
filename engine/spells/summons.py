@@ -1,4 +1,4 @@
-"""What a feature (or, later, a spell) summons: SummonSpec, one description of
+"""What a feature or a spell summons: SummonSpec, one description of
 the creatures a source creates or calls up to fight beside its owner, read by
 the combat simulator (combat/fight/summoning.py).
 
@@ -87,7 +87,7 @@ def _one_creature(character: CharacterView, ctx: SummonContext) -> int:
 
 @dataclass(frozen=True)
 class SummonSpec:
-    """The creatures one source (a feature's Drake Companion, later a spell's
+    """The creatures one source (a feature's Drake Companion, a spell's
     Bestial Spirit) summons, and the rules they follow while they're out.
     Feature.summons returns these; Feature.adjust_summon returns a changed
     copy (dataclasses.replace) rather than editing one."""

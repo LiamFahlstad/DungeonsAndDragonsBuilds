@@ -35,6 +35,7 @@ from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario
 from combat.fight.summoning import (
     CHOICE_KEY,
+    FeatureSummoner,
     ON_ZERO_HP_KEY,
     SOURCE_KEY,
     SPEC_KEY,
@@ -282,11 +283,12 @@ def test_summoning_mid_fight_creates_the_drake_and_keeps_the_turn(tmp_path):
 def test_two_summons_of_one_owner_get_their_own_names(tmp_path):
     hanna = _sheet(HANNA_BUILD)
     feature, spec = _spec_of(hanna, "Drake Companion")
-    (second,) = create(hanna, feature, spec, SummonContext(), {DRAKE, "Tiger"})
+    summoner = FeatureSummoner(feature)
+    (second,) = create(hanna, summoner, spec, SummonContext(), {DRAKE, "Tiger"})
     assert second["name"] == f"{DRAKE} 2"
     # A source that makes two at once numbers them too, and so does the window.
     pair = dataclasses.replace(spec, count=lambda *_: 2, max_out=None)
-    made = create(hanna, feature, pair, SummonContext(), set())
+    made = create(hanna, summoner, pair, SummonContext(), set())
     assert [c["name"] for c in made] == [DRAKE, f"{DRAKE} 2"]
     ui = _in_fight(tmp_path)
     option = _option(ui, f"{DRAKE} (Acid)")
