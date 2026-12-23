@@ -64,18 +64,22 @@ class SetItemHomebrew(ItemImprovement[Item]):
 
 class Reskin(ItemImprovement[Item]):
     """Convenience bundle for the common case of rebranding a base item as a
-    new named variant: overrides its name and description, unsets its GP
-    value (it's no longer standard equipment), and flags it as homebrew.
-    Equivalent to combining SetItemName, SetItemDescription,
-    SetItemValue(None), and SetItemHomebrew()."""
+    new named variant: overrides its name and (when given) its description,
+    unsets its GP value (it's no longer standard equipment), and flags it as
+    homebrew. Equivalent to combining SetItemName, SetItemDescription,
+    SetItemValue(None), and SetItemHomebrew(). Without a description the
+    base item keeps its own."""
 
-    def __init__(self, name: str, description: str, is_homebrew: bool = True):
+    def __init__(
+        self, name: str, description: str | None = None, is_homebrew: bool = True
+    ):
         self.name = name
         self.description = description
         self.is_homebrew = is_homebrew
 
     def apply(self, item: Item, /) -> None:
         SetItemName(self.name).apply(item)
-        SetItemDescription(self.description).apply(item)
+        if self.description is not None:
+            SetItemDescription(self.description).apply(item)
         SetItemValue(None).apply(item)
         SetItemHomebrew(self.is_homebrew).apply(item)
