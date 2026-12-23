@@ -336,6 +336,11 @@ class Barlgura(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The barlgura casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): 2/day each: Disguise Self, Invisibility (self only). 1/day each: Entangle, Phantasmal Killer (level 6 version).",
+                    casts=(
+                        MonsterCast("Disguise Self", per_day=2),
+                        MonsterCast("Entangle", per_day=1),
+                        MonsterCast("Phantasmal Killer", level=6, per_day=1),
+                    ),
                 ),
                 MonsterAbility(
                     name="Thrash",
@@ -705,6 +710,12 @@ class Cambion(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cambion casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14): 2/day each: Alter Self, Command (level 3 version), Detect Magic. 1/day each: Dominate Person (level 8 version), Plane Shift (self only).",
+                    casts=(
+                        MonsterCast("Alter Self", per_day=2),
+                        MonsterCast("Command", level=3, per_day=2),
+                        MonsterCast("Detect Magic", per_day=2),
+                        MonsterCast("Dominate Person", level=8, per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1855,6 +1866,11 @@ class Mezzoloth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The mezzoloth casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): 1/day each: Cloudkill, Darkness, Dispel Magic.",
+                    casts=(
+                        MonsterCast("Cloudkill", per_day=1),
+                        MonsterCast("Darkness", per_day=1),
+                        MonsterCast("Dispel Magic", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -1958,6 +1974,12 @@ class NightHag(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14): At Will: Detect Magic, Etherealness, Magic Missile (level 4 version). 2/Day Each: Phantasmal Killer, Plane Shift (self only).",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Etherealness"),
+                        MonsterCast("Magic Missile", level=4),
+                        MonsterCast("Phantasmal Killer", per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -2186,6 +2208,13 @@ class PixieWonderbringer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The pixie casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At will: Dancing Lights, Druidcraft, Invisibility (self only). 1/day each: Detect Thoughts, Fly, Major Image.",
+                    casts=(
+                        MonsterCast("Dancing Lights"),
+                        MonsterCast("Druidcraft"),
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Fly", per_day=1),
+                        MonsterCast("Major Image", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -3171,6 +3200,15 @@ class Unicorn(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft. 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall.",
+                    casts=(
+                        MonsterCast("Detect Evil and Good"),
+                        MonsterCast("Druidcraft"),
+                        MonsterCast("Calm Emotions", per_day=1),
+                        MonsterCast("Dispel Evil and Good", per_day=1),
+                        MonsterCast("Entangle", per_day=1),
+                        MonsterCast("Pass without Trace", per_day=1),
+                        MonsterCast("Word of Recall", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[

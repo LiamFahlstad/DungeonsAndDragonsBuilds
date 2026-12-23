@@ -120,6 +120,14 @@ class AncientBlackDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks): At Will: Detect Magic, Fear, Melf's Acid Arrow (level 4 version). 1/Day Each: Create Undead, Speak with Dead, Vitriolic Sphere (level 5 version).",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Fear"),
+                        MonsterCast("Melf's Acid Arrow", level=4),
+                        MonsterCast("Create Undead", per_day=1),
+                        MonsterCast("Speak with Dead", per_day=1),
+                        MonsterCast("Vitriolic Sphere", level=5, per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -262,6 +270,14 @@ class AncientCopperDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21): At Will: Detect Magic, Mind Spike (level 5 version), Minor Illusion, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Greater Restoration, Major Image, Project Image.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Mind Spike", level=5),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Greater Restoration", per_day=1),
+                        MonsterCast("Major Image", per_day=1),
+                        MonsterCast("Project Image", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -414,6 +430,15 @@ class Archhag(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The hag casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22): At will: Detect Thoughts, Dimension Door, Dispel Magic, Hypnotic Pattern. 2/day each: Mass Suggestion, Modify Memory, Plane Shift.",
+                    casts=(
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Dimension Door"),
+                        MonsterCast("Dispel Magic"),
+                        MonsterCast("Hypnotic Pattern"),
+                        MonsterCast("Mass Suggestion", per_day=2),
+                        MonsterCast("Modify Memory", per_day=2),
+                        MonsterCast("Plane Shift", per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -574,6 +599,23 @@ class Lich(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The lich casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 20): At will: Detect Magic, Detect Thoughts, Dispel Magic, Fireball (level 5 version), Invisibility, Lightning Bolt (level 5 version), Mage Hand, Prestidigitation. 2/day each: Animate Dead, Dimension Door, Plane Shift. 1/day each: Chain Lightning, Finger of Death, Power Word Kill, Scrying.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Dispel Magic"),
+                        MonsterCast("Fireball", level=5),
+                        MonsterCast("Invisibility"),
+                        MonsterCast("Lightning Bolt", level=5),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Animate Dead", per_day=2),
+                        MonsterCast("Dimension Door", per_day=2),
+                        MonsterCast("Plane Shift", per_day=2),
+                        MonsterCast("Chain Lightning", per_day=1),
+                        MonsterCast("Finger of Death", per_day=1),
+                        MonsterCast("Power Word Kill", per_day=1),
+                        MonsterCast("Scrying", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -723,6 +765,13 @@ class Solar(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The solar casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 25): At Will: Detect Evil and Good. 1/Day Each: Commune, Control Weather, Dispel Evil and Good, Resurrection.",
+                    casts=(
+                        MonsterCast("Detect Evil and Good"),
+                        MonsterCast("Commune", per_day=1),
+                        MonsterCast("Control Weather", per_day=1),
+                        MonsterCast("Dispel Evil and Good", per_day=1),
+                        MonsterCast("Resurrection", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[

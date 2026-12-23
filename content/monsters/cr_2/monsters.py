@@ -1061,6 +1061,12 @@ class CultistFanatic(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks): At Will: Light, Thaumaturgy. 2/Day: Command. 1/Day: Hold Person.",
+                    casts=(
+                        MonsterCast("Light"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Command", per_day=2),
+                        MonsterCast("Hold Person", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -1153,6 +1159,15 @@ class Druid(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The druid casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13): At will: Druidcraft, Speak with Animals. 2/day each: Entangle, Thunderwave. 1/day each: Animal Messenger, Longstrider, Moonbeam.",
+                    casts=(
+                        MonsterCast("Druidcraft"),
+                        MonsterCast("Speak with Animals"),
+                        MonsterCast("Entangle", per_day=2),
+                        MonsterCast("Thunderwave", per_day=2),
+                        MonsterCast("Animal Messenger", per_day=1),
+                        MonsterCast("Longstrider", per_day=1),
+                        MonsterCast("Moonbeam", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1371,6 +1386,13 @@ class FaerieDragonAdult(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13): At will: Dancing Lights, Mage Hand, Minor Illusion. 1/day each: Hallucinatory Terrain, Polymorph.",
+                    casts=(
+                        MonsterCast("Dancing Lights"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Hallucinatory Terrain", per_day=1),
+                        MonsterCast("Polymorph", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -2089,6 +2111,7 @@ class GithzeraiMonk(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The githzerai casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability: At will: Mage Hand (the hand is Invisible). 1/day: See Invisibility.",
+                    casts=(MonsterCast("See Invisibility", per_day=1),),
                 ),
             ],
             bonus_actions=[
@@ -2727,6 +2750,12 @@ class LizardfolkGeomancer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The lizardfolk casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12): At will: Elementalism. 1/day each: Meld into Stone, Speak with Plants, Spike Growth.",
+                    casts=(
+                        MonsterCast("Elementalism"),
+                        MonsterCast("Meld into Stone", per_day=1),
+                        MonsterCast("Speak with Plants", per_day=1),
+                        MonsterCast("Spike Growth", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -2795,6 +2824,13 @@ class MageApprentice(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The mage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 13, +5 to hit with spell attacks): At will: Mage Hand, Prestidigitation. 1/day each: Disguise Self, Ice Knife, Mage Armor (included in AC), Thunderwave.",
+                    casts=(
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Disguise Self", per_day=1),
+                        MonsterCast("Ice Knife", per_day=1),
+                        MonsterCast("Thunderwave", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -4027,6 +4063,11 @@ class Priest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The priest casts one of the following spells, using Wisdom as the spellcasting ability: At will: Light, Thaumaturgy. 1/day: Spirit Guardians.",
+                    casts=(
+                        MonsterCast("Light"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Spirit Guardians", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -4344,6 +4385,11 @@ class SahuaginPriest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The sahuagin casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12): At will: Thaumaturgy. 2/day each: Hold Person, Tongues.",
+                    casts=(
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Hold Person", per_day=2),
+                        MonsterCast("Tongues", per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[

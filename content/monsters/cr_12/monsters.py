@@ -150,6 +150,17 @@ class Arcanaloth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The arcanaloth casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 17): At will: Alter Self, Detect Magic, Identify, Mage Hand, Prestidigitation. 1/day each: Contact Other Plane, Detect Thoughts, Dimension Door, Mind Blank.",
+                    casts=(
+                        MonsterCast("Alter Self"),
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Identify"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Contact Other Plane", per_day=1),
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Dimension Door", per_day=1),
+                        MonsterCast("Mind Blank", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -239,6 +250,20 @@ class Archmage(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The archmage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 17): At will: Detect Magic, Detect Thoughts, Disguise Self, Invisibility, Light, Mage Armor (included in AC), Mage Hand, Prestidigitation. 2/day each: Fly, Lightning Bolt (level 7 version). 1/day each: Cone of Cold (level 9 version), Mind Blank (cast before combat), Scrying, Teleport.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Disguise Self"),
+                        MonsterCast("Invisibility"),
+                        MonsterCast("Light"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Fly", per_day=2),
+                        MonsterCast("Lightning Bolt", level=7, per_day=2),
+                        MonsterCast("Cone of Cold", level=9, per_day=1),
+                        MonsterCast("Scrying", per_day=1),
+                        MonsterCast("Teleport", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -358,6 +383,14 @@ class Archpriest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The archpriest casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 17): At will: Light, Thaumaturgy. 1/day each: Flame Strike (level 6 version), Greater Restoration, Raise Dead, Zone of Truth.",
+                    casts=(
+                        MonsterCast("Light"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Flame Strike", level=6, per_day=1),
+                        MonsterCast("Greater Restoration", per_day=1),
+                        MonsterCast("Raise Dead", per_day=1),
+                        MonsterCast("Zone of Truth", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -562,6 +595,10 @@ class GithzeraiPsion(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The githzerai casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 16): At will: Mage Hand (the hand is Invisible). 1/day each: Plane Shift, See Invisibility.",
+                    casts=(
+                        MonsterCast("Plane Shift", per_day=1),
+                        MonsterCast("See Invisibility", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -775,6 +812,12 @@ class QuestingKnight(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The knight casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 16): 1/day each: Daylight, Dispel Evil and Good, Greater Restoration, Phantom Steed.",
+                    casts=(
+                        MonsterCast("Daylight", per_day=1),
+                        MonsterCast("Dispel Evil and Good", per_day=1),
+                        MonsterCast("Greater Restoration", per_day=1),
+                        MonsterCast("Phantom Steed", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

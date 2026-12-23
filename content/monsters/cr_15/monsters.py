@@ -132,6 +132,14 @@ class AdultBronzeDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17, +10 to hit with spell attacks): At Will: Detect Magic, Guiding Bolt (level 2 version), Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), Speak with Animals, Thaumaturgy. 1/Day Each: Detect Thoughts, Water Breathing.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Guiding Bolt", level=2),
+                        MonsterCast("Speak with Animals"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Water Breathing", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -278,6 +286,11 @@ class AdultGreenDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17): At Will: Detect Magic, Mind Spike (level 3 version). 1/Day: Geas.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Mind Spike", level=3),
+                        MonsterCast("Geas", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -446,6 +459,13 @@ class MummyLord(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The mummy casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 17, +9 to hit with spell attacks): At Will: Dispel Magic, Thaumaturgy. 1/Day Each: Animate Dead, Harm, Insect Plague (level 7 version).",
+                    casts=(
+                        MonsterCast("Dispel Magic"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Animate Dead", per_day=1),
+                        MonsterCast("Harm", per_day=1),
+                        MonsterCast("Insect Plague", level=7, per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

@@ -94,6 +94,11 @@ class AzerPyromancer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The azer casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 15): At will: Elementalism, Mage Hand. 1/day: Fireball.",
+                    casts=(
+                        MonsterCast("Elementalism"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Fireball", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -732,6 +737,7 @@ class GhastGravecaller(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The ghast casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability: At will: Speak with Dead, Thaumaturgy.",
+                    casts=(MonsterCast("Speak with Dead"), MonsterCast("Thaumaturgy")),
                 ),
             ],
             bonus_actions=[],
@@ -915,6 +921,11 @@ class GithzeraiZerth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The githzerai casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 14): At will: Mage Hand (the hand is Invisible). 1/day each: Phantasmal Killer (level 6 version), Plane Shift, See Invisibility.",
+                    casts=(
+                        MonsterCast("Phantasmal Killer", level=6, per_day=1),
+                        MonsterCast("Plane Shift", per_day=1),
+                        MonsterCast("See Invisibility", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -1204,6 +1215,15 @@ class KuotoaArchpriest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The kuo-toa casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 14): At will: Detect Magic, Thaumaturgy. 1/day each: Destructive Wave, Divination, Hold Monster (level 6 version), Scrying, Tongues.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Destructive Wave", per_day=1),
+                        MonsterCast("Divination", per_day=1),
+                        MonsterCast("Hold Monster", level=6, per_day=1),
+                        MonsterCast("Scrying", per_day=1),
+                        MonsterCast("Tongues", per_day=1),
+                    ),
                 ),
                 MonsterAbility(
                     name="Strange Scepter",
@@ -1295,6 +1315,16 @@ class Mage(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The mage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14): At Will: Detect Magic, Light, Mage Armor (included in AC), Mage Hand, Prestidigitation. 2/Day Each: Fireball (level 4 version), Invisibility. 1/Day Each: Cone of Cold, Fly.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Light"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Fireball", level=4, per_day=2),
+                        MonsterCast("Invisibility", per_day=2),
+                        MonsterCast("Cone of Cold", per_day=1),
+                        MonsterCast("Fly", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -1606,6 +1636,11 @@ class MerfolkWavebender(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The merfolk casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 15): At will: Elementalism, Light. 1/day each: Control Water, Create or Destroy Water.",
+                    casts=(
+                        MonsterCast("Elementalism"),
+                        MonsterCast("Light"),
+                        MonsterCast("Control Water", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1726,6 +1761,11 @@ class PerformerMaestro(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The performer casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At will: Minor Illusion, Prestidigitation. 1/day: Tasha's Hideous Laughter (level 3 version).",
+                    casts=(
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Tasha's Hideous Laughter", level=3, per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

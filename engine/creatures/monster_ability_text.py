@@ -66,7 +66,11 @@ _AT_LEVEL = re.compile(
 )
 # "casts one of the following spells, ... (spell save DC 12):" and its lists.
 _FOLLOWING = re.compile(r"following spells[^:]*:")
-_SPELL_LIST = re.compile(r"(?P<often>At will|\d+/Day(?: each)?): (?P<spells>[^.]+)")
+# "At will: ...", "2/Day each: ..." in any case: the scraped text has both
+# "At will" and "At Will", "2/day each" and "2/Day Each".
+_SPELL_LIST = re.compile(
+    r"(?P<often>At will|\d+/Day(?: each)?): (?P<spells>[^.]+)", re.IGNORECASE
+)
 # "The dragon makes one Rend attack.", "The mummy uses Dreadful Glare."
 _MAKES_ONE = re.compile(r"\bmakes one (?P<name>[A-Z][\w'’ -]*?) attack\b")
 _USES = re.compile(r"\buses (?P<name>[A-Z][\w'’ -]*?)(?=[.,]| to | on )")
@@ -123,7 +127,7 @@ def read_casts(description: str, spell_named: SpellNamed) -> tuple[MonsterCast, 
     if following is not None:
         for match in _SPELL_LIST.finditer(description, following.end()):
             often = match["often"]
-            per_day = None if often == "At will" else int(often.split("/")[0])
+            per_day = None if often.lower() == "at will" else int(often.split("/")[0])
             for spell, level in _named_spells(match["spells"], spell_named):
                 found.append(MonsterCast(spell, level, per_day))
     return tuple(found)

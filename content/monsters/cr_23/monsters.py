@@ -112,6 +112,14 @@ class AncientBlueDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22): At Will: Detect Magic, Invisibility, Mage Hand, Shatter (level 3 version). 1/Day Each: Scrying, Sending.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Invisibility"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Shatter", level=3),
+                        MonsterCast("Scrying", per_day=1),
+                        MonsterCast("Sending", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -251,6 +259,15 @@ class AncientSilverDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks): At Will: Detect Magic, Hold Monster, Ice Knife (level 2 version), Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Control Weather, Ice Storm (level 7 version), Teleport, Zone of Truth.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Hold Monster"),
+                        MonsterCast("Ice Knife", level=2),
+                        MonsterCast("Control Weather", per_day=1),
+                        MonsterCast("Ice Storm", level=7, per_day=1),
+                        MonsterCast("Teleport", per_day=1),
+                        MonsterCast("Zone of Truth", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -475,6 +492,15 @@ class Empyrean(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The empyrean casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23): At Will: Calm Emotions, Greater Restoration, Pass without Trace, Water Breathing. 1/Day Each: Commune, Dispel Evil and Good, Plane Shift.",
+                    casts=(
+                        MonsterCast("Calm Emotions"),
+                        MonsterCast("Greater Restoration"),
+                        MonsterCast("Pass without Trace"),
+                        MonsterCast("Water Breathing"),
+                        MonsterCast("Commune", per_day=1),
+                        MonsterCast("Dispel Evil and Good", per_day=1),
+                        MonsterCast("Plane Shift", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

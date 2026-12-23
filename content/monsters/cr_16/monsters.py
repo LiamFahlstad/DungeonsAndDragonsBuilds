@@ -111,6 +111,14 @@ class AdultBlueDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 18): At Will: Detect Magic, Invisibility, Mage Hand, Shatter. 1/Day Each: Scrying, Sending.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Invisibility"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Shatter"),
+                        MonsterCast("Scrying", per_day=1),
+                        MonsterCast("Sending", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -250,6 +258,13 @@ class AdultSilverDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 19, +11 to hit with spell attacks): At Will: Detect Magic, Hold Monster, Ice Knife, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Ice Storm (level 5 version), Zone of Truth.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Hold Monster"),
+                        MonsterCast("Ice Knife"),
+                        MonsterCast("Ice Storm", level=5, per_day=1),
+                        MonsterCast("Zone of Truth", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -395,6 +410,10 @@ class GithyankiDracomancer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The githyanki casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 18, +10 to hit with spell attacks): At will: Mage Hand (the hand is Invisible). 2/day each: Nondetection (self only), Plane Shift, Tongues.",
+                    casts=(
+                        MonsterCast("Plane Shift", per_day=2),
+                        MonsterCast("Tongues", per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -861,6 +880,13 @@ class Planetar(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The planetar casts one of the following spells, requiring no Material components and using Charisma as spellcasting ability (spell save DC 20): At Will: Detect Evil and Good. 1/Day Each: Commune, Control Weather, Dispel Evil and Good, Raise Dead.",
+                    casts=(
+                        MonsterCast("Detect Evil and Good"),
+                        MonsterCast("Commune", per_day=1),
+                        MonsterCast("Control Weather", per_day=1),
+                        MonsterCast("Dispel Evil and Good", per_day=1),
+                        MonsterCast("Raise Dead", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[

@@ -137,6 +137,14 @@ class AdultBrassDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At Will: Detect Magic, Minor Illusion, Scorching Ray, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), Speak with Animals. 1/Day Each: Detect Thoughts, Control Weather.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Scorching Ray"),
+                        MonsterCast("Speak with Animals"),
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Control Weather", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -573,6 +581,17 @@ class Rakshasa(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The rakshasa casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 18): At Will: Detect Magic, Detect Thoughts, Disguise Self, Mage Hand, Minor Illusion. 1/Day Each: Fly, Invisibility, Major Image, Plane Shift.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Disguise Self"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Fly", per_day=1),
+                        MonsterCast("Invisibility", per_day=1),
+                        MonsterCast("Major Image", per_day=1),
+                        MonsterCast("Plane Shift", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -833,6 +852,11 @@ class StormGiant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The giant casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 18): At Will: Detect Magic, Light. 1/Day: Control Weather.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Light"),
+                        MonsterCast("Control Weather", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -950,6 +974,14 @@ class Ultroloth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The ultroloth casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 17): At will: Alter Self, Clairvoyance, Detect Magic. 1/day each: Dimension Door, Fireball (level 5 version), Wall of Fire.",
+                    casts=(
+                        MonsterCast("Alter Self"),
+                        MonsterCast("Clairvoyance"),
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Dimension Door", per_day=1),
+                        MonsterCast("Fireball", level=5, per_day=1),
+                        MonsterCast("Wall of Fire", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[

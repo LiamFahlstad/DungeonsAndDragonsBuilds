@@ -131,6 +131,16 @@ class AncientBronzeDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22, +14 to hit with spell attacks): At Will: Detect Magic, Guiding Bolt (level 2 version), Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), Speak with Animals, Thaumaturgy. 1/Day Each: Detect Thoughts, Control Water, Scrying, Water Breathing.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Guiding Bolt", level=2),
+                        MonsterCast("Speak with Animals"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Control Water", per_day=1),
+                        MonsterCast("Scrying", per_day=1),
+                        MonsterCast("Water Breathing", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -277,6 +287,12 @@ class AncientGreenDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21): At will: Detect Magic, Mind Spike (level 5 version). 1/day each: Geas, Modify Memory.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Mind Spike", level=5),
+                        MonsterCast("Geas", per_day=1),
+                        MonsterCast("Modify Memory", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

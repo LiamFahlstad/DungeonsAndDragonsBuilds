@@ -71,6 +71,10 @@ class AberrantCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15): At will: Detect Thoughts, Minor Illusion.",
+                    casts=(
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Minor Illusion"),
+                    ),
                 ),
                 MonsterAbility(
                     name="Tentacle Lash",
@@ -798,6 +802,7 @@ class DeathCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 14): At will: Speak with Dead, Thaumaturgy.",
+                    casts=(MonsterCast("Speak with Dead"), MonsterCast("Thaumaturgy")),
                 ),
             ],
             bonus_actions=[
@@ -935,6 +940,7 @@ class ElementalCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15): At will: Elementalism, Mage Hand.",
+                    casts=(MonsterCast("Elementalism"), MonsterCast("Mage Hand")),
                 ),
             ],
             bonus_actions=[],
@@ -1017,6 +1023,11 @@ class FiendCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15, +7 to hit with spell attacks): At will: Scorching Ray (level 5 version), Thaumaturgy. 2/day: Fireball (level 6 version).",
+                    casts=(
+                        MonsterCast("Scorching Ray", level=5),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Fireball", level=6, per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1286,6 +1297,11 @@ class GithyankiKnight(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The githyanki casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 13): At will: Mage Hand (the hand is Invisible). 2/day each: Nondetection (self only), Tongues. 1/day each: Plane Shift, Telekinesis.",
+                    casts=(
+                        MonsterCast("Tongues", per_day=2),
+                        MonsterCast("Plane Shift", per_day=1),
+                        MonsterCast("Telekinesis", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -1494,6 +1510,12 @@ class GreenSlaad(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14, +6 to hit with spell attacks): At will: Detect Magic, Detect Thoughts, Mage Hand. 1/day each: Fireball, Invisibility (self only).",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Fireball", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -1786,6 +1808,13 @@ class SphinxOfSecrets(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The sphinx casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 15): At will: Detect Magic, Identify, Prestidigitation. 1/day each: Locate Object, Remove Curse.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Identify"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Locate Object", per_day=1),
+                        MonsterCast("Remove Curse", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1884,6 +1913,16 @@ class SpiritNaga(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The naga casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 14): At Will: Detect Magic, Mage Hand, Minor Illusion, Water Breathing. 2/Day Each: Detect Thoughts, Dimension Door, Hold Person (level 3 version), Lightning Bolt (level 4 version).",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Water Breathing"),
+                        MonsterCast("Detect Thoughts", per_day=2),
+                        MonsterCast("Dimension Door", per_day=2),
+                        MonsterCast("Hold Person", level=3, per_day=2),
+                        MonsterCast("Lightning Bolt", level=4, per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1964,6 +2003,11 @@ class ThrikreenPsion(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The thri-kreen casts one of the following spells, requiring no spell components and using Intelligence as the spellcasting ability (spell save DC 15): At will: Mage Hand (the hand is Invisible). 1/day each: Detect Thoughts, Sending, Synaptic Static.",
+                    casts=(
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Sending", per_day=1),
+                        MonsterCast("Synaptic Static", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

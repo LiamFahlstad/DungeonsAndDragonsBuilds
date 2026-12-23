@@ -1024,6 +1024,12 @@ class GoblinHexer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The goblin casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 13): At will: Minor Illusion. 1/day each: Blindness/Deafness, Faerie Fire, Grease.",
+                    casts=(
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Blindness/Deafness", per_day=1),
+                        MonsterCast("Faerie Fire", per_day=1),
+                        MonsterCast("Grease", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1234,6 +1240,11 @@ class GreenHag(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks): At Will: Dancing Lights, Disguise Self (24-hour duration), Invisibility (self only, and the hag leaves no tracks while Invisible), Minor Illusion, Ray of Sickness (level 3 version).",
+                    casts=(
+                        MonsterCast("Dancing Lights"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Ray of Sickness", level=3),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -2426,6 +2437,10 @@ class QuaggothThonot(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The quaggoth casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 12): At will: Mage Hand (the hand is Invisible), Minor Illusion. 2/day: Mind Spike.",
+                    casts=(
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Mind Spike", per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -3675,6 +3690,7 @@ class YuantiMalisonType1(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
                     description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
+                    casts=(MonsterCast("Suggestion", per_day=2),),
                 ),
             ],
             bonus_actions=[
@@ -3761,6 +3777,7 @@ class YuantiMalisonType2(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
                     description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
+                    casts=(MonsterCast("Suggestion", per_day=2),),
                 ),
             ],
             bonus_actions=[
@@ -3861,6 +3878,7 @@ class YuantiMalisonType3(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting (Yuan-ti Form Only)",
                     description="The yuan-ti casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 13): At will: Animal Friendship (snakes only). 2/day: Suggestion.",
+                    casts=(MonsterCast("Suggestion", per_day=2),),
                 ),
             ],
             bonus_actions=[

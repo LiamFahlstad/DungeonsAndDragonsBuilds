@@ -125,6 +125,12 @@ class AdultGoldDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks): At will: Detect Magic, Guiding Bolt (level 2 version), Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/day each: Flame Strike, Zone of Truth.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Guiding Bolt", level=2),
+                        MonsterCast("Flame Strike", per_day=1),
+                        MonsterCast("Zone of Truth", per_day=1),
+                    ),
                 ),
                 SavingThrowEffect(
                     name="Weakening Breath",
@@ -250,6 +256,12 @@ class AdultRedDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks): At will: Command (level 2 version), Detect Magic, Scorching Ray. 1/day: Fireball.",
+                    casts=(
+                        MonsterCast("Command", level=2),
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Scorching Ray"),
+                        MonsterCast("Fireball", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -372,6 +384,11 @@ class DeathKnight(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The death knight casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 18): At will: Command, Phantom Steed. 2/day each: Destructive Wave (Necrotic), Dispel Magic.",
+                    casts=(
+                        MonsterCast("Command"),
+                        MonsterCast("Phantom Steed"),
+                        MonsterCast("Dispel Magic", per_day=2),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -506,6 +523,12 @@ class Dracolich(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The dracolich casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 19, +11 to hit with spell attacks): At will: Detect Magic, Ray of Sickness (level 2 version). 1/day each: Create Undead (level 8 version), Finger of Death.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Ray of Sickness", level=2),
+                        MonsterCast("Create Undead", level=8, per_day=1),
+                        MonsterCast("Finger of Death", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -869,6 +892,15 @@ class SphinxOfValor(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The sphinx casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 20): At Will: Detect Evil and Good, Thaumaturgy. 1/Day Each: Detect Magic, Dispel Magic, Greater Restoration, Heroes' Feast, Zone of Truth.",
+                    casts=(
+                        MonsterCast("Detect Evil and Good"),
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Detect Magic", per_day=1),
+                        MonsterCast("Dispel Magic", per_day=1),
+                        MonsterCast("Greater Restoration", per_day=1),
+                        MonsterCast("Heroes' Feast", per_day=1),
+                        MonsterCast("Zone of Truth", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],

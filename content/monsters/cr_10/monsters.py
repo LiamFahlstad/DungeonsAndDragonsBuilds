@@ -240,6 +240,11 @@ class CultistHierophant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cultist casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 17): At will: Thaumaturgy. 1/day each: Jallarzi's Storm of Radiance (level 7 version), Mass Suggestion.",
+                    casts=(
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Jallarzi's Storm of Radiance", level=7, per_day=1),
+                        MonsterCast("Mass Suggestion", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -320,6 +325,10 @@ class CyclopsOracle(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The cyclops casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 16): 2/day each: Arcane Eye, Detect Magic,. 1/day: Legend Lore.",
+                    casts=(
+                        MonsterCast("Arcane Eye", per_day=2),
+                        MonsterCast("Legend Lore", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -411,6 +420,17 @@ class DeathSlaad(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Detect Magic, Detect Thoughts, Invisibility (self only), Mage Hand, Major Image. 1/day each: Blight (level 8 version), Cloudkill (level 6 version), Fly, Plane Shift, Tongues.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Major Image"),
+                        MonsterCast("Blight", level=8, per_day=1),
+                        MonsterCast("Cloudkill", level=6, per_day=1),
+                        MonsterCast("Fly", per_day=1),
+                        MonsterCast("Plane Shift", per_day=1),
+                        MonsterCast("Tongues", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -497,6 +517,11 @@ class Deva(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The deva casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17): At Will: Detect Evil and Good, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell). 1/Day Each: Commune, Raise Dead.",
+                    casts=(
+                        MonsterCast("Detect Evil and Good"),
+                        MonsterCast("Commune", per_day=1),
+                        MonsterCast("Raise Dead", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -725,6 +750,14 @@ class GuardianNaga(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The naga casts one of the following spells, requiring no Somatic or Material components and using Wisdom as the spellcasting ability (spell save DC 16): At Will: Thaumaturgy. 1/Day Each: Clairvoyance, Cure Wounds (level 6 version), Flame Strike (level 6 version), Geas, True Seeing.",
+                    casts=(
+                        MonsterCast("Thaumaturgy"),
+                        MonsterCast("Clairvoyance", per_day=1),
+                        MonsterCast("Cure Wounds", level=6, per_day=1),
+                        MonsterCast("Flame Strike", level=6, per_day=1),
+                        MonsterCast("Geas", per_day=1),
+                        MonsterCast("True Seeing", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -919,6 +952,15 @@ class NobleProdigy(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The noble casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Mage Armor (included in AC), Mage Hand, Minor Illusion. 1/day each: Befuddlement, Detect Thoughts, Fly, Scrying, Shatter (level 7 version).",
+                    casts=(
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Befuddlement", per_day=1),
+                        MonsterCast("Detect Thoughts", per_day=1),
+                        MonsterCast("Fly", per_day=1),
+                        MonsterCast("Scrying", per_day=1),
+                        MonsterCast("Shatter", level=7, per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1023,6 +1065,13 @@ class PerformerLegend(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The performer casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17): At will: Mage Hand, Minor Illusion, Prestidigitation. 1/day each: Major Image, Project Image.",
+                    casts=(
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Minor Illusion"),
+                        MonsterCast("Prestidigitation"),
+                        MonsterCast("Major Image", per_day=1),
+                        MonsterCast("Project Image", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1439,6 +1488,11 @@ class Yochlol(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The yochlol casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At will: Detect Thoughts, Gaseous Form (self only), Web. 1/day: Dominate Person.",
+                    casts=(
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Web"),
+                        MonsterCast("Dominate Person", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[

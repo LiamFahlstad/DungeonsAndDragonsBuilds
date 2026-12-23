@@ -563,6 +563,14 @@ class CloudGiant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The giant casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 15): At Will: Detect Magic, Fog Cloud, Light. 1/Day Each: Control Weather, Gaseous Form, Telekinesis.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Fog Cloud"),
+                        MonsterCast("Light"),
+                        MonsterCast("Control Weather", per_day=1),
+                        MonsterCast("Gaseous Form", per_day=1),
+                        MonsterCast("Telekinesis", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[
@@ -778,6 +786,14 @@ class Glabrezu(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The glabrezu casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 16): At Will: Darkness, Detect Magic, Dispel Magic. 1/Day Each: Confusion, Fly, Power Word Stun.",
+                    casts=(
+                        MonsterCast("Darkness"),
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Dispel Magic"),
+                        MonsterCast("Confusion", per_day=1),
+                        MonsterCast("Fly", per_day=1),
+                        MonsterCast("Power Word Stun", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[],
@@ -872,6 +888,15 @@ class GraySlaad(ExtendedCombatantData):
                 MonsterAbility(
                     name="Spellcasting",
                     description="The slaad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16): At will: Detect Magic, Detect Thoughts, Invisibility (self only), Mage Hand, Major Image. 1/day each: Cloudkill, Fly, Plane Shift (self only), Tongues.",
+                    casts=(
+                        MonsterCast("Detect Magic"),
+                        MonsterCast("Detect Thoughts"),
+                        MonsterCast("Mage Hand"),
+                        MonsterCast("Major Image"),
+                        MonsterCast("Cloudkill", per_day=1),
+                        MonsterCast("Fly", per_day=1),
+                        MonsterCast("Tongues", per_day=1),
+                    ),
                 ),
             ],
             bonus_actions=[

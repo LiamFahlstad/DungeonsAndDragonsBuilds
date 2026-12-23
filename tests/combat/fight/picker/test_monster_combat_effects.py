@@ -528,9 +528,19 @@ def test_a_spell_list_with_a_level_for_one():
     assert "Divine Aid (3/Day): Remove Curse" in rows
 
 
-def test_one_of_the_following_spells_isnt_a_spell():
-    spellcasting = _row(Lich(), "Spellcasting")
-    assert spellcasting.spell_name == ""
+def test_a_spellcasting_list_gives_a_row_per_spell():
+    # "casts one of the following spells: At will: ... Fireball (level 5
+    # version) ... 2/day each: ... Plane Shift. 1/day each: ... Power Word
+    # Kill": a row per spell, none for "one of the following" itself.
+    rows = {
+        name: option
+        for (_, name), option in _rows(Lich()).items()
+        if name.startswith("Spellcasting")
+    }
+    assert "Spellcasting" not in rows
+    assert rows["Spellcasting: Fireball"].spell_name == "Fireball"
+    assert rows["Spellcasting: Plane Shift"].spell_name == "Plane Shift"
+    assert rows["Spellcasting: Power Word Kill"].spell_name == "Power Word Kill"
 
 
 def test_the_spell_attack_is_the_dc_less_8_when_the_text_has_no_bonus():
