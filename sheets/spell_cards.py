@@ -1,7 +1,8 @@
-from typing import Optional, TextIO
+from typing import Collection, Optional, TextIO
 
 from sheets import html
 from engine.features.feature_labels import LEVEL_LABEL
+from engine.features.feature_tags import UsageTag
 from sheets.feature_cards import improved_description_to_html
 
 from engine.spells.spell import Spell
@@ -57,6 +58,24 @@ def _subclass_label(character: Character, class_name: str) -> Optional[str]:
         return None
     subclass = character.class_levels.active_subclasses.get(character_class)
     return f"{subclass} {class_name}" if subclass else None
+
+
+# The usage tags' chip labels, in the order cards show them (whatever order the
+# spell lists its tags in, so cards read the same across spells).
+USAGE_TAG_LABELS: dict[UsageTag, str] = {
+    "damage": "Damage",
+    "heal": "Heal",
+    "buff": "Buff",
+    "control": "Control",
+    "utility": "Utility",
+    "summon": "Summon",
+}
+
+
+def usage_tags_in_order(tags: Collection[str] | None) -> list[UsageTag]:
+    """A spell's or feature's usage tags (None: none), in USAGE_TAG_LABELS
+    order."""
+    return [tag for tag in USAGE_TAG_LABELS if tag in (tags or ())]
 
 
 SPELL_CARD_CSS = """/* ── Spell entries ────────────────────────────────────────────────── */
@@ -260,19 +279,8 @@ def write_spell_to_file(
         tags_html += f"<span class='spell-concentration-checkbox'><input type='checkbox' id='{concentration_id}' name='{concentration_id}'/><label for='{concentration_id}' style='font-size: 0.75rem; margin: 0;'>Concentrating</label></span> "
     if is_ritual:
         tags_html += "<span class='stag stag-ritual'>Ritual</span> "
-    usage_labels = {
-        "damage": "Damage",
-        "heal": "Heal",
-        "buff": "Buff",
-        "control": "Control",
-        "utility": "Utility",
-        "summon": "Summon",
-    }
-    # Fixed display order regardless of the order listed in the spell data, so
-    # cards read consistently across spells.
-    for usage_tag in usage_labels if show_usage_tags else ():
-        if usage_tag in spell.usage_tags:
-            tags_html += f"<span class='stag stag-usage-{usage_tag}'>{usage_labels[usage_tag]}</span> "
+    for usage_tag in usage_tags_in_order(spell.usage_tags) if show_usage_tags else ():
+        tags_html += f"<span class='stag stag-usage-{usage_tag}'>{USAGE_TAG_LABELS[usage_tag]}</span> "
 
     # ── Quick-stats ─────────────────────────────────────────────────────
     # Level, school, casting time, range, duration, and components all flow

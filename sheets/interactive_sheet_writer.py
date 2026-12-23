@@ -24,6 +24,7 @@ from engine.character.inventory import EquipmentEntry
 from engine.character.known_spells import SpellGrant
 from engine.features.feature import Feature, FeatureTrigger
 from engine.features.feature_labels import feature_label
+from engine.features.feature_tags import UsageTag
 from engine.items.armor import AbstractArmor
 from engine.items.item import Item, ItemCategory
 from engine.items.weapon import AbstractWeapon
@@ -43,7 +44,12 @@ from sheets.armor_cards import write_armors_to_file
 from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
 from sheets.feature_cards import current_uses_html, render_feature_description
 from sheets.feature_order import ordered_descendants
-from sheets.spell_cards import spell_source_label, write_spell_to_file
+from sheets.spell_cards import (
+    USAGE_TAG_LABELS,
+    spell_source_label,
+    usage_tags_in_order,
+    write_spell_to_file,
+)
 from sheets.weapon_cards import write_weapons_to_file
 
 # The page's file under the character's output folder. A folder of its own,
@@ -224,6 +230,20 @@ summary.row-head::-webkit-details-marker { display: none; }
 .chip-action { background: #e3eefa; color: #2f6fb3; }
 .chip-bonus_action { background: #f0e6fa; color: #7a43b0; }
 .chip-reaction { background: #fbeadf; color: #b0562a; }
+/* Usage tags on spell rows: filled, in the spell cards' colors. */
+.utag { font-weight: 600; color: #fff; }
+.utag-damage { background: #c23b3b; }
+.utag-heal { background: #2a9d5f; }
+.utag-buff { background: #4a6fd4; }
+.utag-control { background: #b8447a; }
+.utag-utility { background: #6b7280; }
+.utag-summon { background: #8b5cf6; }
+.sort-toggle { display: flex; align-items: center; gap: 6px; margin: -4px 0 12px;
+  font-size: 12px; color: #8a7f72; }
+.sort-toggle input { display: none; }
+.sort-toggle span { border: 1px solid #ddd6cc; border-radius: 12px; padding: 2px 10px;
+  cursor: pointer; color: #6b6156; background: #fff; }
+.sort-toggle input:checked + span { background: #6b6156; color: #fff; border-color: #6b6156; }
 .filtered-out { display: none !important; }
 .slots { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .slot-level { font-size: 12px; color: #8a7f72; margin-right: 6px; }
@@ -477,6 +497,40 @@ function filterRows(input) {
       group.querySelector(".row:not(.filtered-out)") === null));
 }
 
+// The rows of a list ("spell-list", "feature-list") regrouped by its default
+// grouping (spells' "level", features' "trigger") or by "usage" (a row's
+// first usage tag): each row carries its rank and group title for both, and
+// its index in the page's order. Moving the rows keeps them open, their
+// trackers filled and a spell concentrated on.
+function sortRows(listId, by) {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  const rank = row => Number(row.dataset[by + "Rank"]);
+  const rows = [...list.querySelectorAll(":scope > .group > .rows > .row")].sort((a, b) =>
+    rank(a) - rank(b) || a.dataset.index - b.dataset.index);
+  list.replaceChildren();
+  let title = null, rowsBox = null;
+  rows.forEach(row => {
+    if (row.dataset[by + "Title"] !== title) {
+      title = row.dataset[by + "Title"];
+      const group = document.createElement("div");
+      group.className = "group";
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      rowsBox = document.createElement("div");
+      rowsBox.className = "rows";
+      group.append(heading, rowsBox);
+      list.append(group);
+    }
+    rowsBox.append(row);
+  });
+  document.querySelectorAll(`input[name=${listId}-sort]`).forEach(radio =>
+    radio.checked = radio.value === by);
+  state["sort:" + listId] = by;
+  persist();
+  filterRows(list.closest(".tab-section").querySelector(".search"));
+}
+
 // ── Carrying ──
 // Every carried item fills its slots in the meter, source by source, in
 // list order; whatever doesn't fit spills into the red Over group.
@@ -646,6 +700,9 @@ document.addEventListener("change", event => {
 });
 load();
 setConcentration(state["concentration"] || "");
+["spell-list", "feature-list"].forEach(listId => {
+  if (state["sort:" + listId] === "usage") sortRows(listId, "usage");
+});
 renderCarrying();
 renderAttunement();
 showTab(location.hash.slice(1) || state["active-tab"] || "overview");
@@ -666,6 +723,57 @@ def _concentration_pill_css(spell_names: list[str]) -> str:
         for name in spell_names
     )
     return f"<style>\n{rules}</style>\n"
+
+
+def _spell_level_title(level: int) -> str:
+    """The heading of a level's group of spells."""
+    return "Cantrips" if level == 0 else f"Level {level}"
+
+
+def _usage_chips_html(tags: list[UsageTag]) -> str:
+    """A filled chip per usage tag, for a spell's or feature's row."""
+    return "".join(
+        f"<span class='chip utag utag-{tag}'>{USAGE_TAG_LABELS[tag]}</span>"
+        for tag in tags
+    )
+
+
+def _sort_toggle_html(list_id: str, default: str, default_label: str) -> str:
+    """The "Sort by" toggle over the rows in #list_id: their default
+    grouping (the one the page is written in) or by usage (sortRows)."""
+
+    def option(value: str, label: str, checked: str) -> str:
+        return (
+            f"<label><input type='radio' name='{list_id}-sort' value='{value}'"
+            f"{checked} onchange=\"sortRows('{list_id}', this.value)\">"
+            f"<span>{label}</span></label>"
+        )
+
+    return (
+        "<div class='sort-toggle'>Sort by "
+        + option(default, default_label, " checked")
+        + option("usage", "Usage", "")
+        + "</div>\n"
+    )
+
+
+def _row_sort_attributes(
+    index: int, default: str, rank: int, title: str, tags: list[UsageTag]
+) -> str:
+    """The data attributes sortRows regroups a row by: its index in the
+    page's order, its rank and group title in the default grouping, and
+    in the usage one, where it sits under its first tag (untagged last)."""
+    if tags:
+        usage_rank = list(USAGE_TAG_LABELS).index(tags[0])
+        usage_title = USAGE_TAG_LABELS[tags[0]]
+    else:
+        usage_rank = len(USAGE_TAG_LABELS)
+        usage_title = "Untagged"
+    return (
+        f" data-index='{index}'"
+        f" data-{default}-rank='{rank}' data-{default}-title='{escape(title)}'"
+        f" data-usage-rank='{usage_rank}' data-usage-title='{usage_title}'"
+    )
 
 
 def _css_string(text: str) -> str:
@@ -1147,27 +1255,46 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file.write(
             "<input type='search' class='search' placeholder='Search features…' "
             "oninput='filterRows(this)'>\n"
+            + _sort_toggle_html("feature-list", "trigger", "When used")
         )
         groups = [
             (title, [f for f in features if f.trigger is trigger])
             for trigger, title in _TRIGGER_GROUPS
         ]
-        for title, group in groups:
+        # Written grouped by trigger; the page's script regroups the same
+        # rows by usage when the toggle asks (sortRows).
+        file.write("<div id='feature-list'>\n")
+        index = 0
+        for rank, (title, group) in enumerate(groups):
             if not group:
                 continue
             file.write(f"<div class='group'><h2>{title}</h2><div class='rows'>\n")
             for feature in group:
-                self._write_feature_row(character, file, feature)
+                sort_attributes = _row_sort_attributes(
+                    index,
+                    "trigger",
+                    rank,
+                    title,
+                    usage_tags_in_order(feature.usage_tags),
+                )
+                self._write_feature_row(character, file, feature, sort_attributes)
+                index += 1
             file.write("</div></div>\n")
+        file.write("</div>\n")
         self._write_fighting_styles(character, file, character.fighting_styles)
         self._write_invocations(character, file, character.invocations)
 
     def _write_feature_row(
-        self, character: Character, file: TextIO, feature: Feature
+        self,
+        character: Character,
+        file: TextIO,
+        feature: Feature,
+        sort_attributes: str,
     ) -> None:
-        """One line - name, trigger chip, save DC, where it's from, its uses -
-        that opens to the description, its dice now and its extensions."""
-        chips = []
+        """One line - name, usage tags, trigger chip, save DC, where it's
+        from, its uses - that opens to the description, its dice now and its
+        extensions. sort_attributes lets the page's script regroup it."""
+        chips = [_usage_chips_html(usage_tags_in_order(feature.usage_tags))]
         trigger = feature.trigger
         if trigger is not None:
             chips.append(
@@ -1180,7 +1307,8 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             current_uses_html(feature, character) if feature.uses is not None else ""
         )
         file.write(
-            "<details class='row'><summary class='row-head'><span class='caret'>▶</span>"
+            f"<details class='row'{sort_attributes}><summary class='row-head'>"
+            "<span class='caret'>▶</span>"
             f"<span class='row-name'>{escape(feature.name)}</span>{''.join(chips)}"
             f"<span class='row-end'><span class='row-meta'>"
             f"{escape(feature_label(feature, character))}</span>{uses_html}</span>"
@@ -1472,17 +1600,26 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file.write(
             "<input type='search' class='search' placeholder='Search spells…' "
             "oninput='filterRows(this)'>\n"
+            + _sort_toggle_html("spell-list", "level", "Level")
         )
         spells = sorted(
             (self._spell_of(character, grant) for grant in character.spells),
             key=lambda spell: (spell.level, spell.name),
         )
+        # Written grouped by level; the page's script regroups the same rows
+        # by usage when the toggle asks (sortRows).
+        file.write("<div id='spell-list'>\n")
+        index = 0
         for level, group in groupby(spells, key=lambda spell: spell.level):
-            title = "Cantrips" if level == 0 else f"Level {level}"
-            file.write(f"<div class='group'><h2>{title}</h2><div class='rows'>\n")
+            file.write(
+                f"<div class='group'><h2>{_spell_level_title(level)}</h2>"
+                "<div class='rows'>\n"
+            )
             for spell in group:
-                self._write_spell_row(file, spell)
+                self._write_spell_row(file, spell, index)
+                index += 1
             file.write("</div></div>\n")
+        file.write("</div>\n")
 
     @staticmethod
     def _spell_of(character: Character, grant: SpellGrant) -> Spell:
@@ -1490,19 +1627,23 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             grant.ability, grant.ruling, spell_source_label(grant, character)
         )
 
-    def _write_spell_row(self, file: TextIO, spell: Spell) -> None:
-        """One line - name, Concentration and Ritual, casting time and
-        range - that opens to the spell's card."""
+    def _write_spell_row(self, file: TextIO, spell: Spell, index: int) -> None:
+        """One line - name, usage tags, Concentration and Ritual, casting
+        time and range - that opens to the spell's card. index is the row's
+        place in level order; with the level and usage groups it carries,
+        it lets the page's script regroup the rows either way."""
         # A Concentration spell shows its Concentrate button instead of a chip.
-        chips = []
+        tags = usage_tags_in_order(spell.usage_tags)
+        chips = [_usage_chips_html(tags)]
         if spell.is_ritual:
             chips.append("<span class='chip'>Ritual</span>")
         body = io.StringIO()
+        # The row shows the usage tags, so the card under it doesn't repeat them.
         write_spell_to_file(
-            spell,
-            body,
-            source_text=self.source_text,
-            show_usage_tags=self.show_feature_tags,
+            spell, body, source_text=self.source_text, show_usage_tags=False
+        )
+        sort_attributes = _row_sort_attributes(
+            index, "level", spell.level, _spell_level_title(spell.level), tags
         )
         row_attributes = ""
         concentrate_button = ""
@@ -1515,8 +1656,8 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 "<span class='conc-on'>Concentrating</span></label>"
             )
         file.write(
-            f"<details class='row'{row_attributes}><summary class='row-head'>"
-            "<span class='caret'>▶</span>"
+            f"<details class='row'{row_attributes}{sort_attributes}>"
+            "<summary class='row-head'><span class='caret'>▶</span>"
             f"<span class='row-name'>{escape(spell.name)}</span>{''.join(chips)}"
             f"<span class='row-end'><span class='row-meta'>{escape(spell.casting_time)}"
             f" · {escape(spell.range)}</span>{concentrate_button}</span></summary>"
