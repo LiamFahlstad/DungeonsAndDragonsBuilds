@@ -2,7 +2,7 @@
 sentence, the spells it casts and the ability it uses: the MonsterAbility
 fields the combat UI acts on, and the reader that fills them from the text
 where stat blocks are written (engine/creatures/monster_ability_text.py,
-Notes/explicit-attributes-plan.md Phase 4.2)."""
+Notes/active/explicit-attributes-plan.md Phase 4.2)."""
 
 from content.monsters.catalog import catalog_monsters
 from combat.fight.monster_actions import (
@@ -31,8 +31,11 @@ def test_costs_from_the_name():
     assert read_costs("Fetid Cloud (1/Day)", "") == {"per_day": 1}
     assert read_costs("Wing (Costs 2 Actions)", "") == {"legendary_cost": 2}
     assert read_costs("Lash (Costs 1 Action)", "") == {}
-    # A recharge after a rest isn't a d6 one.
-    assert read_costs("Fey Step (Recharges after a Long Rest)", "") == {}
+    # A recharge after a rest isn't a d6 one: it is once until the rest.
+    assert read_costs("Fey Step (Recharges after a Long Rest)", "") == {"per_day": 1}
+    assert read_costs("Phantasms (Recharge after a Short or Long Rest)", "") == {
+        "per_day": 1
+    }
 
 
 def test_the_turn_start_sentence():

@@ -379,6 +379,7 @@ def _steed_bonus_action(cast: SpiritCast[SteedType]) -> MonsterAbility:
     return MonsterAbility(
         name=f"{_STEED_BONUS_ACTION[cast.form]} (Recharges after a Long Rest)",
         description=what,
+        per_day=1,
     )
 
 

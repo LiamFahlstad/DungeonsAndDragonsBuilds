@@ -40,6 +40,9 @@ DEFAULTS = {
 # Actions)".
 _RECHARGE = re.compile(r"\(Recharge\s+(\d)(?:\D\d)?\)")
 _PER_DAY = re.compile(r"\((\d+)/Day")
+# "(Recharges after a Long Rest)", "(Recharge after a Short or Long Rest)":
+# once until a rest, so once in a fight.
+_UNTIL_A_REST = re.compile(r"\bRecharges? after a (?:Short or )?Long Rest\)")
 _LEGENDARY_COST = re.compile(r"\(Costs\s+(\d+)\s+Actions?\)")
 # Whose turn: "its", "his", "her", "their", "the troll's" or a named
 # monster's ("Harald's").
@@ -89,6 +92,8 @@ def read_costs(name: str, description: str) -> dict:
     per_day = _PER_DAY.search(name)
     if per_day:
         found["per_day"] = int(per_day.group(1))
+    elif _UNTIL_A_REST.search(name):
+        found["per_day"] = 1
     cost = _LEGENDARY_COST.search(f"{name} {description}")
     if cost and int(cost.group(1)) != 1:
         found["legendary_cost"] = int(cost.group(1))

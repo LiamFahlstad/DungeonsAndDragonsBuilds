@@ -6699,6 +6699,7 @@ class OtherworldlySteed(ExtendedCombatantData):
             bonus_actions=[
                 SavingThrowEffect(
                     name="Fell Glare (Fiend Only; Recharges after a Long Rest)",
+                    per_day=1,
                     ability=Ability.WISDOM,
                     dc=None,
                     target="one creature within 60 feet the steed can see",
@@ -6716,10 +6717,12 @@ class OtherworldlySteed(ExtendedCombatantData):
                 MonsterAbility(
                     name="Fey Step (Fey Only; Recharges after a Long Rest)",
                     description="The steed teleports, along with its rider, to an unoccupied space of your choice up to 60 feet away from itself.",
+                    per_day=1,
                 ),
                 MonsterAbility(
                     name="Healing Touch (Celestial Only; Recharges after a Long Rest)",
                     description="One creature within 5 feet of the steed regains a number of Hit Points equal to 2d8 plus the spell's level.",
+                    per_day=1,
                     combat_effects=(CombatEffect(healing=CombatHitPoints(dice="2d8")),),
                 ),
             ],

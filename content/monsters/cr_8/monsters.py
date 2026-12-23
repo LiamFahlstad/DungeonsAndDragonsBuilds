@@ -591,6 +591,7 @@ class Cloaker(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Phantasms (Recharge after a Short or Long Rest)",
+                    per_day=1,
                     description="The cloaker casts the Mirror Image spell, requiring no spell components and using Wisdom as the spellcasting ability. The spell ends early if the cloaker starts or ends its turn in Bright Light.",
                     casts=(MonsterCast("Mirror Image"),),
                 ),
