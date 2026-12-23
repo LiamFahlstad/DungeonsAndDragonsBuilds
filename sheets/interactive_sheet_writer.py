@@ -3,11 +3,11 @@ printed, showing the character as it is at its current level.
 
 Where the printable sheet (character_sheet_writers.HtmlCharacterSheetWriter)
 lists every level's uses and dice so it survives a level-up, this page shows
-today's numbers. It opens on an overview (vitals, abilities, attacks, skills,
-and every limited resource in one panel) and lists features and spells as
-one-line rows that open on a click. HP, uses, slots, conditions and death
-saves are clickable, Short Rest / Long Rest buttons restore them, and the
-browser's localStorage keeps that state between visits. It is rewritten on
+today's numbers. It is one scrolling page: an overview (vitals, abilities
+with their saving throws and skills, status and details), then a headed
+section each for features, spells and items, listed as one-line rows that
+open on a click. HP, uses, slots, conditions and death saves are clickable,
+and the browser's localStorage keeps that state between visits. It is rewritten on
 every run instead of reprinted. run_character_creator.py --interactive
 writes it.
 """
@@ -62,7 +62,7 @@ DEATH_SAVES_NEEDED = 3
 # Petrified, Stunned and Unconscious too.
 _INCAPACITATING = conditions_with(Condition.INCAPACITATED)
 
-# The Features tab's groups, in order: when a feature is used (its
+# The Features section's groups, in order: when a feature is used (its
 # trigger). Features with no trigger go in "Other", before Passive.
 _TRIGGER_GROUPS = [
     (FeatureTrigger.ACTION, "Actions"),
@@ -77,7 +77,7 @@ _TRIGGER_GROUPS = [
     (None, "Other"),
     (FeatureTrigger.PASSIVE, "Passive"),
 ]
-# The Items tab's groups, in order: (key, title). The key names the group's
+# The Items section's groups, in order: (key, title). The key names the group's
 # colour in the carrying meter (.g-<key>).
 _ITEM_GROUPS = [
     ("armor", "Armor"),
@@ -90,7 +90,7 @@ _CONSUMABLE_CATEGORIES = (ItemCategory.SCROLL, ItemCategory.POTION)
 
 
 class _OwnedItem(NamedTuple):
-    """One item the character owns, as the Items tab lists it."""
+    """One item the character owns, as the Items section lists it."""
 
     group: str
     item: Item
@@ -116,19 +116,18 @@ body.interactive h3 { font-family: inherit; font-size: 13px; color: #6b6156;
 .who { display: flex; flex-direction: column; margin-right: 8px; }
 .who-name { font-size: 20px; font-weight: 700; line-height: 1.1; }
 .who-sub { font-size: 12px; color: #8a7f72; }
-.tabs { display: flex; gap: 2px; background: #e4ded5; border-radius: 8px; padding: 3px; }
-.tab-button { border: none; background: transparent; border-radius: 6px;
-  padding: 5px 14px; cursor: pointer; font: inherit; color: #6b6156; }
-.tab-button.active { background: #fff; color: #26221d; font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+/* Links that jump to each section of the one long page. */
+.jump-nav { display: flex; gap: 2px; }
+.jump-nav a { padding: 5px 12px; border-radius: 6px; color: #6b6156;
+  text-decoration: none; }
+.jump-nav a:hover { background: #e4ded5; color: #26221d; }
 .spacer { flex: 1; }
-.rest-button { border: 1px solid #cfc6b9; background: #fff; border-radius: 6px;
-  padding: 5px 12px; cursor: pointer; font: inherit; }
-.rest-button:hover { background: #faf7f2; }
-/* Tabs only with scripts on: a preview without JavaScript (iOS Quick Look)
-   shows every section, one after the other. */
-html.js .tab-section { display: none; }
-html.js .tab-section.active { display: block; }
+/* Each section starts with a large header; a jump to it lands below the
+   sticky top bar. */
+.sheet-section { scroll-margin-top: 70px; }
+body.interactive h1.section-title { font-family: inherit; font-size: 24px; font-weight: 700;
+  color: #26221d; margin: 34px 0 14px; padding: 0 0 6px; border: none;
+  border-bottom: 2px solid #26221d; text-align: left; }
 .card { background: #fff; border-radius: 10px; padding: 14px 16px;
   box-shadow: 0 1px 3px rgba(0,0,0,.07); margin-bottom: 14px; }
 .warning { background: #fff4d6; border-left: 3px solid #d9a400; padding: 8px 12px;
@@ -158,19 +157,19 @@ html.js .tab-section.active { display: block; }
 .hp-actions button { border: 1px solid #cfc6b9; background: #fff; border-radius: 6px;
   cursor: pointer; padding: 3px 10px; }
 
+/* A card per ability, its saving throw and skills listed under it. */
 .abilities { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
-.ability { background: #fff; border-radius: 10px; padding: 8px 4px; text-align: center;
-  box-shadow: 0 1px 3px rgba(0,0,0,.07); }
-.ability-name { font-size: 11px; letter-spacing: .08em; color: #8a7f72; font-weight: 600; }
-.ability-mod { font-size: 24px; font-weight: 700; }
-.ability-foot { font-size: 11px; color: #8a7f72; }
-.ability-foot b { color: #26221d; }
-.save-prof b { color: #2f6fb3; }
-
-.list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
-.list-row { display: flex; justify-content: space-between; padding: 3px 0;
-  border-bottom: 1px solid #f1ece5; }
-.list-row .muted { color: #a59a8d; font-size: 11px; margin-left: 4px; }
+.ability { background: #fff; border-radius: 10px; padding: 10px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07); font-size: 13px; }
+.ability-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ability-name { font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: #8a7f72; font-weight: 600; }
+.ability-score { font-size: 11px; color: #a59a8d; }
+.ability-mod { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
+@media (max-width: 860px) { .abilities { grid-template-columns: repeat(3, 1fr); } }
+.list-row { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0;
+  border-top: 1px solid #f1ece5; }
+.list-row.save { color: #6b6156; }
 .list-row.prof .name::before { content: "●"; color: #2f6fb3; font-size: 9px; margin-right: 5px; }
 .list-row.expert .name::before { content: "●●"; color: #2f6fb3; font-size: 9px; margin-right: 5px; }
 .list-row:not(.prof):not(.expert) .name { padding-left: 11px; }
@@ -179,13 +178,10 @@ html.js .tab-section.active { display: block; }
 table.attacks { width: 100%; border-collapse: collapse; }
 table.attacks th { text-align: left; font-size: 11px; color: #8a7f72; font-weight: 600;
   text-transform: uppercase; letter-spacing: .05em; padding: 0 6px 4px 0; }
-table.attacks td { padding: 5px 6px 5px 0; border-top: 1px solid #f1ece5; }
+table.attacks td { padding: 5px 6px 5px 0; border-top: 1px solid #f1ece5; vertical-align: top; }
+.mastery summary { font-size: 12px; color: #2f6fb3; cursor: pointer; }
+.mastery div { font-size: 12px; color: #6b6156; margin-top: 2px; max-width: 520px; }
 
-.resource { display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 5px 0; border-bottom: 1px solid #f1ece5; }
-.resource:last-child { border-bottom: none; }
-.resource-name { font-weight: 600; }
-.resource-note { font-size: 11px; color: #a59a8d; }
 .use-tracker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .use-box { appearance: none; width: 16px; height: 16px; margin: 0; cursor: pointer;
   border: 2px solid #8a7f72; border-radius: 4px; background: #fff; }
@@ -196,6 +192,23 @@ table.attacks td { padding: 5px 6px 5px 0; border-top: 1px solid #f1ece5; }
 .status-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 10px; }
 .status-row label { display: inline-flex; align-items: center; gap: 4px; }
 .status-row input[type=number] { width: 40px; border: 1px solid #ddd6cc; border-radius: 6px; text-align: center; }
+.status-name { font-weight: 600; min-width: 92px; }
+.status-row .box-row { display: inline-flex; gap: 4px; }
+.death-saves { display: flex; flex-direction: column; gap: 6px; }
+.death-saves label { justify-content: space-between; gap: 8px; }
+.status-none { color: #a59a8d; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; }
+.status-edit { font-size: 12px; color: #2f6fb3; cursor: pointer; }
+.status-edit input, .status-edit .edit-on { display: none; }
+.status-edit:has(input:checked) .edit-on { display: inline; }
+.status-edit:has(input:checked) .edit-off { display: none; }
+/* Status shows what's going on: the conditions the character has (else
+   "None"), and Exhaustion or Death Saves only while a box is ticked.
+   Change shows them all to tick; CSS alone, so it works without scripts. */
+.card-status:not(:has(.status-edit input:checked)) .condition-chip:not(:has(input:checked)),
+.card-status:not(:has(.status-edit input:checked)) .status-more:not(:has(input:checked)),
+.card-status:has(.status-edit input:checked) .status-none,
+.card-status:has(.condition-chip input:checked) .status-none { display: none; }
 .condition-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .condition-chip { border: 1px solid #ddd6cc; border-radius: 12px; padding: 1px 9px;
   cursor: pointer; user-select: none; font-size: 12px; color: #6b6156; }
@@ -204,8 +217,6 @@ table.attacks td { padding: 5px 6px 5px 0; border-top: 1px solid #f1ece5; }
 .details { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .details .od-label { color: #8a7f72; display: inline-block; min-width: 110px; }
 
-.search { width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #ddd6cc;
-  border-radius: 8px; font: inherit; margin-bottom: 12px; background: #fff; }
 .group { margin-bottom: 14px; }
 .rows { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.07); overflow: hidden; }
 .row { border-bottom: 1px solid #f1ece5; }
@@ -220,6 +231,14 @@ summary.row-head::-webkit-details-marker { display: none; }
 .row-name { font-weight: 600; }
 .row-meta { font-size: 12px; color: #a59a8d; }
 .row-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* Feature and spell rows in columns - name, tags, source and uses - so the
+   tags line up down the list instead of trailing each name. */
+.row-head.row-aligned { display: grid; grid-template-columns: 10px minmax(0, 16em) 1fr auto;
+  grid-template-areas: "caret name chips end"; gap: 4px 10px; }
+.row-aligned .caret { grid-area: caret; }
+.row-aligned .row-name { grid-area: name; }
+.row-aligned .row-chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 4px; }
+.row-aligned .row-end { grid-area: end; }
 .row-body { padding: 2px 14px 12px 32px; line-height: 1.45; }
 .row-body .spell-entry { border: none; box-shadow: none; padding: 0; margin: 0; background: none; }
 .row-body .spell-name { display: none; }
@@ -227,28 +246,18 @@ summary.row-head::-webkit-details-marker { display: none; }
 .sub-title { font-weight: 600; font-size: 13px; }
 .dice-line { margin-top: 6px; font-size: 13px; }
 .chip { font-size: 11px; border-radius: 10px; padding: 1px 7px; background: #eee8df; color: #6b6156; }
-.chip-action { background: #e3eefa; color: #2f6fb3; }
-.chip-bonus_action { background: #f0e6fa; color: #7a43b0; }
-.chip-reaction { background: #fbeadf; color: #b0562a; }
 /* Usage tags on spell rows: filled, in the spell cards' colors. */
-.utag { font-weight: 600; color: #fff; }
+.utag { font-weight: 600; color: #fff; min-width: 52px; text-align: center; }
 .utag-damage { background: #c23b3b; }
 .utag-heal { background: #2a9d5f; }
 .utag-buff { background: #4a6fd4; }
 .utag-control { background: #b8447a; }
 .utag-utility { background: #6b7280; }
 .utag-summon { background: #8b5cf6; }
-.sort-toggle { display: flex; align-items: center; gap: 6px; margin: -4px 0 12px;
-  font-size: 12px; color: #8a7f72; }
-.sort-toggle input { display: none; }
-.sort-toggle span { border: 1px solid #ddd6cc; border-radius: 12px; padding: 2px 10px;
-  cursor: pointer; color: #6b6156; background: #fff; }
-.sort-toggle input:checked + span { background: #6b6156; color: #fff; border-color: #6b6156; }
-.filtered-out { display: none !important; }
 .slots { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .slot-level { font-size: 12px; color: #8a7f72; margin-right: 6px; }
 
-/* Concentration: a pulsing pill in the top bar on every tab, the spell's row
+/* Concentration: a pulsing pill in the top bar, the spell's row
    marked, and a save card that pops up on damage. */
 /* The Concentrate buttons are one radio group (with a hidden "none"), so the
    row, the button and the pill change with CSS alone - also in a preview that
@@ -291,24 +300,28 @@ summary.row-head::-webkit-details-marker { display: none; }
 
 /* Items: a slot meter for carrying capacity, gold, and one row per item. */
 .items-top { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: start; }
-.carry-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.carry-head h2 { margin: 0; }
+.carry-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 6px; }
+.item-row { scroll-margin-top: 80px; }
 .carry-total { font-size: 14px; color: #6b6156; }
 .carry-total b { font-size: 22px; color: #26221d; }
-.carry-status { margin-left: auto; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 10px; }
-.carry-status.ok { background: #e5f3e7; color: #2f7a3b; }
-.carry-status.full { background: #fff4d6; color: #8a6a00; }
-.carry-status.over { background: #fbe3dc; color: #b03a1e; }
-.carry-meter { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px 0 8px; }
-.carry-source[hidden] { display: none; }
-.carry-cells { display: flex; flex-wrap: wrap; gap: 2px; }
-.carry-cell { width: 22px; height: 22px; border-radius: 4px; background: #f6f2ec;
-  border: 1px dashed #cfc6b9; box-sizing: border-box; }
-.carry-cell[data-group] { border: none; cursor: pointer; }
-.carry-cell.first:not(:first-child) { margin-left: 5px; }
-.carry-source-label { font-size: 11px; color: #8a7f72; margin-top: 3px; }
-.carry-over .carry-cell { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #c4553a; }
-.carry-over .carry-source-label { color: #c4553a; font-weight: 600; }
+.carry-sources { font-size: 11px; color: #8a7f72; }
+/* The meter works without scripts: the item cells and the capacity's empty
+   slots are two layers in the same grid cell, laid out alike. A stored
+   item's cells are hidden (a rule per item, written with the card), so the
+   rest close up. Each slot's white ring covers the red ring of the item
+   cell under it: only cells past the capacity keep theirs. A CSS counter
+   adds up the cells shown. */
+.carry-card { counter-reset: carry-used; }
+.carry-meter { --cell: 22px; display: grid; margin: 12px 0 8px; }
+.carry-items, .carry-slots { grid-area: 1 / 1; display: flex; flex-wrap: wrap;
+  gap: 3px; align-content: flex-start; }
+.carry-slots { pointer-events: none; }
+.carry-cell, .carry-slot { width: var(--cell); height: var(--cell); border-radius: 4px;
+  box-sizing: border-box; flex: none; }
+.carry-cell { counter-increment: carry-used; box-shadow: 0 0 0 2px #c4553a; }
+.carry-slot { border: 1px dashed rgba(38,34,29,.3); box-shadow: 0 0 0 3px #fff; }
+.carry-used::before { content: counter(carry-used); }
 .g-armor { background: #2f6fb3; } .g-weapon { background: #c4553a; }
 .g-tool { background: #b7791f; } .g-consumable { background: #7a43b0; }
 .g-gear { background: #4f9a5b; }
@@ -331,9 +344,10 @@ summary.row-head::-webkit-details-marker { display: none; }
 .switch input:checked + span::before { transform: translateX(14px); }
 .pips { display: inline-flex; gap: 2px; }
 .pip { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
-.item-row.not-carried .row-name { color: #a59a8d; }
-.item-row.not-carried .row-name::after { content: " · stored"; font-weight: 400; font-size: 12px; }
-.item-row.not-carried .pips { opacity: .3; }
+.item-row:has(.carry-toggle:not(:checked)) .row-name { color: #a59a8d; }
+.item-row:has(.carry-toggle:not(:checked)) .row-name::after { content: " · stored";
+  font-weight: 400; font-size: 12px; }
+.item-row:has(.carry-toggle:not(:checked)) .pips { opacity: .3; }
 .row-meta .wtag { border: none; background: none; padding: 0; margin: 0 0 0 6px;
   font-size: 11px; color: #a59a8d; }
 .attune-chip { border: 1px solid #ddd6cc; border-radius: 12px; padding: 1px 8px; cursor: pointer;
@@ -344,45 +358,41 @@ summary.row-head::-webkit-details-marker { display: none; }
 .row-body .gear-entry, .row-body .weapon-entry, .row-body .armor-entry { border: none;
   box-shadow: none; padding: 0; margin: 0; background: none; }
 
-/* Phones: tabs in a bar at the bottom within thumb reach, everything in one
-   column, bigger tap targets, and 16px inputs so iOS doesn't zoom on focus. */
+/* Phones: the section links in a bar at the bottom within thumb reach,
+   everything in one column, bigger tap targets, and 16px inputs so iOS
+   doesn't zoom on focus. */
 @media (max-width: 640px) {
   body.interactive { padding: 0 10px 84px; font-size: 15px; }
   .topbar { gap: 8px; padding: 8px 0; margin-bottom: 10px; }
   .who-name { font-size: 18px; }
-  .rest-button { padding: 8px 10px; font-size: 13px; }
-  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-radius: 0;
+  .jump-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #fff;
     border-top: 1px solid #ddd6cc; box-shadow: 0 -2px 8px rgba(0,0,0,.06); }
-  .tab-button { flex: 1; padding: 10px 0; font-size: 14px; }
-  .tab-button.active { background: #26221d; color: #fff; box-shadow: none; }
-  .vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .jump-nav a { flex: 1; padding: 10px 0; font-size: 14px; text-align: center; }
+  .sheet-section { scroll-margin-top: 110px; }
+  body.interactive h1.section-title { font-size: 21px; margin-top: 26px; }
+  .vitals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .vital { min-width: 0; padding: 8px 4px; }
   .vital-hp { grid-column: 1 / -1; min-width: 0; padding: 10px 12px; }
   .vital-label { font-size: 10px; letter-spacing: .03em; }
   .vital-value { font-size: 20px; }
-  .abilities { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .abilities { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .grid-2 { grid-template-columns: 1fr; gap: 10px; }
   .card { padding: 12px; margin-bottom: 10px; }
-  .list { grid-template-columns: 1fr; }
-  .list-row { padding: 6px 0; }
-  input, .search { font-size: 16px !important; }
+  .list-row { padding: 5px 0; }
+  input { font-size: 16px !important; }
   .hp-actions input { flex: 1; }
   .hp-actions button { padding: 8px 16px; font-size: 15px; }
   .use-box { width: 24px; height: 24px; }
   .use-tracker { gap: 6px; }
   .row-head { padding: 12px; }
+  .row-head.row-aligned { grid-template-columns: 10px 1fr auto;
+    grid-template-areas: "caret name end" ". chips chips"; }
+  .row-aligned .row-chips:empty { display: none; }
   .row-body { padding: 2px 12px 14px 12px; }
   .condition-chip { padding: 6px 12px; font-size: 13px; }
   .status-row { gap: 12px; }
-  table.attacks th:nth-child(4), table.attacks td:nth-child(4) { display: none; }
-  /* One column, in order of use at the table: what you spend first. */
-  .grid-2 > div { display: contents; }
-  .card-resources { order: 1; }
-  .card-attacks { order: 2; }
-  .card-status { order: 3; }
-  .card-skills { order: 4; }
-  .card-details { order: 5; }
+
   .topbar { flex-wrap: wrap; }
   .conc-pill { order: 10; flex-basis: 100%; justify-content: space-between;
     padding: 8px 6px 8px 12px; font-size: 14px; }
@@ -391,7 +401,7 @@ summary.row-head::-webkit-details-marker { display: none; }
   .toast { bottom: 84px; }
   .conc-button { padding: 6px 10px; font-size: 13px; }
   .items-top { grid-template-columns: 1fr; gap: 0; }
-  .carry-cell { width: 26px; height: 26px; }
+  .carry-meter { --cell: 26px; }
   .switch { width: 42px; height: 26px; }
   .switch span::before { width: 22px; height: 22px; }
   .switch input:checked + span::before { transform: translateX(16px); }
@@ -405,8 +415,7 @@ const persist = () => localStorage.setItem(STORE, JSON.stringify(state));
 const valueOf = el => el.type === "checkbox" ? el.checked : el.value;
 const setOn = (el, value) => { if (el.type === "checkbox") el.checked = value; else el.value = value; };
 
-// A tracker can show in two places (Overview and its feature row): every
-// element with the same data-key shows the same value.
+// Every element with the same data-key shows the same value.
 function setKey(key, value) {
   state[key] = value;
   document.querySelectorAll("[data-key]").forEach(el => {
@@ -451,133 +460,7 @@ function changeHp(sign) {
   if (sign < 0) concentrationDamage(amount, current);
 }
 
-function rest(kind) {
-  if (!confirm("Take a " + kind + " rest?")) return;
-  document.querySelectorAll(".use-tracker").forEach(tracker => {
-    const reset = tracker.dataset.reset;
-    const boxes = [...tracker.querySelectorAll("input")];
-    if (reset === "short" || (reset === "long" && kind === "long")) {
-      boxes.forEach(box => box.checked = false);
-    } else if (reset === "long" && kind === "short") {
-      let regain = parseInt(tracker.dataset.shortRegain) || 0;
-      boxes.reverse().forEach(box => {
-        if (box.checked && regain > 0) { box.checked = false; regain--; }
-      });
-    }
-  });
-  if (kind === "long") {
-    hp().value = hp().max;
-    tempHp().value = 0;
-    document.querySelectorAll(".death-save").forEach(box => box.checked = false);
-    const exhaustion = document.getElementById("exhaustion");
-    exhaustion.value = Math.max(0, (parseInt(exhaustion.value) || 0) - 1);
-    endConcentration();
-  }
-  saveAll();
-}
-
-function showTab(name) {
-  if (!document.getElementById("tab-" + name)) name = "overview";
-  document.querySelectorAll(".tab-section").forEach(section =>
-    section.classList.toggle("active", section.id === "tab-" + name));
-  document.querySelectorAll(".tab-button").forEach(button =>
-    button.classList.toggle("active", button.dataset.tab === name));
-  state["active-tab"] = name;
-  persist();
-}
-
-function filterRows(input) {
-  const query = input.value.toLowerCase();
-  const section = input.closest(".tab-section");
-  section.querySelectorAll(".row").forEach(row =>
-    row.classList.toggle("filtered-out",
-      query !== "" && !row.textContent.toLowerCase().includes(query)));
-  section.querySelectorAll(".group").forEach(group =>
-    group.classList.toggle("filtered-out",
-      group.querySelector(".row:not(.filtered-out)") === null));
-}
-
-// The rows of a list ("spell-list", "feature-list") regrouped by its default
-// grouping (spells' "level", features' "trigger") or by "usage" (a row's
-// first usage tag): each row carries its rank and group title for both, and
-// its index in the page's order. Moving the rows keeps them open, their
-// trackers filled and a spell concentrated on.
-function sortRows(listId, by) {
-  const list = document.getElementById(listId);
-  if (!list) return;
-  const rank = row => Number(row.dataset[by + "Rank"]);
-  const rows = [...list.querySelectorAll(":scope > .group > .rows > .row")].sort((a, b) =>
-    rank(a) - rank(b) || a.dataset.index - b.dataset.index);
-  list.replaceChildren();
-  let title = null, rowsBox = null;
-  rows.forEach(row => {
-    if (row.dataset[by + "Title"] !== title) {
-      title = row.dataset[by + "Title"];
-      const group = document.createElement("div");
-      group.className = "group";
-      const heading = document.createElement("h2");
-      heading.textContent = title;
-      rowsBox = document.createElement("div");
-      rowsBox.className = "rows";
-      group.append(heading, rowsBox);
-      list.append(group);
-    }
-    rowsBox.append(row);
-  });
-  document.querySelectorAll(`input[name=${listId}-sort]`).forEach(radio =>
-    radio.checked = radio.value === by);
-  state["sort:" + listId] = by;
-  persist();
-  filterRows(list.closest(".tab-section").querySelector(".search"));
-}
-
-// ── Carrying ──
-// Every carried item fills its slots in the meter, source by source, in
-// list order; whatever doesn't fit spills into the red Over group.
-function renderCarrying() {
-  const meter = document.getElementById("carry-meter");
-  if (!meter) return;
-  const pieces = [];
-  document.querySelectorAll(".item-row").forEach(row => {
-    const carried = row.querySelector(".carry-toggle").checked;
-    row.classList.toggle("not-carried", !carried);
-    if (!carried) return;
-    const slots = parseInt(row.dataset.slots) || 0;
-    for (let i = 0; i < slots; i++) pieces.push({row, first: i === 0});
-  });
-  const cell = piece => {
-    const element = document.createElement("span");
-    element.className = "carry-cell";
-    if (piece) {
-      element.dataset.group = piece.row.dataset.group;
-      element.classList.add("g-" + piece.row.dataset.group);
-      if (piece.first) element.classList.add("first");
-      element.title = piece.row.dataset.name;
-      element.onclick = () => openRow(piece.row);
-    }
-    return element;
-  };
-  let next = 0;
-  meter.querySelectorAll(".carry-source:not(.carry-over) .carry-cells").forEach(cells => {
-    const count = parseInt(cells.dataset.count);
-    cells.replaceChildren(...Array.from({length: count}, () => cell(pieces[next++])));
-  });
-  const over = pieces.slice(next);
-  const overSource = meter.querySelector(".carry-over");
-  overSource.hidden = over.length === 0;
-  overSource.querySelector(".carry-cells").replaceChildren(...over.map(cell));
-  const capacity = parseInt(meter.dataset.capacity);
-  const used = pieces.length;
-  document.getElementById("carry-used").textContent = used;
-  const status = document.getElementById("carry-status");
-  status.textContent = used > capacity ? "Over by " + (used - capacity)
-    : used === capacity ? "Full" : (capacity - used) + " free";
-  status.className = "carry-status " + (used > capacity ? "over" : used === capacity ? "full" : "ok");
-}
-function openRow(row) {
-  row.open = true;
-  row.scrollIntoView({behavior: "smooth", block: "center"});
-}
+// ── Attunement ──
 function renderAttunement() {
   const counter = document.getElementById("attune-count");
   if (!counter) return;
@@ -632,7 +515,6 @@ function endConcentration(reason) {
   if (reason) toast("Concentration on " + name + " ended: " + reason + ".");
 }
 function jumpToConcentration() {
-  showTab("spells");
   const radio = document.querySelector(".row input[name=concentration]:checked");
   const row = radio && radio.closest(".row");
   if (row) { row.open = true; row.scrollIntoView({behavior: "smooth", block: "center"}); }
@@ -692,7 +574,6 @@ document.addEventListener("change", event => {
   const el = event.target;
   if (el.dataset && el.dataset.key) { setKey(el.dataset.key, valueOf(el)); persist(); updateHpBar(); }
   if (el.name === "concentration") concentrationChanged(el);
-  renderCarrying();
   renderAttunement();
   if (el.checked && el.dataset.incapacitating) {
     endConcentration(el.parentElement.textContent.trim() + " gives Incapacitated");
@@ -700,12 +581,7 @@ document.addEventListener("change", event => {
 });
 load();
 setConcentration(state["concentration"] || "");
-["spell-list", "feature-list"].forEach(listId => {
-  if (state["sort:" + listId] === "usage") sortRows(listId, "usage");
-});
-renderCarrying();
 renderAttunement();
-showTab(location.hash.slice(1) || state["active-tab"] || "overview");
 """
 
 
@@ -738,41 +614,32 @@ def _usage_chips_html(tags: list[UsageTag]) -> str:
     )
 
 
-def _sort_toggle_html(list_id: str, default: str, default_label: str) -> str:
-    """The "Sort by" toggle over the rows in #list_id: their default
-    grouping (the one the page is written in) or by usage (sortRows)."""
-
-    def option(value: str, label: str, checked: str) -> str:
-        return (
-            f"<label><input type='radio' name='{list_id}-sort' value='{value}'"
-            f"{checked} onchange=\"sortRows('{list_id}', this.value)\">"
-            f"<span>{label}</span></label>"
-        )
-
+def _ability_row_html(
+    row_class: str, name: str, modifier: int, condition: DiceRollCondition
+) -> str:
+    """A saving throw's or skill's line on its ability's card: its name and
+    modifier, with Adv or Dis when it's always rolled so."""
+    shown = f"{modifier:+}"
+    if condition == DiceRollCondition.ADVANTAGE:
+        shown += " Adv"
+    elif condition == DiceRollCondition.DISADVANTAGE:
+        shown += " Dis"
     return (
-        "<div class='sort-toggle'>Sort by "
-        + option(default, default_label, " checked")
-        + option("usage", "Usage", "")
-        + "</div>\n"
+        f"<div class='{row_class}'><span class='name'>{name}</span>"
+        f"<span class='num'>{shown}</span></div>\n"
     )
 
 
-def _row_sort_attributes(
-    index: int, default: str, rank: int, title: str, tags: list[UsageTag]
-) -> str:
-    """The data attributes sortRows regroups a row by: its index in the
-    page's order, its rank and group title in the default grouping, and
-    in the usage one, where it sits under its first tag (untagged last)."""
-    if tags:
-        usage_rank = list(USAGE_TAG_LABELS).index(tags[0])
-        usage_title = USAGE_TAG_LABELS[tags[0]]
-    else:
-        usage_rank = len(USAGE_TAG_LABELS)
-        usage_title = "Untagged"
-    return (
-        f" data-index='{index}'"
-        f" data-{default}-rank='{rank}' data-{default}-title='{escape(title)}'"
-        f" data-usage-rank='{usage_rank}' data-usage-title='{usage_title}'"
+def _section_id(name: str) -> str:
+    """The id of a section of the page, which its top-bar link jumps to."""
+    return f"section-{name}"
+
+
+def _open_section(file: TextIO, name: str, title: str) -> None:
+    """Start the section `name` with its header."""
+    file.write(
+        f"<section class='sheet-section' id='{_section_id(name)}'>\n"
+        f"<h1 class='section-title'>{title}</h1>\n"
     )
 
 
@@ -812,10 +679,10 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         has_spells = bool(
             character.spells or character.spell_slots or character.pact_magic_slots
         )
-        tabs = [("overview", "Overview"), ("features", "Features")]
+        sections = [("overview", "Overview"), ("features", "Features")]
         if has_spells:
-            tabs.append(("spells", "Spells"))
-        tabs.append(("items", "Items"))
+            sections.append(("spells", "Spells"))
+        sections.append(("items", "Items"))
         concentration_spells = sorted(
             {
                 spell.name
@@ -830,9 +697,6 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
             )
             file.write(f"<title>{escape(character.character_name)}</title>\n")
-            file.write(
-                "<script>document.documentElement.classList.add('js')</script>\n"
-            )
             file.write(self._get_css_style())
             file.write(f"<style>{INTERACTIVE_CSS}</style>\n")
             file.write(_concentration_pill_css(concentration_spells))
@@ -841,24 +705,28 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 f"<body class='interactive' "
                 f"data-sheet='{escape(pathlib.Path(output_folder).name)}'>\n"
             )
-            self._write_topbar(character, file, tabs, concentration_spells)
+            self._write_topbar(character, file, sections, concentration_spells)
             self._write_concentration_check(character, file)
 
-            file.write("<section class='tab-section' id='tab-overview'>\n")
-            self._write_overview_tab(character, file, features, skill_config)
+            # The overview opens the page under the top bar, so it has no
+            # header; every section after it starts with one.
+            file.write(
+                f"<section class='sheet-section' id='{_section_id('overview')}'>\n"
+            )
+            self._write_overview_section(character, file, skill_config)
             file.write("</section>\n")
 
-            file.write("<section class='tab-section' id='tab-features'>\n")
-            self._write_features_tab(character, file, features)
+            _open_section(file, "features", "Features")
+            self._write_features_section(character, file, features)
             file.write("</section>\n")
 
             if has_spells:
-                file.write("<section class='tab-section' id='tab-spells'>\n")
-                self._write_spells_tab(character, file)
+                _open_section(file, "spells", "Spells")
+                self._write_spells_section(character, file)
                 file.write("</section>\n")
 
-            file.write("<section class='tab-section' id='tab-items'>\n")
-            self._write_items_tab(character, file, include_probability_tables)
+            _open_section(file, "items", "Items")
+            self._write_items_section(character, file, include_probability_tables)
             file.write("</section>\n")
 
             file.write(f"<script>{INTERACTIVE_JS}</script>\n</body></html>\n")
@@ -869,12 +737,12 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         self,
         character: Character,
         file: TextIO,
-        tabs: list[tuple[str, str]],
+        sections: list[tuple[str, str]],
         concentration_spells: list[str],
     ) -> None:
-        """The sticky bar: who the character is, the tabs, a pill per
-        Concentration spell (shown while it's the one concentrated on) and
-        the rest buttons."""
+        """The sticky bar: who the character is, a link to each section and
+        a pill per Concentration spell (shown while it's the one
+        concentrated on)."""
         base_class = character.base_class
         assert base_class is not None  # validate() requires it
         subtitle = (
@@ -884,13 +752,10 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file.write("<div class='topbar'>\n<div class='who'>")
         file.write(f"<span class='who-name'>{escape(character.character_name)}</span>")
         file.write(f"<span class='who-sub'>{escape(subtitle)}</span></div>\n")
-        file.write("<div class='tabs'>")
-        for name, label in tabs:
-            file.write(
-                f"<button class='tab-button' data-tab='{name}' "
-                f"onclick=\"showTab('{name}')\">{label}</button>"
-            )
-        file.write("</div>\n<span class='spacer'></span>\n")
+        file.write("<nav class='jump-nav'>")
+        for name, label in sections:
+            file.write(f"<a href='#{_section_id(name)}'>{label}</a>")
+        file.write("</nav>\n<span class='spacer'></span>\n")
         # The "none" choice of the concentration radio group: ✕ checks it.
         file.write(
             "<input type='radio' class='conc-radio' name='concentration' "
@@ -906,10 +771,6 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 "<label class='conc-end' for='conc-none' title='End concentration'>"
                 "✕</label></span>\n"
             )
-        file.write(
-            "<button class='rest-button' onclick=\"rest('short')\">Short Rest</button>\n"
-            "<button class='rest-button' onclick=\"rest('long')\">Long Rest</button>\n"
-        )
         file.write("</div>\n")
 
     @staticmethod
@@ -940,36 +801,34 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             "</div></div>\n<div class='toast' id='toast' hidden></div>\n"
         )
 
-    # ── Overview tab ──────────────────────────────────────────────────────
+    # ── Overview section ──────────────────────────────────────────────────
 
-    def _write_overview_tab(
+    def _write_overview_section(
         self,
         character: Character,
         file: TextIO,
-        features: list[Feature],
         skill_config: SkillConfig,
     ) -> None:
-        """Vitals and abilities across the top; attacks and skills on the
-        left; resources, status and proficiencies on the right."""
+        """The vitals across the top; a card per ability with its saving
+        throw and skills under it, as on the 2024 character sheet; then
+        status and proficiencies side by side. Homebrew skills, which don't
+        belong to one ability each, get a card of their own."""
         for warning in character.warnings:
             file.write(f"<div class='warning'>⚠ {escape(warning)}</div>\n")
         self._write_vitals(character, file)
-        self._write_ability_tiles(character, file)
-        file.write("<div class='grid-2'>\n<div>\n")
-        self._write_attacks_card(character, file)
-        file.write("<div class='card card-skills'><h2>Skills</h2>\n")
-        if skill_config == SkillConfig.DEFAULT:
-            self._write_skill_list(character, file)
-        else:
+        with_skills = skill_config == SkillConfig.DEFAULT
+        self._write_ability_cards(character, file, with_skills)
+        if not with_skills:
+            file.write("<div class='card'><h2>Skills</h2>\n")
             self._write_skills(character, file, skill_config)
-        file.write("</div>\n</div>\n<div>\n")
-        self._write_resources_card(character, file, features)
+            file.write("</div>\n")
+        file.write("<div class='grid-2'>\n")
         self._write_status_card(character, file)
         self._write_details_card(character, file)
-        file.write("</div>\n</div>\n")
+        file.write("</div>\n")
 
     def _write_vitals(self, character: Character, file: TextIO) -> None:
-        """The HP tracker, then AC, Initiative, Speed and Proficiency Bonus."""
+        """The HP tracker, then AC, Initiative and Speed."""
         max_hp = character.calculate_hit_points()
         file.write("<div class='vitals'>\n")
         file.write(
@@ -1001,7 +860,6 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             ("AC", str(character.calculate_armor_class()), ac_sub),
             ("Initiative", f"{character.calculate_initiative():+}", initiative_sub),
             ("Speed", f"{character.calculate_speed()} ft", ""),
-            ("Proficiency", f"{character.get_proficiency_bonus():+}", ""),
         ]
         for label, value, sub in vitals:
             file.write(
@@ -1012,39 +870,67 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file.write("</div>\n")
 
     @staticmethod
-    def _write_ability_tiles(character: Character, file: TextIO) -> None:
-        """A tile per ability: modifier large, score and saving throw small;
-        a proficient save in blue."""
+    def _write_ability_cards(
+        character: Character, file: TextIO, with_skills: bool
+    ) -> None:
+        """A card per ability: its modifier large and score small, then its
+        saving throw and (with_skills) the skills that use it. A dot marks
+        proficiency, two Expertise."""
         file.write("<div class='abilities'>\n")
         for ability in Ability:
-            save = f"{character.get_saving_throw_modifier(ability):+}"
-            condition = character.get_saving_throw_roll_condition(ability)
-            if condition == DiceRollCondition.ADVANTAGE:
-                save += " Adv"
-            elif condition == DiceRollCondition.DISADVANTAGE:
-                save += " Dis"
+            file.write(
+                f"<div class='ability'><div class='ability-head'>"
+                f"<span class='ability-name'>{ability.value}</span>"
+                f"<span class='ability-score'>{character.get_ability_score(ability)}"
+                "</span></div><div class='ability-mod'>"
+                f"{character.get_ability_modifier(ability):+}</div>\n"
+            )
             save_class = (
-                "save-prof" if character.is_proficient_in_saving_throw(ability) else ""
+                " prof" if character.is_proficient_in_saving_throw(ability) else ""
             )
             file.write(
-                f"<div class='ability'><div class='ability-name'>{ability.short_name}</div>"
-                f"<div class='ability-mod'>{character.get_ability_modifier(ability):+}</div>"
-                f"<div class='ability-foot'>{character.get_ability_score(ability)} · "
-                f"<span class='{save_class}'>save <b>{save}</b></span></div></div>\n"
+                _ability_row_html(
+                    f"list-row save{save_class}",
+                    "Saving Throw",
+                    character.get_saving_throw_modifier(ability),
+                    character.get_saving_throw_roll_condition(ability),
+                )
             )
+            skills = [
+                skill
+                for skill in Skill.list_sorted()
+                if with_skills and character.get_skill_ability(skill) == ability
+            ]
+            for skill in skills:
+                if character.has_expertise_in_skill(skill):
+                    row_class = "list-row expert"
+                elif character.is_proficient_in_skill(skill):
+                    row_class = "list-row prof"
+                else:
+                    row_class = "list-row"
+                file.write(
+                    _ability_row_html(
+                        row_class,
+                        skill.value,
+                        character.get_skill_modifier(skill),
+                        character.get_skill_roll_condition(skill),
+                    )
+                )
+            file.write("</div>\n")
         file.write("</div>\n")
 
     @staticmethod
     def _write_attacks_card(character: Character, file: TextIO) -> None:
-        """A row per weapon: attack bonus, damage and its type, mastery."""
+        """A row per weapon: attack bonus, damage and its type. Under the
+        name, the weapon's mastery property when the character has unlocked
+        it (a Weapon Mastery feature), which opens to what it does."""
         if not character.weapons:
             return
         file.write(
-            "<div class='card card-attacks'><h2>Attacks</h2>\n<table class='attacks'>"
+            "<div class='card card-attacks'><h2>Weapon Attacks</h2>\n"
+            "<table class='attacks'>"
         )
-        file.write(
-            "<tr><th>Weapon</th><th>Hit</th><th>Damage</th><th>Mastery</th></tr>"
-        )
+        file.write("<tr><th>Weapon</th><th>Hit</th><th>Damage</th></tr>")
         for weapon in character.weapons:
             damage_bonus = sum(
                 part.value for part in weapon.get_damage_roll_breakdown(character)
@@ -1056,154 +942,51 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             damage += f" {weapon.damage_type.value}"
             for extra in weapon.extra_damage:
                 damage += f" + {extra.format_damage()}"
-            mastery = weapon.mastery.value if weapon.mastery else ""
+            mastery = ""
+            if weapon.mastery and weapon.has_mastery(character.weapon_masteries):
+                mastery = (
+                    "<details class='mastery'><summary>Mastery: "
+                    f"{weapon.mastery.value}</summary>"
+                    f"<div>{escape(weapon.mastery.description)}</div></details>"
+                )
             attack_bonus = weapon.calculate_total_attack_roll_bonus_int(character)
             file.write(
-                f"<tr><td class='row-name'>{escape(weapon.name)}</td>"
-                f"<td class='num'>{attack_bonus:+}</td>"
-                f"<td>{escape(damage)}</td><td class='row-meta'>{mastery}</td></tr>"
+                f"<tr><td><span class='row-name'>{escape(weapon.name)}</span>"
+                f"{mastery}</td><td class='num'>{attack_bonus:+}</td>"
+                f"<td>{escape(damage)}</td></tr>"
             )
         file.write("</table></div>\n")
 
     @staticmethod
-    def _write_skill_list(character: Character, file: TextIO) -> None:
-        """Every skill in two columns: a dot for proficiency (two for
-        Expertise), its ability and its modifier."""
-        file.write("<div class='list'>\n")
-        for skill in Skill.list_sorted():
-            if character.has_expertise_in_skill(skill):
-                row_class = "list-row expert"
-            elif character.is_proficient_in_skill(skill):
-                row_class = "list-row prof"
-            else:
-                row_class = "list-row"
-            modifier = f"{character.get_skill_modifier(skill):+}"
-            condition = character.get_skill_roll_condition(skill)
-            if condition == DiceRollCondition.ADVANTAGE:
-                modifier += " Adv"
-            elif condition == DiceRollCondition.DISADVANTAGE:
-                modifier += " Dis"
-            ability = character.get_skill_ability(skill)
-            file.write(
-                f"<div class='{row_class}'><span class='name'>{skill.value}"
-                f"<span class='muted'>{ability.short_name}</span></span>"
-                f"<span class='num'>{modifier}</span></div>\n"
-            )
-        file.write("</div>\n")
-
-    def _write_resources_card(
-        self, character: Character, file: TextIO, features: list[Feature]
-    ) -> None:
-        """Everything the character spends, in one place: Hit Dice, each
-        feature (or extension) with uses, and spell slots."""
-        file.write("<div class='card card-resources'><h2>Resources</h2>\n")
-        file.write(self._resource_html("Hit Dice", self._hit_dice_html(character), ""))
-        for feature in self._features_with_uses(character, features):
-            file.write(
-                self._resource_html(
-                    feature.name,
-                    current_uses_html(feature, character),
-                    self._regain_note(feature),
-                )
-            )
-        for title, key, slots, reset, note in self._slot_kinds(character):
-            for level, count in slots.items():
-                file.write(
-                    self._resource_html(
-                        f"{title} · Level {level}",
-                        html.use_tracker_html(f"{key}:{level}", count, reset=reset),
-                        note,
-                    )
-                )
-        file.write("</div>\n")
-
-    @staticmethod
-    def _features_with_uses(
-        character: Character, features: list[Feature]
-    ) -> list[Feature]:
-        """`features` and their extensions that have uses, in sheet order."""
-        result = []
-        for feature in features:
-            if feature.uses is not None:
-                result.append(feature)
-            for _, extension in ordered_descendants(character, feature):
-                if extension.uses is not None:
-                    result.append(extension)
-        return result
-
-    @staticmethod
-    def _regain_note(feature: Feature) -> str:
-        """How the feature's uses come back, for the Resources panel."""
-        uses = feature.uses
-        assert uses is not None
-        parts = []
-        if uses.regain_x_on is not None:
-            count, cadence = uses.regain_x_on
-            parts.append(f"{count} per {cadence}")
-        if uses.regain_all_on is not None:
-            parts.append(f"all per {uses.regain_all_on}")
-        return ", ".join(parts)
-
-    @staticmethod
     def _slot_kinds(
         character: Character,
-    ) -> list[tuple[str, str, dict[int, int], str, str]]:
-        """(title, state key, slots by level, reset, note) for Pact Magic and
+    ) -> list[tuple[str, str, dict[int, int]]]:
+        """(title, state key, slots by level) for Pact Magic and
         spell slots, the kinds the character has."""
         kinds = []
         if character.pact_magic_slots:
-            kinds.append(
-                (
-                    "Pact Slot",
-                    "pact",
-                    character.pact_magic_slots,
-                    "short",
-                    "all per short rest",
-                )
-            )
+            kinds.append(("Pact Slot", "pact", character.pact_magic_slots))
         if character.spell_slots:
-            kinds.append(
-                (
-                    "Spell Slot",
-                    "slot",
-                    character.spell_slots,
-                    "long",
-                    "all per long rest",
-                )
-            )
+            kinds.append(("Spell Slot", "slot", character.spell_slots))
         return kinds
 
-    @staticmethod
-    def _resource_html(name: str, tracker_html: str, note: str) -> str:
-        note_html = f"<div class='resource-note'>{note}</div>" if note else ""
-        return (
-            f"<div class='resource'><div><div class='resource-name'>{escape(name)}"
-            f"</div>{note_html}</div>{tracker_html}</div>\n"
-        )
-
-    @staticmethod
-    def _write_status_card(character: Character, file: TextIO) -> None:
-        """Inspiration, death saves, Exhaustion and a chip per condition the
-        character isn't immune to."""
+    def _write_status_card(self, character: Character, file: TextIO) -> None:
+        """Hit Dice, Heroic Inspiration and the conditions the character
+        has. Change shows a chip per condition it isn't immune to,
+        Exhaustion and Death Saves, which otherwise show only while one is
+        ticked. Works without scripts (see the CSS)."""
         file.write(
-            "<div class='card card-status'><h2>Status</h2>\n<div class='status-row'>\n"
+            "<div class='card card-status'><div class='card-head'><h2>Status</h2>"
+            "<label class='status-edit'><input type='checkbox'>"
+            "<span class='edit-off'>Change</span><span class='edit-on'>Done</span>"
+            "</label></div>\n"
+            "<div class='status-row'><span class='status-name'>Hit Dice</span>"
+            f"{self._hit_dice_html(character)}</div>\n"
+            "<div class='status-row'><label><input type='checkbox' "
+            "data-key='inspiration'> Heroic Inspiration</label></div>\n"
+            "<div class='status-row'><span class='status-name'>Conditions</span>"
+            "<span class='status-none'>None</span><span class='condition-chips'>\n"
         )
-        file.write(
-            "<label><input type='checkbox' data-key='inspiration'> Inspiration</label>\n"
-        )
-        for outcome in ("Successes", "Failures"):
-            boxes = "".join(
-                f"<input type='checkbox' class='use-box death-save' "
-                f"data-key='death-{outcome.lower()}:{index}'>"
-                for index in range(DEATH_SAVES_NEEDED)
-            )
-            file.write(f"<label>Death {outcome} {boxes}</label>\n")
-        file.write(
-            "<label>Exhaustion <input type='number' id='exhaustion' "
-            f"data-key='exhaustion' min='0' max='{MAX_EXHAUSTION_LEVEL}' value='0'>"
-            "</label>\n"
-        )
-        file.write("</div>\n<div class='condition-chips'>\n")
         immune = character.condition_immunities()
         for condition in Condition.list_sorted():
             if condition == Condition.EXHAUSTION or condition in immune:
@@ -1217,7 +1000,28 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 f"data-key='condition:{condition.value}'{incapacitating}>"
                 f"{condition.value}</label>\n"
             )
-        file.write("</div>\n</div>\n")
+        file.write("</span></div>\n")
+        exhaustion_boxes = "".join(
+            f"<input type='checkbox' class='use-box exhaustion' "
+            f"data-key='exhaustion:{level}' title='Level {level}'>"
+            for level in range(1, MAX_EXHAUSTION_LEVEL + 1)
+        )
+        file.write(
+            "<div class='status-row status-more'><span class='status-name'>"
+            f"Exhaustion</span><span class='box-row'>{exhaustion_boxes}</span>"
+            "</div>\n<div class='status-row status-more'>"
+            "<span class='status-name'>Death Saves</span><span class='death-saves'>"
+        )
+        for outcome in ("Successes", "Failures"):
+            boxes = "".join(
+                f"<input type='checkbox' class='use-box death-save' "
+                f"data-key='death-{outcome.lower()}:{index}'>"
+                for index in range(DEATH_SAVES_NEEDED)
+            )
+            file.write(
+                f"<label>{outcome} <span class='box-row'>{boxes}</span></label>\n"
+            )
+        file.write("</span></div>\n</div>\n")
 
     def _write_details_card(self, character: Character, file: TextIO) -> None:
         """Proficiencies, languages, senses and the rest of the reference
@@ -1225,7 +1029,10 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file.write(
             "<div class='card card-details'><h2>Proficiencies &amp; Details</h2>\n"
         )
-        file.write("<div class='details'>\n")
+        file.write(
+            "<div class='details'><div><span class='od-label'>Proficiency Bonus"
+            f"</span>{character.get_proficiency_bonus():+}</div>\n"
+        )
         for label, value in self._reference_details(character):
             if value:
                 file.write(f"<div><span class='od-label'>{label}</span>{value}</div>\n")
@@ -1241,46 +1048,25 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             counts[die] = counts.get(die, 0) + end - start + 1
         return " ".join(
             f"<span class='slot-level'>{Dice(count, die)}</span>"
-            + html.use_tracker_html(f"hit-dice:{die.name}", count, reset="long")
+            + html.use_tracker_html(f"hit-dice:{die.name}", count)
             for die, count in sorted(counts.items(), reverse=True)
         )
 
-    # ── Features tab ──────────────────────────────────────────────────────
+    # ── Features section ──────────────────────────────────────────────────
 
-    def _write_features_tab(
+    def _write_features_section(
         self, character: Character, file: TextIO, features: list[Feature]
     ) -> None:
-        """A search box over the features as rows, grouped by when they're
-        used (their trigger); then fighting styles and invocations."""
-        file.write(
-            "<input type='search' class='search' placeholder='Search features…' "
-            "oninput='filterRows(this)'>\n"
-            + _sort_toggle_html("feature-list", "trigger", "When used")
-        )
-        groups = [
-            (title, [f for f in features if f.trigger is trigger])
-            for trigger, title in _TRIGGER_GROUPS
-        ]
-        # Written grouped by trigger; the page's script regroups the same
-        # rows by usage when the toggle asks (sortRows).
-        file.write("<div id='feature-list'>\n")
-        index = 0
-        for rank, (title, group) in enumerate(groups):
+        """The features as rows, grouped by when they're used (their
+        trigger); then fighting styles and invocations."""
+        for trigger, title in _TRIGGER_GROUPS:
+            group = [feature for feature in features if feature.trigger is trigger]
             if not group:
                 continue
             file.write(f"<div class='group'><h2>{title}</h2><div class='rows'>\n")
             for feature in group:
-                sort_attributes = _row_sort_attributes(
-                    index,
-                    "trigger",
-                    rank,
-                    title,
-                    usage_tags_in_order(feature.usage_tags),
-                )
-                self._write_feature_row(character, file, feature, sort_attributes)
-                index += 1
+                self._write_feature_row(character, file, feature)
             file.write("</div></div>\n")
-        file.write("</div>\n")
         self._write_fighting_styles(character, file, character.fighting_styles)
         self._write_invocations(character, file, character.invocations)
 
@@ -1289,17 +1075,14 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         character: Character,
         file: TextIO,
         feature: Feature,
-        sort_attributes: str,
     ) -> None:
-        """One line - name, usage tags, trigger chip, save DC, where it's
-        from, its uses - that opens to the description, its dice now and its
-        extensions. sort_attributes lets the page's script regroup it."""
-        chips = [_usage_chips_html(usage_tags_in_order(feature.usage_tags))]
-        trigger = feature.trigger
-        if trigger is not None:
-            chips.append(
-                f"<span class='chip chip-{trigger.value}'>{trigger.label}</span>"
-            )
+        """One line - name, usage tags (none on a passive feature, which is
+        never used), trigger chip, save DC, where it's from, its uses - that
+        opens to the description, its dice now and its extensions."""
+        # No trigger chip: the group the row is in says when it's used.
+        chips = []
+        if not feature.passive:
+            chips.append(_usage_chips_html(usage_tags_in_order(feature.usage_tags)))
         dc = feature.calculate_dc(character)
         if dc is not None:
             chips.append(f"<span class='chip'>DC {dc}</span>")
@@ -1307,9 +1090,10 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             current_uses_html(feature, character) if feature.uses is not None else ""
         )
         file.write(
-            f"<details class='row'{sort_attributes}><summary class='row-head'>"
+            "<details class='row'><summary class='row-head row-aligned'>"
             "<span class='caret'>▶</span>"
-            f"<span class='row-name'>{escape(feature.name)}</span>{''.join(chips)}"
+            f"<span class='row-name'>{escape(feature.name)}</span>"
+            f"<span class='row-chips'>{''.join(chips)}</span>"
             f"<span class='row-end'><span class='row-meta'>"
             f"{escape(feature_label(feature, character))}</span>{uses_html}</span>"
             "</summary><div class='row-body'>\n"
@@ -1365,13 +1149,13 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             )
         return "".join(lines)
 
-    # ── Items tab ─────────────────────────────────────────────────────────
+    # ── Items section ─────────────────────────────────────────────────────
 
-    def _write_items_tab(
+    def _write_items_section(
         self, character: Character, file: TextIO, include_probability_tables: bool
     ) -> None:
-        """The carrying meter and gold side by side, then a row per owned
-        item, grouped, and the tool proficiencies."""
+        """The weapon attacks, the carrying meter and gold side by side,
+        then a row per owned item, grouped, and the tool proficiencies."""
         entries = self._non_empty_equipment_entries(character)
         armors, weapons, items = self._collect_gear(entries)
         tool_proficiencies = character.tool_proficiencies()
@@ -1396,26 +1180,39 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 group = "gear"
             owned.append(_OwnedItem(group, item, quantity, entry))
 
+        # The items in the order of their rows, which the carrying meter's
+        # cells follow too. An item's place in it is its number, which ties
+        # its Carried switch to its cells.
+        listed = [
+            thing
+            for group, _ in _ITEM_GROUPS
+            for thing in owned
+            if thing.group == group
+        ]
+
+        self._write_attacks_card(character, file)
         file.write("<div class='items-top'>\n")
-        self._write_carrying_card(character, file, owned)
+        self._write_carrying_card(character, file, listed)
         if character.current_gold is not None:
             self._write_gold_card(character.current_gold, file)
         file.write("</div>\n")
 
         if not owned and not tool_proficiencies:
             file.write("<div class='card'>No items.</div>\n")
+        group_titles = dict(_ITEM_GROUPS)
         keys_used: dict[str, int] = {}
-        for group, title in _ITEM_GROUPS:
-            group_items = [thing for thing in owned if thing.group == group]
-            if not group_items:
-                continue
-            file.write(f"<div class='group'><h2>{title}</h2><div class='rows'>\n")
-            for thing in group_items:
+        for group, numbered in groupby(
+            enumerate(listed), key=lambda pair: pair[1].group
+        ):
+            file.write(
+                f"<div class='group'><h2>{group_titles[group]}</h2><div class='rows'>\n"
+            )
+            for number, thing in numbered:
                 # Two of the same item each get their own saved switch.
                 index = keys_used.get(thing.item.name, 0)
                 keys_used[thing.item.name] = index + 1
                 self._write_item_row(
-                    character, file, thing, index, include_probability_tables
+                    character, file, thing, index, number, include_probability_tables
                 )
             file.write("</div></div>\n")
         if tool_proficiencies:
@@ -1426,37 +1223,49 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
 
     @staticmethod
     def _write_carrying_card(
-        character: Character, file: TextIO, owned: list[_OwnedItem]
+        character: Character, file: TextIO, listed: list[_OwnedItem]
     ) -> None:
-        """Slots used out of the capacity, with a meter of one cell per slot
-        grouped by where the capacity comes from (the page's script fills
-        it from the carried items), a legend, and the attunement count."""
+        """A meter with a cell per slot each carried item takes, over an
+        empty slot per slot of capacity, then the slots used out of the
+        capacity and where it comes from, a legend, and the attunement count.
+        `listed` is the items in row order: an item's index in it is the
+        number of its row and switch. Works without scripts (see the CSS)."""
         capacity = character.get_carrying_capacity()
-        file.write(
-            "<div class='card'><div class='carry-head'><h2>Carrying</h2>"
-            f"<span class='carry-total'><b id='carry-used'>0</b> / {capacity} slots"
-            "</span><span class='carry-status' id='carry-status'></span></div>\n"
-            f"<div class='carry-meter' id='carry-meter' data-capacity='{capacity}'>\n"
+        cells = "".join(
+            f"<a class='carry-cell g-{thing.group} carry-i{number}' "
+            f"href='#item-{number}' title='{escape(thing.item.name)}'></a>"
+            for number, thing in enumerate(listed)
+            for _ in range(thing.item.slots)
         )
-        for source in character.get_carrying_capacity_sources():
-            count = max(0, source.value)
-            file.write(
-                f"<div class='carry-source'><div class='carry-cells' "
-                f"data-count='{count}'></div><div class='carry-source-label'>"
-                f"{escape(source.source)} · {source.value}</div></div>\n"
-            )
-        file.write(
-            "<div class='carry-source carry-over' hidden><div class='carry-cells'>"
-            "</div><div class='carry-source-label'>Over capacity</div></div>\n</div>\n"
+        slots = "<span class='carry-slot'></span>" * capacity
+        sources = " · ".join(
+            f"{escape(source.source)} {source.value}"
+            for source in character.get_carrying_capacity_sources()
         )
-        groups_present = {thing.group for thing in owned}
+        file.write(
+            "<div class='card carry-card'><h2>Carrying</h2>\n"
+            f"<div class='carry-meter'><div class='carry-items'>{cells}</div>"
+            f"<div class='carry-slots'>{slots}</div></div>\n"
+            "<div class='carry-line'><span class='carry-total'>"
+            f"<b class='carry-used'></b> / {capacity} slots</span>"
+            f"<span class='carry-sources'>{sources}</span></div>\n"
+        )
+        # A stored item's cells hide, and the cells after them close up.
+        rules = "".join(
+            f"body:has(#carry-{number}:not(:checked)) .carry-i{number} "
+            "{ display: none; }\n"
+            for number, thing in enumerate(listed)
+            if thing.item.slots
+        )
+        file.write(f"<style>\n{rules}</style>\n")
+        groups_present = {thing.group for thing in listed}
         legend = "".join(
             f"<span><i class='g-{group}'></i>{title}</span>"
             for group, title in _ITEM_GROUPS
             if group in groups_present
         )
         file.write(f"<div class='carry-legend'>{legend}</div>\n")
-        if any(thing.item.requires_attunement for thing in owned):
+        if any(thing.item.requires_attunement for thing in listed):
             file.write(
                 "<div class='attune-line'>Attuned <b id='attune-count' "
                 f"data-max='{MAX_ATTUNED_ITEMS}'>0</b> / {MAX_ATTUNED_ITEMS}</div>\n"
@@ -1483,11 +1292,14 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file: TextIO,
         thing: _OwnedItem,
         index: int,
+        number: int,
         include_probability_tables: bool,
     ) -> None:
         """One line - the Carried switch, name, quantity, rarity, an Attuned
         toggle, where it came from and its slots as pips - that opens to the
-        item's card."""
+        item's card. index tells two of the same item apart in the saved
+        state; number is its place in the Items section, which ties its
+        switch to its cells in the carrying meter."""
         item = thing.item
         key = f"{item.name}:{index}"
         chips = []
@@ -1512,11 +1324,10 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 item, thing.entry, character.starting_equipment_entry
             )
         file.write(
-            f"<details class='row item-row' data-slots='{item.slots}' "
-            f"data-group='{thing.group}' data-name='{escape(item.name)}'>"
+            f"<details class='row item-row' id='item-{number}'>"
             "<summary class='row-head'><label class='switch' title='Carried'>"
-            f"<input type='checkbox' class='carry-toggle' data-key='carry:{escape(key)}' "
-            "checked><span></span></label>"
+            f"<input type='checkbox' class='carry-toggle' id='carry-{number}' "
+            f"data-key='carry:{escape(key)}' checked><span></span></label>"
             f"<span class='row-name'>{escape(item.name)}</span>{''.join(chips)}"
             f"<span class='row-end'><span class='row-meta'>{ownership}</span>"
             f"<span class='pips' title='{item.slots} slot(s)'>{pips}</span></span>"
@@ -1563,9 +1374,9 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             )
         return card.getvalue()
 
-    # ── Spells tab ────────────────────────────────────────────────────────
+    # ── Spells section ────────────────────────────────────────────────────
 
-    def _write_spells_tab(self, character: Character, file: TextIO) -> None:
+    def _write_spells_section(self, character: Character, file: TextIO) -> None:
         """Save DC and attack bonus per casting ability, slots, then the
         spells as rows grouped by level."""
         file.write("<div class='vitals'>\n")
@@ -1587,39 +1398,28 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         slot_kinds = self._slot_kinds(character)
         if slot_kinds:
             file.write("<div class='card'><h2>Slots</h2><div class='slots'>\n")
-            for title, key, slots, reset, _ in slot_kinds:
+            for title, key, slots in slot_kinds:
                 for level, count in slots.items():
                     file.write(
                         f"<span><span class='slot-level'>{title} {level}</span>"
-                        + html.use_tracker_html(f"{key}:{level}", count, reset=reset)
+                        + html.use_tracker_html(f"{key}:{level}", count)
                         + "</span>\n"
                     )
             file.write("</div></div>\n")
         if not character.spells:
             return
-        file.write(
-            "<input type='search' class='search' placeholder='Search spells…' "
-            "oninput='filterRows(this)'>\n"
-            + _sort_toggle_html("spell-list", "level", "Level")
-        )
         spells = sorted(
             (self._spell_of(character, grant) for grant in character.spells),
             key=lambda spell: (spell.level, spell.name),
         )
-        # Written grouped by level; the page's script regroups the same rows
-        # by usage when the toggle asks (sortRows).
-        file.write("<div id='spell-list'>\n")
-        index = 0
         for level, group in groupby(spells, key=lambda spell: spell.level):
             file.write(
                 f"<div class='group'><h2>{_spell_level_title(level)}</h2>"
                 "<div class='rows'>\n"
             )
             for spell in group:
-                self._write_spell_row(file, spell, index)
-                index += 1
+                self._write_spell_row(file, spell)
             file.write("</div></div>\n")
-        file.write("</div>\n")
 
     @staticmethod
     def _spell_of(character: Character, grant: SpellGrant) -> Spell:
@@ -1627,23 +1427,17 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             grant.ability, grant.ruling, spell_source_label(grant, character)
         )
 
-    def _write_spell_row(self, file: TextIO, spell: Spell, index: int) -> None:
+    def _write_spell_row(self, file: TextIO, spell: Spell) -> None:
         """One line - name, usage tags, Concentration and Ritual, casting
-        time and range - that opens to the spell's card. index is the row's
-        place in level order; with the level and usage groups it carries,
-        it lets the page's script regroup the rows either way."""
+        time and range - that opens to the spell's card."""
         # A Concentration spell shows its Concentrate button instead of a chip.
-        tags = usage_tags_in_order(spell.usage_tags)
-        chips = [_usage_chips_html(tags)]
+        chips = [_usage_chips_html(usage_tags_in_order(spell.usage_tags))]
         if spell.is_ritual:
             chips.append("<span class='chip'>Ritual</span>")
         body = io.StringIO()
         # The row shows the usage tags, so the card under it doesn't repeat them.
         write_spell_to_file(
             spell, body, source_text=self.source_text, show_usage_tags=False
-        )
-        sort_attributes = _row_sort_attributes(
-            index, "level", spell.level, _spell_level_title(spell.level), tags
         )
         row_attributes = ""
         concentrate_button = ""
@@ -1656,9 +1450,10 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 "<span class='conc-on'>Concentrating</span></label>"
             )
         file.write(
-            f"<details class='row'{row_attributes}{sort_attributes}>"
-            "<summary class='row-head'><span class='caret'>▶</span>"
-            f"<span class='row-name'>{escape(spell.name)}</span>{''.join(chips)}"
+            f"<details class='row'{row_attributes}>"
+            "<summary class='row-head row-aligned'><span class='caret'>▶</span>"
+            f"<span class='row-name'>{escape(spell.name)}</span>"
+            f"<span class='row-chips'>{''.join(chips)}</span>"
             f"<span class='row-end'><span class='row-meta'>{escape(spell.casting_time)}"
             f" · {escape(spell.range)}</span>{concentrate_button}</span></summary>"
             f"<div class='row-body'>{body.getvalue()}</div></details>\n"

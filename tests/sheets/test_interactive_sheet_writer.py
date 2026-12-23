@@ -24,15 +24,13 @@ def test_level_3_barbarian_has_three_rage_boxes_and_three_hit_dice(tmp_path):
     page = (tmp_path / INTERACTIVE_PAGE).read_text(encoding="utf-8")
 
     # Barbarian table, level 3: 3 Rages; one d12 Hit Die per Barbarian level.
-    # A tracker shows in Resources and on its feature row: count its boxes.
+    # Count the boxes by their saved-state keys.
     assert len(set(re.findall(r"data-key='use:Rage:(\d+)'", page))) == 3
     assert len(set(re.findall(r"data-key='hit-dice:D12:(\d+)'", page))) == 3
-    # Rage regains one use on a short rest and all on a long rest.
-    assert "data-reset='long' data-short-regain='1'><input" in page
 
 
 def _group_of(page: str, feature_name: str) -> str:
-    """The title of the Features tab group a feature's row is in."""
+    """The title of the Features section group a feature's row is in."""
     row = page.index(f"<span class='row-name'>{feature_name}</span>")
     heading = page.rindex("<div class='group'><h2>", 0, row)
     start = heading + len("<div class='group'><h2>")

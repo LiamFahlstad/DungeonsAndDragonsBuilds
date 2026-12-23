@@ -62,7 +62,7 @@ if __name__ == "__main__":
         help="Write the interactive sheet instead of the printable one: one page "
         "per character (interactive/character.html in its folder) for the "
         "screen, showing only what it has at its current level, with clickable "
-        "uses, HP, slots and rest buttons saved in the browser.",
+        "uses, HP, slots and conditions saved in the browser.",
     )
     args = parser.parse_args()
 
