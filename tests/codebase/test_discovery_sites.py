@@ -1,5 +1,5 @@
 """Every place the app finds code or files by looking instead of by being
-told, with why it's there (Notes/explicit-over-implicit-plan.md, Step 1).
+told, with why it's there (Notes/active/explicit-over-implicit-plan.md, Step 1).
 
 What exists is a list in code: a module's SPELLS, the campaigns'
 CAMPAIGNS. Discovery hides that list in a folder or a naming rule, so a
@@ -236,7 +236,7 @@ def test_every_site_is_listed():
     assert not new, (
         "These find code or files by looking instead of reading a list, but"
         " aren't in SITES. List what exists in the module that owns it and"
-        " import that list (Notes/explicit-over-implicit-plan.md); list the"
+        " import that list (Notes/active/explicit-over-implicit-plan.md); list the"
         f" site only if it scans saved files the app owns: {new}"
     )
 

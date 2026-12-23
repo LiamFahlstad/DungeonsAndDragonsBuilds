@@ -1,5 +1,5 @@
 """Who an effect works on, and what its save gates do to one target's save
-(combat_effects/gates.py; Notes/combat-effects-plan/, step 9.10).
+(combat_effects/gates.py; Notes/active/combat-effects-plan/, step 9.10).
 Qt-free.
 
 A creature's type is its stat block's; a player's is Humanoid (every 2024

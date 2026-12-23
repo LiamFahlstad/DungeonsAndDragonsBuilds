@@ -1,4 +1,4 @@
-"""Every part's merge rule is commutative (Notes/model-refactor-plan.md, Step 2).
+"""Every part's merge rule is commutative (Notes/done/model-refactor-plan.md, Step 2).
 
 Each test records the same small set of contributions into a fresh part in
 every order (itertools.permutations) and expects every read to come back

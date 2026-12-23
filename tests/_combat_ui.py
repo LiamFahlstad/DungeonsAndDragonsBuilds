@@ -58,7 +58,7 @@ def qapp() -> QApplication:
 def described(ability: dict) -> MonsterAbility:
     """A stat-block ability from its fields, with the combat effects its
     text gives, as generate_monsters.py writes them: the fight reads those,
-    never the text (Notes/explicit-attributes-plan.md, Phase 4.3)."""
+    never the text (Notes/active/explicit-attributes-plan.md, Phase 4.3)."""
     from combat.fight.monster_effect_text import read_effects
 
     effects = read_effects(ability["name"], ability["description"])

@@ -13,7 +13,7 @@ class SpellFactory:
     if it has one, otherwise its scraped JSON record.
 
     Every spell the sources have is a class since S.4 (see
-    Notes/combat-effects-plan/); a record is only used for a spell scraped
+    Notes/active/combat-effects-plan/); a record is only used for a spell scraped
     since and not converted yet (SpellClassConverter), and by the converter
     and its drift check. A record is only the scraped rules: usage_tags, an
     improved description and combat effects are written in the class.

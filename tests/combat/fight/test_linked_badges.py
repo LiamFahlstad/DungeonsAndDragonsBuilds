@@ -1,5 +1,5 @@
 """A spell's or feature's own badge beside the rules conditions it gives
-(Notes/combat-effects-plan/, R125-R126): Friends gives Charmed, and the
+(Notes/active/combat-effects-plan/, R125-R126): Friends gives Charmed, and the
 card shows "Friends" too, with the spell's card, so it says where the Charmed
 is from; Turn Undead gives Frightened and Incapacitated and a "Turn Undead"
 badge with the feature's card. The two are one effect: taking either off
@@ -20,7 +20,17 @@ from combat.fight.picker.spell_rows import spell_options
 from combat.fight.saves import EffectOption, OptionKind
 from combat.fight.badge_text import FEATURE_BADGE_COLOR
 from combat.fight.saves import CustomEffect
-from combat.lasting_effects.active_effects import FEATURE, SPELL, find_effect, is_linked, link_badge, linked_badges_left_without, linked_conditions, new_effect, says_something
+from combat.lasting_effects.active_effects import (
+    FEATURE,
+    SPELL,
+    find_effect,
+    is_linked,
+    link_badge,
+    linked_badges_left_without,
+    linked_conditions,
+    new_effect,
+    says_something,
+)
 from tests._combat_ui import make_ui
 
 

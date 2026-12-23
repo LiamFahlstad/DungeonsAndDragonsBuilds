@@ -1,6 +1,6 @@
 """What one use of a spell, a feature or a monster's ability does in a fight,
 so the combat simulator doesn't have to read it from the rules text. One
-model for all three (Notes/combat-effects-plan/):
+model for all three (Notes/active/combat-effects-plan/):
 
 - a feature says it in Python (Feature.combat_effects);
 - a spell says it in Python, in its class in content/spells/
@@ -579,7 +579,7 @@ class CombatEffect:
     # 80/320 ft."; long_range_ft None: nothing past normal), or both for one
     # that can be either ("Melee or Ranged Attack Roll"). Which it is comes
     # from them (attack_kind). None for all: a structured MonsterAbility's
-    # own reach_ft and range_ft, or not known. (Notes/explicit-attributes-plan.md,
+    # own reach_ft and range_ft, or not known. (Notes/active/explicit-attributes-plan.md,
     # Phase 4.5.)
     reach_ft: int | None = None
     range_ft: int | None = None

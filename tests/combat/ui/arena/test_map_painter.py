@@ -1,4 +1,4 @@
-"""The Map Painter (Notes/map-painter-plan.md): painting with the real mouse
+"""The Map Painter (Notes/done/map-painter-plan.md): painting with the real mouse
 (a drag paints, a right-drag clears, Shift+drag fills a block, Ctrl+Z takes
 a stroke back), starting cells, unsaved changes asked about; the window
 opening it on the encounter that's open and saving it beside the logs; a
@@ -20,7 +20,14 @@ from combat.arena.geometry import Cell
 from combat.arena.maps import MapDesign, map_path, read_map, write_map
 from combat.arena.terrain import Ground, Light, MapObject, Spot
 from combat.ui import CombatAppQt
-from combat.ui.map_painter import GROUND_TAB, HEIGHT_TAB, LIGHT_TAB, OBJECT_TAB, START_TAB, MapPainterDialog
+from combat.ui.map_painter import (
+    GROUND_TAB,
+    HEIGHT_TAB,
+    LIGHT_TAB,
+    OBJECT_TAB,
+    START_TAB,
+    MapPainterDialog,
+)
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.logs.files import read_json, write_json
 from content.monsters.cr_1.monsters import Tiger

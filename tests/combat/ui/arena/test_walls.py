@@ -1,4 +1,4 @@
-"""Walls on the battle map (Notes/combat-arena-plan.md, step 25): a Wall
+"""Walls on the battle map (Notes/done/combat-arena-plan.md, step 25): a Wall
 aimed in the area bar by its two ends (a ring by its middle), Wall of
 Force blocking movement and giving Total Cover while it lasts without being
 written into the map, and Wall of Fire's damaging side, picked by a third

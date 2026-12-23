@@ -1,5 +1,5 @@
 """The fight and its logs without the combat window (combat/fight/log.py,
-Notes/combat-ui-refactor-plan.md step 5.3): what an encounter log saves of
+Notes/active/combat-ui-refactor-plan.md step 5.3): what an encounter log saves of
 a fight, a log's combatants taken back into one, a saved fight continued on
 the turn it stopped at, and the party replayed from recorded actions (with
 Bloodied kept in step silently, Rules Glossary: Bloodied)."""

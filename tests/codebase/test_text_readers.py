@@ -1,7 +1,7 @@
 """Every regex in the code that runs as the app does (combat/, engine/,
 combat_effects/, sheets/, content/, rules/, utils/, building/, builds/,
 character_creator/, campaigns/; not the hand-run scripts in tools/), with why
-it's there (Notes/explicit-attributes-plan.md, guard test G, widened in 6.4).
+it's there (Notes/active/explicit-attributes-plan.md, guard test G, widened in 6.4).
 
 A rule the program acts on should be a field, not read back out of rules
 text at runtime. The test finds every `re.` call by the module constant or
@@ -83,7 +83,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("combat/ui/use_cast/form.py", "DICELESS"): "input",
     ("combat/fight/saves.py", "_DICE"): "input",
     # Dice text, made a Dice once where it enters: content as written, a
-    # log, what the GM types (Notes/dice-object-plan.md).
+    # log, what the GM types (Notes/done/dice-object-plan.md).
     ("rules/dice.py", "_TERM"): "input",
     ("rules/dice.py", "Dice.parse"): "input",
     # A new build's file name, from the character name the user types.
@@ -244,7 +244,7 @@ def test_every_regex_is_listed():
     assert not new, (
         "These use a regex but aren't in TEXT_READERS. If one reads rules"
         " text, give the content a field instead"
-        f" (Notes/explicit-attributes-plan.md); otherwise list it: {new}"
+        f" (Notes/active/explicit-attributes-plan.md); otherwise list it: {new}"
     )
 
 

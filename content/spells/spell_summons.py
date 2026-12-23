@@ -1,5 +1,5 @@
 """What summon spells summon: the factories that make a spell's SummonSpec
-(engine/spells/summons.py). Notes/summon-framework-plan.md, Appendix A,
+(engine/spells/summons.py). Notes/active/summon-framework-plan.md, Appendix A,
 lists which spells get one.
 
 A summoning spell's class (content/spells/spell_classes) overrides

@@ -1,5 +1,5 @@
 """What a creature answers damage with before it's dealt
-(Notes/combat-effects-plan/, step 9.11, R186): WOULD_TAKE_DAMAGE rows,
+(Notes/active/combat-effects-plan/, step 9.11, R186): WOULD_TAKE_DAMAGE rows,
 asked before Resistance counts, so what they give counts against the
 damage that triggered them, and what they roll comes off it; the
 `damage_types` gate.

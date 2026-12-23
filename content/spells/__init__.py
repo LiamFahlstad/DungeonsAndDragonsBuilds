@@ -2,7 +2,7 @@
 (Lists), SpellFactory and the converter. Importing anything here installs
 the spell catalog into Model (engine/spells/class_spell.py install_catalog),
 so ClassSpell.named(), find(), all_classes() and iterating a SpellList work
-once any spell content is imported (Notes/spell-identity-plan.md, Q2)."""
+once any spell content is imported (Notes/done/spell-identity-plan.md, Q2)."""
 
 import importlib
 

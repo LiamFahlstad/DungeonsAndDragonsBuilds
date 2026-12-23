@@ -1,4 +1,4 @@
-"""How the fight asks the GM something, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""How the fight asks the GM something, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.4). When a rule needs an answer in the middle of an operation, it
 asks through the Asker it was given instead of opening a dialog itself: the
 combat window answers with its dialogs (combat/ui/window_asker.py), and a

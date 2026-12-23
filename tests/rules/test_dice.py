@@ -1,5 +1,5 @@
 """rules/dice.py: the Dice value, its text form, and a field that converts
-text to it (Notes/dice-object-plan.md, steps 1 and 5)."""
+text to it (Notes/done/dice-object-plan.md, steps 1 and 5)."""
 
 import ast
 import pickle

@@ -1,5 +1,5 @@
 """Damage on a combatant without the combat window (combat/fight/damage.py,
-Notes/combat-ui-refactor-plan.md step 5.3).
+Notes/active/combat-ui-refactor-plan.md step 5.3).
 
 Expected values are the 2024 rules' (Rules Glossary, Damage and Healing):
 Resistance halves damage (rounded down) and Vulnerability doubles it,

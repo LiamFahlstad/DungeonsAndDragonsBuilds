@@ -1,4 +1,4 @@
-"""The combat UI's structure only gets better (Notes/combat-ui-refactor-plan.md,
+"""The combat UI's structure only gets better (Notes/active/combat-ui-refactor-plan.md,
 Step 0).
 
 Each rule starts from today's numbers, as test_layering.py does:
@@ -38,7 +38,7 @@ pytestmark = pytest.mark.xdist_group("repo_scan")
 REPO = REPO_ROOT
 COMBAT = REPO / "combat"
 UI = COMBAT / "ui"
-# The monsters, campaigns and tools left combat/ (Notes/folder-structure-plan.md,
+# The monsters, campaigns and tools left combat/ (Notes/done/folder-structure-plan.md,
 # Steps 6e and 8): everything under it is the simulator's own code.
 SKIPPED = {"__pycache__"}
 

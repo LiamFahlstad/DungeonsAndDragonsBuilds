@@ -1,5 +1,5 @@
 """move_modules.py (the coding-guidelines skill) moves, merges and splits modules in a small
-git repo of its own, and rewrites every reference (Notes/folder-structure-plan.md, Step 1).
+git repo of its own, and rewrites every reference (Notes/done/folder-structure-plan.md, Step 1).
 """
 
 import json

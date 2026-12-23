@@ -1,4 +1,4 @@
-"""Saves at other times (Notes/combat-effects-plan/, step 9.10): a repeat
+"""Saves at other times (Notes/active/combat-effects-plan/, step 9.10): a repeat
 save that's also made as its target takes damage, and one made once whose
 failure gives more (RepeatSave, combat/fight/repeat_saves.py).
 

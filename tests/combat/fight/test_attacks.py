@@ -1,5 +1,5 @@
 """An attack roll checked against its target without the combat window
-(combat/fight/attacks.py, Notes/combat-ui-refactor-plan.md step 5.3).
+(combat/fight/attacks.py, Notes/active/combat-ui-refactor-plan.md step 5.3).
 
 Expected values are the 2024 rules' (Rules Glossary, Attack Rolls): a total
 that equals or exceeds the target's AC hits; a natural 20 always hits and

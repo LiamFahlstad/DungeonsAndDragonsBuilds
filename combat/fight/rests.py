@@ -1,4 +1,4 @@
-"""A short rest, Qt-free (Notes/combat-ui-refactor-plan.md, step 5.3,
+"""A short rest, Qt-free (Notes/active/combat-ui-refactor-plan.md, step 5.3,
 rests): the feature uses and Pact Magic slots a player regains, and the Hit
 Points their Hit Dice give back. A long rest needs none of this: it's a line
 in the player log, and the party is replayed from after it onto rested

@@ -1,5 +1,5 @@
 """Wild Shape without the combat window (combat/fight/wild_shape.py, and
-combat/fight/conditions.py's Incapacitated, Notes/combat-ui-refactor-plan.md
+combat/fight/conditions.py's Incapacitated, Notes/active/combat-ui-refactor-plan.md
 step 5.3): the uses a Druid has left, the badge a form gives, and which
 conditions keep a combatant from taking the Bonus Action it costs."""
 

@@ -1,4 +1,4 @@
-"""Fight: the state of one fight, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""Fight: the state of one fight, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.2). Who is in it, the turn order, whose turn it is, the round, where
 the window is (between encounters, rolling Initiative or in the turns) and
 the battle map's settings.

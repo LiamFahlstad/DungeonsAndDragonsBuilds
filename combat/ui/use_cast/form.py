@@ -1,6 +1,6 @@
 """What the Use / Cast dialog reads from its boxes, without Qt: the rolls
 made at the table and typed in, and the copies of an effect its Times box
-asks for (Notes/combat-ui-refactor-plan.md, step 3a).
+asks for (Notes/active/combat-ui-refactor-plan.md, step 3a).
 
 Each reader takes the boxes' text and returns what it means, or raises
 FormError with what to tell the GM; the dialog shows that under its form.

@@ -1,4 +1,4 @@
-"""Distances in triggers in the combat window (Notes/combat-arena-plan.md,
+"""Distances in triggers in the combat window (Notes/done/combat-arena-plan.md,
 step 27): once the battle map is in use, Fire Shield's "it's within 5 feet
 of you" is counted from where the Ogre stands as its Greatclub hits, not
 asked."""

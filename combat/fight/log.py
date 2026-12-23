@@ -1,4 +1,4 @@
-"""The fight and its logs, Qt-free (Notes/combat-ui-refactor-plan.md, step
+"""The fight and its logs, Qt-free (Notes/active/combat-ui-refactor-plan.md, step
 5.3, the log): what an encounter log saves of a fight, a log's combatants
 taken back into one, a saved fight continued in its turn order, and the
 party's state replayed from the player log's recorded actions (see

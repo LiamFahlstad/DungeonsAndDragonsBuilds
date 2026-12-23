@@ -4,7 +4,7 @@ change about them.
 A subclass that makes the forms stronger (Circle of the Moon's Circle Forms)
 grants a WildShapeBoost. Wild Shape finds it on the character and asks it, so
 the Druid's own modules never name a subclass (a class's modules never import
-its subclasses: Notes/folder-structure-plan.md)."""
+its subclasses: Notes/done/folder-structure-plan.md)."""
 
 from rules.classes import CharacterClass
 from engine.features.feature import Feature

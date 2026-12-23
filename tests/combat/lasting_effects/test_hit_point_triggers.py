@@ -1,4 +1,4 @@
-"""What Hit Points reaching 0 triggers (Notes/combat-effects-plan/, step
+"""What Hit Points reaching 0 triggers (Notes/active/combat-effects-plan/, step
 6.6): DROPS_TO_ZERO rows asked as damage would drop their owner to 0, before
 it does (Relentless Endurance, Relentless Rage), REDUCES_TO_ZERO rows of the
 creature that did it (Dark One's Blessing), CombatEffect.drops_to and the
@@ -48,7 +48,11 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.lasting_effects.damage_firings import drop_firings
 from combat.lasting_effects.firings import TriggerChoice, TriggerMode
-from combat.lasting_effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome
+from combat.lasting_effects.outcomes import (
+    BloodiedOutcome,
+    DropOutcome,
+    KnockoutOutcome,
+)
 from combat.lasting_effects.triggers import outcome_firings
 from content.monsters.cr_2.monsters import Ogre
 from rules.classes import CharacterClass

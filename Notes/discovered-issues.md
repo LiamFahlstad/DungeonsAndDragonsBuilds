@@ -110,21 +110,6 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 - 2026-10-28 code-reviewer: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
-### DI-036 · Encounter difficulty treats 2024 XP budgets as floors, so it rates one tier too low
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/EncounterDifficulty.py:classify_difficulty`
-- **Effort:** medium
-- **Criticality:** medium
-
-classify_difficulty uses the 2014 '>= threshold' convention: 800 XP against four level 3s (Low 600, Moderate 900) is rated Low. In the 2024 DMG the XP Budget per Character is the most XP you may spend for that difficulty, so 800 XP exceeds the Low budget and is a Moderate encounter; anything above the High budget is beyond High. Fix: classify by the lowest tier whose budget the XP does not exceed (and flag XP over the High budget), then update the --difficulty output, tests and campaign difficulty notes. Workaround used in TimeLoopPR: encounters sit exactly on a budget number, which is the same tier under both readings.
-
-**History**
-- 2026-11-02 main-session: found
-- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open, unchanged; now combat/encounters/difficulty.py:182 classify_difficulty.
-- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; Changes every encounter's rating, needs a tier above High, tests and campaign notes
-
 ### DI-038 · Combat UI: a Wild Shape form's duration (hours = half Druid level) isn't tracked
 - **Status:** open
 - **Area:** combat-simulator
@@ -194,34 +179,6 @@ Several 2024 spells carry usage_tags their own text doesn't support, all looking
 - 2026-11-05 character-engine-dev: found
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality low
 
-### DI-053 · Combat UI: a summon that vanishes on its own turn skips the next turn's start (and the new round when it was last)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/ui/summons_mixin.py:466`, `combat/ui/summons_mixin.py:395`
-- **Effort:** medium
-- **Criticality:** medium
-
-When the combatant removed by _vanish_at_zero_hp (S2.10) is the current turn, _remove_from_fight only moves current_turn_idx (at %= len). Nothing Next does runs: no round_number += 1 and no '--- Round N ---' line, no _tick_active_features / _tick_timed_conditions / _tick_active_spells, the next combatant's action_uses isn't reset, _start_monster_turn (recharge) and _on_turn_changed don't run. Scenario (code-reviewer probe): order Tiger, Dessie, Hanna, drake; the drake drops to 0 HP on its round-1 turn (Fire Shield, Armor of Agathys, a reaction, a hazard): the turn goes to Tiger but the round stays 1, so Tiger acts twice in round 1 and every round-based duration is a round off. Mid-order, the next combatant keeps action_uses {'Action': 1}. Dismiss and 'replaced' have the same older flaw, but those are GM-chosen. Fix: in _remove_from_fight, when the current turn group is only the removed combatant, call self._advance_turn() first (nested @undoable, one undo step). Extend test_a_summon_vanishing_on_its_own_turn_passes_the_turn_on (it only checks the name) with the wrap case: round_number == 2 and the next combatant's action_uses == {}.
-
-**History**
-- 2026-11-05 main-session: found
-- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; the removal is now combat/fight/summons.py:232 remove_from_fight and combat/fight/fight.py:369 Fight.remove, which only moves current_turn_idx.
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
-
-### DI-054 · Combat UI: conditions timed on a removed summon's turn never end
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/ui/conditions_mixin.py:294`
-- **Effort:** medium
-- **Criticality:** medium
-
-turns_left condition entries whose 'of' is a combatant that leaves the fight (a summon that vanished at 0 HP, or one dismissed), e.g. 'until the end of the drake's next turn', never count down, because that turn never comes. time_left entries already fall back to ticking at the start of a round when ticks_on is gone. Older for Dismiss; S2.10 makes it automatic. Fix: in _remove_from_fight, expire (or tick) entries with of == the removed combatant.
-
-**History**
-- 2026-11-05 main-session: found
-- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; combat/lasting_effects/active_effects.py:380 tick falls back for time_left entries but a turn-edge entry whose 'of' left the fight never counts down.
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
-
 ### DI-056 · Combat UI: an older log's summon resolves to the first spec when one source has two specs of the same creature type
 - **Status:** open
 - **Area:** combat-simulator
@@ -239,7 +196,7 @@ Since S2.11, summons carry summon_source + summon_spec, so new logs are fine. A 
 ### DI-057 · Summon plan: S4.5/S4.7 need Monster Manual stat blocks that CharacterContent can't import
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/spells/spell_summons.py`, `tests/codebase/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
+- **Where:** `content/spells/spell_summons.py`, `tests/codebase/test_layering.py`, `Notes/active/summon-framework-plan.md (S4.5, S4.7, S3.7)`
 - **Effort:** large
 - **Criticality:** low
 
@@ -270,7 +227,7 @@ One full ./run_tests.sh -q run on 2026-11-05 ended '9303 passed ... 1 warning' w
 - **Effort:** medium
 - **Criticality:** low
 
-The Custom Effect dialog's slot box is both the cost and the upcast level. A row that is a later step of one casting (Ice Knife's explosion, Spirit Guardians: damage, Heroism's temp HP) spends no slot, so it starts at 'No spell slot' with the spell's own dice; choosing a higher slot to get the upcast dice also spends that slot. Nothing remembers the slot the spell was cast with. Suggestion: keep the cast's slot level on the caster's active spell (or the badge's record) and fill a later step's damage at that level without spending; Notes/combat-effects-plan/ Q29.
+The Custom Effect dialog's slot box is both the cost and the upcast level. A row that is a later step of one casting (Ice Knife's explosion, Spirit Guardians: damage, Heroism's temp HP) spends no slot, so it starts at 'No spell slot' with the spell's own dice; choosing a higher slot to get the upcast dice also spends that slot. Nothing remembers the slot the spell was cast with. Suggestion: keep the cast's slot level on the caster's active spell (or the badge's record) and fill a later step's damage at that level without spending; Notes/active/combat-effects-plan/ Q29.
 
 **History**
 - 2026-11-10 main session (combat effects 3.5): found
@@ -409,7 +366,7 @@ Found writing explicit areas (explicit-attributes-plan R9). (1) Difficult Terrai
 
 **History**
 - 2026-11-19 main session (Claude Opus 5.5): found
-- 2026-11-19 main session (Claude Opus 5.5): Plan written: Notes/combat-area-gaps-plan.md (7 steps, one per gap)
+- 2026-11-19 main session (Claude Opus 5.5): Plan written: Notes/backlog/combat-area-gaps-plan.md (7 steps, one per gap)
 - 2026-12-22 main session (Claude Opus 5.5): effort large; criticality low
 
 ### DI-106 · Form-only speeds of summoned spirits are all granted, and their Fly Speed is lost
@@ -419,28 +376,11 @@ Found writing explicit areas (explicit-attributes-plan R9). (1) Difficult Terrai
 - **Effort:** medium
 - **Criticality:** medium
 
-Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'Land only); Fly 60 ft. (Air only); Swim 30 ft. (Water only'; Elemental Spirit's 'burrow 40 ft.; Earth only); Fly 40 ft. (hover; Air only); Swim 40 ft.'; Swarm of Insects' 'Climb or Fly 20 ft. (DM's choice)'). Since Phase 4.1 of Notes/explicit-attributes-plan.md the fight reads speed_swim_ft / speed_burrow_ft / hover, so each such spirit always has its swim, burrow and hover whatever form it took, and no longer gets the Fly Speed the old speed-text regex gave it (speed_fly_ft is None). Needs speeds per chosen form (the summon's option), not one set.
+Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'Land only); Fly 60 ft. (Air only); Swim 30 ft. (Water only'; Elemental Spirit's 'burrow 40 ft.; Earth only); Fly 40 ft. (hover; Air only); Swim 40 ft.'; Swarm of Insects' 'Climb or Fly 20 ft. (DM's choice)'). Since Phase 4.1 of Notes/active/explicit-attributes-plan.md the fight reads speed_swim_ft / speed_burrow_ft / hover, so each such spirit always has its swim, burrow and hover whatever form it took, and no longer gets the Fly Speed the old speed-text regex gave it (speed_fly_ft is None). Needs speeds per chosen form (the summon's option), not one set.
 
 **History**
 - 2026-11-19 main-session: found
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
-
-### DI-107 · Combat UI: monster abilities that recharge after a rest aren't spent (no per_day)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `engine/creatures/monster_ability_text.py read_costs; content/monsters/cr_0/monsters.py, CR_5/monsters.py`
-- **Effort:** medium
-- **Criticality:** medium
-
-Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge after a Short or Long Rest)' in their name (Fell Glare, Fey Step, Healing Touch: the CR 0 spirits' forms; Phantasms). read_costs takes only 'Recharge N-6' and 'N/Day', so they get neither recharge nor per_day and the turn column never marks them spent. Within one fight they are once per fight: per_day=1 would track them. Found writing Phase 4.2 of Notes/explicit-attributes-plan.md; left as before (parity).
-
-**History**
-- 2026-11-19 main session (Opus 5.5): found
-- 2026-11-19 main session (Opus 5.5): Where: the three spirit forms are in the files listed by grep 'Recharges after a Long Rest' content/monsters; Phantasms is CR_8/monsters.py (not CR_5).
-- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-10 main session (Claude Opus 5.5): marked open; Not done: the fix belongs in read_costs plus a regeneration, and regenerating doesn't reproduce today's files (DI-156). Do it after DI-156.
-- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
-- 2026-12-22 main session (Claude Opus 5.5): effort medium; per_day is an explicit field in generated monsters.py: needs read_costs plus a regeneration, blocked by DI-156
 
 ### DI-109 · Homebrew abilities in older save prose have no save or damage effects, so their picker rows roll nothing
 - **Status:** open
@@ -496,7 +436,7 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 - **Effort:** medium
 - **Criticality:** medium
 
-Found while moving structured attacks' effects into hit_notes/extra_effects (Notes/monster-ability-effects-plan.md, step 2). These additional_ruling texts use the old 'must succeed on a DC N <Ability> saving throw or ...' prose, which monster_effect_text's reader misses, so the attack's effects have only an 'Also: ...' note and the picker never rolls the save or applies its condition: Marshal Virel's Throat Strike (DC 13 Con, Silenced + no Reactions), Greypaw and Greypaw (Grown)'s Bite (DC 12 Str, Prone, Medium or smaller), the Curse-High Accursed's Clinging Euphoria (DC 11 Str or Dex, attaches). Fix: an extra_effects save row with trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after=<attack>), spends_use=False, as Braud the Broad's Haymaker has; or rewrite the ruling in the 2024 'Strength Saving Throw: DC 12 ...' form.
+Found while moving structured attacks' effects into hit_notes/extra_effects (Notes/done/monster-ability-effects-plan.md, step 2). These additional_ruling texts use the old 'must succeed on a DC N <Ability> saving throw or ...' prose, which monster_effect_text's reader misses, so the attack's effects have only an 'Also: ...' note and the picker never rolls the save or applies its condition: Marshal Virel's Throat Strike (DC 13 Con, Silenced + no Reactions), Greypaw and Greypaw (Grown)'s Bite (DC 12 Str, Prone, Medium or smaller), the Curse-High Accursed's Clinging Euphoria (DC 11 Str or Dex, attaches). Fix: an extra_effects save row with trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after=<attack>), spends_use=False, as Braud the Broad's Haymaker has; or rewrite the ruling in the 2024 'Strength Saving Throw: DC 12 ...' form.
 
 **History**
 - 2026-12-06 main-session: found
@@ -655,6 +595,18 @@ Casting the spells now builds these from the caster (content/spells/spell_summon
 
 **History**
 - 2026-12-23 combat-simulator (Claude Opus 5.5): found
+
+### DI-189 · A spell in a monster's Spellcasting list whose parenthetical holds commas is dropped (Shapechange on the Ancient Silver/... dragon)
+- **Status:** open
+- **Area:** monster-ability-converter
+- **Where:** `engine/creatures/monster_ability_text.py:read_casts`
+- **Effort:** small
+- **Criticality:** low
+
+'At Will: Detect Magic, Mind Spike (level 5 version), Minor Illusion, Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, ...)': _named_spells splits on the commas inside the parentheses, so Shapechange isn't read and gets no MonsterCast/picker row. Fix: split the list on commas outside parentheses only, then add the missing casts entries (DI-188's script approach).
+
+**History**
+- 2026-12-23 main session (Claude Opus 5.5): found
 
 ## Fixed
 
@@ -930,11 +882,11 @@ timed_conditions, custom_condition_descriptions and repeat_saves on a player are
 - **Area:** combat-simulator
 - **Where:** `combat/ui/encounters_mixin.py:223`
 
-_leave_encounter switches to the party view without calling _refresh_views or starting _views_timer, so an open Player Screen keeps showing the finished fight's round and rows (monsters included) until something else refreshes it. Reproduced offscreen: after _leave_encounter the window was last told 'Round 1' with 3 rows, while a manual refresh gives 'Waiting for the fight to start' with 0. Start combat, HP changes, next and previous turn, undo across a round and back to initiative all refresh correctly. Fix: call self._refresh_views() at the end of _leave_encounter. Part of Notes/player-web-view-plan.md.
+_leave_encounter switches to the party view without calling _refresh_views or starting _views_timer, so an open Player Screen keeps showing the finished fight's round and rows (monsters included) until something else refreshes it. Reproduced offscreen: after _leave_encounter the window was last told 'Round 1' with 3 rows, while a manual refresh gives 'Waiting for the fight to start' with 0. Start combat, HP changes, next and previous turn, undo across a round and back to initiative all refresh correctly. Fix: call self._refresh_views() at the end of _leave_encounter. Part of Notes/active/player-web-view-plan.md.
 
 **History**
 - 2026-10-31 main-session: found
-- 2026-10-31 main-session: marked in-progress; Being fixed as step 1 of Notes/player-web-view-plan.md
+- 2026-10-31 main-session: marked in-progress; Being fixed as step 1 of Notes/active/player-web-view-plan.md
 - 2026-10-31 combat-simulator: marked fixed; _leave_encounter now calls _refresh_views. The same gap existed in Load Encounter: _open_encounter_log now refreshes too, so a fresh encounter no longer leaves the last fight on the Player Screen or the link. Tests in tests/combat/ui/test_player_server.py.
 
 ### DI-030 · *.html in .gitignore hides combat/ui/player_page.html from git
@@ -951,7 +903,7 @@ The player link's page is a source file, but the repo-wide *.html rule ignores i
 ### DI-031 · Player Link can't offer a Tailscale address, though the plan recommends Tailscale for remote players
 - **Status:** fixed · 2026-11-01 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `combat/ui/player_server.py:31`, `combat/ui/dialogs_mixin.py:875`, `Notes/player-web-view-plan.md:166`
+- **Where:** `combat/ui/player_server.py:31`, `combat/ui/dialogs_mixin.py:875`, `Notes/active/player-web-view-plan.md:166`
 
 rank_addresses keeps only 192.168/16, 10/8 and 172.16/12, but Tailscale uses 100.64.0.0/10, and the address combo isn't editable, so the dialog can't serve on a tailnet IP. The plan's 'Only the address in the link would differ' is therefore wrong. Fix: allow 100.64.0.0/10 in _PRIVATE_NETWORKS (ranked last), or correct the plan. Found by reading the code, not by running Tailscale.
 
@@ -997,6 +949,23 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 - 2026-11-07 main-session: The Custom Effect picker now offers the spells a monster's other abilities name ('casts Fear', 'uses Spellcasting to cast Mind Spike (level 3 version)') at the Spellcasting DC (effect_options.monster_action_options), but the Spellcasting row itself still has nothing to list until the scraped text has its spells again.
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality high
 - 2026-12-22 main session (Claude Opus 5.5): marked fixed; scrape_monsters.py now folds the loose text/<em>/<br> nodes after a </p> into the ability before them. Re-fetched the 121 monsters with a colon-ended ability: all 109 Spellcasting lists restored in monsters_raw.json and, as the same string literals the generator writes, in 23 cr_*/monsters.py (regenerating is blocked by DI-156). Text only: no casts= on these entries yet. The 13 other colon-ended lists are a new entry.
+
+### DI-036 · Encounter difficulty treats 2024 XP budgets as floors, so it rates one tier too low
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/EncounterDifficulty.py:classify_difficulty`
+- **Effort:** medium
+- **Criticality:** medium
+
+classify_difficulty uses the 2014 '>= threshold' convention: 800 XP against four level 3s (Low 600, Moderate 900) is rated Low. In the 2024 DMG the XP Budget per Character is the most XP you may spend for that difficulty, so 800 XP exceeds the Low budget and is a Moderate encounter; anything above the High budget is beyond High. Fix: classify by the lowest tier whose budget the XP does not exceed (and flag XP over the High budget), then update the --difficulty output, tests and campaign difficulty notes. Workaround used in TimeLoopPR: encounters sit exactly on a budget number, which is the same tier under both readings.
+
+**History**
+- 2026-11-02 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open, unchanged; now combat/encounters/difficulty.py:182 classify_difficulty.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; Changes every encounter's rating, needs a tier above High, tests and campaign notes
+- 2026-12-23 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; Fixed in 8f7598f6: budgets are ceilings, Beyond High past High, Trivial dropped; tests and campaign notes updated.
 
 ### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
 - **Status:** fixed · 2026-12-11 · 69768e41
@@ -1122,7 +1091,7 @@ PlayerViewWindow lays its rows in a plain QVBoxLayout with no scroll area. time_
 - **Area:** combat-simulator
 - **Where:** `combat/ui/summons_mixin.py (_add_spec_summon_actions)`
 
-The card menu labels a summon's entry f"Summon {feature.name} (...)". The feature Summon Wildfire Spirit (Wildfire Druid) now has a SummonSpec named "Wildfire Spirit", so the entry reads "Summon Summon Wildfire Spirit (...)". Animating Performance reads "Summon Animating Performance" though it summons a Dancing Item. Label it from spec.name instead ("Summon Wildfire Spirit", "Summon Dancing Item"). Not fixed now: summons_mixin.py is being changed for S2.5-S2.9 of Notes/summon-framework-plan.md.
+The card menu labels a summon's entry f"Summon {feature.name} (...)". The feature Summon Wildfire Spirit (Wildfire Druid) now has a SummonSpec named "Wildfire Spirit", so the entry reads "Summon Summon Wildfire Spirit (...)". Animating Performance reads "Summon Animating Performance" though it summons a Dancing Item. Label it from spec.name instead ("Summon Wildfire Spirit", "Summon Dancing Item"). Not fixed now: summons_mixin.py is being changed for S2.5-S2.9 of Notes/active/summon-framework-plan.md.
 
 **History**
 - 2026-11-05 main-session: found
@@ -1140,6 +1109,38 @@ damage_mixin only notes what players learn from an attack roll (known AC etc.) w
 - 2026-11-05 combat-simulator: found
 - 2026-11-05 combat-simulator: marked in-progress
 - 2026-11-05 combat-simulator: marked fixed; _resolve_attack_roll uses player_view._seen(source, _player_names(...)); test test_an_invisible_players_summons_attack_roll_shows_the_targets_ac; uncommitted
+
+### DI-053 · Combat UI: a summon that vanishes on its own turn skips the next turn's start (and the new round when it was last)
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/ui/summons_mixin.py:466`, `combat/ui/summons_mixin.py:395`
+- **Effort:** medium
+- **Criticality:** medium
+
+When the combatant removed by _vanish_at_zero_hp (S2.10) is the current turn, _remove_from_fight only moves current_turn_idx (at %= len). Nothing Next does runs: no round_number += 1 and no '--- Round N ---' line, no _tick_active_features / _tick_timed_conditions / _tick_active_spells, the next combatant's action_uses isn't reset, _start_monster_turn (recharge) and _on_turn_changed don't run. Scenario (code-reviewer probe): order Tiger, Dessie, Hanna, drake; the drake drops to 0 HP on its round-1 turn (Fire Shield, Armor of Agathys, a reaction, a hazard): the turn goes to Tiger but the round stays 1, so Tiger acts twice in round 1 and every round-based duration is a round off. Mid-order, the next combatant keeps action_uses {'Action': 1}. Dismiss and 'replaced' have the same older flaw, but those are GM-chosen. Fix: in _remove_from_fight, when the current turn group is only the removed combatant, call self._advance_turn() first (nested @undoable, one undo step). Extend test_a_summon_vanishing_on_its_own_turn_passes_the_turn_on (it only checks the name) with the wrap case: round_number == 2 and the next combatant's action_uses == {}.
+
+**History**
+- 2026-11-05 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; the removal is now combat/fight/summons.py:232 remove_from_fight and combat/fight/fight.py:369 Fight.remove, which only moves current_turn_idx.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
+- 2026-12-23 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; Fixed in e14cdbc6: a summon leaving on its own turn has the turn passed as Next does (round, ticks, action uses, turn start), then leaves; one undo step; reopening rebuilds it.
+
+### DI-054 · Combat UI: conditions timed on a removed summon's turn never end
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/ui/conditions_mixin.py:294`
+- **Effort:** medium
+- **Criticality:** medium
+
+turns_left condition entries whose 'of' is a combatant that leaves the fight (a summon that vanished at 0 HP, or one dismissed), e.g. 'until the end of the drake's next turn', never count down, because that turn never comes. time_left entries already fall back to ticking at the start of a round when ticks_on is gone. Older for Dismiss; S2.10 makes it automatic. Fix: in _remove_from_fight, expire (or tick) entries with of == the removed combatant.
+
+**History**
+- 2026-11-05 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; combat/lasting_effects/active_effects.py:380 tick falls back for time_left entries but a turn-edge entry whose 'of' left the fight never counts down.
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; criticality medium
+- 2026-12-23 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; Fixed in b4b46c3f: a turn-edge duration whose combatant left the order counts down at each round's start.
 
 ### DI-055 · Test gap: no test drives _apply_custom_effect on a summon that vanishes
 - **Status:** fixed · 2026-12-11 · 91b6a6c7
@@ -1185,7 +1186,7 @@ S2.10 added a `continue` in the custom-effect path so a target that vanished fro
 - **Area:** content-scraper
 - **Where:** `content/spells/spells_dnd2024.json`, `content/spells/spells_dnd5e.json`
 
-SpellRules stores components as Component flags plus a material (Notes/combat-effects-plan/, Spells as classes), so a record's components must read 'V, S, M (...)'. These don't: Ashardalon's Stride 'V,S'; Gate 'V, S, M(a diamond worth 5,000+ GP)'; Imprisonment 'V, S, M(a statuette of the target worth 5,000+ GP)'; Yolande's Regal Presence 'Component: V, S, M (a miniature tiara)'; Gate Seal None. They're scrape errors: fix them in the scraper (never by hand in the source JSON), re-scrape, and the converter takes them.
+SpellRules stores components as Component flags plus a material (Notes/active/combat-effects-plan/, Spells as classes), so a record's components must read 'V, S, M (...)'. These don't: Ashardalon's Stride 'V,S'; Gate 'V, S, M(a diamond worth 5,000+ GP)'; Imprisonment 'V, S, M(a statuette of the target worth 5,000+ GP)'; Yolande's Regal Presence 'Component: V, S, M (a miniature tiara)'; Gate Seal None. They're scrape errors: fix them in the scraper (never by hand in the source JSON), re-scrape, and the converter takes them.
 
 **History**
 - 2026-11-08 main-session: found
@@ -1410,7 +1411,7 @@ prepared_log marks only the campaign's party allies (PartyAllies.mark); an encou
 - **Area:** combat-simulator
 - **Where:** `combat_effects/rules_conditions.py:30, combat/lasting_effects/modifiers.py:655`
 
-The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed is 0 and can't increase.')), not as the Speed(set_to=0) modifier Phase 7.3 added, so speed_in_use and _speed_text never see it: speed_in_use({'conditions': ['Grappled']}, 30) is 30, and a Grappled or Restrained creature's card and More Info show its full Speed. 'can't increase' also means a Speed bonus (Longstrider, Haste) must not lift it, which _speed_steps already does for a set_to (the lowest set_to wins and no other step counts). Fix: Speed(set_to=0) beside (or in place of) the Note in RulesConditions for the five conditions. Found while planning the arena (Notes/combat-arena-plan.md), whose movement reach reads speed_in_use.
+The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed is 0 and can't increase.')), not as the Speed(set_to=0) modifier Phase 7.3 added, so speed_in_use and _speed_text never see it: speed_in_use({'conditions': ['Grappled']}, 30) is 30, and a Grappled or Restrained creature's card and More Info show its full Speed. 'can't increase' also means a Speed bonus (Longstrider, Haste) must not lift it, which _speed_steps already does for a set_to (the lowest set_to wins and no other step counts). Fix: Speed(set_to=0) beside (or in place of) the Note in RulesConditions for the five conditions. Found while planning the arena (Notes/done/combat-arena-plan.md), whose movement reach reads speed_in_use.
 
 **History**
 - 2026-11-13 main-session: found
@@ -1421,7 +1422,7 @@ The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed
 - **Area:** combat-simulator
 - **Where:** `combat/lasting_effects/modifiers.py:17, combat/lasting_effects/modifiers.py:392, combat_effects/rules_conditions.py:31`
 
-With no positions, every modifier with a distance in its 'when' is only a note for the GM: Paralyzed's and Unconscious's automatic Critical Hits and Prone's Advantage 'within 5 feet' (Disadvantage farther), triggers whose 'when' names a distance (Fire Shield 'within 5 feet', Dark One's Blessing's '10 feet', plan Q63), auras (Spirit Guardians), a spell's range and Opportunity Attacks. A gap, not a bug: the arena (Notes/combat-arena-plan.md, 'Later: using distance in the rules') is what gives the simulator positions; until a rule reads them, nothing changes.
+With no positions, every modifier with a distance in its 'when' is only a note for the GM: Paralyzed's and Unconscious's automatic Critical Hits and Prone's Advantage 'within 5 feet' (Disadvantage farther), triggers whose 'when' names a distance (Fire Shield 'within 5 feet', Dark One's Blessing's '10 feet', plan Q63), auras (Spirit Guardians), a spell's range and Opportunity Attacks. A gap, not a bug: the arena (Notes/done/combat-arena-plan.md, 'Later: using distance in the rules') is what gives the simulator positions; until a rule reads them, nothing changes.
 
 **History**
 - 2026-11-13 main-session: found
@@ -1548,6 +1549,25 @@ Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot ra
 - 2026-11-19 main session (Claude Opus 5.5): marked in-progress
 - 2026-11-19 main session (Claude Opus 5.5): marked fixed; Test asserts Investiture of Stone's SPHERE 15 from-source area and that Lightning Lure has none; removed Lightning Lure's area=. explicit-attributes-plan updated
 
+### DI-107 · Combat UI: monster abilities that recharge after a rest aren't spent (no per_day)
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `engine/creatures/monster_ability_text.py read_costs; content/monsters/cr_0/monsters.py, CR_5/monsters.py`
+- **Effort:** medium
+- **Criticality:** medium
+
+Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge after a Short or Long Rest)' in their name (Fell Glare, Fey Step, Healing Touch: the CR 0 spirits' forms; Phantasms). read_costs takes only 'Recharge N-6' and 'N/Day', so they get neither recharge nor per_day and the turn column never marks them spent. Within one fight they are once per fight: per_day=1 would track them. Found writing Phase 4.2 of Notes/active/explicit-attributes-plan.md; left as before (parity).
+
+**History**
+- 2026-11-19 main session (Opus 5.5): found
+- 2026-11-19 main session (Opus 5.5): Where: the three spirit forms are in the files listed by grep 'Recharges after a Long Rest' content/monsters; Phantasms is CR_8/monsters.py (not CR_5).
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked open; Not done: the fix belongs in read_costs plus a regeneration, and regenerating doesn't reproduce today's files (DI-156). Do it after DI-156.
+- 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
+- 2026-12-22 main session (Claude Opus 5.5): effort medium; per_day is an explicit field in generated monsters.py: needs read_costs plus a regeneration, blocked by DI-156
+- 2026-12-23 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; Fixed in fcd4117e: rest recharges read as per_day=1; the four catalog entries and Find Steed's Bonus Action carry it.
+
 ### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
 - **Status:** fixed · 2026-12-23 · uncommitted
 - **Area:** combat-simulator
@@ -1639,7 +1659,7 @@ On a case-insensitive filesystem, --path campaigns/X/Campaign.py resolves to the
 
 **History**
 - 2026-11-24 main session (claude-opus-5-5): found
-- 2026-12-20 main session (claude-opus-5-5): Hit again 2026-12-20 committing the naming plan's Core/ -> rules/ (ff28825e): git-commit planned the six Core/*.py deletions through a scratchpad driver that patched worktree_blob/index_blob in memory. Every Step 3 area of Notes/naming-convention-plan.md is a case-only folder rename, so each will hit this until it is fixed.
+- 2026-12-20 main session (claude-opus-5-5): Hit again 2026-12-20 committing the naming plan's Core/ -> rules/ (ff28825e): git-commit planned the six Core/*.py deletions through a scratchpad driver that patched worktree_blob/index_blob in memory. Every Step 3 area of Notes/done/naming-convention-plan.md is a case-only folder rename, so each will hit this until it is fixed.
 - 2026-12-20 main session (claude-opus-5-5): marked fixed in dee739e5; worktree_blob checks exact case per path part (is_file_exactly), and a path whose staged blob is the HEAD content of a file the same plan deletes (git mv plus an edit) is accepted by evaluate and synced by sync_real_index. Plan a move as --path OLD --path NEW.
 
 ### DI-118 · Deflect Attacks tests patch turn_panel.roll_dice, but the roll moved to combat/fight/attacks.py, so they roll real dice and fail at random
@@ -1854,7 +1874,7 @@ test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(even
 - **Area:** character-engine-dev
 - **Where:** `content/classes/cleric/cleric_features.py:218`, `content/classes/druid/subclasses/druid_stars.py:214`, `content/species/goliath.py:250`, `content/species/shifter.py:152`
 
-About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8 + {modifier}" with an ability modifier that can be 0 or negative, so a sheet reads '1d8 + -1' or '2d6 + 0'. The fix is to print a Dice: f"{Dice(1, Die.D8) + modifier}" gives '1d8 - 1' and '2d6'. It changes the sheets of builds with such a modifier, so it waits on the user (Notes/dice-object-plan.md, step 9, Open question 6). Lines whose bonus can't be below 1 (level, Proficiency Bonus, max(1, ...)) read correctly already.
+About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8 + {modifier}" with an ability modifier that can be 0 or negative, so a sheet reads '1d8 + -1' or '2d6 + 0'. The fix is to print a Dice: f"{Dice(1, Die.D8) + modifier}" gives '1d8 - 1' and '2d6'. It changes the sheets of builds with such a modifier, so it waits on the user (Notes/done/dice-object-plan.md, step 9, Open question 6). Lines whose bonus can't be below 1 (level, Proficiency Bonus, max(1, ...)) read correctly already.
 
 **History**
 - 2026-12-03 main-session: found
@@ -1976,7 +1996,7 @@ test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder
 - **Area:** combat-simulator
 - **Where:** `engine/creatures/monster_abilities.py:332`, `engine/creatures/monster_abilities.py:371`, `engine/creatures/monster_abilities.py:419`
 
-MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/monster-abilities-cleanup-plan.md.
+MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/done/monster-abilities-cleanup-plan.md.
 
 **History**
 - 2026-12-07 main-session: found
@@ -1988,7 +2008,7 @@ MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 
 - **Area:** combat-simulator
 - **Where:** `engine/creatures/monster_abilities.py:604`, `engine/creatures/monster_abilities.py:967`
 
-Regeneration and NamedAttackAction fill at_turn_start / uses_ability after super().__init__ when not given, then store them as if they were arguments. replace() passes them back explicitly, so Regeneration(hp=5).replace(hp=10).at_turn_start still says 5 Hit Points, and NamedAttackAction(attack_name='Bite').replace(attack_name='Claw').uses_ability is still 'Bite'. Fix: a derived option is not an argument (Step 6 of Notes/monster-abilities-cleanup-plan.md).
+Regeneration and NamedAttackAction fill at_turn_start / uses_ability after super().__init__ when not given, then store them as if they were arguments. replace() passes them back explicitly, so Regeneration(hp=5).replace(hp=10).at_turn_start still says 5 Hit Points, and NamedAttackAction(attack_name='Bite').replace(attack_name='Claw').uses_ability is still 'Bite'. Fix: a derived option is not an argument (Step 6 of Notes/done/monster-abilities-cleanup-plan.md).
 
 **History**
 - 2026-12-07 main-session: found
@@ -2000,7 +2020,7 @@ Regeneration and NamedAttackAction fill at_turn_start / uses_ability after super
 - **Area:** combat-simulator
 - **Where:** `engine/creatures/monster_abilities.py:553`, `engine/creatures/monster_abilities.py:665`
 
-The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays None unless the caller also writes per_day=3, so every catalog entry states the count twice (uses=3, per_day=3) and a hand-written one that forgets it is never spent. Fix: derive per_day from the count (Step 6 of Notes/monster-abilities-cleanup-plan.md).
+The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays None unless the caller also writes per_day=3, so every catalog entry states the count twice (uses=3, per_day=3) and a hand-written one that forgets it is never spent. Fix: derive per_day from the count (Step 6 of Notes/done/monster-abilities-cleanup-plan.md).
 
 **History**
 - 2026-12-07 main-session: found
@@ -2157,7 +2177,7 @@ A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Rad
 - **Effort:** medium
 - **Criticality:** high
 
-At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fail with no working-tree changes under combat/: test_long_files_do_not_grow (combat/ui/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
+At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fail with no working-tree changes under combat/: test_long_files_do_not_grow (combat/ui/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/done/test-layout-plan.md Step 1.
 
 **History**
 - 2026-12-19 main-session: found
@@ -2195,7 +2215,7 @@ Commit 0bc5b84e added campaigns/a_christmas_guest (five template characters: Eri
 - **Area:** character-creator-gui
 - **Where:** `content/classes/rogue/subclasses/rogue_swashbuckler.py`, `character_creator/registry.py:442`
 
-registry.subclasses() keeps only subclass modules that define exactly one *CustomStarterClassArgs class extending a class's args class. rogue_swashbuckler.py (2024) defines level classes RogueSwashbucklerLevel3/9/13/17 but no args class, so the Creator's subclass list for Rogue lacks it with no warning (found 2026-12-20: 140 subclass modules, 136 offered; the other three are the Psion subclasses, whose class has no class module yet). Fix: add RogueSwashbucklerCustomStarterClassArgs like the other Rogue subclasses. Notes/explicit-over-implicit-plan.md Step 5's completeness test would catch this kind of drop. See also DI-171.
+registry.subclasses() keeps only subclass modules that define exactly one *CustomStarterClassArgs class extending a class's args class. rogue_swashbuckler.py (2024) defines level classes RogueSwashbucklerLevel3/9/13/17 but no args class, so the Creator's subclass list for Rogue lacks it with no warning (found 2026-12-20: 140 subclass modules, 136 offered; the other three are the Psion subclasses, whose class has no class module yet). Fix: add RogueSwashbucklerCustomStarterClassArgs like the other Rogue subclasses. Notes/active/explicit-over-implicit-plan.md Step 5's completeness test would catch this kind of drop. See also DI-171.
 
 **History**
 - 2026-12-20 main-session: found
@@ -2310,6 +2330,20 @@ The scraped Animated Object stat block keeps only 'HP 10 (Medium or smaller)' (i
 **History**
 - 2026-12-23 combat-simulator (Claude Opus 5.5): found
 - 2026-12-23 main session (Claude Opus 5.5): marked fixed; Checked: 2024 Animate Objects gives HP 20 (Large) and 40 (Huge); the code's numbers are right.
+
+### DI-188 · Restored monster Spellcasting lists have no casts= field, so test_every_abilitys_fields_say_what_its_text_says fails on main
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** monster-ability-converter
+- **Where:** `content/monsters/cr_0/monsters.py`, `tests/content/monsters/test_ability_text.py`
+- **Effort:** medium
+- **Criticality:** medium
+
+DI-035 (bff7c4a8) put the spell lists back into ~109 Spellcasting descriptions in 23 cr_*/monsters.py as text only. read_costs/read_casts now read casts from that text, but the entries still have casts=(), so the parity test fails for every one (Giant Owl, Pixie, Lich, ...). The picker's Spellcasting row also offers no spells. Fix: add the casts= tuple generate_monsters.py would write (tools/monsters/monster_enum_format.py format_ability_list, read_ability_fields) to each entry, as string edits, since regenerating is blocked by DI-156. Check: the parity test passes.
+
+**History**
+- 2026-12-23 main session (Claude Opus 5.5): found
+- 2026-12-23 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; Fixed in d8829799: casts= added to every catalog Spellcasting entry whose text lists spells; the list reader matches At Will / N/day each in any case. Shapechange-style parentheticals: DI-189.
 
 ## Won't fix
 

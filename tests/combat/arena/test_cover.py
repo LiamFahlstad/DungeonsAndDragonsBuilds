@@ -1,4 +1,4 @@
-"""Cover from the battle map, with no Qt (Notes/combat-arena-plan.md, step
+"""Cover from the battle map, with no Qt (Notes/done/combat-arena-plan.md, step
 19). Expected results come from the rules:
 
 - Rules Glossary, Cover: Half Cover "+2 bonus to AC and Dexterity saving

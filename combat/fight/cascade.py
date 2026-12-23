@@ -1,5 +1,5 @@
 """What gaining or losing a condition sets off, Qt-free
-(Notes/combat-ui-refactor-plan.md, step 5.4, R34).
+(Notes/active/combat-ui-refactor-plan.md, step 5.4, R34).
 
 A condition can end Concentration, which ends a spell's effects on others,
 which takes conditions off them; Incapacitated ends a Wild Shape form and

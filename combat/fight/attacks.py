@@ -1,5 +1,5 @@
 """An attack roll checked against its target, Qt-free
-(Notes/combat-ui-refactor-plan.md, step 5.3, attack rolls): the target's AC
+(Notes/active/combat-ui-refactor-plan.md, step 5.3, attack rolls): the target's AC
 with its cover and the modifiers its conditions and badges give, whether
 the roll hits, and what a hit is (a Critical Hit, what the GM should check).
 resolve_attack_roll logs it, notes it for the players and uses up the

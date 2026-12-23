@@ -1,4 +1,4 @@
-"""The battle map in the combat window (Notes/combat-arena-plan.md, steps
+"""The battle map in the combat window (Notes/done/combat-arena-plan.md, steps
 4-6): the Arena page beside the cards, the Cards/Arena switch (G and the
 turn column's button, the view last used remembered in the settings
 store), the map brought up to date with the cards, and moving: a token
@@ -57,7 +57,7 @@ stay aloft (Prone, Incapacitated, its Fly Speed 0 or gone, and no hover)
 falls as the views are brought up to date: it lands, and the status and a
 GM-only line say how far and what it takes.
 
-The painted map (Notes/map-painter-plan.md): a fight starting puts whoever
+The painted map (Notes/done/map-painter-plan.md): a fight starting puts whoever
 the encounter's map gives a starting cell there; the hover names what's
 painted on a cell, the target label says when a target is Lightly or
 Heavily Obscured, and walking onto a hazard (a campfire, a trap) or starting

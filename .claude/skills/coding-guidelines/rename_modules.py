@@ -23,7 +23,7 @@ where each folder or module is now ("Core/Dice.py": "dice.py"), and the renames 
 `--tree P` selects P and everything below it, `--shallow P` selects P and the modules directly
 in it (not its subfolders); `.` is the repo root. `apply` stops when a file it would touch has
 uncommitted changes: `--allow-dirty` rewrites it anyway, `--skip-dirty` leaves its text alone
-(another session's work in progress) and lists it. Notes/naming-convention-plan.md has the
+(another session's work in progress) and lists it. Notes/done/naming-convention-plan.md has the
 convention and the order of the areas.
 """
 
@@ -66,7 +66,7 @@ SKIPPED_PREFIXES = (".git/", ".claude/worktrees/", ".claude/commit-plans/", "Out
 NOT_REWRITTEN = {
     ".claude/skills/coding-guidelines/rename_modules.py",
     ".claude/skills/coding-guidelines/rename_map.json",
-    "Notes/naming-convention-plan.md",
+    "Notes/done/naming-convention-plan.md",
 }
 # Shared logs other agents write through their scripts: rewritten under the same lock.
 LOCKED_LOGS = {"Notes/discovered-issues.md", "Notes/code-smells.md"}

@@ -1,4 +1,4 @@
-"""Areas that stay, acting (Notes/combat-arena-plan.md, step 24): a
+"""Areas that stay, acting (Notes/done/combat-arena-plan.md, step 24): a
 creature entering a kept area, the area moved onto it, or a turn starting
 or ending in it, as the area's own text says, gets a turn-column button
 that opens Use / Cast on the area's effect with that creature targeted and

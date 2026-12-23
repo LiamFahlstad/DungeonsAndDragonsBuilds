@@ -1,4 +1,4 @@
-"""Areas of effect on the battle map (Notes/combat-arena-plan.md, step 10),
+"""Areas of effect on the battle map (Notes/done/combat-arena-plan.md, step 10),
 with no Qt: the area a rules text states (drafted for a spell's class by
 combat_effects/area_text.py), the cells each shape covers on
 squares with the Manhattan rule, and who stands in them. The shapes are the

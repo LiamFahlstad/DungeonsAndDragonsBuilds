@@ -3,7 +3,7 @@ opens it): what the source uses on its targets, picked from what it has or
 typed in, with its roll, damage or healing, condition and duration.
 
 Moved here from conditions_mixin.py with the helpers only it uses
-(Notes/combat-ui-refactor-plan.md, step 3c)."""
+(Notes/active/combat-ui-refactor-plan.md, step 3c)."""
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QKeySequence, QShortcut
@@ -238,7 +238,7 @@ def _effect_dialog_height(dialog: QWidget) -> int:
 class UseCastDialog:
     """The Use / Cast dialog, one opening of it: what
     ConditionsMixin._show_custom_condition_dialog says it does. It was that
-    function, with its nested functions (Notes/combat-ui-refactor-plan.md,
+    function, with its nested functions (Notes/active/combat-ui-refactor-plan.md,
     step 3b): what they shared is attributes now, and they are methods.
     `app` is the window it opens over."""
 

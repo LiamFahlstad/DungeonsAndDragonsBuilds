@@ -1,6 +1,6 @@
 """Spending a resource without the combat window (combat/fight/resources.py,
 combat/fight/spells.py, logged through combat/fight/logger.py's Logger,
-Notes/combat-ui-refactor-plan.md step 5.4): each use is counted and logged
+Notes/active/combat-ui-refactor-plan.md step 5.4): each use is counted and logged
 with the action the party's replay reads, so the next run spends it too."""
 
 from combat.logged_actions import Action

@@ -1,6 +1,6 @@
 """What something a creature has does to the rolls made by or against it, its
 Armor Class and the damage it takes, while it has it: the vocabulary of lasting
-effects (Notes/combat-effects-plan/, Phase 3). The rules conditions are
+effects (Notes/active/combat-effects-plan/, Phase 3). The rules conditions are
 written in it (combat_effects/rules_conditions.py); spells and features will be
 too. The combat simulator reads it (combat/lasting_effects/), so content never imports
 Combat. A badge's triggers (AtTurnStart, AtTurnEnd: what it does as a turn
@@ -808,7 +808,7 @@ Modifier = (
     | EndsWhen
 )
 
-# What some modifiers share, by field (Notes/getattr-cleanup-plan.md, step
+# What some modifiers share, by field (Notes/active/getattr-cleanup-plan.md, step
 # 2.1). Check one with isinstance, which the type checker narrows on, not
 # with getattr. tests/combat/lasting_effects/test_combat_modifiers.py holds each to the members of
 # Modifier that have the field.

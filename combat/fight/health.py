@@ -1,4 +1,4 @@
-"""A combatant's health, Qt-free (Notes/combat-ui-refactor-plan.md, step
+"""A combatant's health, Qt-free (Notes/active/combat-ui-refactor-plan.md, step
 5.3, damage): whether it's alive, dying, Stable or dead; Hit Points and
 Temporary Hit Points regained; and Death Saving Throws, rolled or failed
 by damage at 0 Hit Points (2024 rules, Rules Glossary: Death Saving Throws,

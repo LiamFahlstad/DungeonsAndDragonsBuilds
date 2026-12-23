@@ -1,4 +1,4 @@
-"""How the fight writes its log, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""How the fight writes its log, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.4). A rule that changes the fight logs what it did through the
 Logger it was given, in the order it happens: the combat window appends
 each line to the encounter log, with whose turn it is, its Undo step and

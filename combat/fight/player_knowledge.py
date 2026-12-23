@@ -1,4 +1,4 @@
-"""What the players know of the fight, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""What the players know of the fight, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.4): who they can perceive, which log lines they may read, and what the
 log and the Limited view have shown them of a monster (its maximum Hit
 Points, its resistances and immunities), kept in its public keys so Undo and

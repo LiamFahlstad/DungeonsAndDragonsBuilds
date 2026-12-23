@@ -1,4 +1,4 @@
-"""Spells are order-free grants (Notes/model-refactor-plan.md, Step 9).
+"""Spells are order-free grants (Notes/done/model-refactor-plan.md, Step 9).
 
 Every spell is a SpellGrant stamped by the builder's Grants scope with its
 grant level and who grants it; replacements are declared and resolved when
@@ -254,7 +254,7 @@ class TestEpicBoonSpells:
 
 
 class TestGrantsHoldClasses:
-    """A grant holds the spell's class (Notes/spell-identity-plan.md, steps
+    """A grant holds the spell's class (Notes/done/spell-identity-plan.md, steps
     3 and 6); a spell's name as text is refused as it's granted."""
 
     def test_two_grants_of_one_spell_hold_one_class(self):

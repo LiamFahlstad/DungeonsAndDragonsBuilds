@@ -1,6 +1,6 @@
 """The area of effect a spell or a feature's use covers on the battle map, and
 what it does there while it lasts, as fields instead of words the combat
-simulator reads out of its rules text (Notes/explicit-attributes-plan.md,
+simulator reads out of its rules text (Notes/active/explicit-attributes-plan.md,
 Phase 3):
 
     CombatArea(CombatAreaShape.SPHERE, 20)                     # Fireball

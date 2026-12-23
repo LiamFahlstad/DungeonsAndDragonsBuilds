@@ -1,4 +1,4 @@
-"""Light and senses on the battle map, with no Qt (Notes/combat-arena-plan.md,
+"""Light and senses on the battle map, with no Qt (Notes/done/combat-arena-plan.md,
 step 28; DI-068): who sees whom (Rules Glossary, Vision and Senses:
 Darkness is Heavily Obscured, "You have the Blinded condition while trying
 to see something in a Heavily Obscured space"; Darkvision, Blindsight,

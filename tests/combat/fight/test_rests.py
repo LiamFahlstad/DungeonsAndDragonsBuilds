@@ -1,5 +1,5 @@
 """A short rest without the combat window (combat/fight/rests.py,
-Notes/combat-ui-refactor-plan.md step 5.3): Pact Magic slots come back on a
+Notes/active/combat-ui-refactor-plan.md step 5.3): Pact Magic slots come back on a
 short rest (Warlock, Pact Magic), Wild Shape gets one expended use back
 (Druid, Wild Shape), and Hit Dice heal a creature that isn't dead, outside
 the fight's statistics."""

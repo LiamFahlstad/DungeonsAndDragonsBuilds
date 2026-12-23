@@ -53,7 +53,7 @@ Imports: add the subclasses to the `from engine.creatures.monster_abilities impo
 
 ## What the combat UI does with an ability (`combat_effects`)
 
-The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, Phase 4.3). Its Custom Effect dialog and the turn column's buttons fill in from fields:
+The combat UI never reads an ability's text (Notes/active/explicit-attributes-plan.md, Phase 4.3). Its Custom Effect dialog and the turn column's buttons fill in from fields:
 - **Attacks, saves, damage, conditions, Hit Points, areas:** `combat_effects`, one `CombatEffect` (`combat_effects/combat_effect.py`, the model features and spells use) per way to use it. The first is its attack or save; then come the rows applied as it hits, one per condition its hit gives in a sentence of its own (`trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after="Tree Club")`, `spends_use=False`) and one for a save its hit forces.
 - **Spells it casts:** `casts=` (below), at the stat block's spell save DC.
 - **Another action it makes or uses:** `uses_ability=` (below).
@@ -62,7 +62,7 @@ The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, 
 
 Who writes them: `generate_monsters.py` reads them from the standard stat-block sentences ("Melee Attack Roll: +5 ... Hit: 7 (1d8 + 3) Slashing damage"; `combat/fight/monster_effect_text.py`). A structured subclass builds them from its fields. A hand-written stat block sets them by hand, also where the text says more than that reader understands (an old-style "must succeed on a DC 11 Wisdom saving throw or ...", healing from a pool, a badge, a condition the text only gives sometimes) and for an ability with several uses (a cleric's Life Domain Magic: Cure Wounds, Bless, ...).
 
-**A structured attack builds its own** (Notes/monster-ability-effects-plan.md): its attack row (attack bonus, damage, reach and range) comes from its fields, and you add only what they can't say:
+**A structured attack builds its own** (Notes/done/monster-ability-effects-plan.md): its attack row (attack bonus, damage, reach and range) comes from its fields, and you add only what they can't say:
 - `hit_conditions=(CombatCondition(Condition.PRONE),)`: a condition its hit gives, on the attack row itself;
 - `hit_notes=("Also: ...",)`: the attack row's notes, for a rider the picker can't apply;
 - `extra_effects=(CombatEffect(...),)`: rows after it, such as a condition or save its hit brings (`trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after="Bite", largest_target=CreatureSize.MEDIUM)`, `spends_use=False`) or a variant of the attack (Harald's "Clanbreaker Axe (Vessel active)").

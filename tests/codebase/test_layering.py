@@ -1,5 +1,5 @@
-"""Imports only point down (Notes/engine-simplification-plan.md, section 2b;
-the folders are Notes/folder-structure-plan.md's, ARCHITECTURE.md explains them).
+"""Imports only point down (Notes/done/engine-simplification-plan.md, section 2b;
+the folders are Notes/done/folder-structure-plan.md's, ARCHITECTURE.md explains them).
 
 Every project module belongs to a layer (LAYER_OF), and each layer may import
 only the layers listed for it in MAY_IMPORT, all of them at or below it in
@@ -61,7 +61,7 @@ LAYER_OF = {
     "sheets": "sheets",
     # The Character Creator GUI: reads content and builds, writes build files.
     "character_creator": "character_creator",
-    # The combat simulator, in layers of its own (Notes/folder-structure-plan.md,
+    # The combat simulator, in layers of its own (Notes/done/folder-structure-plan.md,
     # Step 2.4): the log files' format and I/O at the bottom, then lasting
     # effects and the map, the encounters' definitions, the fight (which
     # rebuilds itself from its log), and the UI and tools on top.
@@ -278,7 +278,7 @@ def test_layers_point_down_in_their_order():
 
 
 # Package __init__.py files that hold code today, all of them re-exports
-# (Step 10 of Notes/folder-structure-plan.md); a folder entry covers every
+# (Step 10 of Notes/done/folder-structure-plan.md); a folder entry covers every
 # __init__.py under it. The list may only shrink.
 INIT_CODE_ALLOWLIST: set[str] = {
     "combat/ui/__init__.py",

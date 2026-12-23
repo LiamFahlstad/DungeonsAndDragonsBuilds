@@ -1,5 +1,5 @@
 """What a Use / Cast effect gives each of its targets, Qt-free
-(Notes/combat-ui-refactor-plan.md, step 5.4, R44): the conditions that land,
+(Notes/active/combat-ui-refactor-plan.md, step 5.4, R44): the conditions that land,
 the picked spell's or feature's badge and the card its badges show, the
 save it repeats, what a badge does while it's on, the uses it regains, a
 Shield taken up or set down, a hit's extra damage, and the Concentration or

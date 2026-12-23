@@ -1,4 +1,4 @@
-"""Every roll can be made at the table (Notes/combat-effects-plan/, design
+"""Every roll can be made at the table (Notes/active/combat-effects-plan/, design
 principle 13 and Phase 8): whatever the simulator rolls, the GM can give it
 a number rolled at the table instead.
 
@@ -40,7 +40,11 @@ from combat.ui import turn_panel_mixin as turn_panel
 from combat.fight.monster_actions import DamageRoll
 from combat.fight.saves import CustomEffect, roll_extra_damage
 from combat.ui.trigger_prompt import TriggerPrompt
-from combat.lasting_effects.active_effects import give_modifiers, note_origin, repeat_saves
+from combat.lasting_effects.active_effects import (
+    give_modifiers,
+    note_origin,
+    repeat_saves,
+)
 from combat.lasting_effects.firings import TriggerChoice
 from combat.lasting_effects.hits import hit_plan
 from combat.lasting_effects.stats_in_use import hit_point_maximum

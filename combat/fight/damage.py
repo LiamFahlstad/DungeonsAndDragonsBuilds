@@ -1,4 +1,4 @@
-"""Damage on a combatant, Qt-free (Notes/combat-ui-refactor-plan.md, step
+"""Damage on a combatant, Qt-free (Notes/active/combat-ui-refactor-plan.md, step
 5.3, damage): what its Immunity, Resistance and Vulnerability make of an
 amount, and what taking it does to its Hit Points and the fight's
 statistics; and one hit dealt, logged, with what it sets off (R45): Bloodied,

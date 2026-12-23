@@ -331,11 +331,22 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 - **Area:** combat-simulator
 - **Where:** `combat/definitions.py:80`, `combat_effects/rules_conditions.py:40`
 
-ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/folder-structure-plan.md Step 4, which only moves.
+ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/done/folder-structure-plan.md Step 4, which only moves.
 
 **History**
 - 2026-12-20 main-session: found
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. combat/definitions.py is gone; ConditionRule now lives at combat/statuses.py:23.
+
+### CS-067 · A combatant's active_spells entries are untyped dicts read with .get()
+- **Status:** open
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `combat/fight/cascade.py:424`, `combat/arena/lasting.py:73`
+
+char.get('active_spells') or [] and e.get('concentration') read a list of plain dicts with no TypedDict, so a missing or misspelled key reads as None or False instead of failing (P4, P8). The summon-framework plan's S4.4 would add a 'summoned' key to the same dicts. Fix: an ActiveSpell TypedDict (as combat/fight/combatant.py does for other state) with required keys read with [], and S4.4 adds summoned as a field of it.
+
+**History**
+- 2026-12-23 main session (Claude Opus 5.5): found
 
 ## Fixed
 
@@ -358,7 +369,7 @@ Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules c
 - **Area:** combat-simulator
 - **Where:** `combat/lasting_effects/always_on.py:79`, `combat/fight/attack_action.py:29`, `combat/fight/auras.py:72`
 
-combat_modifiers, attacks_per_attack_action and aura (engine/features/feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
+combat_modifiers, attacks_per_attack_action and aura (engine/features/feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/active/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
 
 **History**
 - 2026-12-02 claude-main-session: found
@@ -919,7 +930,7 @@ Fix: give each outcome class the three facts as properties or fields: owner, tar
 - **Area:** combat-simulator
 - **Where:** `combat/lasting_effects/modifiers.py:459`, `combat/lasting_effects/modifiers.py:507`, `combat_effects/rules_conditions.py:96`, `content/spells/spell_classes/level1.py:1158`
 
-What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
+What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/active/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
 
 Why fragile: reword one `when` ("the attacker can't see the target", a trailing period, "it" -> "them") and the map silently stops settling it: the roll falls back to asking the GM, so Advantage the rules give automatically becomes a manual note. A new content author has no way to know which exact phrases the map understands. The getattr hides the two Sight fields from rename tools.
 
@@ -956,7 +967,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 - **Area:** combat-simulator
 - **Where:** `combat/fight/combatant.py:62`, `combat/PlayerCombatant.py:83`, `combat/PlayerCombatant.py:171`, `combat/WildShape.py:189`, `combat/fight/log.py:114`, `combat/fight/gates.py:45`, `combat/lasting_effects/modifiers.py:953`
 
-What: combatant_from_stat_block stores the CreatureSize / MonsterType / Alignment members; combatant_from_character stores character.size.value (text), assume_form stores form.size.value, and combatant_from_log restores ability and damage objects but not these, so after a reload they are text. The TypedDict says MonsterType | str, Alignment | str, CreatureSize | str. Readers each convert: gates.creature_type does CreatureType(stated) in try/except ValueError, modifiers._stored_size CreatureSize(char["size"]) in try/except ValueError, dialogs_mixin/_display and player_view handle both for display. Notes/getattr-cleanup-plan.md Phase 3.2 ("restore the enum as the log loads") is marked done, but these three keys still arrive as text.
+What: combatant_from_stat_block stores the CreatureSize / MonsterType / Alignment members; combatant_from_character stores character.size.value (text), assume_form stores form.size.value, and combatant_from_log restores ability and damage objects but not these, so after a reload they are text. The TypedDict says MonsterType | str, Alignment | str, CreatureSize | str. Readers each convert: gates.creature_type does CreatureType(stated) in try/except ValueError, modifiers._stored_size CreatureSize(char["size"]) in try/except ValueError, dialogs_mixin/_display and player_view handle both for display. Notes/active/getattr-cleanup-plan.md Phase 3.2 ("restore the enum as the log loads") is marked done, but these three keys still arrive as text.
 
 Why fragile: a new reader that compares `char["size"] is CreatureSize.LARGE` or reads `.value` works for a fresh monster and fails for a player, a Wild Shape form or any reloaded fight. The try/except turns a misspelt size into 'size unknown', so a size gate quietly asks the GM instead of deciding.
 

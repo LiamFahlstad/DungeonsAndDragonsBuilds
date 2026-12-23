@@ -1,4 +1,4 @@
-"""The way a walk goes, in the combat UI (Notes/combat-arena-plan.md, step
+"""The way a walk goes, in the combat UI (Notes/done/combat-arena-plan.md, step
 23): an Opportunity Attack for a walk that passes through an enemy's reach,
 Polearm Master's Reactive Strike for one that enters its reach, Undo taking
 a walk's buttons back, and an attacker's other buttons going once it spends

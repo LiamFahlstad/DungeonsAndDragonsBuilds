@@ -1,5 +1,5 @@
 """Grapples on the battle map, on plain combatant dicts
-(Notes/combat-arena-plan.md step 22; combat/arena/arena.py and
+(Notes/done/combat-arena-plan.md step 22; combat/arena/arena.py and
 grapples.py).
 
 Rules Glossary, Grappled: "The grappler can drag or carry you when it

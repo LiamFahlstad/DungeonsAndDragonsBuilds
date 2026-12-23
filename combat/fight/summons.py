@@ -1,4 +1,4 @@
-"""Players' summons in a fight, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""Players' summons in a fight, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.3, summons): whose summon a combatant is, which of a player's summons
 a feature made, whether there's room for another, the summons a player could
 have out before the fight, and the ones the last encounter left out that come

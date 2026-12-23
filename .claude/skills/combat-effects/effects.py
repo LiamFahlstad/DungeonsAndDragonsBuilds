@@ -829,7 +829,7 @@ def cmd_notes(args) -> int:
     print(
         f"{len(repeated)} kind(s) of note written for {args.min} or more spells"
         " or features: each may be a field the model is missing"
-        " (Notes/combat-effects-plan/design.md, principle 7)."
+        " (Notes/active/combat-effects-plan/design.md, principle 7)."
     )
     return 0
 

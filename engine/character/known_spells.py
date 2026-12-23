@@ -1,4 +1,4 @@
-"""A character's spells as order-free grants (Notes/model-refactor-plan.md,
+"""A character's spells as order-free grants (Notes/done/model-refactor-plan.md,
 Step 9).
 
 Every spell is a SpellGrant: who granted it (`granted_by`, stamped by the
@@ -8,7 +8,7 @@ sheet ("Chosen spell"). A replacement ("swap Shield for Absorb Elements") is a
 SpellReplacement, resolved when the spells are read - so neither the order
 spells are granted in nor the order of grants and replacements matters.
 
-Each holds the spell as its class (Notes/spell-identity-plan.md, step 3):
+Each holds the spell as its class (Notes/done/spell-identity-plan.md, step 3):
 `spell` is a SpellClass, and `name` is the name its rules give, for the
 sheet. Text is a TypeError (require_spell_class): a name becomes its class
 only where text enters, through ClassSpell.named().

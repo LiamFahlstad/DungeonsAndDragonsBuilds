@@ -1,7 +1,7 @@
 """A stat-block ability's combat effects: what the combat UI rolls and
 applies for it, and the reader that writes them from its text where stat
 blocks are written (combat/fight/monster_effect_text.py,
-Notes/explicit-attributes-plan.md Phase 4.3)."""
+Notes/active/explicit-attributes-plan.md Phase 4.3)."""
 
 from content.monsters.catalog import (
     OFFICIAL_MODULES,

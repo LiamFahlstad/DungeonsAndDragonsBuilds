@@ -240,7 +240,7 @@ class FeatureDuration:
     combat UI, which runs the whole length (what `or_until` says can end it
     sooner is the GM's to see). A duration that isn't a length of time
     ("Until Start of Next Turn", "Proficiency Bonus Hours") stays a plain
-    string, with no timer (Notes/explicit-attributes-plan.md, 6.2)."""
+    string, with no timer (Notes/active/explicit-attributes-plan.md, 6.2)."""
 
     amount: int
     unit: TimeUnit
@@ -588,7 +588,7 @@ class Feature(Effect):
         simulator makes for `character` (combat_effects/modifiers.py),
         as a badge's modifiers do while it's on: Brave's Advantage on saves
         to avoid or end Frightened, War Caster's on Concentration saves
-        (Notes/combat-effects-plan/, step 9.2). The fight reads them
+        (Notes/active/combat-effects-plan/, step 9.2). The fight reads them
         beside the badges' (combat/lasting_effects/modifiers.py, modifiers_on). Only
         what the fight doesn't already take from the sheet: not a save's
         bonus, AC or a Resistance apply() gives, which the combatant already

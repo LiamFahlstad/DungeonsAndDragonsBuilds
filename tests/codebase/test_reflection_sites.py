@@ -3,7 +3,7 @@
 engine/, combat_effects/, sheets/, content/, rules/, utils/, building/,
 builds/, character_creator/, campaigns/; not the hand-run scripts in
 tools/), with why it's there
-(Notes/getattr-cleanup-plan.md, guard test G).
+(Notes/active/getattr-cleanup-plan.md, guard test G).
 
 A probe hides the attribute's name in a string: a rename makes it return its
 default instead of failing, and neither pyright nor the IDE's rename sees it.
@@ -102,7 +102,7 @@ def test_every_probe_is_listed():
     assert not new, (
         "These probe an attribute by a literal name but aren't in PROBES."
         " Declare the attribute on its type, annotate the parameter, or"
-        " convert the value where it enters (Notes/getattr-cleanup-plan.md);"
+        " convert the value where it enters (Notes/active/getattr-cleanup-plan.md);"
         f" list it only if it's generic by design: {new}"
     )
 

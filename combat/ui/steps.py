@@ -1,5 +1,5 @@
 """Running one of the fight's Qt-free operations from the combat window
-(Notes/combat-ui-refactor-plan.md, R34): give it a Step with the window's
+(Notes/active/combat-ui-refactor-plan.md, R34): give it a Step with the window's
 Logger and Asker, then show the StepResult it filled in (combat/fight/step.py).
 
 The window's methods of the operations' names (ConditionsMixin's

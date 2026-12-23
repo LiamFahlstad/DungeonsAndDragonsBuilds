@@ -1,5 +1,5 @@
 """What a badge shows when its card is clicked or hovered, Qt-free
-(Notes/combat-ui-refactor-plan.md, step 5.4, R44): a spell's card, a
+(Notes/active/combat-ui-refactor-plan.md, step 5.4, R44): a spell's card, a
 feature's, and the colors of their badges. The cards view draws them, and
 what gives a badge (effects_given.py, Cast Spell, Enable Feature) stores
 them on the combatant (combat/lasting_effects/active_effects.py's describe)."""

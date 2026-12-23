@@ -1,4 +1,4 @@
-"""Light and senses in the combat window (Notes/combat-arena-plan.md, step
+"""Light and senses in the combat window (Notes/done/combat-arena-plan.md, step
 28): once the battle map is in use, a target in painted Darkness the
 attacker can't see into gives its attack Disadvantage (Rules Glossary,
 Heavily Obscured: Blinded while trying to see there), an Invisible one

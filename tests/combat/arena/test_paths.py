@@ -1,5 +1,5 @@
 """The way a walk goes on the battle map, and whose reach it passes
-(Notes/combat-arena-plan.md step 23; combat/arena/arena.py), on plain
+(Notes/done/combat-arena-plan.md step 23; combat/arena/arena.py), on plain
 combatant dicts.
 
 Rules Glossary, Opportunity Attacks: "when a creature that you can see

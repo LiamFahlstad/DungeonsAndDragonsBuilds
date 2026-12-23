@@ -1,5 +1,5 @@
 """A stat block's speed, senses and spellcasting text, read into the fields
-ExtendedCombatantData keeps them in (Notes/explicit-attributes-plan.md,
+ExtendedCombatantData keeps them in (Notes/active/explicit-attributes-plan.md,
 Phase 4.1): `speed_swim_ft`, `darkvision_ft`, `spell_save_dc`, ...
 
 This is read where content is written: by generate_monsters.py, once for

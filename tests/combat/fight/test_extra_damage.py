@@ -1,4 +1,4 @@
-"""Extra damage that comes with a hit (Notes/combat-effects-plan/, step
+"""Extra damage that comes with a hit (Notes/active/combat-effects-plan/, step
 3.4): ExtraDamageFrom on a target (Hunter's Mark: "you deal an extra 1d6
 Force damage to the target whenever you hit it with an attack roll") and
 ExtraDamageOnHit on an attacker (Divine Favor: "your attacks with weapons
@@ -42,7 +42,12 @@ from combat.fight.saves import (
     with_extra_damage,
     OptionKind,
 )
-from combat.lasting_effects.active_effects import find_effect, give_modifiers, note_origin, ForSeconds
+from combat.lasting_effects.active_effects import (
+    find_effect,
+    give_modifiers,
+    note_origin,
+    ForSeconds,
+)
 from combat.lasting_effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
 from combat.fight.encounter_log import PUBLIC_KEY
 from rules.abilities import Ability

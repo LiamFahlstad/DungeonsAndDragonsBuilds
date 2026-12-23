@@ -1,6 +1,6 @@
 """One hit dealt and what it sets off, without the combat window
 (combat/fight/damage.py's deal_damage, summons.py's vanish_at_zero_hp and
-effects_given.py's grant_temp_hp; Notes/combat-ui-refactor-plan.md R45):
+effects_given.py's grant_temp_hp; Notes/active/combat-ui-refactor-plan.md R45):
 logged through a RecordingLogger, and what the window must still do (a
 Concentration save, the hit's triggers) handed back in its DamageDealt.
 

@@ -1,6 +1,6 @@
 """Spell.summons: a spell summons nothing unless its class overrides
 summons() (content/spells/spell_summons.py has the factories;
-Notes/summon-framework-plan.md, S4.2, and Notes/spell-identity-plan.md,
+Notes/active/summon-framework-plan.md, S4.2, and Notes/done/spell-identity-plan.md,
 step 2)."""
 
 from functools import cache

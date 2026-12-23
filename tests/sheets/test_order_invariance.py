@@ -1,4 +1,4 @@
-"""The rendered sheet must not depend on order (Notes/model-refactor-plan.md,
+"""The rendered sheet must not depend on order (Notes/done/model-refactor-plan.md,
 Step 0).
 
 test_feature_apply_order.py proves the *stats* don't depend on the order

@@ -1,4 +1,4 @@
-"""Walls on the battle map, with no Qt (Notes/combat-arena-plan.md, step
+"""Walls on the battle map, with no Qt (Notes/done/combat-arena-plan.md, step
 25): the Wall shape (combat/arena/areas.py) the wall spells' classes give
 (SpellRules.area), its cells straight or in a ring, its sides and Wall of Fire's
 damaging side; and what a kept wall is as terrain while it lasts

@@ -1,5 +1,5 @@
 """SpellList and the named lists (engine/spells/spell_list.py,
-content/spells/lists.py), from Notes/spell-identity-plan.md. Until
+content/spells/lists.py), from Notes/done/spell-identity-plan.md. Until
 its step 6 these tests also compared every list with the generated enum of
 SpellLists.py that it replaced.
 """

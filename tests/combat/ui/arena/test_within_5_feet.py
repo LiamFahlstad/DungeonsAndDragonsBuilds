@@ -1,5 +1,5 @@
 """The rules that ask "within 5 feet", counted from the battle map
-(Notes/combat-arena-plan.md, step 16). Expected results come from the Rules
+(Notes/done/combat-arena-plan.md, step 16). Expected results come from the Rules
 Glossary's conditions (SourceTexts/RulesGlossary/Conditions/):
 
 - Prone: "An attack roll against you has Advantage if the attacker is

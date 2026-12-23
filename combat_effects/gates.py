@@ -1,5 +1,5 @@
 """Who an effect works on, and how a target's saving throw against it goes,
-by what the target is (Notes/combat-effects-plan/, step 9.10): fields
+by what the target is (Notes/active/combat-effects-plan/, step 9.10): fields
 instead of "Humanoids only" or "a Construct has Disadvantage" in a note.
 
     CombatGates(creature_types=(CreatureType.HUMANOID,))          # Hold Person

@@ -1,5 +1,5 @@
 """Reach and range from the battle map in the combat window
-(Notes/combat-arena-plan.md, step 20): a ranged attack past its normal
+(Notes/done/combat-arena-plan.md, step 20): a ranged attack past its normal
 range, or with an enemy within 5 feet, has Disadvantage (Player's Handbook,
 Range; Ranged Attacks in Close Combat), counted in the Use / Cast dialog's
 roll and a monster's button; one past its reach or long range is warned

@@ -66,7 +66,7 @@ A suggested fix must pass the repo's own guard tests. Never suggest `if TYPE_CHE
 
 ## Plans that triage smells
 
-[Notes/getattr-cleanup-plan.md](../../../Notes/getattr-cleanup-plan.md) ("Design smells found later") moves open entries into its phases: it marks each `in-progress` with a note naming the phase, and `fixed` once the phase removes it. Another cleanup plan can do the same with the entries of its kind.
+[Notes/active/getattr-cleanup-plan.md](../../../Notes/active/getattr-cleanup-plan.md) ("Design smells found later") moves open entries into its phases: it marks each `in-progress` with a note naming the phase, and `fixed` once the phase removes it. Another cleanup plan can do the same with the entries of its kind.
 
 ## Committing it
 

@@ -1,6 +1,6 @@
 """Running out of resources without the combat window
 (combat/fight/resources.py, combat/fight/asker.py,
-Notes/combat-ui-refactor-plan.md step 5.4): what a combatant has none left
+Notes/active/combat-ui-refactor-plan.md step 5.4): what a combatant has none left
 of, and the question the fight asks the GM through its Asker, answered here
 by a ScriptedAsker. One Action, one Bonus Action and one Reaction a round
 (Rules Glossary: Action, Bonus Action, Reaction)."""

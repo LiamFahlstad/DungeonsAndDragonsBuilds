@@ -1,5 +1,5 @@
 """Every place the combat UI rolls dice, with how that roll is made at the
-table instead (Notes/combat-effects-plan/, design principle 13, step 8.7).
+table instead (Notes/active/combat-effects-plan/, design principle 13, step 8.7).
 
 The test finds every call of a dice-rolling function in combat/ui/
 and combat/lasting_effects/ by the function it's in, and compares them with ROLL_SITES.

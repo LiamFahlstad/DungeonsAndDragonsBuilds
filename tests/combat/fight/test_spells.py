@@ -1,5 +1,5 @@
 """Casting a spell without the combat window (combat/fight/spells.py,
-Notes/combat-ui-refactor-plan.md step 5.3).
+Notes/active/combat-ui-refactor-plan.md step 5.3).
 
 A slot of the level asked for is spent (a Warlock's Pact Magic slot when it
 has no spell slot of that level); a round is 6 seconds off a spell's timer

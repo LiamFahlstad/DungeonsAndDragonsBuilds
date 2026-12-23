@@ -1,4 +1,4 @@
-"""The battle map in the combat window (Notes/combat-arena-plan.md, steps
+"""The battle map in the combat window (Notes/done/combat-arena-plan.md, steps
 3-5): positions and the map's settings are saved with a fight in progress and
 come back when it's continued, players' too, undo puts a token back, and the
 feet moved reset as a combatant's turn starts; tokens start on the map as the

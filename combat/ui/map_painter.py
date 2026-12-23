@@ -1,4 +1,4 @@
-"""The Map Painter (Notes/map-painter-plan.md): a dialog to design an
+"""The Map Painter (Notes/done/map-painter-plan.md): a dialog to design an
 encounter's battle map before (or during) the fight - its size, walls,
 Difficult Terrain and water, the ground's height, Dim Light and Darkness,
 objects (tables, barrels, pillars, a campfire) and where each combatant

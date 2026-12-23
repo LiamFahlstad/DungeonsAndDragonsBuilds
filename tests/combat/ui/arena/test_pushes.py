@@ -1,5 +1,5 @@
 """Pushes from the Use / Cast dialog moved on the battle map
-(Notes/combat-arena-plan.md, step 21): a pick with a CombatPush (Thunderwave,
+(Notes/done/combat-arena-plan.md, step 21): a pick with a CombatPush (Thunderwave,
 a Shove, the Push mastery) moves each target it lands on straight away from
 its source as a Push move (step 17): no movement spent, no Opportunity
 Attack, one undo step with the rest of the Apply. Only once the map is in

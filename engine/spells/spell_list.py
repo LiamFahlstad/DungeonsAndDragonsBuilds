@@ -1,4 +1,4 @@
-"""A group of spells, as spell classes (Notes/spell-identity-plan.md, §3):
+"""A group of spells, as spell classes (Notes/done/spell-identity-plan.md, §3):
 "level 1 Cleric spells", "level 2 Conjuration spells", or a hand-picked set
 such as a Circle of the Land table. It replaces the generated enums of
 content/spells/SpellLists.py (deleted in the plan's step 6), which
@@ -30,7 +30,7 @@ from rules.classes import CharacterClass
 from engine.spells.class_spell import ClassSpell
 from engine.spells.spell_enums import School
 
-# "A spell" wherever code passes one: its class (Notes/spell-identity-plan.md).
+# "A spell" wherever code passes one: its class (Notes/done/spell-identity-plan.md).
 SpellClass = type[ClassSpell]
 
 # A spell a player picks for a choice: its class, like any spell. The name

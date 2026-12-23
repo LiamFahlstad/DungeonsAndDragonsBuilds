@@ -1,5 +1,5 @@
 """Players' summons in a fight without the combat window
-(combat/fight/summons.py, Notes/combat-ui-refactor-plan.md step 5.3): whose
+(combat/fight/summons.py, Notes/active/combat-ui-refactor-plan.md step 5.3): whose
 summon a combatant is, whether there's room for another, what Add
 Combatant's "Already summoned..." offers, and the summons an earlier
 encounter left out coming back in the next one (until a long rest, for one

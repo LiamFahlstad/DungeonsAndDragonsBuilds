@@ -1,4 +1,4 @@
-"""Grapples on the battle map in the combat UI (Notes/combat-arena-plan.md,
+"""Grapples on the battle map in the combat UI (Notes/done/combat-arena-plan.md,
 step 22): the Grappled creature names its grappler, the grappler's walk
 drags it along at 1 extra foot a foot (Rules Glossary, Grappled: Movable),
 and the grapple ends when the two end up farther apart than its range or

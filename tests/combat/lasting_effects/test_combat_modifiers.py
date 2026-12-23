@@ -422,7 +422,7 @@ def test_petrified_means_a_poisoned_it_had_does_nothing():
 def test_each_capability_is_the_modifiers_with_its_field(capability, field, left_out):
     """A new modifier with the field joins its capability, so code that
     checks isinstance(m, CAPABILITY) instead of getattr sees it
-    (Notes/getattr-cleanup-plan.md, step 2.1)."""
+    (Notes/active/getattr-cleanup-plan.md, step 2.1)."""
     having = {
         kind.__name__
         for kind in typing.get_args(modifiers.Modifier)

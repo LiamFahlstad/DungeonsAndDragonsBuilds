@@ -102,7 +102,7 @@ def test_an_ability_has_no_effects_unless_written():
 
 
 def test_a_structured_attack_builds_its_effects_from_its_fields():
-    """Notes/monster-ability-effects-plan.md: its fields state each number
+    """Notes/done/monster-ability-effects-plan.md: its fields state each number
     once, for its text and its attack row alike; what they can't say is
     added (hit_conditions, hit_notes, extra_effects), never passed in."""
     prone = CombatEffect(name="Claw: Prone", conditions=(CombatCondition("Prone"),))
@@ -184,7 +184,7 @@ def test_the_three_attacks_state_their_reach_and_range():
 
 
 def test_a_saving_throw_effect_builds_its_row_from_its_fields():
-    """Q2 of Notes/monster-ability-effects-plan.md: as an attack does. Its
+    """Q2 of Notes/done/monster-ability-effects-plan.md: as an attack does. Its
     half damage writes its Success text, "only" when its failure says more."""
     poisoned = CombatCondition("Poisoned", until=(TurnEdge.END, TurnOf.TARGET))
     spit = SavingThrowEffect(
@@ -555,7 +555,7 @@ def test_multiattack_says_to_pick_each_attack():
 
 def test_a_catalog_attack_fills_in_from_the_effects_its_text_gave():
     """generate_monsters.py wrote them from its text (Phase 4.3 of
-    Notes/explicit-attributes-plan.md); the picker reads them."""
+    Notes/active/explicit-attributes-plan.md); the picker reads them."""
     row = _row(Tiger(), "Rend")
     assert (row.bonus, row.damage, row.condition) == (5, "2d6 + 3 Slashing", "")
     assert row.amount_kind == AmountKind.DAMAGE and row.is_described

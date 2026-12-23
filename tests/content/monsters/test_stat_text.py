@@ -1,6 +1,6 @@
 """A stat block's speed, senses and spellcasting text and the fields the
 fight reads instead (engine/creatures/monster_stat_text.py,
-Notes/explicit-attributes-plan.md Phase 4.1)."""
+Notes/active/explicit-attributes-plan.md Phase 4.1)."""
 
 from content.monsters.catalog import catalog_monsters
 from combat.fight.new_combatant import combatant_from_stat_block

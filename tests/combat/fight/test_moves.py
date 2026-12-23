@@ -1,5 +1,5 @@
 """Moves on the battle map without the combat window (combat/fight/moves.py;
-Notes/combat-ui-refactor-plan.md R46): a push, a Grappled creature dragged
+Notes/active/combat-ui-refactor-plan.md R46): a push, a Grappled creature dragged
 along, a grapple pulled past its range and a kept area walked into, logged
 through a RecordingLogger, with the turn-column buttons left in the Step's
 result for the window.

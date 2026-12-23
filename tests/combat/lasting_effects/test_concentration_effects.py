@@ -1,4 +1,4 @@
-"""Concentration ends every lasting effect it holds (Notes/combat-effects-plan/,
+"""Concentration ends every lasting effect it holds (Notes/active/combat-effects-plan/,
 step 3.6): each record's `concentration` link, as well as the caster's active
 spell, says what ends with it.
 

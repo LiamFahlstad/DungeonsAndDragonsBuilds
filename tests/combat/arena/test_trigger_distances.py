@@ -1,4 +1,4 @@
-"""Distances in triggers, counted from the battle map (Notes/combat-arena-plan.md,
+"""Distances in triggers, counted from the battle map (Notes/done/combat-arena-plan.md,
 step 27; DI-085), with no Qt: a `when` that asks how far the other creature
 is (Fire Shield's "within 5 feet of you", Hellish Rebuke's "you can see it
 within 60 feet") is settled by the distance when it's known, and Dark
@@ -12,7 +12,11 @@ import pytest
 from combat.fight.picker.trigger_rows import badge_trigger_row
 from combat.lasting_effects.active_effects import give_modifiers
 from combat.lasting_effects.firings import TriggerMode, TriggerRow
-from combat.lasting_effects.outcomes import AttackOutcome, DamageOutcome, KnockoutOutcome
+from combat.lasting_effects.outcomes import (
+    AttackOutcome,
+    DamageOutcome,
+    KnockoutOutcome,
+)
 from combat.lasting_effects.triggers import badge_hit_firings, outcome_firings
 from combat_effects.modifiers import AttackKind, WhenHit
 from combat_effects.triggers import CombatTrigger, TriggerEvent, trigger_problems

@@ -1,5 +1,5 @@
 """CharacterView: everything the Model's parts, formulas and content may read
-from a character (Notes/engine-simplification-plan.md, section 2b).
+from a character (Notes/done/engine-simplification-plan.md, section 2b).
 
 Parts and content name this instead of Character, so they never import the
 class that holds them. A bonus "equal to your Wisdom modifier" is a Formula,

@@ -1,5 +1,5 @@
 """Extensions in the combat picker and on the sheet (plan 9.17's bug and
-wiring rows, Notes/combat-effects-plan/phase-09-closing-the-gaps.md).
+wiring rows, Notes/active/combat-effects-plan/phase-09-closing-the-gaps.md).
 
 - DI-121: a row of an extension that spends none of its parent's uses
   (`spends_use=False`: Persistent Rage's regain, Frenzy) doesn't cost the

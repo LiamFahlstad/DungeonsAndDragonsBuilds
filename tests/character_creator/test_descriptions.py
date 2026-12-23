@@ -1,6 +1,6 @@
 """The text the Character Creator shows under a picked feat, item, weapon or
 fighting style (character_creator/ui.py, _describe_instance;
-Notes/getattr-cleanup-plan.md Phase 5): one typed branch per kind, each
+Notes/active/getattr-cleanup-plan.md Phase 5): one typed branch per kind, each
 described against a character with nothing chosen yet."""
 
 import os

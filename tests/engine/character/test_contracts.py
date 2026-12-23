@@ -1,5 +1,5 @@
 """engine/character/view.py: the one Protocol the Model is written against
-(Notes/engine-simplification-plan.md, section 2b).
+(Notes/done/engine-simplification-plan.md, section 2b).
 
 CharacterView is everything a formula may read:
 

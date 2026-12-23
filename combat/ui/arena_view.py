@@ -1,4 +1,4 @@
-"""The battle map's view (Notes/combat-arena-plan.md, steps 4-5): a grid
+"""The battle map's view (Notes/done/combat-arena-plan.md, steps 4-5): a grid
 with a token for every combatant on the map. It draws token rows, never a
 combatant dict (the plan's Decision 6), and has no rules in it: the cells
 come from combat/arena's grid shape, the rows from token_rows.
@@ -100,7 +100,7 @@ _LASTING_SIDE_ALPHA = 30
 _ALTITUDE = QColor("#aee3ff")
 # How far the mouse goes before a press on a token is a drag, not a click.
 _DRAG_PX = 6
-# The painted terrain (draw_terrain; Notes/map-painter-plan.md).
+# The painted terrain (draw_terrain; Notes/done/map-painter-plan.md).
 _WALL = QColor("#5b544c")
 _WALL_EDGE = QColor("#7a7166")
 _WATER = QColor(52, 120, 200, 120)

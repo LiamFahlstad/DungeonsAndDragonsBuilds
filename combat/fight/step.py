@@ -1,4 +1,4 @@
-"""One of the GM's operations on the fight, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""One of the GM's operations on the fight, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 section 2 and R34): what it's given (the fight, how to log and how to ask
 the GM) and what it hands back for the window to show (a StepResult).
 

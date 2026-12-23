@@ -1,4 +1,4 @@
-"""Speeds on the battle map in the combat window (Notes/combat-arena-plan.md,
+"""Speeds on the battle map in the combat window (Notes/done/combat-arena-plan.md,
 step 26): the speed bar picking the speed a creature moves by and how high
 it flies, a walk by its Fly Speed, the Fly spell giving one, and a flyer
 falling when it can't stay aloft."""

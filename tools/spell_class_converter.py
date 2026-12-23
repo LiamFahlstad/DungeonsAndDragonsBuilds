@@ -1,7 +1,7 @@
 """Turn spells' JSON into classes (engine/spells/class_spell.py): one class per spell, written into the module of its level in
 content/spells/spell_classes/ (cantrips.py, level1.py, ...), from
 the winning source's scraped record (the rules). Every spell the sources had
-is a class since S.4 (Notes/combat-effects-plan/), so this is for a spell
+is a class since S.4 (Notes/active/combat-effects-plan/), so this is for a spell
 scraped since: its class starts with the record's rules only, and its
 usage_tags, target, improved description and combat effects are then written
 in the class (the combat-effects script's `add` writes the effects through
@@ -208,7 +208,7 @@ def source_of(value) -> str:
     dataclasses as constructor calls (required fields positional, the rest
     by keyword and only when not the default), enums by name, tuples and
     lists as such, dice as their text ("2d6 + 3", as content writes them:
-    Notes/dice-object-plan.md, D1)."""
+    Notes/done/dice-object-plan.md, D1)."""
     if isinstance(value, Dice):
         return repr(str(value))
     if isinstance(value, enum.Enum):
@@ -331,7 +331,7 @@ def class_source(spell: DataSpell, effects: Optional[list[CombatEffect]] = None)
         usage_tags=tuple(spell.usage_tags),  # type: ignore[arg-type]
         target=spell.target,
         # Drafted from the text, for a person to check: the class keeps it
-        # as fields from then on (Notes/explicit-attributes-plan.md).
+        # as fields from then on (Notes/active/explicit-attributes-plan.md).
         area=read_combat_area(spell.description, spell.range),
     )
     lines = [

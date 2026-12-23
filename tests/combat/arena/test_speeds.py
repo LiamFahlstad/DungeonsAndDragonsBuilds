@@ -1,5 +1,5 @@
 """A creature's speeds on the battle map, with no Qt (combat/arena/speeds.py;
-Notes/combat-arena-plan.md, step 26), on plain combatant dicts: which
+Notes/done/combat-arena-plan.md, step 26), on plain combatant dicts: which
 speeds it has, the one it moves by and switching between them (Rules
 Glossary, Speed), what each costs over the ground, water swum (Swimming),
 altitude in distances, and falling (Flying, Falling)."""

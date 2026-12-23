@@ -1,4 +1,4 @@
-"""What a creature answers being hit or damaged with (Notes/combat-effects-plan/,
+"""What a creature answers being hit or damaged with (Notes/active/combat-effects-plan/,
 step 6.5): HIT_BY rows asked as a hit lands, before its damage (Shield,
 Deflect Attacks; Stone's Endurance's WOULD_TAKE_DAMAGE is in
 test_before_damage_triggers.py), TAKES_DAMAGE rows asked after damage from
@@ -47,7 +47,11 @@ from combat.fight.saves import CustomEffect
 from combat.lasting_effects.firings import TriggerChoice, TriggerMode
 from combat.lasting_effects.hits import reduced_damage
 from combat.lasting_effects.outcomes import AttackOutcome, DamageOutcome, still_hits
-from combat.lasting_effects.triggers import hit_by_firings, outcome_firings, reaction_lack
+from combat.lasting_effects.triggers import (
+    hit_by_firings,
+    outcome_firings,
+    reaction_lack,
+)
 from rules.damage import DamageType
 from rules.dice import Dice
 from combat_effects.combat_effect import CombatEffect

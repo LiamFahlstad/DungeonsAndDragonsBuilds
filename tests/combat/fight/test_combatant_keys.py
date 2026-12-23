@@ -1,5 +1,5 @@
 """The combatant dict's keys are the ones combat/fight/combatant.py declares
-(Notes/combat-ui-refactor-plan.md, step 2).
+(Notes/active/combat-ui-refactor-plan.md, step 2).
 
 Combatant is a schema the code isn't annotated with yet (its docstring says
 why), so these tests stand in for the type checker: what both builders make,

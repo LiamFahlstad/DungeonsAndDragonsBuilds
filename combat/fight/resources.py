@@ -1,4 +1,4 @@
-"""Running out of resources, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""Running out of resources, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.4): what a combatant has none left of, and asking the GM whether to
 go ahead anyway.
 

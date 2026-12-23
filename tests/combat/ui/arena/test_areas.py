@@ -1,4 +1,4 @@
-"""Targets in an area, in the combat window (Notes/combat-arena-plan.md,
+"""Targets in an area, in the combat window (Notes/done/combat-arena-plan.md,
 step 10): the Custom Effect dialog's "Select targets in area" brings up the
 map with the pick's area read from its text, hovering aims it, a click
 makes whoever is in it the targets and opens the dialog again on the same

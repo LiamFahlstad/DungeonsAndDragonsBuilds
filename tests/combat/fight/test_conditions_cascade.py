@@ -1,5 +1,5 @@
 """What gaining or losing a condition sets off, without the combat window
-(combat/fight/cascade.py, Notes/combat-ui-refactor-plan.md R34): logged
+(combat/fight/cascade.py, Notes/active/combat-ui-refactor-plan.md R34): logged
 through a RecordingLogger, asked through a ScriptedAsker, and what the
 window would redraw, say or save left in the Step's StepResult.
 

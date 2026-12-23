@@ -1,5 +1,5 @@
 """KEYBOARD_SHORTCUTS.md and the window's shortcut table (shortcuts.py) list
-the same keys (Notes/combat-ui-refactor-plan.md, step 4): a shortcut added
+the same keys (Notes/active/combat-ui-refactor-plan.md, step 4): a shortcut added
 to the window is documented for the GM, and a documented one exists."""
 
 import re

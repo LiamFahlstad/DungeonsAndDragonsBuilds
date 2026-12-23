@@ -1,5 +1,5 @@
 """Combat effects of the 2024 subclass features that plan step 9.17 had
-blocked on bugs and wiring (Notes/combat-effects-plan/phase-09-closing-the-gaps.md,
+blocked on bugs and wiring (Notes/active/combat-effects-plan/phase-09-closing-the-gaps.md,
 fixed in R182): Frenzy, Divine Fury, Fanatical Focus, Vow of Enmity, Avenging
 Angel, Quivering Palm, Hand of Harm, Hand of Healing, Flurry of Healing and
 Harm, Land's Aid, Wrath of the Sea, Stormborn, Aquatic Affinity's Swim Speed

@@ -1,4 +1,4 @@
-"""Casting a spell, Qt-free (Notes/combat-ui-refactor-plan.md, step 5.3,
+"""Casting a spell, Qt-free (Notes/active/combat-ui-refactor-plan.md, step 5.3,
 casting): the slot it spends, who it lands on, the timer it keeps on its
 caster and how that counts down. The combat window logs these and gives the
 spell's badge and conditions (SpellsMixin)."""

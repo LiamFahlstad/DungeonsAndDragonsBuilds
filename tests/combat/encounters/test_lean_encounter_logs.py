@@ -1,4 +1,4 @@
-"""Lean encounter logs (Notes/lean-encounter-logs-plan.md, phase 1): a log
+"""Lean encounter logs (Notes/done/lean-encounter-logs-plan.md, phase 1): a log
 keeps of a monster, ally or summon only its name, how to build it again
 ("from") and its fight state; a reopened fight builds it from the code,
 replays the log's events onto it and lays its fight state on top

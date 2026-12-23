@@ -1,4 +1,4 @@
-"""The painted battle map, with no Qt (Notes/map-painter-plan.md): terrain
+"""The painted battle map, with no Qt (Notes/done/map-painter-plan.md): terrain
 kept as plain JSON, walls and blocking objects nobody enters, Difficult
 Terrain that isn't cumulative, climbing between heights (Rules Glossary,
 Climbing and Difficult Terrain), height in distances, the map file and

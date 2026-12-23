@@ -1,6 +1,6 @@
 """What a Use / Cast effect gives its targets and what using it spends,
 without the combat window (combat/fight/effects_given.py and resources.py,
-Notes/combat-ui-refactor-plan.md R44): logged through a RecordingLogger,
+Notes/active/combat-ui-refactor-plan.md R44): logged through a RecordingLogger,
 asked through a ScriptedAsker, and what the window would redraw, say or
 save left in the Step's StepResult.
 

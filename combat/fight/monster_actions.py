@@ -3,7 +3,7 @@ damage dice, save DC and how often it can be used, from the combat effects
 and fields written on each (MonsterAbility.combat_effects, recharge, ...), so
 that freeform abilities and structured ones work the same. Nothing here
 reads an ability's text: generate_monsters.py writes the effects from it
-(combat/fight/monster_effect_text.py, Notes/explicit-attributes-plan.md
+(combat/fight/monster_effect_text.py, Notes/active/explicit-attributes-plan.md
 Phase 4.3)."""
 
 import re

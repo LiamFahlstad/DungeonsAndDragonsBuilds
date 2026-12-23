@@ -1,5 +1,5 @@
 """Where a push or a pull leaves a creature (combat/arena/pushes.py,
-Notes/combat-arena-plan.md step 21, Decision 32), on plain combatant dicts,
+Notes/done/combat-arena-plan.md step 21, Decision 32), on plain combatant dicts,
 and CombatEffect's `push` (combat_effects/combat_effect.py).
 
 Rules Glossary, Unarmed Strike: a Shove pushes the target "5 feet away";

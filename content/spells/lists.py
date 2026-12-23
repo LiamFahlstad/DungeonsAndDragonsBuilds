@@ -1,4 +1,4 @@
-"""The named spell lists (Notes/spell-identity-plan.md, §3): one per class
+"""The named spell lists (Notes/done/spell-identity-plan.md, §3): one per class
 that casts spells and one per school, plus ANY. Narrow one by level with
 [ ] or up_to(), and join two with |:
 

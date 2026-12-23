@@ -1,4 +1,4 @@
-"""What a lasting effect does as a turn starts or ends (Notes/combat-effects-plan/,
+"""What a lasting effect does as a turn starts or ends (Notes/active/combat-effects-plan/,
 step 3.5): AtTurnStart and AtTurnEnd, as data, as combat/lasting_effects/triggers.py
 finds them, and in the combat window.
 
@@ -35,7 +35,11 @@ from combat.encounters.party_allies import mark
 from combat.fight.picker.spell_rows import spell_options
 from combat.fight.picker.trigger_rows import trigger_option
 from combat.fight.saves import AmountKind
-from combat.lasting_effects.active_effects import find_effect, give_modifiers, note_origin
+from combat.lasting_effects.active_effects import (
+    find_effect,
+    give_modifiers,
+    note_origin,
+)
 from combat.lasting_effects.defenses import immune_to_condition
 from combat.lasting_effects.sides import on_party_side
 from combat.lasting_effects.triggers import turn_firings

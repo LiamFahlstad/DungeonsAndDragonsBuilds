@@ -1,4 +1,4 @@
-"""Moves on the battle map that aren't walks (Notes/combat-arena-plan.md,
+"""Moves on the battle map that aren't walks (Notes/done/combat-arena-plan.md,
 step 17). Rules Glossary, Teleportation: it "doesn't expend movement unless
 a rule tells you otherwise, and teleportation never provokes Opportunity
 Attacks"; "if the destination space ... is occupied by another creature or

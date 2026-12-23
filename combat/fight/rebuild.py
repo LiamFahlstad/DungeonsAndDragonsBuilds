@@ -1,5 +1,5 @@
 """A log's non-player combatants built again from their definitions, Qt-free
-(Notes/lean-encounter-logs-plan.md, phase 1).
+(Notes/done/lean-encounter-logs-plan.md, phase 1).
 
 An encounter log keeps of a monster, ally or summon only its name, how to
 build it again (FROM_KEY: its DefinitionKind and what that kind needs) and

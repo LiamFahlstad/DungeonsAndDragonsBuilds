@@ -6,7 +6,7 @@ build's golden (tests/snapshots/build_stats.json).
 
 This guards what the other tests don't import: the import lines CodeGen
 writes, and the Registry finding classes by their module. Moving a module
-(Notes/engine-simplification-plan.md, Steps 5, 6 and 9) breaks a generated
+(Notes/done/engine-simplification-plan.md, Steps 5, 6 and 9) breaks a generated
 build here first.
 
 NOT_REPRODUCED lists the builds the Creator can't reproduce today, each with

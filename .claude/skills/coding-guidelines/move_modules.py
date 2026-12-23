@@ -3,7 +3,7 @@
 rename_modules.py renames a module where it is; this script moves modules and folders
 anywhere, merges several modules into one, and moves single top-level names (classes,
 functions, constants) to another module. It works from a reviewed map beside it,
-folder_structure_map.json, in named steps (Notes/folder-structure-plan.md):
+folder_structure_map.json, in named steps (Notes/done/folder-structure-plan.md):
 
     {"steps": {"3a": {"moves": {"core": "rules", "core/wording.py": "utils/wording.py"},
                       "names": {"core/definitions.py": {"Ability": "rules/abilities.py"}}}},
@@ -83,8 +83,8 @@ NOT_REWRITTEN = {
     ".claude/skills/coding-guidelines/folder_structure_map.json",
     ".claude/skills/coding-guidelines/rename_modules.py",
     ".claude/skills/coding-guidelines/rename_map.json",
-    "Notes/folder-structure-plan.md",
-    "Notes/naming-convention-plan.md",
+    "Notes/done/folder-structure-plan.md",
+    "Notes/done/naming-convention-plan.md",
     "tests/tooling/test_move_modules.py",
 }
 

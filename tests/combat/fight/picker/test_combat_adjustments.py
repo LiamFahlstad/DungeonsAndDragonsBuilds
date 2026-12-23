@@ -1,6 +1,6 @@
 """One feature changing another's (or a spell's) combat effect:
 Feature.combat_adjustments and engine/features/combat_adjustments.py
-(Notes/combat-effects-plan/, Phase 10). Expected values come from the
+(Notes/active/combat-effects-plan/, Phase 10). Expected values come from the
 features' rules text."""
 
 from typing import Iterable, Iterator

@@ -1,5 +1,5 @@
 """Reach and range checked on the battle map, with no Qt
-(Notes/combat-arena-plan.md, step 20). Expected results come from the rules:
+(Notes/done/combat-arena-plan.md, step 20). Expected results come from the rules:
 
 - Rules Glossary, Reach: 5 feet, 10 with the Reach property.
 - Player's Handbook, Range: "Disadvantage on an attack roll against a target

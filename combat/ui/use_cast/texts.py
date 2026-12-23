@@ -1,7 +1,7 @@
 """The Use / Cast dialog's texts: its rules text pane for a pick, its source
 line, and each target's attack and saving throw rows with their tooltips,
 worked out from the fight's state. Moved out of use_cast/dialog.py
-(Notes/combat-ui-refactor-plan.md, step 9b)."""
+(Notes/active/combat-ui-refactor-plan.md, step 9b)."""
 
 from html import escape
 

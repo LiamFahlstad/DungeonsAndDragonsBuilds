@@ -3,7 +3,7 @@ creature in a 20-foot-radius Sphere centered on that point", Moonbeam's "take
 a Magic action on later turns to move the Cylinder up to 60 feet", Wall of
 Force's "Nothing can physically pass through the wall".
 
-For writing content, not for a fight (Notes/explicit-attributes-plan.md,
+For writing content, not for a fight (Notes/active/explicit-attributes-plan.md,
 Phase 3): tools/spell_class_converter.py drafts a new
 spell's SpellRules.area with it, for a person to check, and a spell's class
 keeps the area as fields from then on. The battle map reads only the

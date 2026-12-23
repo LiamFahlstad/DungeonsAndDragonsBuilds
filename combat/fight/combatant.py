@@ -1,5 +1,5 @@
 """Combatant: every key a combatant dict may hold in a fight, with its type
-and what it means (Notes/combat-ui-refactor-plan.md, step 2).
+and what it means (Notes/active/combat-ui-refactor-plan.md, step 2).
 
 The combat UI keeps each combatant (monster, player, summon, ally) as a plain
 dict: combat/fight/new_combatant.py builds it, the fight adds to it, and the
@@ -17,7 +17,7 @@ How the keys work:
   not read from the log. What the log keeps of a fight is plain JSON.
 - The schema is in sections, each a TypedDict of its own, and Combatant is
   all of them. What an encounter log saves of a non-player combatant
-  (Notes/lean-encounter-logs-plan.md) follows from them: how to build it
+  (Notes/done/lean-encounter-logs-plan.md) follows from them: how to build it
   again (FROM_KEY), and its FightState keys (FIGHT_STATE_KEYS). Everything
   else is its definition's (the stat block, rebuilt from the code) or is
   replayed from the log's events (REPLAYED_KEYS).

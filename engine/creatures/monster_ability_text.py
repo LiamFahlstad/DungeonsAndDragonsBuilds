@@ -1,5 +1,5 @@
 """A stat-block ability's name and text, read into the MonsterAbility fields
-the combat UI acts on (Notes/explicit-attributes-plan.md, Phase 4.2): its
+the combat UI acts on (Notes/active/explicit-attributes-plan.md, Phase 4.2): its
 `recharge`, `per_day`, `legendary_cost`, `at_turn_start`, `casts`,
 `uses_ability` and `moves_first`.
 

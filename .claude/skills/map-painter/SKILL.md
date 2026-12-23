@@ -33,5 +33,5 @@ Walls and blocking objects can't be entered. Difficult Terrain costs +1 ft./ft. 
 
 - A fight copies the map when it starts (the log's `"arena"`). After that it keeps its own copy. Saving the open encounter's map mid-fight goes through `_use_painted_map`, as one undo step (`UndoPoint.arena`).
 - No arithmetic on `col`/`row` outside `geometry.py`. Use `between`, `edges`, `offset`, `cell_name`.
-- [Notes/map-painter-plan.md](../../../Notes/map-painter-plan.md) is a living plan. Update its Status, Decisions, Qs and Revisions in the same change. Open work is its Q1-Q8.
+- [Notes/done/map-painter-plan.md](../../../Notes/done/map-painter-plan.md) is a living plan. Update its Status, Decisions, Qs and Revisions in the same change. Open work is its Q1-Q8.
 - Tests: `./run_tests.sh -q tests/combat/arena/test_terrain.py tests/combat/ui/arena/test_map_painter.py tests/combat/arena/test_arena.py tests/combat/ui/arena/test_arena_ui.py`.

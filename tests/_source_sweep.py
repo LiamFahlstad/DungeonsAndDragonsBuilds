@@ -1,5 +1,5 @@
 """The one place tests scan the source for what a package defines
-(Notes/explicit-over-implicit-plan.md, rule 3).
+(Notes/active/explicit-over-implicit-plan.md, rule 3).
 
 App code never finds classes or functions by walking folders: it reads an
 explicit list (a module's SPELLS, MONSTERS, ...). A test uses these helpers

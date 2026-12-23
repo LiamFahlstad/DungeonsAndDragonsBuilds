@@ -1,4 +1,4 @@
-"""Cover from the battle map in the combat window (Notes/combat-arena-plan.md,
+"""Cover from the battle map in the combat window (Notes/done/combat-arena-plan.md,
 step 19). Rules Glossary, Cover: Half Cover "+2 bonus to AC and Dexterity
 saving throws", Total Cover "can't be targeted directly". It counts in
 every attack path (the Use / Cast dialog, a monster's button, the Attack

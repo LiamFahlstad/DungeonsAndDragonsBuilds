@@ -1,5 +1,5 @@
 """The fight's state lives in combat/fight/fight.py's Fight
-(Notes/combat-ui-refactor-plan.md, step 5.2): a Fight needs no Qt, and the
+(Notes/active/combat-ui-refactor-plan.md, step 5.2): a Fight needs no Qt, and the
 combat window's attributes of the same names are its."""
 
 from combat.arena.arena import ArenaSettings

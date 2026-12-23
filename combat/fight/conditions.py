@@ -1,4 +1,4 @@
-"""A combatant's conditions, Qt-free (Notes/combat-ui-refactor-plan.md,
+"""A combatant's conditions, Qt-free (Notes/active/combat-ui-refactor-plan.md,
 step 5.3, conditions): gaining or losing one, as the combatant and the
 fight's statistics see it. What follows from it (Concentration broken, a
 Wild Shape form left, grapples ended, a linked badge taken off with its

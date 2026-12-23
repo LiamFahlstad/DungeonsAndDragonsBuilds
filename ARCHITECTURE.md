@@ -4,7 +4,7 @@ The repo is a D&D 5e (2024 rules) character engine that writes HTML character
 sheets, with a combat simulator and a Character Creator GUI on top. Its
 top-level folders are **layers**: each imports only the layers below it.
 `tests/codebase/test_layering.py` enforces the order (`LAYER_ORDER`, `MAY_IMPORT`).
-[Notes/folder-structure-plan.md](Notes/folder-structure-plan.md) records how the
+[Notes/done/folder-structure-plan.md](Notes/done/folder-structure-plan.md) records how the
 layout came about and why.
 
 ## The layers, from the bottom up

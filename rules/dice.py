@@ -2,7 +2,7 @@
 
 Text becomes a `Dice` once, where it enters (content as written, a fight
 log, what the GM types, rules text), and turns back into text only for
-display, as `str(dice)`. Notes/dice-object-plan.md has the whole plan.
+display, as `str(dice)`. Notes/done/dice-object-plan.md has the whole plan.
 
     Dice(2, Die.D6, bonus=3)  # 2d6 + 3
     Dice(1, Die.D8) + 2       # 1d8 + 2

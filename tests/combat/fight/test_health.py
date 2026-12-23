@@ -1,5 +1,5 @@
 """A combatant's health without the combat window (combat/fight/health.py,
-Notes/combat-ui-refactor-plan.md step 5.3).
+Notes/active/combat-ui-refactor-plan.md step 5.3).
 
 Expected values are the 2024 rules' (Rules Glossary): Death Saving Throws
 (three successes make you Stable, three failures kill you), Damage at 0 Hit
