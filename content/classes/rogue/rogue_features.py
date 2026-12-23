@@ -247,6 +247,7 @@ class WeaponMastery(Feature):
 class CunningAction(Feature):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Cunning Action",
             origin="Rogue Level 2",
             activation=FeatureActivation(action_type=ActionType.BONUS_ACTION),

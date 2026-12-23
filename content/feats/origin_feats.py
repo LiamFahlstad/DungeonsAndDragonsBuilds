@@ -105,6 +105,7 @@ class Skilled(OriginFeat):
 class Alert(OriginFeat):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Alert", origin="Origin Feat", trigger=FeatureTrigger.ON_INITIATIVE
         )
         self._proficiency = InitiativeProficiency()
@@ -211,6 +212,7 @@ class Crafter(OriginFeat):
 class Healer(OriginFeat):
     def __init__(self):
         super().__init__(
+            usage_tags=["heal"],
             name="Healer",
             origin="Origin Feat",
             activation=FeatureActivation(action_type=ActionType.ACTION),
@@ -269,6 +271,7 @@ class Healer(OriginFeat):
 class Lucky(OriginFeat):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff", "control"],
             name="Lucky",
             origin="Origin Feat",
             activation=FeatureActivation(action_type=ActionType.NO_ACTION),
@@ -462,6 +465,7 @@ class MagicInitiateWizard(MagicInitiate):
 class Musician(OriginFeat):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Musician",
             origin="Origin Feat",
             trigger=FeatureTrigger.AFTER_SHORT_REST,
@@ -524,6 +528,7 @@ class SavageAttacker(OriginFeat):
 class TavernBrawler(OriginFeat):
     def __init__(self):
         super().__init__(
+            usage_tags=["damage", "control"],
             name="Tavern Brawler", origin="Origin Feat", trigger=FeatureTrigger.ON_HIT
         )
         # Enhanced Unarmed Strike: 1d4 + Strength instead of the normal
@@ -603,6 +608,7 @@ class Tough(OriginFeat):
     def __init__(self):
         self._hp = HitPointsPerLevelBonus(2)
         super().__init__(
+            usage_tags=["buff"],
             name="Tough", origin="Origin Feat", trigger=FeatureTrigger.PASSIVE
         )
 

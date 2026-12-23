@@ -237,6 +237,7 @@ class UnarmoredDefenseText(Feature):
 class UnarmoredDefense(Feature):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Unarmored Defense",
             origin="Barbarian Level 1",
             trigger=FeatureTrigger.PASSIVE,
@@ -285,6 +286,7 @@ class WeaponMastery(Feature):
 class DangerSenseText(Feature):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Danger Sense",
             origin="Barbarian Level 2",
             trigger=FeatureTrigger.PASSIVE,
@@ -400,6 +402,7 @@ class PrimalKnowledgeSkillProficiency(Feature):
 class PrimalKnowledge(Feature):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Primal Knowledge",
             origin="Barbarian Level 3",
             activation=FeatureActivation(action_type=ActionType.NO_ACTION),

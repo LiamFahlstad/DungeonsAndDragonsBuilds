@@ -18,6 +18,7 @@ HUMAN_SIZES = (CreatureSize.MEDIUM, CreatureSize.SMALL)  # Chosen with the speci
 class Resourceful(Feature):
     def __init__(self):
         super().__init__(
+            usage_tags=["buff"],
             name="Resourceful",
             origin="Human Trait",
             trigger=FeatureTrigger.AFTER_LONG_REST,
