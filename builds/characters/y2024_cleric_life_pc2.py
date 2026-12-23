@@ -19,10 +19,10 @@ family Heroic Inspiration after a rest. Her spells are simple: no summons.
 Items: the Christmas magic turned her Lucia costume into gear. Her theme is
 Lucia's light and healing: Potions of Healing to hand out, Holy Water to
 throw at Krampus (2d8 Radiant against a Fiend) and a Healer's Kit to
-stabilize the fallen. Her Backpack (+8 slots) gives her 13 item slots (3 +
-Strength modifier + 8); 12 are used: the coat (3), the tray (1), the
-candlestick (1), the Lucia crown (1, her holy symbol), three potions, two
-flasks of Holy Water and the kit (1 each).
+stabilize the fallen. Her Side Pack (+4 slots) gives her 9 item slots (3 +
+Strength modifier + 4); all 9 are used: the coat (3), the tray (1), the
+candlestick (1), the Lucia crown (1, her holy symbol), the three potions
+(1), the two flasks of Holy Water (1) and the kit (1).
 """
 
 from building.character_builder import CharacterBuilder
@@ -81,41 +81,16 @@ def get_starter_class_builder():
         # The Lucia songs: Heroic Inspiration for the family after a rest.
         origin_feat=origin_feats.Musician(),
         armor=[
-            armor.ChainMailArmor(
-                armor_improvements=[
-                    Reskin(
-                        "Winter Coat",
-                        "A long, heavy wool coat worn over a white Lucia gown. Since "
-                        "the Christmas magic came, it turns blows like steel. Counts "
-                        "as Chain Mail.",
-                    )
-                ]
-            ),
-            armor.ShieldArmor(
-                armor_improvements=[
-                    Reskin(
-                        "Kitchen Tray",
-                        "The round tray the Lucia buns and coffee are carried on, "
-                        "still smelling of saffron. Counts as a Shield.",
-                    )
-                ]
-            ),
+            armor.ChainMailArmor(armor_improvements=[Reskin("Winter Coat")]),
+            armor.ShieldArmor(armor_improvements=[Reskin("Kitchen Tray")]),
         ],
         weapons=[
-            weapons.Warhammer(
-                weapon_improvements=[
-                    Reskin(
-                        "Candlestick",
-                        "A heavy brass candlestick from the dinner table. Its candle "
-                        "never goes out. Counts as a Warhammer.",
-                    )
-                ]
-            ),
+            weapons.Warhammer(weapon_improvements=[Reskin("Candlestick")]),
         ],
         items=[
             # The crown of candles she wears as Lucia is her holy symbol.
             (gear.HolySymbol(), 1),
-            (gear.Backpack(), 1),  # the Lucia basket
+            (gear.SidePack(), 1),  # the Lucia basket
             (gear.PotionOfHealing(), 3),
             (gear.HolyWater(), 2),  # from the church font; Krampus is a Fiend
             (gear.HealersKit(), 1),

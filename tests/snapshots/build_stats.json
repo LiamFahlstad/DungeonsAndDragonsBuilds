@@ -21029,7 +21029,7 @@
  },
  "Y2024_Barbarian_Berserker_PC1": {
   "ac": 17,
-  "carry": 14,
+  "carry": 10,
   "expertise": [
    false,
    false,
@@ -21171,11 +21171,6 @@
    ],
    [
     "Wood Axe",
-    5,
-    3
-   ],
-   [
-    "Hatchet",
     5,
     3
    ]
@@ -22825,7 +22820,7 @@
  },
  "Y2024_Cleric_Life_PC2": {
   "ac": 18,
-  "carry": 13,
+  "carry": 9,
   "expertise": [
    false,
    false,
@@ -25866,7 +25861,7 @@
  },
  "Y2024_Ranger_Hunter_PC4": {
   "ac": 15,
-  "carry": 12,
+  "carry": 8,
   "expertise": [
    false,
    false,
@@ -26017,7 +26012,7 @@
     3
    ],
    [
-    "Kitchen Knife",
+    "Fireplace Poker",
     5,
     3
    ]
@@ -26539,7 +26534,7 @@
  },
  "Y2024_Rogue_Thief_PC3": {
   "ac": 15,
-  "carry": 10,
+  "carry": 6,
   "expertise": [
    false,
    false,
@@ -26685,7 +26680,7 @@
     3
    ],
    [
-    "Toy Bow",
+    "Kitchen Knife",
     5,
     3
    ]
@@ -27190,7 +27185,7 @@
  },
  "Y2024_Warlock_Fiend_PC5": {
   "ac": 14,
-  "carry": 10,
+  "carry": 6,
   "expertise": [
    false,
    false,

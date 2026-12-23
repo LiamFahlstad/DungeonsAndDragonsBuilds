@@ -15,12 +15,11 @@ Goodberry feeds and heals the family, and Speak with Animals lets her ask
 the barn animals what they saw (they say animals talk on Christmas Eve).
 Her spells are simple: no summons, no reactions.
 
-Items: her theme is the hunter's kit: a Hunting Trap to set on Krampus's
-path, a Spyglass, a Climber's Kit for the icy roof and a second bundle of
-arrows. Her Backpack (+8 slots) gives her 12 item slots (3 + Strength
-modifier + 8); all 12 are used: the sweater (1), the Heavy longbow (2), the
-kitchen knife (1), two bundles of arrows (1 each), the trap (3), the
-spyglass (1) and the climber's kit (2). Gear: the best each under 100 GP.
+Items: her theme is the hunter's kit: a Spyglass, a Climber's Kit for the
+icy roof and a second bundle of arrows. Her Side Pack (+4 slots) gives her
+8 item slots (3 + Strength modifier + 4); all 8 are used: the sweater (1),
+the Heavy longbow (2), the fireplace poker (1), the two bundles of arrows
+(1), the spyglass (1) and the climber's kit (2). Gear: the best each under 100 GP.
 The Longbow (1d8, 150 feet) and Studded Leather (AC 15; Scale Mail would
 be AC 16, but with Disadvantage on Stealth for the scout).
 """
@@ -84,39 +83,16 @@ def get_starter_class_builder():
         ),
         armor=[
             armor.StuddedLeatherArmor(
-                armor_improvements=[
-                    Reskin(
-                        "Ugly Christmas Sweater",
-                        "A thick green Christmas sweater with a moose on it, worn "
-                        "under a hunting vest. Counts as Studded Leather Armor.",
-                    )
-                ]
+                armor_improvements=[Reskin("Ugly Christmas Sweater")]
             ),
         ],
         weapons=[
-            weapons.Longbow(
-                weapon_improvements=[
-                    Reskin(
-                        "Hunting Bow",
-                        "The hunting rifle from the gun cabinet, turned by the "
-                        "Christmas magic into a tall bow of birch. Counts as a Longbow.",
-                    )
-                ]
-            ),
-            weapons.Shortsword(
-                weapon_improvements=[
-                    Reskin(
-                        "Kitchen Knife",
-                        "The longest knife from the kitchen block, the one always "
-                        "borrowed for skinning. Counts as a Shortsword.",
-                    )
-                ]
-            ),
+            weapons.Longbow(weapon_improvements=[Reskin("Hunting Bow")]),
+            weapons.Shortsword(weapon_improvements=[Reskin("Fireplace Poker")]),
         ],
         items=[
             (gear.Arrows(), 2),  # two bundles of 20 arrows
-            (gear.Backpack(), 1),  # her worn hunting backpack
-            (gear.HuntingTrap(), 1),  # the old fox trap from the barn wall
+            (gear.SidePack(), 1),  # her worn hunting backpack
             (gear.Spyglass(), 1),  # her hunting binoculars
             (gear.ClimbersKit(), 1),  # for the icy roof in the storm
         ],

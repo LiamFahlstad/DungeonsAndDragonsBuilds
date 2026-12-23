@@ -12,14 +12,16 @@ Action (spill the marbles, throw flour, splash hot water), and Second-Story
 Work lets her climb up the chimney.
 
 Items: her theme is toy-box tricks, things to spill, throw and open with
-Fast Hands: the marbles (Ball Bearings), Caltrops, Alchemist's Fire and
-Thieves' Tools for the locked present cupboard. Her Backpack (+8 slots)
-gives her 10 item slots (3 + Strength modifier + 8); 9 are used: the
-sweater (1), the poker (1), the bow (1), the arrows (1), the marbles (1),
-the caltrops (1), two flasks of Alchemist's Fire (1 each) and the tools
-(1). Gear: the best each under 100 GP. Studded Leather (AC 15), a Rapier
-(1d8) and a Shortbow (1d6, 80 feet), both with Vex: a hit gives her
-Advantage on her next attack, which turns on Sneak Attack.
+Fast Hands: the marbles (Ball Bearings), Alchemist's Fire and Thieves'
+Tools for the locked present cupboard. Her Side Pack (+4 slots) gives her
+6 item slots (3 + Strength modifier + 4); all 6 are used: the sweater (1),
+the poker (1), the kitchen knife (1), the marbles (1), the two flasks of
+Alchemist's Fire (1) and the tools (1). Gear: the best each under 100 GP. Studded Leather (AC 15) and two
+Light weapons to fight with both: a Shortsword (1d6) with Vex, whose hit
+gives her Advantage on her next attack (which turns on Sneak Attack), and
+a Dagger (1d4, thrown 20/60 feet) with Nick, which makes the second
+weapon's extra attack part of her Attack action, leaving her Bonus Action
+free for Cunning Action or Fast Hands.
 """
 
 from building.character_builder import CharacterBuilder
@@ -80,43 +82,17 @@ def get_starter_class_builder():
         ),
         armor=[
             armor.StuddedLeatherArmor(
-                armor_improvements=[
-                    Reskin(
-                        "Ugly Christmas Sweater",
-                        "A thick, itchy, hand-knitted Christmas sweater with a "
-                        "reindeer on it. Said to be lucky. Counts as Studded "
-                        "Leather Armor.",
-                    )
-                ]
+                armor_improvements=[Reskin("Ugly Christmas Sweater")]
             ),
         ],
         weapons=[
-            weapons.Rapier(
-                weapon_improvements=[
-                    Reskin(
-                        "Fireplace Poker",
-                        "The long, thin iron poker from the fireplace, its tip as "
-                        "sharp as a needle since the Christmas magic came. Counts "
-                        "as a Rapier.",
-                    )
-                ]
-            ),
-            weapons.Shortbow(
-                weapon_improvements=[
-                    Reskin(
-                        "Toy Bow",
-                        "The toy bow from last year's Christmas presents, now a real one. "
-                        "Counts as a Shortbow.",
-                    )
-                ]
-            ),
+            weapons.Shortsword(weapon_improvements=[Reskin("Fireplace Poker")]),
+            weapons.Dagger(weapon_improvements=[Reskin("Kitchen Knife")]),
         ],
         items=[
             # A bag of marbles to spill on the floor (Fast Hands: Bonus Action).
             (gear.BallBearings(), 1),
-            (gear.Arrows(), 1),  # one bundle of 20 arrows for the toy bow
-            (gear.Backpack(), 1),  # her Christmas stocking
-            (gear.Caltrops(), 1),  # sharp tin gingerbread cookie cutters
+            (gear.SidePack(), 1),  # her Christmas stocking
             (gear.AlchemistsFire(), 2),  # lit Christmas sparklers
             (gear.ThievesTools(), 1),  # for the locked present cupboard
         ],
@@ -125,8 +101,8 @@ def get_starter_class_builder():
                 1: RogueLevel1(
                     skill_expertise_1=Skill.INVESTIGATION,
                     skill_expertise_2=Skill.STEALTH,
-                    weapon_mastery_1=weapons.Rapier(),
-                    weapon_mastery_2=weapons.Shortbow(),
+                    weapon_mastery_1=weapons.Shortsword(),
+                    weapon_mastery_2=weapons.Dagger(),
                 ),
                 2: RogueLevel2(),
                 3: RogueLevel3(),

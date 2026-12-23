@@ -23,8 +23,8 @@ Items: his theme is the watchmaker's eye for magic: a Magnifying Glass (his
 loupe) and two Spell Scrolls from the Warlock spell list (old Christmas
 cards whose greetings turned into spells): Detect Magic to find the magic
 Krampus hides in innocent things, and Comprehend Languages to read the
-sigil around the house. His Backpack (+8 slots) gives him 10 item slots (3
-+ Strength modifier + 8); 6 are used: the sweater (1), the broom (1), the
+sigil around the house. His Side Pack (+4 slots) gives him 6 item slots (3
++ Strength modifier + 4); all 6 are used: the sweater (1), the broom (1), the
 pocket watch (1, his arcane focus), the magnifying glass (1) and the two
 scrolls (1 each).
 """
@@ -91,31 +91,16 @@ def get_starter_class_builder():
         ),
         armor=[
             armor.StuddedLeatherArmor(
-                armor_improvements=[
-                    Reskin(
-                        "Ugly Christmas Sweater",
-                        "A brown Christmas sweater with a snowman on it, worn "
-                        "every December for forty years. Counts as Studded Leather "
-                        "Armor.",
-                    )
-                ]
+                armor_improvements=[Reskin("Ugly Christmas Sweater")]
             ),
         ],
         weapons=[
-            weapons.Quarterstaff(
-                weapon_improvements=[
-                    Reskin(
-                        "Broom",
-                        "The stiff birch broom from the porch, good for leaning on "
-                        "like a walking stick. Counts as a Quarterstaff.",
-                    )
-                ]
-            ),
+            weapons.Quarterstaff(weapon_improvements=[Reskin("Broom")]),
         ],
         items=[
             # His father's pocket watch, ticking again: his arcane focus.
             (gear.ArcaneFocus(), 1),
-            (gear.Backpack(), 1),  # his old leather bag from the watch shop
+            (gear.SidePack(), 1),  # his old leather bag from the watch shop
             (gear.MagnifyingGlass(), 1),  # his watchmaker's loupe
             # Old Christmas cards whose greetings turned into spells. Krampus
             # hides his magic in innocent things; Detect Magic finds it.

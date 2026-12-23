@@ -242,7 +242,7 @@
  "Y2014ClericDeathMortimerGrimvaleCharacterBuilder": {
   "full": {
    "character.html": "7e16a0a205868ba533e2d74917f744d9c1e05d9d12cfd2b30e93731cbcedf46a",
-   "features/level_01.html": "68029d1fba50eb2d66153a54d5f15d4efff9405e426c7734b6f44c23e412f15e",
+   "features/level_01.html": "b43e62cabc2c2cbb4e925435eb03d6d2857e0f76c18c2889eb6d56bdfacaff07",
    "features/level_02.html": "8b42604323f893d708f649313afd37d0dc82fad3e3a7f3c58657405548a843ef",
    "features/level_03.html": "77cef84f482971d02ea0ab1f2ee5195b2ebc69ee3696c0614de1ee527f43f61c",
    "features/level_04.html": "162ba6228a15452aa372505f67f6d2ccd67c2c62b524ee20bd2786895fb9b136",
@@ -259,14 +259,14 @@
    "features/level_15.html": "402dbd13fdd82ab629099534aa93100783ca497515919b9666f64b5d89855be8",
    "features/level_16.html": "35daea3e7849c0716c67669729b94d5f6f914151b377c29c733597aa93b14a58",
    "features/level_17.html": "8e0264b29d08584e4f9268c16b3a5191bbceb1f17015f55733817525c5ad77a7",
-   "full_character_sheet.html": "0abea0072332befa9d5ce90fe52979eb6ba6f42edd71e9f2e7e90c9d80e581e5",
+   "full_character_sheet.html": "f5769497da00970506647b5f39c8558447d8c32fa1b65133c35540975fe4734d",
    "items.html": "fd622dfb7a07b89a83e9f07973a867668f6e58e07f5ceb1e1cd994821db0620d"
   }
  },
  "Y2014ClericForgeBrennaHearthforgeCharacterBuilder": {
   "full": {
    "character.html": "41f3e3023e683d6c0ede0edb0bcd00d75c9bd55b9202b621201dd327f1050437",
-   "features/level_01.html": "d4ebef2da28ccac77f4388991e01e7e8128d49218c586ae2c3173532c64fc3de",
+   "features/level_01.html": "25f3ba8033f3f4463b4ea8d0e61c0de8a836a93860a88c7829b3452467b8d6a4",
    "features/level_02.html": "93ee7bce8562e716133a4edfcd62b29059d43180a0c6cfd417728b7f814455d1",
    "features/level_03.html": "13ada926009020dec987d0969edfd989b4c1ccc40b4fe49d173c7227e2f2ea68",
    "features/level_04.html": "d0aedd29468c5cf85b353a05deb654c0c1b44ae90436ffdf7c19d3962e80299a",
@@ -283,14 +283,14 @@
    "features/level_15.html": "8d2b8973ee95b4ace9692cb8e36ec9615e73ff3eee744d9d3a6e501cd21386ff",
    "features/level_16.html": "ad2df480a4b85a2c2491997fc88e5db1f0791b2c0948308af82e2f298af7df5d",
    "features/level_17.html": "0b0252da11778f21c7c986fa10f593c4024643e04420498e7fbd8ede82b43dd5",
-   "full_character_sheet.html": "b4b02df165d3218bc086c50cc4399ccae0d4f9816e10b0059a01858f29361c39",
+   "full_character_sheet.html": "2b5e29d7a875aa020251937b16a7f664c6da066c24cafb4dbb43dc7cf98da99e",
    "items.html": "9a327b0f03f62f5a83c998cc044982fedf6d926fd21b9030000e5f4075ca2f41"
   }
  },
  "Y2014ClericNatureWillowdaleFernstepCharacterBuilder": {
   "full": {
    "character.html": "eab963be9179c6e50db59a9f50fe4a5b8e5beb447abb0484182da3e63d0524d7",
-   "features/level_01.html": "3f218b5c4d79c92021bce8d0dbaf7afe8b2bb9b4ed48e336cff4485de5f36809",
+   "features/level_01.html": "395c3acd3cbf8a188f28954cc41c094bba04050743fd430ec6fd0552e8372cf8",
    "features/level_02.html": "14e82cbcb286e45a465eef4614a2fff89af76f1c9422ff1aad10ab7289e6cb09",
    "features/level_03.html": "c0899d95112fdb193dd376f13847a86b219ce590382fceeaeaa250bc6771d2c5",
    "features/level_04.html": "74c8eb3fe278e2b12a382df7616f1a3c15ab0590ac5466b0d7a08544b68bf28d",
@@ -307,14 +307,14 @@
    "features/level_15.html": "090dd808437f21bf79bc475bed2cc8b955e8788ec903ee9aeeb03563ee267432",
    "features/level_16.html": "d7a93cd4b0cec529cbd23c356220fdd3bdd2d402fb2ca18b22d78be213ff43cb",
    "features/level_17.html": "04ba9751515e5e6c950cc94c3de9105685ab2182e229e22aac5c9ac77412eb34",
-   "full_character_sheet.html": "f6211de1fa65dac2ba9414955243d053f6b623e0c24d28d02466bb67f1557a34",
+   "full_character_sheet.html": "b256642fc9c267e7c05fed7c72576ed625153a8ecc52b1b27f6783635002e5a5",
    "items.html": "ded07e24910a8f944a1e859463d55fc642bd9cc5a443e32f799d357a08025669"
   }
  },
  "Y2014ClericOrderCastellanTruewardCharacterBuilder": {
   "full": {
    "character.html": "769cc528dd0bc9bf81c65ba7f1f84dbb2f215fe32c85fbf5244cc71b3796fc1a",
-   "features/level_01.html": "e63198d9da14b30ee2485a1998f079931d0e36b73cfaa715d9dd2444b0e6582a",
+   "features/level_01.html": "88cd88ef3ff2c7824079530f33ad446bde81076a1687c6908da784b7acc4e175",
    "features/level_02.html": "b7a29ac97555b8f438108759a6509a5f843b5d2860d8bb92cc1152ed898616b5",
    "features/level_03.html": "23eaf9821c3fa584f0bbe74fd3656b502d6e56841b68b251961394a660504b42",
    "features/level_04.html": "3e6f93d0984e9608317bb76d561eabcf3c0edac0c9a9786a5501ea5dd5130c4a",
@@ -331,14 +331,14 @@
    "features/level_15.html": "02b9246fbc21fa4ad9401bc28753f6d16ed03a791e1134fed6dd3b665b2e191f",
    "features/level_16.html": "6797bb1d10a64cc0d2b831044797588e3c80d4689e3713a858d78c99b5d2cd7f",
    "features/level_17.html": "b8dd38e6a10a95b4ccf362a20d5b31ebf5483a56da9ae5bf47c73153d942f987",
-   "full_character_sheet.html": "c3295a02003493f92706ceb12ca00a2de012273dc82476b10afd40ff9a30d382",
+   "full_character_sheet.html": "76a554f78d12569c65f5fca9a4011afe6a5eddfb958c9d0bcb358cbe7bdd9ff6",
    "items.html": "14c5136353f0739c78e0618ce0053bd412caa92b47c81602740d28b7f225bfb9"
   }
  },
  "Y2014ClericPeaceHalcyonMeadowlightCharacterBuilder": {
   "full": {
    "character.html": "fd1b74804fcfcfa1581961bb54dbeefee35ea16c0e70836339ee5bca40f8c222",
-   "features/level_01.html": "57f948c85c79d38a0b9ba22f41b19f8a63856dde65dce3cedfec32a8d447abd8",
+   "features/level_01.html": "9721df2b9f91671ae7020e9b81ae88dc1e6e5a0e91ff77aaf31424907f6d1d36",
    "features/level_02.html": "99165eb029dfff0e1b629cd7c3a314c92098f303016cef96672efd0d4c867197",
    "features/level_03.html": "a24d5b57e34a21c1fa88b051dc85a67e2592756ad9e487227ac0b6d43d6dafb9",
    "features/level_04.html": "9af3461a7fb45031f33039a71fe5dca5b24d7c9bc972e9caa4933b088f9c1723",
@@ -355,14 +355,14 @@
    "features/level_15.html": "1b0436c3026861cabcbdf1e9906d26bac59031c9ea7c03ded1a4faa7ed08fb4e",
    "features/level_16.html": "93cca99aa5b64647ff5b1ac1aba29af33aed67f71fc243c9711b45d681ac645d",
    "features/level_17.html": "347d12456e05520b52ca4b1ddd5482586542c23e0fc1c278fd51da9fe9d7696d",
-   "full_character_sheet.html": "6cc3bbea214676f94026a460b8e0c66b60a8a1c0a44f7d83d99d30eefb3f4b2e",
+   "full_character_sheet.html": "b0938b41035da656359edf11153336dfeb40fc067a7b8fe514364f0b0ad494a9",
    "items.html": "92bf206a6e5e16712b83ff4f24e55f84b56e595f8aa0fa8172e783b314d38ad4"
   }
  },
  "Y2014ClericTempestStormWavecrestCharacterBuilder": {
   "full": {
    "character.html": "53e55eaa3b8e3ee3b50687850433fbd47c1e2c780ad7ff6eca8ce53e97a5e629",
-   "features/level_01.html": "1d7f45da24fc2740235c12bfe111dcf4e49781eed8976cfbe0dbf0c7a88793ce",
+   "features/level_01.html": "631b3920c25007dbe5b133ec864c37e566d66a8812120051f7dfd9ed46938a19",
    "features/level_02.html": "a30567aabe5b1c086b063c69fc24e0132d1de31a4d41bd77180c4cffe4bfedc2",
    "features/level_03.html": "6e0e6d6e81318a053c05b27ef64a8aa42f2ada551bfc65921326feb9f7e84f55",
    "features/level_04.html": "1ab4481dd74ecd5e598f312967814c9e15c6b4e958a862efef5ee1e5f2f6d454",
@@ -379,14 +379,14 @@
    "features/level_15.html": "4fb20e084da63d1c478d0ce3631926efb2ed24cd6a08e207de5a758b05f4e705",
    "features/level_16.html": "a761a6fd6c2b458c49b6fa4975ccfccd569a1b5d03db0c30cf81e47ab6d805d5",
    "features/level_17.html": "e9038d2c18af575fa829f4328c17e591fa1c06088adc24041f0caf465d55ae4a",
-   "full_character_sheet.html": "8f6cbc7e5434438e07ec89ae715e2052f1ad83ccdcf022d7aa9175bd917ef814",
+   "full_character_sheet.html": "73c2ee125a7de33247a81c3637ad2fa9d71cc0717c35a25dbf3d40c2e47b2048",
    "items.html": "9e20c6a02cad4ce077b9c690950868cc3e38ac021bb0a0cece2309caba74b2f7"
   }
  },
  "Y2014ClericTwilightVesperNightsongCharacterBuilder": {
   "full": {
    "character.html": "4881716b1164654374ef5ce1b8b127ed23955167c7a2dd3f6f4c7e58da3fc7be",
-   "features/level_01.html": "7a40998610529435bf9f97aa637a6116194ca138247557ce11ee1477619315fc",
+   "features/level_01.html": "657d96d3ca8440cdfed6bcae641bd50b56817b3ad7d11d68ee7033144c97bdb7",
    "features/level_02.html": "4f1716fa12f3cdfed022dce6902fc1b0d921500b24b41273831466cbae206801",
    "features/level_03.html": "16c686e023c750e8aae4c1fe9d8b4e1624c6a7088e628b5f0334ace2c887fbec",
    "features/level_04.html": "d3c9a686c8a71604932f48f75e2502fc13c37cbc848c3ea287a6900f57f26b03",
@@ -403,7 +403,7 @@
    "features/level_15.html": "0300d466018f794661566dc1cd932d2f154dbec65f54c93421859cd8a63ed0bc",
    "features/level_16.html": "5c5a5adae9c3c737bc5d6740b8defb989b074029a4cf42e2a26e768711946476",
    "features/level_17.html": "b5ec4fb647f779bebd0c77f5ec7f4b7672088894d556c8663777dd0c20a185ec",
-   "full_character_sheet.html": "db58f39bb654b5858457c6961430a22295f12b533c5a9358011395f1800f03e6",
+   "full_character_sheet.html": "abee72be0d033c858e885e0c5a470ff8c4c045e0b11fd9189655613054f6c6e7",
    "items.html": "ffb6880a15d58112d54fcaa2125b4d74e63f77301883fcf49dc7b9712139ff12"
   }
  },
@@ -1302,7 +1302,7 @@
  "Y2024ClericArcanaMaelisRunewardCharacterBuilder": {
   "full": {
    "character.html": "5eea2ee30565a0cfadb1cf419acb3d6a3108ed92f429ab1bf44b24e58b353bb2",
-   "features/level_01.html": "8c8874abb81a1bcbbcd47a8d7be3c62e8ee3f46d83e5c31baac9993ccd169f83",
+   "features/level_01.html": "ab449f231db57a9f3fa04cda2a4a248b7d7613f55235d5dea0c0e60ad38416dd",
    "features/level_02.html": "a299f00e59d68dbacbdd34db5d5bbdb54b7877aa96907ff6f6698d3580a1f073",
    "features/level_03.html": "62e618bb29c9abdfbc66d63d51172fb8a37926877eb0a64743de0ff01db25698",
    "features/level_04.html": "940fd16562fe204c46ce757edad76c3e5e2f70a73ec807f7ec8c0063e06a2a7e",
@@ -1319,14 +1319,14 @@
    "features/level_15.html": "24e178d53bef4608879ace747feec13ae24dd2df2ba16eadc4b20215352f6047",
    "features/level_16.html": "f4bf080fad7fff251d1a2764b041fcc29b6bc461bbb0c490de6a6de60458e50d",
    "features/level_17.html": "c580d1cedca691dc9c93a4f61a9f75ac25d433fd43f157d7439c63b366607c99",
-   "full_character_sheet.html": "f8c13ef4e173930ee627d401259e42864cc82b3850a6d2d296854948091128ee",
+   "full_character_sheet.html": "2a13f18935f357807e565f0a4d539f4ba6719fdb8e020f7ef480d4ec91e529d6",
    "items.html": "091314ade246f494dd8235684eeb22286ba9c3d8ba31cae5416d1678fcf11721"
   }
  },
  "Y2024ClericDisciplineSeraphineLightmendCharacterBuilder": {
   "full": {
    "character.html": "be0d2c00acd83b55003cbc7fc94f12bc4f83b7118de8c9e17b114055f53a4188",
-   "features/level_01.html": "a08cf486cc692c3a1e65e3c302687d3aebe0cc3c3a312064025f55deb9033039",
+   "features/level_01.html": "4bdb39958b9af352c36128bda084fe9dc07e679be558195806429fc1966ec03c",
    "features/level_02.html": "4075cc70bff90b39df99c5ab45e16e4ef45973303c508e4c7d41b401d9da1811",
    "features/level_03.html": "968f4e1799f944f05c8f320db1c1d0c1aaf513d9090a6496d29afc90fa5d2664",
    "features/level_04.html": "475561412d189824e7f84916ded16e64244e2bd6715b9475a1b32aff1ec83c80",
@@ -1346,38 +1346,38 @@
    "features/level_18.html": "a9de37c857085d22c98c832ad53f06fb357574c9ac9fc1722ff2bbebf387783b",
    "features/level_19.html": "c9f3c69c3899da39e351713761321d2596ccda5a22d306d0acdd8bd971d4bfbb",
    "features/level_20.html": "1bcc1a2bc20c2d7e118bfa4d2625d7560d45c354ed61f32eb8b9a6c58ecf1465",
-   "full_character_sheet.html": "bb0ef9d0b6115a968eb9ac132a54d52f1c1a26d61ab052fc4cd97dd41bb8e105",
+   "full_character_sheet.html": "e37b1d7929c81e0888c192922831a37dff4781548afe00b4d1ea5cfc6749f2dc",
    "items.html": "a8b52e3ead9f3be1d3860547ecc3eebaad715d251f84def029697e463741bbf7"
   }
  },
  "Y2024ClericGraveAnselDuskvaleCharacterBuilder": {
   "full": {
    "character.html": "dfc8f2135d5c2e9ae633c1694885b39252c3d84d459614f68c4e2574ffcf94c0",
-   "features/level_01.html": "77f0cc46339814173f6053861497b5a9ccaaff30802b0c403478127837cf1cc9",
+   "features/level_01.html": "adfa4194a4650e07ea62205bc38102df40770b4427e4ff18f3a4d805f9748f77",
    "features/level_02.html": "2f64201a8d2b4b10becc04e840e5c97714adcfa1c26efa42851ccfe7543473c7",
    "features/level_03.html": "7d1eb959740928774b86ba74481c16a3f3fd6d58c29bbcf389d5961257c1b79a",
-   "full_character_sheet.html": "f8dc0085cdf5597d888a890bfc3ffdc175bd0a58445c7a4f5826c5f8129daa5a",
+   "full_character_sheet.html": "8528dacfa872ed1e418e3b4b3bbf3ddf5ef85e1bafb0dfd98734425b5c7c4058",
    "items.html": "02df7359ab80881c721e9db572a2abf4d05bdefc89396f95f73a10678940cfa7"
   }
  },
  "Y2024ClericKnowledgeIolanthePagewellCharacterBuilder": {
   "full": {
    "character.html": "2733db6f2a5d00f681019cdbde9de74718a53946a1358511cf638d3c36696e70",
-   "features/level_01.html": "45c9e881b5bc139e84a9f93f719b6e4d9a827b381ad3c7cc03b20e533ff00011",
+   "features/level_01.html": "9249b75eae54219d416f45018266526fe480faa0d330e77c90048b44ce39ee1d",
    "features/level_02.html": "83380c07ea84dda05b060ee89cb558018f24a2ec46fb5d531864087cc93ca5de",
    "features/level_03.html": "1f1d2bc47e3c23da5b6885215f772b75f52b29363c504532c241d0d3a1314381",
    "features/level_04.html": "1b15a2693021a523845183e61bb3b9580e044bc2b4e4443d1ec1e5d09aba6268",
-   "full_character_sheet.html": "524984592f965cfe3650215ecb9505538f9807c47721e14604cc00e626ad1a59",
+   "full_character_sheet.html": "ff9fa97c0fd7ca9f1fd49e444626f056b05d6941480307a653b39b73c6b22310",
    "items.html": "334a695fe8683e0dcfc8e7b79eab15cb21e94dd1db385b32ccfbed2009594d17"
   }
  },
  "Y2024ClericLightAmaraSunkindleCharacterBuilder": {
   "full": {
    "character.html": "2ee438893d4abab03c97403b97ad9bbfe256816ddcb20cfe718277384f5b9b87",
-   "features/level_01.html": "4533115f8477ad6336c751805c802bf004ddbf2ff7ccdd47d6053ea2b6180f2b",
+   "features/level_01.html": "75679b0ecbe52bd7347e2429a4ff3d8c0b460b16d789ed5affeaed53fe64460e",
    "features/level_02.html": "9b4e3278c5ca8a5628e8043b7acf5cb92d6ddd6737324e6533b3492cfc3915c7",
    "features/level_03.html": "b2b5906457ca1dad7b531f62981963876920cdb5a9132846ad09ea888e4b2fc7",
-   "full_character_sheet.html": "f33af1beb93afc76cf6f52b129f3cb660fc4ce39c4c28ce49b9eed8be8b93344",
+   "full_character_sheet.html": "ba033a097f026764a0b749215965850d22a2b5e0a9329d88b1421f30fec8c574",
    "items.html": "5bce2e9242a523dd3a0907f4536d563ca61ac9bb5aa198f2df21fa9baf142c12"
   }
  },
@@ -2364,8 +2364,8 @@
    "features/level_01.html": "768386b81de0fc1212e5b3cd84f5418ab2c8cd9b1bed55e7bcad9893320c7692",
    "features/level_02.html": "8d6de3c6801a6401171f7f95bc8efc44fdba7e78d77e031a8d7f6b871d35cc30",
    "features/level_03.html": "9b9f1063fe3a54257e426cf2caa734cf37338477ec553d603ac308165c37b3c6",
-   "full_character_sheet.html": "0127dbd51ada1d00477665d09cbaf217acbf7f00e2851bde1fd61827aaabff84",
-   "items.html": "6f3ce16d1891f3610c3b61da884b8b3fbb07834886487f1b97bf04cd94e15d55"
+   "full_character_sheet.html": "0b835555a714d32cf7c0be9c02713ac1856a7b60df9e3005c250b10e35a27d3c",
+   "items.html": "91f30707647a69e12942845f330b40ed9ab1225e3aa34aeb0b1238ad3d6f15f7"
   }
  },
  "Y2024_Barbarian_Berserker_YmiraSkullcrusher": {
@@ -2472,42 +2472,42 @@
  "Y2024_Cleric_Knowledge_ThaddeusLoreweaver": {
   "full": {
    "character.html": "b3a1368a1347a843627e5931ba45b987e7fc36b1b07c91f7ea281bd7d8bfe5dd",
-   "features/level_01.html": "d4b3f77026c280d4ee6373b2984362ac92a4fadeeae7ace3594dc50b988e787f",
+   "features/level_01.html": "59a580cb323c7c86cc49434e13f993007634f65aa091d668803b75ca74ab2fcf",
    "features/level_02.html": "9ea43ed8047af200cd11d96afd9e3a04071d05d0fb87f4a207317f04a21606e2",
    "features/level_03.html": "73ad71078381f9f71aa2f168cdc2b619c35e3f3b19a38f3f2dcef29148fab6cd",
    "features/level_04.html": "417053652f509f9e62db2228d951470197ea8645b4c15bf46504c956e8486dd9",
-   "full_character_sheet.html": "015c4f5da5e7be7f7a73a6f429a1e974df6cd2fae69c82df86ea149eec9ab3c3",
+   "full_character_sheet.html": "d76e62aae5766f4e3ee758a023f6b6ad3078f51e03ad084ed274ba6d246eaff4",
    "items.html": "5e7de66739554a51ca74d543a0e280f526d9bf501769510c7f8bfb0c48ca8141"
   }
  },
  "Y2024_Cleric_Life_PC2": {
   "full": {
    "character.html": "5c5e9350bf0c23e10a5fc41404903e71971634a46e67bc35e95f7023d8eb2bd7",
-   "features/level_01.html": "29eefa6e8934931a30b83c9d0bad3f7bf771bf76f6a085f6fb025fb9fe88e9e2",
+   "features/level_01.html": "c0fa0a780896eb12a19d73aabceded62a3670a62c5bd7671473c95705c794dd0",
    "features/level_02.html": "822e03aef0c93e73f7bcbfdfb7a672d69d5d19eec3f384d622d77e3b3086f813",
    "features/level_03.html": "b58054e3b04664bcbef74040de73f227f3acf5946f45d45c3e14d473df72efc1",
-   "full_character_sheet.html": "02ef67fe05c0ee5ff9f8ad0eed6e2fe4c1f13d5d5a9a066421a682607ef0f8c2",
-   "items.html": "22d8e1658407fa7a27804d954e7f3319e2c9a946eb448684e2bc1569a7f5bf08"
+   "full_character_sheet.html": "84a3657c80c03403922eeef6a19dea3f7f82b24b2e0b32ed45c5a24bec8e64b3",
+   "items.html": "41759805b35130c5d4899e4b2d38fbc1840f2245b247f582e1d140dba0596c90"
   }
  },
  "Y2024_Cleric_Light_GabrielGreybeard": {
   "full": {
    "character.html": "6727d18e9acc4a829054666361839311fe5d17341ed79ffab8ed87e5cd632eb1",
-   "features/level_01.html": "8dc2f2a976f5ea4835fb60b80c0eed48d8bafc76c32ec7c53fd180c7a93e3708",
+   "features/level_01.html": "671a8c223c15e8cb6643573c70850735c59570f95a874eace3959c3f8497c2e7",
    "features/level_02.html": "ab9f9251c46bbd5486d2b16d176b69363cca0ba3ab429d4dc60ca2d77602def0",
    "features/level_03.html": "d55f9b242d8fc8ff579d1ae6118f277087808298843879ecaa1ea965859f2df9",
    "features/level_04.html": "941909f79ad6547952bb5cd659f4810ace9af29244a91e30eb891e8d0dc55015",
-   "full_character_sheet.html": "94b43c7ea92f2a2fe3e76a4cf2d113b04191e4be7c8ac9bf6a66431a32b6ce39",
+   "full_character_sheet.html": "18e994c475636e77c4d71bd5b97ad8b89585c1d8c838e639aac7fcb553d6fd42",
    "items.html": "241d8ede565cc141a014b5517486969c20dd733bab55d13e9e98b9e3540e0511"
   }
  },
  "Y2024_Cleric_Light_SolenneBrightward": {
   "full": {
    "character.html": "1414b73fca26f9e1b7999a40f72f11046b374c33bbd439ccf16204ea36df7bab",
-   "features/level_01.html": "1a101342d796342d552e4751fb7b7399ba238209224a7c92d7a125b8a38a5c6d",
+   "features/level_01.html": "9eee9eeec14adc81b359e0e60b0e96ef781af4140ecab0af5d382170792b5479",
    "features/level_02.html": "a8966ee0cc7f4530e90e6aba5ce4f113a7f4a40cb9a60f91c771721830197aa4",
    "features/level_03.html": "1e77a955878dcfbc95f21161e22431f605d3f69d94e755931f4896203a449f64",
-   "full_character_sheet.html": "7a61cf472107cf54667a955a58b1de627441e6435fb938d2e15cf734e7f3434f",
+   "full_character_sheet.html": "ec3ed9bfc458ada48a57c3225398f76f87e918870823b4dd600d57e364c3c7c7",
    "items.html": "32593b2a4874ae840bddc01ae9af2707bf1810d21ab53f6cd86e5b25aea032cf"
   }
  },
@@ -2731,8 +2731,8 @@
    "features/level_02.html": "871a5073f624f9661e1dcb9e2f1e5f002e532cc3d7af89290c997d61bd4200f3",
    "features/level_03.html": "d25b778cf4901fe5dca10190d0b6d813cf47de5376a3f87a6e258195c0a99e3c",
    "fighting_styles.html": "9fa61660d91bdae12f2ce82270bc31322102456b137ab1664d9784bb5b795a3d",
-   "full_character_sheet.html": "9643166e42bdbc97d89aa419526d0930dc49e990b2d6bf44ce6fe92ffe3c9078",
-   "items.html": "a4eceb8ebd4b8dc5b807c00011cbc8b7383fb90f1044957040acece9b8555501"
+   "full_character_sheet.html": "3ff2ca6a6a9ada4b7b26bcc7dc96cd631f198557612d643ad3bb6eaf6c43d267",
+   "items.html": "d0a4e8ff028e372617ecbc95f0fa45a79834e05676a241d98f95cd75d4ad617b"
   }
  },
  "Y2024_Rogue_ArcaneTrickster_ThumSchtock": {
@@ -2789,8 +2789,8 @@
    "features/level_01.html": "413f372d1959aa1365bf1a9197c192d947495230ff07ccfd771dbe54ececf103",
    "features/level_02.html": "dd62ecec7f2477302d5994d455f204b330011ae602b3e7f40c5bb9eba058f2dc",
    "features/level_03.html": "ed905cfe1811ca63a61c9c146684836dd5febf567f4728297a3a3f3fc01e4bb3",
-   "full_character_sheet.html": "2dcc87a4073e66cedbcdb2d31dd52a6ebdcfb1ab9ed66323e37dea6d9528a6b0",
-   "items.html": "fcb87bd7e56aa56dd2606c9ad0ea6957b7b6c514bb7d607d03ecefed80ab7275"
+   "full_character_sheet.html": "db0d748bba6cfda47afb5fec8c196c4a0b06939ac7d89463ab2f78258461a292",
+   "items.html": "23153f293d654ccb06c3ba1d92c5547e9e9d1f9d13deb5b6e58f270ff7395047"
   }
  },
  "Y2024_Sorcerer_Draconic_IgnatiaEmberscale": {
@@ -2834,8 +2834,8 @@
    "features/level_01.html": "101565d2c3f4c022fb6e5aa07c73044cf9efd99c165f311cc0f82d25f6fea15f",
    "features/level_02.html": "0d18f53fc3197ee4475b4f0d22775156bf90997b2206399fb074adcf94a8d334",
    "features/level_03.html": "51af6b0d45eba1cc3026de8f1e51675d6e03fd490c9f2dc1a0f03361a42e4922",
-   "full_character_sheet.html": "3ac3bf49486499bb719deb92f1232bfd31b34e9410e771d94f0440c5b88d3008",
-   "items.html": "43d916287ce663b8e6241411943b5b366603c5340dd5ea7b7da684918eabe4ea"
+   "full_character_sheet.html": "408e0ef705b0a2718f9f1e757cf30496c6a90129030ca0b78bbe880d22a5ea4c",
+   "items.html": "6f281a863ae463e79af61557ea2054285737172d9257c50a8fc2e13e63b56a6e"
   }
  },
  "Y2024_Wizard_Bladesinger_IlyanaBladesong": {

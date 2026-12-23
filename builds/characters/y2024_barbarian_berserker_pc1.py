@@ -19,9 +19,9 @@ leaves the Shield hand.
 
 Items: the Christmas magic turned his everyday things into gear. His theme
 is holding Krampus down: throw the Net (Restrained), or grapple him and bind
-him with the Rope or the Chain. His Backpack (+8 slots) gives him 14 item
-slots (3 + Strength modifier + 8); 6 are used: the tray (1), the two
-axes (1 each), the rope (1), the chain (1) and the net (1).
+him with the Rope or the Chain. His Side Pack (+4 slots) gives him 10 item
+slots (3 + Strength modifier + 4); 5 are used: the tray (1), the axe (1),
+the rope (1), the chain (1) and the net (1).
 """
 
 from building.character_builder import CharacterBuilder
@@ -80,38 +80,13 @@ def get_starter_class_builder():
         origin_feat=origin_feats.TavernBrawler(),
         armor=[
             # No armor: Unarmored Defense. A Shield still adds its 2.
-            armor.ShieldArmor(
-                armor_improvements=[
-                    Reskin(
-                        "Kitchen Tray",
-                        "The big tray the Christmas ham was carried in on, dented "
-                        "but now as hard as steel. Counts as a Shield.",
-                    )
-                ]
-            ),
+            armor.ShieldArmor(armor_improvements=[Reskin("Kitchen Tray")]),
         ],
         weapons=[
-            weapons.Battleaxe(
-                weapon_improvements=[
-                    Reskin(
-                        "Wood Axe",
-                        "The axe from the woodshed, humming with Christmas magic. "
-                        "Counts as a Battleaxe.",
-                    )
-                ]
-            ),
-            weapons.Handaxe(
-                weapon_improvements=[
-                    Reskin(
-                        "Hatchet",
-                        "The small hatchet for splitting kindling by the fireplace, "
-                        "balanced for throwing. Counts as a Handaxe.",
-                    )
-                ]
-            ),
+            weapons.Battleaxe(weapon_improvements=[Reskin("Wood Axe")]),
         ],
         items=[
-            (gear.Backpack(), 1),  # the army rucksack he left home with
+            (gear.SidePack(), 1),  # the army rucksack he left home with
             (gear.Rope(), 1),  # the tow rope from the kick-sled in the barn
             (gear.Chain(), 1),  # the car's snow chains
             (gear.Net(), 1),  # the fishing net from the boathouse
