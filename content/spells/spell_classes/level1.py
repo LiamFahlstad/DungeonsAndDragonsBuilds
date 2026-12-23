@@ -4611,7 +4611,7 @@ class Sanctuary(ClassSpell):
             "You ward a creature within range. Until the spell ends, any creature who targets the warded creature with an attack roll or a damaging spell must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell. This spell doesn’t protect the warded creature from areas of effect.\n"
             "The spell ends if the warded creature makes an attack roll, casts a spell, or deals damage."
         ),
-        usage_tags=("damage",),
+        usage_tags=("buff", "control"),
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "5b622bd5322b7466")

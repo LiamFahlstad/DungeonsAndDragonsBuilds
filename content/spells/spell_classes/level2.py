@@ -707,7 +707,7 @@ class Aid(ClassSpell):
             "Choose up to three creatures within range. Each target’s Hit Point maximum and current Hit Points increase by 5 for the duration.\n"
             "Using a Higher-Level Spell Slot. Each target’s Hit Points increase by 5 for each spell slot level above 2."
         ),
-        usage_tags=("heal",),
+        usage_tags=("buff", "heal"),
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "60bd730010139a96")
