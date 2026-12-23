@@ -1,47 +1,48 @@
 """Most feats, species traits and fighting styles, and many subclasses, are
 taken by no build, so the sheet tests never render their improved
 descriptions. Build each one here, with constructor arguments synthesized
-from its signature, and render it."""
+from its signature, and render it.
+
+The features come from the lists: what each class and subclass grants at
+levels 1-20 (tests/_class_features.py), every option a
+pick offers (the Creator's CHOICES: feats, Epic Boons, maneuvers, ...).
+Species traits and background features are in no list, so they are swept."""
 
 import enum
-import importlib
 import inspect
 import typing
 
 import pytest
 
+from character_creator.registry import CHOICES
+from content import backgrounds
+from content.feats import fighting_styles
 from content.spells import lists
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from rules.damage import DamageType
 from engine.features.feature import Feature
 from engine.spells.spell_list import choice_list
-from engine.features.fighting_style import FightingStyle
 from sheets.feature_cards import improved_description_to_html
 from tests._builds import ALL_BUILDS
-from tests._paths import REPO_ROOT
-
-# Every module of content/: features live with their class, species or feat.
-CONTENT_ROOT = REPO_ROOT / "content"
-FEAT_MODULES = tuple(
-    ".".join(path.relative_to(REPO_ROOT).with_suffix("").parts)
-    for path in sorted(CONTENT_ROOT.rglob("*.py"))
-    if "feature_generation" not in path.parts and path.name != "__init__.py"
-)
-STYLE_MODULE = "content.feats.fighting_styles"
+from tests._source_sweep import classes_defined_in, classes_defined_under
+from tests._class_features import CHOSEN, default_builds
 
 
-def _defined_in(module_name, base):
-    module = importlib.import_module(module_name)
-    return [
-        cls
-        for cls in vars(module).values()
-        if inspect.isclass(cls)
-        and issubclass(cls, base)
-        and cls.__module__ == module_name
-        and not inspect.isabstract(cls)
-        and not cls.__name__.startswith("_")
+def _features() -> tuple[type[Feature], ...]:
+    """Every feature to render, each once, in a fixed order (xdist workers
+    must collect the same tests)."""
+    granted = [feature for build in default_builds() for feature in build.features()]
+    options = [
+        option
+        for options in CHOICES.values()
+        for option in options
+        if issubclass(option, Feature)
     ]
+    unlisted = classes_defined_under("content.species", Feature) + classes_defined_in(
+        backgrounds, Feature
+    )
+    return tuple(dict.fromkeys(granted + list(CHOSEN) + options + list(unlisted)))
 
 
 def _argument(cls, name, annotation, damage_type=DamageType.NECROTIC):
@@ -155,8 +156,7 @@ def _build_with(cls, damage_type):
 
 IMPROVED_FEATS = [
     cls
-    for module in FEAT_MODULES
-    for cls in _defined_in(module, Feature)
+    for cls in _features()
     if any(
         "get_improved_description" in base.__dict__
         for base in cls.__mro__
@@ -165,7 +165,7 @@ IMPROVED_FEATS = [
 ]
 IMPROVED_STYLES = [
     cls
-    for cls in _defined_in(STYLE_MODULE, FightingStyle)
+    for cls in fighting_styles.FIGHTING_STYLES
     if "get_improved_description" in cls.__dict__
 ]
 

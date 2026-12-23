@@ -482,6 +482,7 @@ and say why any count changed.
 - [x] Step 6. The Creator reads entries, not names (6a, 6b; 2026-12-21,
   one name clash kept as it was, DI-177, see Revisions)
 - [ ] Step 7. Features listed per class and subclass; handouts read the catalog
+  (7a done (helper, completeness test), handouts next)
 - [ ] Step 8. Declare what the Creator infers (CS-032)
 - [ ] Step 9. Keep it that way
 
@@ -775,3 +776,59 @@ and say why any count changed.
   classes no builder grants. If a level-20 build of every class and
   subclass turns out too slow for the handouts and the test, cache the
   result per test session; don't go back to a hand-written list.
+- **Step 7a (2026-12-23): the helper and the completeness test.**
+  - *Design.* The helper is `content/classes/default_builds.py`:
+    `build_with_defaults(entry, choices) -> DefaultBuild`. It sits in
+    `content`, below the Creator, so the Creator (Step 8) and the handouts
+    tool can both import it, and it imports neither Qt nor
+    `character_creator`. It builds each level with `DefaultChoices` and
+    grants the levels through the engine's own `MulticlassBuilder.create()`
+    at level 20 (a subclass on its class). `DefaultBuild.feature_grants()`
+    and `features()` read the grants stamped with the entry's kind (CLASS or
+    SUBCLASS), each with its level. Step 8 reads `DefaultBuild.sources`
+    for the spells. `DefaultChoices` makes the Creator's picks as values:
+    the first spell or enum member not yet used (class skills first), and
+    the first class pick by name, its own required parameters made the
+    same way. For a pick between classes (`A | B`) it takes the first,
+    where the Creator leaves the field for the player to type. The
+    Creator's `CHOICES` live above `content`, so the caller passes them in.
+    `ui.py` still holds its own copy of these rules as widget
+    expressions. Step 8 should make it read `DefaultChoices` instead, so
+    the rule lives in one place.
+  - *Declared picks.* Six parameters accept less than their annotation
+    says, and the allowed values are checked only in code: Primal Lore,
+    Blessings of Knowledge (2), Enchanting Conversationalist, Genie's
+    Splendor and Otherworldly Glamour (skill pools), plus Arcane Warrior's
+    ability. The helper's `_PICKS` names a valid pick for each, from the
+    feature's own `SKILL_POOL`/`VALID_SKILLS` where it has one. It goes
+    when Step 8 puts each pool in its annotation. The Creator's own default
+    Arcane Warrior (Strength) is refused: DI-194.
+  - *Counts.* 13 classes and 136 subclasses, all of which build. The class
+    packages (`content/classes/<class>/`) define 962 feature classes; the
+    shared modules beside them are out of scope. Of those 962, 880 are
+    granted by exactly one class or subclass with the defaults (none by
+    two), and 35 only by a choice: 30 options of a list pick (23 maneuvers
+    and 7 arcane shots, read from the field's annotation and `CHOICES`) and
+    5 picks between classes, listed in `CHOSEN` (Thaumaturge, the Cleric's
+    Potent Spellcasting, Primal Strike, Horde Breaker, Multiattack
+    Defense). The remaining 47 are known gaps: DI-190 (Psion, 26: no
+    `CharacterClass` member, no entry), DI-191 (11 domain and oath spell
+    features; the levels use `add_spell`), DI-192 (7 replaced or text-only)
+    and DI-193 (3 public bases).
+  - *Time.* All 149 builds take about 3 s, cached once per session in
+    `tests/_class_features.py` (`default_builds()`).
+  - *Descriptions test.* `test_improved_descriptions_render.py` now reads
+    the default builds, `CHOSEN` and every Feature option in `CHOICES`;
+    only species traits and the two background features are swept. Before
+    and after: 1,281 and 1,237 features with an improved description, and
+    13 fighting styles in both. The 44 dropped are all known gaps.
+  - *Surprises.* `tests/_class_features.py` is new because a test may not
+    import another test file (`test_test_layout`). A class pick defaults to
+    the first by name every time, as in the Creator, so the Battle Master
+    gets Ambush eleven times. A class's `features()` also hold the two
+    features its builder grants at level 1 besides its levels (SpellSlots,
+    MulticlassProficiencies). For the handouts: `CHOSEN` sits in tests,
+    and a tool must not import tests. If the handouts need the pick
+    alternatives, move `CHOSEN` into the helper. `discovery_sites` needed
+    no change. Unrelated: the More Info goldens for arcanaloth and sphinx
+    fail on HEAD since d8829799 (DI-195).

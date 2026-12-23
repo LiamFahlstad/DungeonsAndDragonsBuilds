@@ -608,6 +608,78 @@ Casting the spells now builds these from the caster (content/spells/spell_summon
 **History**
 - 2026-12-23 main session (Claude Opus 5.5): found
 
+### DI-190 · The Psion class package (26 feature classes) is unreachable: no CharacterClass.PSION and no ClassEntry in content/classes/catalog.py
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `content/classes/psion/psion_features.py`, `content/classes/psion/subclasses`
+- **Effort:** large
+- **Criticality:** low
+
+content/classes/psion/ defines the Psion's features and three subclasses (Metamorph, Psykinetic, Telepath), but rules.classes.CharacterClass has no PSION and catalog.CLASSES/SUBCLASSES list none of it, so no build, Creator or handout can grant them. Found by tests/content/classes/test_granted_features.py (KNOWN_GAPS). Fix: finish and register the class (CharacterClass member, CLASS/SUBCLASS entries, catalog), or move the draft out of content/.
+
+**History**
+- 2026-12-23 main-session: found
+
+### DI-191 · Domain and Oath spell Feature classes are never granted: the level builders grant those spells with add_spell instead
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `content/classes/cleric/subclasses/cleric_life.py`, `content/classes/paladin/subclasses/paladin_devotion.py`
+- **Effort:** small
+- **Criticality:** low
+
+GraveDomainSpells, KnowledgeDomainSpells, LifeDomainSpells, LightDomainSpells, TrickeryDomainSpells, WarDomainSpells (cleric subclasses) and OathOfTheAncientsSpells, OathOfDevotionSpells, GenieSpells, GlorySpells, OathOfVengeanceSpells (paladin subclasses) are defined but no level builder grants them: e.g. ClericLifeLevel3.add_features calls data.add_spell(Spells.Bless) directly. Dead code, or the sheet is missing their cards. Found by tests/content/classes/test_granted_features.py (KNOWN_GAPS). Fix: grant the feature (with its spells) or delete the class.
+
+**History**
+- 2026-12-23 main-session: found
+
+### DI-192 · Seven class Feature classes no level builder grants (superseded or used only as text)
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `content/classes/bard/bard_features.py`, `content/classes/paladin/paladin_features.py`
+- **Effort:** small
+- **Criticality:** low
+
+bard_features.ExpertiseLevel9, druid_features.AdditionalWildShapeForms, fighter_features.EpicBoon, fighter_battle_master.CombatSuperiority, monk_features.UnarmoredDefenseText (barbarian grants its own), paladin_features.FightingStyle (paladin grants fighting_styles.FightingStyle picks) and paladin_features.AbjureFoes (only read inside another feature's description) are defined but never granted. Found by tests/content/classes/test_granted_features.py (KNOWN_GAPS). Fix per class: grant it, delete it, or (AbjureFoes) make it a private helper.
+
+**History**
+- 2026-12-23 main-session: found
+
+### DI-193 · Public, non-abstract base classes Maneuver, ArcaneShotOption and WildShapeBoost read as features nobody grants
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `content/classes/fighter/maneuvers.py:17`, `content/classes/fighter/subclasses/fighter_arcane_archer.py`, `content/classes/druid/wild_shape_forms.py`
+- **Effort:** small
+- **Criticality:** low
+
+Each is only a base for the real options (maneuvers, arcane shots, Circle Forms) but is public and not abstract, so a sweep of the class packages counts it as a feature that is never granted. Found by tests/content/classes/test_granted_features.py (KNOWN_GAPS). Fix: make each abstract (an abstractmethod) or private (_Maneuver), updating the names CHOICES and annotations use.
+
+**History**
+- 2026-12-23 main-session: found
+
+### DI-194 · The Creator's default Fighting Style is Arcane Warrior with Strength, which Arcane Warrior refuses
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `character_creator/ui.py:1364`, `content/feats/fighting_styles.py:321`
+- **Effort:** small
+- **Criticality:** low
+
+ClassPickerEditor defaults to the first choice by name (ArcaneWarrior), and its spellcasting_ability: Ability defaults to the first member, STRENGTH; ArcaneWarrior.__init__ raises ValueError for anything but INT/WIS/CHA, so a fresh Fighter, Paladin, Ranger or Swords Bard likely fails to build until the player changes it. Seen while writing content/classes/default_builds.py, which declares INTELLIGENCE in its _PICKS. Fix: declare the allowed abilities in the annotation (plan Step 8) so the default is a valid one.
+
+**History**
+- 2026-12-23 main-session: found
+
+### DI-195 · test_more_info_unchanged fails for arcanaloth and sphinx since d8829799 gave their Spellcasting a casts field
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/combat/ui/test_more_info.py`, `content/monsters/cr_12/monsters.py`
+- **Effort:** small
+- **Criticality:** low
+
+Commit d8829799 (Give restored monster Spellcasting lists their casts field) changed the restored stat blocks, and the More Info golden for arcanaloth and sphinx wasn't regenerated, so ./run_tests.sh -q -x stops there on a clean HEAD. Fix: look at the More Info diff for the two, and if the casts lines are intended, regenerate their golden.
+
+**History**
+- 2026-12-23 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
