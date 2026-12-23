@@ -1,5 +1,76 @@
 {
  "a_christmas_guest/Y2024RangerHunterPC4CharacterBuilder": {
+  "Attacks | Fireplace Poker": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": 5,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": false,
+   "damage": "1d6 + 3 Piercing",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": false,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "attack",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "+5  1d6 + 3 Piercing",
+   "until": null,
+   "upcast": []
+  },
+  "Attacks | Fireplace Poker: Vex": {
+   "ability": null,
+   "action_cost": null,
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Vex": [
+     {
+      "by_caster": true,
+      "mode": "Advantage",
+      "once": true,
+      "type": "AttacksAgainst"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Vex",
+   "counts_uses": false,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": null,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "",
+   "summary": "Vex  on a hit, deals damage",
+   "trigger": {
+    "after": "Fireplace Poker",
+    "event": "hit",
+    "needs_damage": true,
+    "optional": false
+   },
+   "until": [
+    "end",
+    "source"
+   ],
+   "upcast": []
+  },
   "Attacks | Hunting Bow": {
    "ability": null,
    "action_cost": "Action",
@@ -64,77 +135,6 @@
    },
    "until": [
     "start",
-    "source"
-   ],
-   "upcast": []
-  },
-  "Attacks | Kitchen Knife": {
-   "ability": null,
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": 5,
-   "concentration": false,
-   "condition": "",
-   "counts_uses": false,
-   "damage": "1d6 + 3 Piercing",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": false,
-   "is_unavailable": false,
-   "note": "",
-   "repeat_save": false,
-   "roll": "attack",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "+5  1d6 + 3 Piercing",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Kitchen Knife: Vex": {
-   "ability": null,
-   "action_cost": null,
-   "amount_kind": "Damage",
-   "badge_modifiers": {
-    "Vex": [
-     {
-      "by_caster": true,
-      "mode": "Advantage",
-      "once": true,
-      "type": "AttacksAgainst"
-     }
-    ]
-   },
-   "bonus": null,
-   "concentration": false,
-   "condition": "Vex",
-   "counts_uses": false,
-   "damage": "",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "Vex  on a hit, deals damage",
-   "trigger": {
-    "after": "Kitchen Knife",
-    "event": "hit",
-    "needs_damage": true,
-    "optional": false
-   },
-   "until": [
-    "end",
     "source"
    ],
    "upcast": []
@@ -276,49 +276,6 @@
    "until": null,
    "upcast": []
   },
-  "Features | Faerie Fire (Magic Initiate)": {
-   "ability": "DEX",
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "area": {
-    "shape": "Cube",
-    "size_ft": 20
-   },
-   "badge_modifiers": {
-    "Faerie Fire": [
-     {
-      "outlined": true,
-      "type": "Vision"
-     },
-     {
-      "mode": "Advantage",
-      "sight": "the attacker can see it",
-      "type": "AttacksAgainst"
-     }
-    ]
-   },
-   "bonus": null,
-   "concentration": true,
-   "condition": "Faerie Fire",
-   "counts_uses": true,
-   "damage": "",
-   "dc": 13,
-   "duration_seconds": 60,
-   "feature_name": "Faerie Fire (Magic Initiate)",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "Without a spell slot. Once it's used, cast the spell with a slot until a Long Rest. An affected creature sheds Dim Light.",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "Faerie Fire",
-   "summary": "1/1  DC 13 DEX  Faerie Fire",
-   "until": null,
-   "upcast": []
-  },
   "Features | Hunter's Mark (Favored Enemy)": {
    "ability": null,
    "action_cost": "Bonus Action",
@@ -354,6 +311,32 @@
    "until": null,
    "upcast": []
   },
+  "Features | Speak with Animals (Magic Initiate)": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 600,
+   "feature_name": "Speak with Animals (Magic Initiate)",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Without a spell slot. Once it's used, cast the spell with a slot until a Long Rest.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "Speak with Animals",
+   "summary": "1/1",
+   "until": null,
+   "upcast": []
+  },
   "PC 4's Spells | Cure Wounds": {
    "ability": null,
    "action_cost": "Action",
@@ -381,36 +364,6 @@
    "upcast": [
     "2d8"
    ]
-  },
-  "PC 4's Spells | Druidcraft": {
-   "ability": null,
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "area": {
-    "shape": "Cube",
-    "size_ft": 5
-   },
-   "bonus": null,
-   "concentration": false,
-   "condition": "",
-   "counts_uses": true,
-   "damage": "",
-   "dc": null,
-   "duration_seconds": 0,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": false,
-   "is_unavailable": false,
-   "note": "",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "Druidcraft",
-   "summary": "",
-   "until": null,
-   "upcast": []
   },
   "PC 4's Spells | Ensnaring Strike": {
    "ability": "STR",
@@ -477,49 +430,6 @@
    "upcast": [
     "1d6"
    ]
-  },
-  "PC 4's Spells | Faerie Fire": {
-   "ability": "DEX",
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "area": {
-    "shape": "Cube",
-    "size_ft": 20
-   },
-   "badge_modifiers": {
-    "Faerie Fire": [
-     {
-      "outlined": true,
-      "type": "Vision"
-     },
-     {
-      "mode": "Advantage",
-      "sight": "the attacker can see it",
-      "type": "AttacksAgainst"
-     }
-    ]
-   },
-   "bonus": null,
-   "concentration": true,
-   "condition": "Faerie Fire",
-   "counts_uses": true,
-   "damage": "",
-   "dc": 13,
-   "duration_seconds": 60,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "An affected creature sheds Dim Light.",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "1",
-   "spell_level": 1,
-   "spell_name": "Faerie Fire",
-   "summary": "DC 13 DEX",
-   "until": null,
-   "upcast": []
   },
   "PC 4's Spells | Goodberry": {
    "ability": null,
@@ -639,6 +549,32 @@
    "slot_level": "None",
    "spell_level": 1,
    "spell_name": "Hunter's Mark",
+   "summary": "",
+   "until": null,
+   "upcast": []
+  },
+  "PC 4's Spells | Message": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 6,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 0,
+   "spell_name": "Message",
    "summary": "",
    "until": null,
    "upcast": []

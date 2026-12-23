@@ -18614,7 +18614,7 @@
   "features": [
    "Free Background Ability Bonus",
    "Free Background Skill Proficiency",
-   "Tavern Brawler",
+   "Savage Attacker",
    "Barbarian Proficiencies",
    "Class Skill Proficiencies",
    "Rage",
@@ -18646,9 +18646,8 @@
   "temp_hp": 0,
   "visibility_states": [],
   "weapons": [
-   "Unarmed Strike  1d20+5  dmg 1d4 +3",
-   "Wood Axe  1d20+5  dmg 1d8 +3",
-   "Hatchet  1d20+5  dmg 1d6 +3"
+   "Unarmed Strike  1d20+5  dmg 1d1 +3",
+   "Wood Axe  1d20+5  dmg 1d8 +3"
   ]
  },
  "Y2024_Barbarian_Berserker_YmiraSkullcrusher": {
@@ -22154,18 +22153,8 @@
    },
    {
     "ability": "Wisdom",
-    "level": 0,
-    "name": "Druidcraft"
-   },
-   {
-    "ability": "Wisdom",
     "level": 1,
     "name": "Ensnaring Strike"
-   },
-   {
-    "ability": "Wisdom",
-    "level": 1,
-    "name": "Faerie Fire"
    },
    {
     "ability": "Wisdom",
@@ -22176,6 +22165,16 @@
     "ability": "Wisdom",
     "level": 1,
     "name": "Hunter's Mark"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Message"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Speak with Animals"
    },
    {
     "ability": "Wisdom",
@@ -22194,7 +22193,7 @@
   "weapons": [
    "Unarmed Strike  1d20+3  dmg 1d1 +1",
    "Hunting Bow  1d20+7  dmg 1d8 +3",
-   "Kitchen Knife  1d20+5  dmg 1d6 +3"
+   "Fireplace Poker  1d20+5  dmg 1d6 +3"
   ]
  },
  "Y2024_Rogue_ArcaneTrickster_ThumSchtock": {

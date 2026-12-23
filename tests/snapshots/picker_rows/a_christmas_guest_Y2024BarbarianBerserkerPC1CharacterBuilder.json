@@ -1,76 +1,5 @@
 {
  "a_christmas_guest/Y2024BarbarianBerserkerPC1CharacterBuilder": {
-  "Attacks | Hatchet": {
-   "ability": null,
-   "action_cost": "Action",
-   "amount_kind": "Damage",
-   "bonus": 5,
-   "concentration": false,
-   "condition": "",
-   "counts_uses": false,
-   "damage": "1d6 + 3 Slashing",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": false,
-   "is_unavailable": false,
-   "note": "",
-   "repeat_save": false,
-   "roll": "attack",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "+5  1d6 + 3 Slashing",
-   "until": null,
-   "upcast": []
-  },
-  "Attacks | Hatchet: Vex": {
-   "ability": null,
-   "action_cost": null,
-   "amount_kind": "Damage",
-   "badge_modifiers": {
-    "Vex": [
-     {
-      "by_caster": true,
-      "mode": "Advantage",
-      "once": true,
-      "type": "AttacksAgainst"
-     }
-    ]
-   },
-   "bonus": null,
-   "concentration": false,
-   "condition": "Vex",
-   "counts_uses": false,
-   "damage": "",
-   "dc": null,
-   "duration_seconds": null,
-   "feature_name": "",
-   "half_on_save": false,
-   "is_described": true,
-   "is_unavailable": false,
-   "note": "",
-   "repeat_save": false,
-   "roll": "save",
-   "row_name": "",
-   "slot_level": "None",
-   "spell_level": 0,
-   "spell_name": "",
-   "summary": "Vex  on a hit, deals damage",
-   "trigger": {
-    "after": "Hatchet",
-    "event": "hit",
-    "needs_damage": true,
-    "optional": false
-   },
-   "until": [
-    "end",
-    "source"
-   ],
-   "upcast": []
-  },
   "Attacks | Unarmed Strike": {
    "ability": null,
    "action_cost": "Action",
@@ -79,7 +8,7 @@
    "concentration": false,
    "condition": "",
    "counts_uses": false,
-   "damage": "1d4 + 3 Bludgeoning",
+   "damage": "4 Bludgeoning",
    "dc": null,
    "duration_seconds": null,
    "feature_name": "",
@@ -93,7 +22,7 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "+5  1d4 + 3 Bludgeoning",
+   "summary": "+5  4 Bludgeoning",
    "until": null,
    "upcast": []
   },
@@ -373,7 +302,7 @@
    "until": null,
    "upcast": []
   },
-  "Features | Tavern Brawler: Push": {
+  "Features | Savage Attacker": {
    "ability": null,
    "action_cost": null,
    "amount_kind": "Damage",
@@ -384,9 +313,9 @@
    "damage": "",
    "dc": null,
    "duration_seconds": null,
-   "feature_name": "Tavern Brawler",
+   "feature_name": "",
    "half_on_save": false,
-   "is_described": true,
+   "is_described": false,
    "is_unavailable": false,
    "note": "",
    "repeat_save": false,
@@ -395,13 +324,7 @@
    "slot_level": "None",
    "spell_level": 0,
    "spell_name": "",
-   "summary": "pushed 5 ft.",
-   "trigger": {
-    "attacks": "unarmed strike",
-    "event": "hit",
-    "once_per_turn": true,
-    "when": "the Unarmed Strike was part of the Attack action on your turn"
-   },
+   "summary": "",
    "until": null,
    "upcast": []
   },
