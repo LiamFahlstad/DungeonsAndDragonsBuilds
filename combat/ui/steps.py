@@ -38,7 +38,12 @@ def show_step(app: CombatWindowState, result: StepResult):
     """Redraw the cards of who changed, add the turn-column buttons a move
     came to, say the status, take away a spent Reaction's Opportunity
     Attack buttons (arena step 23), save the fight state and bring the views
-    up to date, as the operation asked."""
+    up to date, as the operation asked. Whoever left on a turn that was
+    theirs alone has it passed first, as Next passes it (inside the
+    operation's undo step), and leaves the fight after."""
+    for char in result.leaving_on_own_turn:
+        app._advance_turn()
+        app.fight.remove(char)
     for char in result.removed:
         app._forget_removed(char)
     if result.all_cards:

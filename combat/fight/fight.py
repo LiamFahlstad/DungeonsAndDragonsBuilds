@@ -238,6 +238,11 @@ class Fight:
         start, end = self.turn_span(self.current_turn_idx)
         return self.initiative_order[start:end]
 
+    def is_own_turn(self, char: dict) -> bool:
+        """Whether it's char's turn and no one else's (not a group's)."""
+        group = self.current_turn_group()
+        return len(group) == 1 and group[0] is char
+
     def is_last_turn(self) -> bool:
         if not self.initiative_order:
             return True

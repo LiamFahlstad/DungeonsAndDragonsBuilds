@@ -236,7 +236,10 @@ def remove_from_fight(step: Step, char: dict):
     """Take char out of the fight and the turn order, keeping whoever's
     turn it is (the next one's, when it was char's). What it concentrates
     on ends first: nobody holds it once char is gone. The window takes it
-    off its screens (StepResult.removed)."""
+    off its screens (StepResult.removed). On a turn that is char's alone,
+    the window takes it out instead, once it has passed that turn as Next
+    does (StepResult.leaving_on_own_turn): the round and what the turn
+    passing ticks go on."""
     if CombatStatus.CONCENTRATING.value in char.get("conditions", []) or (
         held_by_concentration(step.fight.characters, char["name"])
     ):
@@ -245,7 +248,10 @@ def remove_from_fight(step: Step, char: dict):
     # Glossary, Grappling).
     for held in grappled_by(char, step.fight.characters):
         remove_condition(step, held, Condition.GRAPPLED.value, source=char)
-    step.fight.remove(char)
+    if step.fight.is_own_turn(char):
+        step.result.leaving_on_own_turn.append(char)
+    else:
+        step.fight.remove(char)
     step.result.removed.append(char)
 
 
@@ -259,6 +265,8 @@ def vanish_at_zero_hp(step: Step, summon: dict) -> bool:
         return False
     if not any(c is summon for c in step.fight.characters):
         return False
+    if any(c is summon for c in step.result.removed):
+        return False  # It vanished earlier in this step, on its own turn.
     owner = owner_name(summon)
     # Logged while it's still there, so players read it if they saw it.
     step.log(

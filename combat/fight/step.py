@@ -58,6 +58,10 @@ class StepResult:
     # Who left the fight (a summon vanishing at 0 Hit Points): the window
     # takes them off the initiative screen, the selection and the targets.
     removed: list[dict] = field(default_factory=list)
+    # Who of `removed` left on a turn that was theirs alone: they are still
+    # in the fight, so the window passes their turn as Next passes it, then
+    # takes them out of it (Fight.remove).
+    leaving_on_own_turn: list[dict] = field(default_factory=list)
     # Whether to rebuild every card (one left the grid) and bring the turn
     # highlight, tracker and turn buttons up to date.
     all_cards: bool = False
