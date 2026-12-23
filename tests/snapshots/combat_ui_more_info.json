@@ -297,7 +297,7 @@
            0,
            2
           ],
-          "text": "<b><i>Spellcasting.</i></b> The arcanaloth casts one of the ... [181 chars, sha1 ea2a4a23f442]",
+          "text": "<b><i>Spellcasting.</i></b> The arcanaloth casts one of the ... [333 chars, sha1 054c5c80455a]",
           "type": "QLabel",
           "word_wrap": true
          },
@@ -7195,7 +7195,7 @@
            0,
            2
           ],
-          "text": "<b><i>Spellcasting.</i></b> The sphinx casts one of the foll... [171 chars, sha1 8c51c83a26c5]",
+          "text": "<b><i>Spellcasting.</i></b> The sphinx casts one of the foll... [306 chars, sha1 3c75066ddcdb]",
           "type": "QLabel",
           "word_wrap": true
          },
