@@ -50,12 +50,12 @@ python -m tools.prepare_encounters --campaign a_christmas_guest
 
 | Encounter | Command |
 |---|---|
-| The Old Christmas Presents (moderate) | `python run_combat_simulator.py --scenario a_christmas_guest_old_presents --player-log` |
-| Krampus (high; boss) | `python run_combat_simulator.py --scenario a_christmas_guest_krampus --player-log` |
+| The Old Christmas Presents (high) | `python run_combat_simulator.py --scenario a_christmas_guest_old_presents --player-log` |
+| Krampus (beyond high; high as a boss) | `python run_combat_simulator.py --scenario a_christmas_guest_krampus --player-log` |
 
 Against the five level 3 players (`--difficulty`):
 
-- **The Old Christmas Presents** is 1,180 XP, Moderate. Two Nutcracker
+- **The Old Christmas Presents** is 1,180 XP, High (just past the Moderate budget of 1,125). Two Nutcracker
   Soldiers and two Possessed Teddy Bears fight from the start, among three
   Wrapped Presents (Present 1-3). Two Mischievous Christmas Elves, the Runaway Toy Train and
   the Present Mimic are hidden from the players. At the end of each round one
@@ -63,7 +63,7 @@ Against the five level 3 players (`--difficulty`):
   players**) and remove the present. A present broken before it opens never
   releases its toy, so remove that toy instead. The Mimic is revealed when
   someone touches it or it attacks.
-- **Krampus** is 2,300 XP, High (Moderate on this repo's 1.5x boss budgets).
+- **Krampus** is 2,300 XP, Beyond High (High on this repo's 1.5x boss budgets).
   He fights alone. The darkness phase (half damage, Disadvantage on attacks
   against him until the fuse box, fireplace and tree are lit), using the
   house, and the last stand at 25% HP are run by the GM. His Naughty List

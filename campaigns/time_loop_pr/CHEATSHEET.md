@@ -56,15 +56,15 @@ and **Long Rest**. The party log picks this campaign by itself;
 
 When a log holds a fight in progress, the window asks whether to continue it or
 restart it (undoing it for the party too). Against the four level 3 players
-(`--difficulty`): Outside the Gates is 700 XP, Low (680 net of Mira and the
+(`--difficulty`): Outside the Gates is 700 XP, Moderate (680 net of Mira and the
 Cat): a human paladin, Cedric, hidden from the players at the start; a dwarf cleric, Brenna; an elf druid, Sylvaris,
 in Dire Wolf form; and an orc assassin, Durgash. The Drunk Oxe is 600 XP (the Low
 budget), and The Square is 1600 XP (the High budget): its guards alone are
 900 XP (Moderate), three pairs that each share one turn (two Gilded Sentinels,
 Animated Armor; two Watch Officers, Spy; two Guard Dogs, Wolf), and Mirelle,
 the Gilded Knight (homebrew CR 3, in
-`content/monsters/cr_3/monsters_homebrew.py`) adds 700. Mira is 2500 XP, about
-1.5x the High budget: Mira, Princess of the Loop (homebrew CR 5, in
+`content/monsters/cr_3/monsters_homebrew.py`) adds 700. Mira is 2500 XP, Beyond
+High at about 1.5x the High budget: Mira, Princess of the Loop (homebrew CR 5, in
 `content/monsters/cr_5/monsters_homebrew.py`) is 1800, and her Warrior
 (Mirelle's stat block) 700.
 

@@ -121,7 +121,7 @@ CONFIG = CampaignSpec(
             id="goblin_warband_ambush",
             title="Goblin Warband Ambush",
             description="A goblin warband with hexers and worgs ambushes the party; Greypaw fights alongside them.",
-            difficulty="Moderate for the full party (6x level 4): 2500 XP, 2300 net of Greypaw.",
+            difficulty="High for the full party (6x level 4, Moderate 2250, High 3000): 2500 XP, 2300 net of Greypaw.",
             monsters=[
                 CombatantSpec(GoblinHexer, "Goblin Hexer", count=2),
                 CombatantSpec(GoblinBoss, "Goblin Boss", count=3),
@@ -148,7 +148,7 @@ CONFIG = CampaignSpec(
             id="goblin_warband_ambush_friendly_goblins",
             title="Goblin Warband Ambush (Friendly Goblins)",
             description="The goblin warband ambush, with a band of friendly goblins fighting alongside the party and Greypaw. A fourth goblin boss and three more goblin warriors join the warband to keep the difficulty the same.",
-            difficulty="Moderate for the full party (6x level 4): 2850 XP, 2300 net of Greypaw and the friendly goblins.",
+            difficulty="High for the full party (6x level 4, Moderate 2250, High 3000): 2850 XP, 2300 net of Greypaw and the friendly goblins.",
             monsters=[
                 CombatantSpec(
                     GoblinHexer, "Goblin Hexer", count=2, group="Goblin Hexers"
@@ -258,7 +258,7 @@ CONFIG = CampaignSpec(
             id="curse_broken_horde",
             title="The Curse-Broken Horde",
             description="A horde of Accursed the curse has twisted into new shapes: Curse Cracked, Curse Body Broken and Curse Mind Broken, with Brain-Bloated and Curse-High Accursed among them. Four Fresh Accursed are hidden at the start: reveal them when the newly dead rise mid-fight.",
-            difficulty="Moderate for the full party (6x level 4): 2300 XP (2100 if the Fresh Accursed never rise).",
+            difficulty="High for the full party (6x level 4, Moderate 2250, High 3000): 2300 XP; Moderate at 2100 if the Fresh Accursed never rise.",
             monsters=[
                 CombatantSpec(CurseMindBroken, "Curse Mind Broken", count=2),
                 CombatantSpec(
@@ -291,7 +291,7 @@ CONFIG = CampaignSpec(
             id="cursed_braud_and_marda",
             title="Cursed Braud and Marda",
             description="Braud the Broad and Marda, friends of the party, turned into Accursed. Braud still shields Marda; the curse's special zombies fight at their side: two Curse Cracked, two Curse Body Broken and a Curse Mind Broken. Harat fights alongside the party.",
-            difficulty="Moderate for five level 4 players (everyone but Kivi): 2300 XP, 2100 net of Harat.",
+            difficulty="High for five level 4 players (everyone but Kivi; Moderate 1875, High 2500): 2300 XP, 2100 net of Harat.",
             players=["Obmar", "Edmund", "Clover", "Gabriel", "Thum"],
             monsters=[
                 CombatantSpec(BraudTheBroad, "Braud the Broad"),

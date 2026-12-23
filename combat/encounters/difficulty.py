@@ -6,8 +6,11 @@ things that changed between 2014 and 2024, implemented here:
 1. XP thresholds. The 2014 DMG had four difficulty tiers per character
    level -- Easy/Medium/Hard/Deadly. The 2024 rules (SRD 5.2.1, "XP Budget
    per Character") replaced these with THREE tiers -- Low/Moderate/High.
-   There is no "Deadly" tier in the current rules: an encounter at or
-   above a party's High threshold is simply classified "High" difficulty.
+   There is no "Deadly" tier in the current rules. Each budget is the
+   most XP an encounter of that difficulty may cost, so an encounter is
+   rated by the lowest budget its XP stays within: 800 XP against a Low
+   budget of 600 and a Moderate of 900 is Moderate. Past the High budget
+   it is "Beyond High", which the rules don't build to.
    Thresholds are class-agnostic (based purely on character level), and a
    party's threshold is the sum of each member's own per-level threshold,
    so mixed-level parties are handled naturally.
@@ -149,26 +152,26 @@ def party_thresholds(character_levels: list[int]) -> PartyThresholds:
 
 class Difficulty(StrEnum):
     """How hard an encounter is for a party: the 2024 rules' Low, Moderate
-    and High, and Trivial below Low."""
+    and High, and Beyond High past the High budget."""
 
-    TRIVIAL = "Trivial"
     LOW = "Low"
     MODERATE = "Moderate"
     HIGH = "High"
+    BEYOND_HIGH = "Beyond High"
 
 
 def classify_difficulty(xp: int, thresholds: PartyThresholds) -> Difficulty:
-    """Standard 5e ">=" convention: an encounter is classified by the
-    highest tier its XP has reached or passed. Below the party's Low
-    threshold, the encounter is "Trivial" (not a 2024 DMG term, but a
-    useful bottom bucket -- the DMG only names Low/Moderate/High)."""
-    if xp >= thresholds.high:
-        return Difficulty.HIGH
-    if xp >= thresholds.moderate:
-        return Difficulty.MODERATE
-    if xp >= thresholds.low:
+    """The lowest tier whose XP budget `xp` doesn't exceed. A 2024 budget is
+    the most XP an encounter of that difficulty may cost, so XP on a budget
+    is that tier and XP past it is the next one; past the High budget it is
+    Beyond High."""
+    if xp <= thresholds.low:
         return Difficulty.LOW
-    return Difficulty.TRIVIAL
+    if xp <= thresholds.moderate:
+        return Difficulty.MODERATE
+    if xp <= thresholds.high:
+        return Difficulty.HIGH
+    return Difficulty.BEYOND_HIGH
 
 
 @dataclass(frozen=True)
@@ -201,7 +204,7 @@ class EncounterDifficultyResult:
     @property
     def high_budget_ratio(self) -> float:
         """`net_xp` as a multiple of the party's High threshold: how far past
-        High an encounter goes, which `difficulty` doesn't say (1.5 for an
+        High an encounter goes, which Beyond High doesn't say (1.5 for an
         encounter half again over High)."""
         return self.net_xp / self.thresholds.high
 

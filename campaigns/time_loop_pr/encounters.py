@@ -60,7 +60,7 @@ CONFIG = CampaignSpec(
             id="time_loop_pr_outside_the_gates",
             title="Outside the Gates",
             description="An easy fight against a rival adventuring party: a human paladin tank, a dwarf healer, an elf druid wild-shaped into a dire wolf, and an orc assassin.",
-            difficulty="Low: 700 XP against the four level 3 players (Low 600, Moderate 900); 680 net of Mira and the Cat.",
+            difficulty="Moderate: 700 XP against the four level 3 players (Low 600, Moderate 900); 680 net of Mira and the Cat.",
             monsters=[
                 CombatantSpec(
                     HumanPaladinOfDevotion, "Cedric", hidden_from_players=True
@@ -102,7 +102,7 @@ CONFIG = CampaignSpec(
             id="time_loop_pr_mira",
             title="Mira",
             description="The final fight: Mira, the princess whose magic trapped the kingdom in the time loop, and her Warrior (Mirelle's stat block). Mira marks targets for the Warrior's greatsword, teleports it into reach and rewinds the blows it takes, recharging its Golden Arc. The first time she's Bloodied, two duplicates of her join in.",
-            difficulty="Above High: 2500 XP, about 1.5x the High budget (1600). Mira adds 1800, the Warrior 700.",
+            difficulty="Beyond High: 2500 XP, about 1.5x the High budget (1600). Mira adds 1800, the Warrior 700.",
             # The party's allies (Mira the child and the Cat) stay out: Mira
             # is the villain here. She goes by her stat block's name, "Mira,
             # Princess of the Loop", because "Mira" is the party ally's name.

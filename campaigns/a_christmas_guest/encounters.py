@@ -68,7 +68,7 @@ CONFIG = CampaignSpec(
                 "or it attacks."
             ),
             difficulty=(
-                "Moderate for five level 3 players with every hidden toy (1,180 XP); "
+                "High for five level 3 players with every hidden toy (1,180 XP, past the Moderate budget of 1,125); "
                 "easier for each present the players break before it opens."
             ),
             monsters=[
@@ -109,7 +109,7 @@ CONFIG = CampaignSpec(
                 "keep them lit for three rounds or defeat him."
             ),
             difficulty=(
-                "High for five level 3 players (2,300 XP), on top of the darkness phase."
+                "Beyond High for five level 3 players (2,300 XP, High 2,000); High on the 1.5x boss budgets. On top of the darkness phase."
             ),
             boss=True,
             monsters=[

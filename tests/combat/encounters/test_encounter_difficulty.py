@@ -30,27 +30,30 @@ from content.monsters.cr_0.monsters import GoblinWarrior, Wolf
 from rules.numbers import cr_to_xp
 
 
-def test_mixed_party_against_three_monsters_is_moderate():
+def test_mixed_party_against_three_monsters_is_high():
+    # 3,700 XP is past the Moderate budget (3,500) and within the High (5,000).
     result = evaluate_encounter([5, 5, 6, 6], ["6", "3", "3"])
 
     assert result.xp == 2300 + 700 + 700
     assert result.monster_count == 3
     assert result.thresholds == PartyThresholds(low=2200, moderate=3500, high=5000)
-    assert result.difficulty == Difficulty.MODERATE
+    assert result.difficulty == Difficulty.HIGH
 
 
 def test_one_monster_against_one_character():
     result = evaluate_encounter([3], ["1"])
 
+    # 200 XP for one level 3 (150 / 225 / 400): past Low, within Moderate.
     assert result.xp == 200
-    assert result.difficulty == Difficulty.LOW
+    assert result.difficulty == Difficulty.MODERATE
 
 
 def test_fractional_crs_add_up():
     result = evaluate_encounter([1, 1, 1, 1], ["1/8", "1/4", "1/2"])
 
+    # 175 XP for four level 1s (200 / 300 / 400): within the Low budget.
     assert result.xp == 25 + 50 + 100
-    assert result.difficulty == Difficulty.TRIVIAL
+    assert result.difficulty == Difficulty.LOW
 
 
 def test_many_monsters_get_no_multiplier():
@@ -58,34 +61,38 @@ def test_many_monsters_get_no_multiplier():
 
     assert result.xp == 20 * 50
     assert result.monster_count == 20
-    assert result.difficulty == Difficulty.TRIVIAL
+    assert result.difficulty == Difficulty.LOW
 
 
 @pytest.mark.parametrize(
     "xp, expected",
     [
-        (49, Difficulty.TRIVIAL),
+        (0, Difficulty.LOW),
         (50, Difficulty.LOW),
-        (74, Difficulty.LOW),
+        (51, Difficulty.MODERATE),
         (75, Difficulty.MODERATE),
+        (76, Difficulty.HIGH),
         (100, Difficulty.HIGH),
-        (10_000, Difficulty.HIGH),
+        (101, Difficulty.BEYOND_HIGH),
+        (10_000, Difficulty.BEYOND_HIGH),
     ],
 )
-def test_reaching_a_threshold_counts_as_that_tier(xp, expected):
+def test_a_budget_is_the_most_xp_of_its_tier(xp, expected):
+    # One level 1 character: budgets 50 / 75 / 100.
     assert classify_difficulty(xp, party_thresholds([1])) == expected
 
 
 def test_allies_offset_the_monsters_but_not_the_xp_earned():
-    # A level-4 party of five: 1,250 / 1,875 / 2,500. CR 6 and CR 1 monsters
-    # (2,500 XP, High) beside a CR 2 ally (450 XP): rated on 2,050, Moderate.
-    result = evaluate_encounter([4] * 5, ["6", "1"], ally_crs=["2"])
+    # A level-4 party of five: 1,250 / 1,875 / 2,500. CR 6 and CR 3 monsters
+    # (3,000 XP, Beyond High) beside a CR 4 ally (1,100 XP): rated on 1,900,
+    # High.
+    result = evaluate_encounter([4] * 5, ["6", "3"], ally_crs=["4"])
 
-    assert result.xp == 2500
-    assert result.ally_xp == 450
-    assert result.net_xp == 2050
-    assert result.monsters_difficulty == Difficulty.HIGH
-    assert result.difficulty == Difficulty.MODERATE
+    assert result.xp == 3000
+    assert result.ally_xp == 1100
+    assert result.net_xp == 1900
+    assert result.monsters_difficulty == Difficulty.BEYOND_HIGH
+    assert result.difficulty == Difficulty.HIGH
 
 
 def test_without_allies_both_difficulties_agree():
@@ -93,6 +100,7 @@ def test_without_allies_both_difficulties_agree():
 
     assert result.ally_xp == 0
     assert result.net_xp == result.xp
+    # 2,500 XP on the High budget (2,500) of five level 4s.
     assert result.difficulty == result.monsters_difficulty == Difficulty.HIGH
 
 
@@ -103,19 +111,20 @@ def test_a_boss_fight_is_rated_on_budgets_half_again_bigger():
     result = evaluate_encounter([4] * 4, ["7", "3", "1"], ally_crs=["2"])
 
     assert result.net_xp == 3350
-    assert result.difficulty == Difficulty.HIGH
+    assert result.difficulty == Difficulty.BEYOND_HIGH
     assert result.boss_thresholds == PartyThresholds(low=1500, moderate=2250, high=3000)
-    assert result.boss_difficulty == Difficulty.HIGH
+    assert result.boss_difficulty == Difficulty.BEYOND_HIGH
     assert result.high_budget_ratio == pytest.approx(3350 / 2000)
 
 
-def test_a_high_fight_can_be_only_moderate_as_a_boss_fight():
+def test_a_fight_beyond_high_can_be_only_high_as_a_boss_fight():
     # Four level-4 characters, High 2,000, boss-fight Moderate 2,250 and High
-    # 3,000. A CR 7 monster: 2,900 XP, High by the DMG, Moderate as a boss fight.
+    # 3,000. A CR 7 monster: 2,900 XP, Beyond High by the DMG, High as a boss
+    # fight.
     result = evaluate_encounter([4] * 4, ["7"])
 
-    assert result.difficulty == Difficulty.HIGH
-    assert result.boss_difficulty == Difficulty.MODERATE
+    assert result.difficulty == Difficulty.BEYOND_HIGH
+    assert result.boss_difficulty == Difficulty.HIGH
 
 
 def test_boss_fight_thresholds_round_up():
@@ -127,7 +136,8 @@ def test_boss_fight_thresholds_round_up():
 
 def test_stat_blocks_are_rated_by_their_cr():
     # Two level-1 characters: 100 / 150 / 200. Four CR 1/4 Goblin Warriors
-    # (200 XP, High) beside a CR 1/4 Wolf (50 XP): rated on 150, Moderate.
+    # (200 XP, High) beside a CR 1/4 Wolf (50 XP): rated on 150, Moderate
+    # (on the Moderate budget).
     result = evaluate_encounter_combatants(
         [1, 1], [GoblinWarrior() for _ in range(4)], allies=[Wolf()]
     )
