@@ -680,6 +680,42 @@ Commit d8829799 (Give restored monster Spellcasting lists their casts field) cha
 **History**
 - 2026-12-23 main-session: found
 
+### DI-196 · The Creator offers ManeuverWithSavingThrow, a nameless base class, as a Battle Master maneuver
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `character_creator/registry.py:71`, `content/classes/fighter/maneuvers.py:34`
+- **Effort:** small
+- **Criticality:** medium
+
+CHOICES[Maneuver] lists ManeuverWithSavingThrow between Lunging Attack and Maneuvering Attack. It is only the base of the saving-throw maneuvers, has no name, and its card is empty, so a player can pick a maneuver that does nothing. Found by the class handouts (explicit-over-implicit Step 7b), which skip it. Fix: drop it from CHOICES (and make the base abstract or private, as DI-193 says for Maneuver).
+
+**History**
+- 2026-12-23 content-scraper: found
+
+### DI-197 · The Ambush maneuver is named "Ambush:" with a trailing colon
+- **Status:** open
+- **Area:** character-engine
+- **Where:** `content/classes/fighter/maneuvers.py:47`
+- **Effort:** small
+- **Criticality:** low
+
+Ambush passes name="Ambush:" to Feature.__init__, so the sheet, the Creator and the handouts show the card as "Ambush:". Fix: name="Ambush" (check snapshots: a Battle Master build that takes it changes).
+
+**History**
+- 2026-12-23 content-scraper: found
+
+### DI-198 · An epic boon is granted as a class feature, while general feats are granted as feats
+- **Status:** open
+- **Area:** character-engine
+- **Where:** `content/classes/fighter/fighter.py:200`
+- **Effort:** small
+- **Criticality:** low
+
+Each class's level 19 calls data.add_feature(self.epic_boon), so the boon is stamped GrantKind.CLASS with the class's level, while the general feats at levels 4, 8, ... go through general_feat.grant_to(data) and are stamped as feats. A reader of a class's grants (default_builds, the handouts) sees the boon as a class feature. Found by the class handouts (explicit-over-implicit Step 7b), which leave EpicBoon out by name. Fix: grant the boon through the feat scope as the general feats are, if that is the intent.
+
+**History**
+- 2026-12-23 content-scraper: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

@@ -229,43 +229,6 @@ Fix: one place that sets a loaded value: `_set_loaded(editor, expr)` tries _loss
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-23 main session (Claude Opus 5.5): effort small; criticality high
 
-### CS-037 · Class handouts keep a hand-written roster of every class and subclass that the content folders already define
-- **Status:** in-progress
-- **Kind:** duplication
-- **Area:** content-scraper
-- **Where:** `tools/scrapers/generate_class_handouts.py:917`, `tools/scrapers/generate_class_handouts.py:947`, `tools/scrapers/generate_class_handouts.py:1124`, `tools/scrapers/generate_class_handouts.py:1554`, `tools/scrapers/generate_class_handouts.py:1592`
-- **Effort:** medium
-- **Criticality:** low
-
-What: GenerateClassHandouts lists every 2024 subclass in _SUBCLASS_RAW and every 2014 one in LEGACY_2014_SUBCLASSES as (module stem, display name, flavor-text file), and every class in CLASSES with a spellcasting ability; the feature module is then built from the stem as text (`f"...SubClassFeatures.{info.name}.{sub.py_stem}Features"`). The 2024 and 2014 subclass sections of build_class_page are two copies of the same ~30 lines (anchor, flavor, summary block, section HTML) differing in the package and badge.
-
-Why fragile: a new subclass is silently absent from the handouts until someone remembers this file; the roster and the folders already disagree (SubClasses2014/MonkAstralSelf.py has no handout entry, and nothing says whether that is deliberate). A renamed feature module is found only when the script crashes on import. A change to the section layout has to be made twice.
-
-Fix: walk the subclass modules the way the Creator's Registry.subclasses() does (or share that discovery), keep only the data that isn't in code (flavor-text file, summary) keyed by the subclass, and render both editions with one `subclass_section(sub, package, edition)` function. Subclass display names belong with CS-020's structured subclass label.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-23 content-scraper: marked in-progress; Step 7b of explicit-over-implicit plan: handouts read the catalog and build_with_defaults
-- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
-
-### CS-038 · Class handouts build each feature by guessing constructor arguments, retrying every Skill permutation under except Exception
-- **Status:** open
-- **Kind:** clever-not-simple
-- **Area:** content-scraper
-- **Where:** `tools/scrapers/generate_class_handouts.py:1317`, `tools/scrapers/generate_class_handouts.py:1295`, `tools/scrapers/generate_class_handouts.py:1351`, `tools/scrapers/generate_class_handouts.py:1402`, `tools/scrapers/generate_class_handouts.py:1421`
-- **Effort:** medium
-- **Criticality:** low
-
-What: _instantiate_feature fills required arguments by type (_auto_fill_args: the first enum member, a generic Skill), and when the constructor raises anything, retries with every permutation of Skill for the skill parameters (18P3 = 4896 constructions for three), each under `except Exception: continue`. collect_features and render_feature_card then catch Exception again and print '[skip]'/'[render-fail]' or emit a 'Could not render' card. The feature's level is parsed from its origin text with `Level\s+(\d+)` (999 if absent), and two Druid features get hand-written HTML keyed by (module path string, class name string).
-
-Why fragile: a real bug in a feature's constructor or description looks the same as a wrong guess: the feature is skipped or rendered as a placeholder and the run still ends normally. Renaming WildShape silently drops its manual card. Rewording an origin (CLAUDE.md: origin is a label, not data) moves the feature to the end of the page.
-
-Fix: give features that take choices a documented example (a `handout_example()` classmethod, or a small table of example kwargs per class keyed by the class object), construct each once and let an error propagate with the feature's name; take the level from the grant (the base/subclass level class that adds it) rather than origin text; key MANUAL_FEATURE_HTML by the class object.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
-
 ### CS-040 · The spell converter's import table maps ~80 class names to modules by hand; a class missing from it gets no import
 - **Status:** open
 - **Kind:** string-for-name
@@ -827,6 +790,45 @@ Fix: a tools/scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> 
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; tools/scrapers/scraper_tools.py holds get_page (30 s timeout; connection errors, timeouts and 5xx retried after 1 s and 2 s, then raised; other statuses returned), fetch_all (the 4-thread tqdm loop, returning results and failures), report_failures, and element_text/labelled_value. All eight scrapers use them; each fetch_* is now a plain call, and DnD2024's own 5xx check is gone. Checked offline with a stubbed requests.get; the content-scraper agent's fetch notes point to the module.
+
+### CS-037 · Class handouts keep a hand-written roster of every class and subclass that the content folders already define
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Kind:** duplication
+- **Area:** content-scraper
+- **Where:** `tools/scrapers/generate_class_handouts.py:917`, `tools/scrapers/generate_class_handouts.py:947`, `tools/scrapers/generate_class_handouts.py:1124`, `tools/scrapers/generate_class_handouts.py:1554`, `tools/scrapers/generate_class_handouts.py:1592`
+- **Effort:** medium
+- **Criticality:** low
+
+What: GenerateClassHandouts lists every 2024 subclass in _SUBCLASS_RAW and every 2014 one in LEGACY_2014_SUBCLASSES as (module stem, display name, flavor-text file), and every class in CLASSES with a spellcasting ability; the feature module is then built from the stem as text (`f"...SubClassFeatures.{info.name}.{sub.py_stem}Features"`). The 2024 and 2014 subclass sections of build_class_page are two copies of the same ~30 lines (anchor, flavor, summary block, section HTML) differing in the package and badge.
+
+Why fragile: a new subclass is silently absent from the handouts until someone remembers this file; the roster and the folders already disagree (SubClasses2014/MonkAstralSelf.py has no handout entry, and nothing says whether that is deliberate). A renamed feature module is found only when the script crashes on import. A change to the section layout has to be made twice.
+
+Fix: walk the subclass modules the way the Creator's Registry.subclasses() does (or share that discovery), keep only the data that isn't in code (flavor-text file, summary) keyed by the subclass, and render both editions with one `subclass_section(sub, package, edition)` function. Subclass display names belong with CS-020's structured subclass label.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-23 content-scraper: marked in-progress; Step 7b of explicit-over-implicit plan: handouts read the catalog and build_with_defaults
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
+- 2026-12-23 content-scraper: marked fixed; Explicit-over-implicit Step 7b: handouts read content.classes.catalog and build_with_defaults; roster is SUBCLASS_TEXTS[class][subclass] text only; one subclass_section() for both editions
+
+### CS-038 · Class handouts build each feature by guessing constructor arguments, retrying every Skill permutation under except Exception
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Kind:** clever-not-simple
+- **Area:** content-scraper
+- **Where:** `tools/scrapers/generate_class_handouts.py:1317`, `tools/scrapers/generate_class_handouts.py:1295`, `tools/scrapers/generate_class_handouts.py:1351`, `tools/scrapers/generate_class_handouts.py:1402`, `tools/scrapers/generate_class_handouts.py:1421`
+- **Effort:** medium
+- **Criticality:** low
+
+What: _instantiate_feature fills required arguments by type (_auto_fill_args: the first enum member, a generic Skill), and when the constructor raises anything, retries with every permutation of Skill for the skill parameters (18P3 = 4896 constructions for three), each under `except Exception: continue`. collect_features and render_feature_card then catch Exception again and print '[skip]'/'[render-fail]' or emit a 'Could not render' card. The feature's level is parsed from its origin text with `Level\s+(\d+)` (999 if absent), and two Druid features get hand-written HTML keyed by (module path string, class name string).
+
+Why fragile: a real bug in a feature's constructor or description looks the same as a wrong guess: the feature is skipped or rendered as a placeholder and the run still ends normally. Renaming WildShape silently drops its manual card. Rewording an origin (CLAUDE.md: origin is a label, not data) moves the feature to the end of the page.
+
+Fix: give features that take choices a documented example (a `handout_example()` classmethod, or a small table of example kwargs per class keyed by the class object), construct each once and let an error propagate with the feature's name; take the level from the grant (the base/subclass level class that adds it) rather than origin text; key MANUAL_FEATURE_HTML by the class object.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
+- 2026-12-23 content-scraper: marked fixed; Obsolete after Step 7b: features are granted instances or made by DefaultChoices, so _auto_fill_args/_instantiate_feature lost their callers and were deleted
 
 ### CS-039 · Each class's spellcasting ability and caster type are written twice in its base file, and its multiclass builder sets self.subclass twice
 - **Status:** fixed · 2026-12-14 · fe8e51b9

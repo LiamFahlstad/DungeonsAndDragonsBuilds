@@ -481,8 +481,9 @@ and say why any count changed.
   misdiagnosed and stays open, see Revisions)
 - [x] Step 6. The Creator reads entries, not names (6a, 6b; 2026-12-21,
   one name clash kept as it was, DI-177, see Revisions)
-- [ ] Step 7. Features listed per class and subclass; handouts read the catalog
-  (7a done (helper, completeness test), handouts next)
+- [x] Step 7. Features listed per class and subclass; handouts read the catalog
+  (7a 2026-12-23: helper, completeness test; 7b 2026-12-23: handouts, see
+  Revisions)
 - [ ] Step 8. Declare what the Creator infers (CS-032)
 - [ ] Step 9. Keep it that way
 
@@ -832,3 +833,53 @@ and say why any count changed.
     alternatives, move `CHOSEN` into the helper. `discovery_sites` needed
     no change. Unrelated: the More Info goldens for arcanaloth and sphinx
     fail on HEAD since d8829799 (DI-195).
+
+- **Step 7b (2026-12-23): the handouts read the catalog and the default builds.**
+  - *What changed.* `tools/scrapers/generate_class_handouts.py` takes its
+    classes and subclasses from `content.classes.catalog` (`CLASSES`,
+    `subclasses_of`) and each section's features from
+    `build_with_defaults`: every feature granted, once, at the level of its
+    first grant. `_loose()`, `feature_module()`, the `getmembers` walk and
+    the py_stem roster are gone. What no entry holds is one table,
+    `SUBCLASS_TEXTS[class][subclass]` (display name, flavor file and its
+    layout, summary, legacy flag), plus `CLASS_TEXT_FILES`; a catalog
+    subclass with neither text nor a `LEFT_OUT` reason stops the run. The
+    2024 and legacy sections share one `subclass_section()`. Picks the
+    default build doesn't make are shown too: every option of the class's
+    own lists (`Maneuver`, `ArcaneShotOption`, from the level field's
+    annotation and `CHOICES`), and the other member of each `CHOSEN` pick,
+    granted by that level with the pick made the other way. `Pick` and
+    `CHOSEN` moved into `content/classes/default_builds.py`;
+    `tests/_class_features.py` imports them from there. Not shown:
+    `SpellSlots`, `MulticlassProficiencies` and the level-19 epic boon.
+    Cards render against a stat block with the entry's own spellcasting
+    ability from its build (None for non-casters, Wisdom for Mystic Arts),
+    no longer the roster's. CS-037 closed.
+  - *CS-038.* Obsolete: every feature is now a granted instance or made by
+    `DefaultChoices`, so `_auto_fill_args`, `_instantiate_feature` and the
+    Skill-permutation retry had no caller and are deleted. Closed as fixed.
+  - *Counts.* Feature cards 901 before, 910 after; 135 subclass sections in
+    both, same order. Gone, 18, all known gaps: DI-191 (11 domain and oath
+    spell cards) and DI-192 (Expertise, Additional Known Forms, Epic Boon,
+    Combat Superiority, Unarmored Defense, Paladin Fighting Style, Abjure
+    Foes). New, 27, fixes: the 23 Battle Master maneuvers (in
+    `fighter/maneuvers.py`, which the module walk never read), and 4 cards
+    HEAD skipped because it couldn't guess their constructor arguments
+    (Divine Order: Thaumaturge, Student of Arcana, Magical Mastery, Arcane
+    Archer Lore). HEAD's 5 `[skip]` lines are now 0. About 20 cards
+    changed text: they show the default build's picks (class skills, not
+    a generic list; Djinni, not Dao), Paladin's Channel Divinity carries
+    its Divine Sense extension as on the sheet, and a few moved within
+    their level.
+  - *Surprises.* `Subclass` is a `str` enum, so `ClericSubclass.SHADOW ==
+    MonkSubclass.SHADOW`. Keyed flat, the Monk's text overwrote the
+    Cleric's, so the table is keyed by class first. The Monk's 2014 Astral
+    Self is in the catalog but was never in the handouts; it is in
+    `LEFT_OUT` as reprinted by Warrior of the Mystic Arts. Whether that
+    2014 subclass should exist at all is the house rule's call (CLAUDE.md).
+    Three new issues from the diff: `CHOICES[Maneuver]` offers the nameless
+    base `ManeuverWithSavingThrow` (DI-196, skipped by name in the tool), the
+    Ambush maneuver is named "Ambush:" (DI-197), and level 19 grants the
+    epic boon as a class feature while general feats go through the feat
+    scope (DI-198, left out by type). One Primal Knowledge card still
+    renders empty, as on HEAD.

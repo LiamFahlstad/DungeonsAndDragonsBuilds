@@ -104,22 +104,6 @@ SITES: dict[tuple[str, str, str], str] = {
         "_write_checked",
         "import_module",
     ): "stays: re-imports its own package (PACKAGE) by its fixed name after rewriting it",
-    # Step 7: the handouts read the class catalog.
-    (
-        "tools/scrapers/generate_class_handouts.py",
-        "collect_features",
-        "getmembers",
-    ): "step 7",
-    (
-        "tools/scrapers/generate_class_handouts.py",
-        "collect_features",
-        "import_module",
-    ): "step 7",
-    (
-        "tools/scrapers/generate_class_handouts.py",
-        "feature_module",
-        "folder listing",
-    ): "step 7",
     # Step 8: declare what the Creator infers (CS-032).
     (_REGISTRY, "Registry.enum_param_hints", "getsource"): "step 8",
     (_REGISTRY, "Registry.skill_pool_hints", "getsource"): "step 8",

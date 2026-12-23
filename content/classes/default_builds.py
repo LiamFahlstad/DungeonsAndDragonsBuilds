@@ -28,9 +28,11 @@ from content.classes.class_builder import (
     MulticlassBuilder,
     SubclassEntry,
 )
+from content.classes.cleric import cleric, cleric_features
 from content.classes.cleric.subclasses import cleric_knowledge
+from content.classes.druid import druid, druid_features
 from content.classes.paladin.subclasses import paladin_genies
-from content.classes.ranger.subclasses import ranger_fey_wanderer
+from content.classes.ranger.subclasses import ranger_fey_wanderer, ranger_hunter
 from content.classes.wizard.subclasses import wizard_enchanter
 from content.feats import fighting_styles
 from engine.character.character_sources import CharacterSources
@@ -259,3 +261,39 @@ def _levels(
         level: defaults.make(level_class, level)
         for level, level_class in sorted(entry.levels.items())
     }
+
+
+@attr.frozen
+class Pick:
+    """A pick between classes in a level (`divine_order: A | B`) whose
+    other member grants the feature, so the default build doesn't."""
+
+    level_class: type[LevelFeatures]
+    field: str
+    choice: type
+
+
+# The features only a pick between classes grants. A class pick from a list
+# (a maneuver, an arcane shot) is read from the field's annotation and the
+# Creator's CHOICES instead.
+CHOSEN: dict[type[Feature], Pick] = {
+    cleric_features.DivineOrderThaumaturge: Pick(
+        cleric.ClericLevel1, "divine_order", cleric.DivineOrderThaumaturgeChoice
+    ),
+    cleric_features.PotentSpellcasting: Pick(
+        cleric.ClericLevel7, "blessed_strikes", cleric.ClericPotentSpellcastingChoice
+    ),
+    druid_features.PrimalStrike: Pick(
+        druid.DruidLevel7, "elemental_fury", druid.PrimalStrikeChoice
+    ),
+    ranger_hunter.HordeBreaker: Pick(
+        ranger_hunter.RangerHunterLevel3,
+        "hunters_prey",
+        ranger_hunter.HordeBreakerChoice,
+    ),
+    ranger_hunter.MultiattackDefense: Pick(
+        ranger_hunter.RangerHunterLevel7,
+        "defensive_tactics",
+        ranger_hunter.MultiattackDefenseChoice,
+    ),
+}
