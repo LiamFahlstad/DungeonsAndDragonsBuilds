@@ -25,6 +25,7 @@ be AC 16, but with Disadvantage on Stealth for the scout).
 """
 
 from building.character_builder import CharacterBuilder
+from content import backgrounds
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.ranger.ranger import RangerLevel1, RangerLevel2, RangerLevel3
@@ -33,15 +34,13 @@ from content.classes.ranger.subclasses.ranger_hunter import (
     RangerHunterCustomStarterClassArgs,
     RangerHunterLevel3,
 )
-from content import backgrounds
-from content.feats import origin_feats
-from content.feats import fighting_styles
+from content.feats import fighting_styles, origin_feats
 from content.items import armor, gear, weapons
 from content.species import human
 from content.spells import spell_classes as Spells
-from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
 from engine.items.item_improvements import Reskin
+from rules.abilities import Ability, Skill
 
 
 def get_starter_class_builder():
@@ -76,9 +75,9 @@ def get_starter_class_builder():
         ),
         add_default_equipment=False,
         origin_feat=origin_feats.MagicInitiateDruid(
-            cantrip_1=Spells.Druidcraft,
+            cantrip_1=Spells.Message,
             cantrip_2=Spells.Guidance,
-            spell=Spells.FaerieFire,
+            spell=Spells.SpeakWithAnimals,
             spell_casting_ability=Ability.WISDOM,
         ),
         armor=[
@@ -91,10 +90,7 @@ def get_starter_class_builder():
             weapons.Shortsword(weapon_improvements=[Reskin("Fireplace Poker")]),
         ],
         items=[
-            (gear.Arrows(), 2),  # two bundles of 20 arrows
             (gear.SidePack(), 1),  # her worn hunting backpack
-            (gear.Spyglass(), 1),  # her hunting binoculars
-            (gear.ClimbersKit(), 1),  # for the icy roof in the storm
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -130,4 +126,14 @@ class Y2024RangerHunterPC4CharacterBuilder(CharacterBuilder):
                 skill_proficiency=Skill.STEALTH,
                 origin_feat=origin_feats.Alert(),
             ),
+        )
+        # Things grabbed from home on Christmas Eve, not bought: they
+        # don't come out of the starting gold.
+        self.add_adventuring_gear(
+            "Grabbed from home",
+            items=[
+                (gear.Arrows(), 2),  # two bundles of 20 arrows
+                (gear.Spyglass(), 1),  # her hunting binoculars
+                (gear.ClimbersKit(), 1),  # for the icy roof in the storm
+            ],
         )

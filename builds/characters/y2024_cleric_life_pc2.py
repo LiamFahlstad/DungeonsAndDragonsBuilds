@@ -88,12 +88,7 @@ def get_starter_class_builder():
             weapons.Warhammer(weapon_improvements=[Reskin("Candlestick")]),
         ],
         items=[
-            # The crown of candles she wears as Lucia is her holy symbol.
-            (gear.HolySymbol(), 1),
             (gear.SidePack(), 1),  # the Lucia basket
-            (gear.PotionOfHealing(), 3),
-            (gear.HolyWater(), 2),  # from the church font; Krampus is a Fiend
-            (gear.HealersKit(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -134,4 +129,16 @@ class Y2024ClericLifePC2CharacterBuilder(CharacterBuilder):
                 skill_proficiency=Skill.PERCEPTION,
                 origin_feat=origin_feats.Healer(),
             ),
+        )
+        # Things grabbed from home on Christmas Eve, not bought: they
+        # don't come out of the starting gold.
+        self.add_adventuring_gear(
+            "Grabbed from home",
+            items=[
+                # The crown of candles she wears as Lucia is her holy symbol.
+                (gear.HolySymbol(), 1),
+                (gear.PotionOfHealing(), 3),
+                (gear.HolyWater(), 2),  # from the church font; Krampus is a Fiend
+                (gear.HealersKit(), 1),
+            ],
         )

@@ -2453,6 +2453,19 @@ DI-035 (bff7c4a8) put the spell lists back into ~109 Spellcasting descriptions i
 - 2026-12-23 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-23 main session (Claude Opus 5.5): marked fixed; Fixed in d8829799: casts= added to every catalog Spellcasting entry whose text lists spells; the list reader matches At Will / N/day each in any case. Shapechange-style parentheticals: DI-189.
 
+### DI-199 · A Christmas Guest builds pc2-pc5 end with negative gold (cleric -98, ranger -880, rogue -29, warlock -103)
+- **Status:** fixed · 2026-12-24 · uncommitted
+- **Area:** equipment-inventory
+- **Where:** `builds/characters/y2024_ranger_hunter_pc4.py`, `builds/characters/y2024_cleric_life_pc2.py`
+- **Effort:** small
+- **Criticality:** medium
+
+character.current_gold is negative after their gear (likely priced purchases beyond starting gold, or gear meant as free). The interactive sheet's Gold counter starts at 0 for them. Fix: add the gear as free/starting equipment or give the gold.
+
+**History**
+- 2026-12-23 main-session: found
+- 2026-12-24 main-session: marked fixed; Party items moved to a free 'Grabbed from home' gear entry; full class starting gold
+
 ## Won't fix
 
 ### DI-015 · UPDATE_SNAPSHOTS=1 under xdist corrupts shared golden JSON files

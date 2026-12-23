@@ -1,32 +1,6 @@
-"""
-PC 1: template player character for the one-shot "A Christmas Guest"
-(campaigns/a_christmas_guest). Level 3 Path of the Berserker Barbarian, a
-simple class for a new player: Rage (a Bonus Action: extra damage, and
-Resistance to Bludgeoning, Piercing and Slashing damage), Reckless Attack
-(Advantage on his attacks, and on attacks against him), and Frenzy (while
-raging and attacking recklessly, his first hit each turn deals extra
-damage). No spells, nothing to choose in a fight but when to rage.
-
-Concept: the older brother, home for Christmas for the first time in years.
-He wants to apologize for leaving but doesn't dare to.
-
-Role: the front line. Shoves, trips and grapples, so he is the one who
-pushes Krampus down the stairs or into the fire (the Battleaxe's Topple
-mastery, Tavern Brawler's push, Athletics with Advantage while raging).
-Gear: no armor, since Unarmored Defense gives AC 10 + Dexterity +
-Constitution, and the Shield adds 2 (AC 17); a one-handed Battleaxe (1d8)
-leaves the Shield hand.
-
-Items: the Christmas magic turned his everyday things into gear. His theme
-is holding Krampus down: throw the Net (Restrained), or grapple him and bind
-him with the Rope or the Chain. His Side Pack (+4 slots) gives him 10 item
-slots (3 + Strength modifier + 4); 5 are used: the tray (1), the axe (1),
-the rope (1), the chain (1) and the net (1).
-"""
-
 from building.character_builder import CharacterBuilder
+from content import backgrounds
 from content.classes import class_builder
-from content.classes.class_builder import StarterClassBuilder
 from content.classes.barbarian.barbarian import (
     BarbarianLevel1,
     BarbarianLevel2,
@@ -36,13 +10,13 @@ from content.classes.barbarian.subclasses.barbarian_path_of_the_berserker import
     BarbarianBerserkerCustomStarterClassArgs,
     BarbarianBerserkerLevel3,
 )
-from content import backgrounds
+from content.classes.class_builder import StarterClassBuilder
 from content.feats import origin_feats
 from content.items import armor, gear, weapons
 from content.species import human
-from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
 from engine.items.item_improvements import Reskin
+from rules.abilities import Ability, Skill
 
 
 def get_starter_class_builder():
@@ -77,7 +51,7 @@ def get_starter_class_builder():
         add_default_equipment=False,
         # Unarmed hits push 5 feet, and furniture, pans and fire pokers are
         # proficient improvised weapons: made for fighting in the house.
-        origin_feat=origin_feats.TavernBrawler(),
+        origin_feat=origin_feats.SavageAttacker(),
         armor=[
             # No armor: Unarmored Defense. A Shield still adds its 2.
             armor.ShieldArmor(armor_improvements=[Reskin("Kitchen Tray")]),
@@ -87,9 +61,6 @@ def get_starter_class_builder():
         ],
         items=[
             (gear.SidePack(), 1),  # the army rucksack he left home with
-            (gear.Rope(), 1),  # the tow rope from the kick-sled in the barn
-            (gear.Chain(), 1),  # the car's snow chains
-            (gear.Net(), 1),  # the fishing net from the boathouse
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -117,4 +88,14 @@ class Y2024BarbarianBerserkerPC1CharacterBuilder(CharacterBuilder):
                 skill_proficiency=Skill.SURVIVAL,
                 origin_feat=origin_feats.Tough(),
             ),
+        )
+        # Things grabbed from home on Christmas Eve, not bought: they
+        # don't come out of the starting gold.
+        self.add_adventuring_gear(
+            "Grabbed from home",
+            items=[
+                (gear.Rope(), 1),  # the tow rope from the kick-sled in the barn
+                (gear.Chain(), 1),  # the car's snow chains
+                (gear.Net(), 1),  # the fishing net from the boathouse
+            ],
         )

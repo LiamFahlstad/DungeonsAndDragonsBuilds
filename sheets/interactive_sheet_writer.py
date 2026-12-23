@@ -87,6 +87,8 @@ _ITEM_GROUPS = [
     ("gear", "Gear"),
 ]
 _CONSUMABLE_CATEGORIES = (ItemCategory.SCROLL, ItemCategory.POTION)
+# How much more gold than the build's total the Gold card can count up to.
+_GOLD_HEADROOM = 500
 
 
 class _OwnedItem(NamedTuple):
@@ -96,6 +98,71 @@ class _OwnedItem(NamedTuple):
     item: Item
     quantity: int
     entry: EquipmentEntry
+
+    @property
+    def slots(self) -> int:
+        """The slots all of them take together."""
+        return self.item.slots * self.quantity
+
+
+class _Counter(NamedTuple):
+    """A number from 0 to `maximum` changed with step buttons, which works
+    without scripts (a phone's file preview runs none): a hidden radio per
+    value, and the shown number and each button a label per value, of which
+    CSS shows only the checked value's. A button's label checks the radio
+    of the value it leads to, clamped to 0..maximum. Where scripts run, the
+    radios save like every other input (data-key)."""
+
+    key: str
+    maximum: int
+    start: int
+
+    def _id(self, value: int) -> str:
+        return f"{self.key}-{value}"
+
+    def _values(self) -> range:
+        return range(self.maximum + 1)
+
+    def radios(self) -> str:
+        """The hidden radios; put them next to the buttons, so the page
+        doesn't scroll to them when a button checks one."""
+        return "".join(
+            f"<input type='radio' class='counter-radio' name='{self.key}' "
+            f"id='{self._id(value)}' value='{value}' data-key='{self.key}'"
+            f"{' checked' if value == self.start else ''}>"
+            for value in self._values()
+        )
+
+    def number(self) -> str:
+        """The current value."""
+        spans = "".join(
+            f"<span class='at-{self._id(value)}'>{value}</span>"
+            for value in self._values()
+        )
+        return f"<span class='counter-number'>{spans}</span>"
+
+    def buttons(self, steps: list[int]) -> str:
+        """A button per step, in order; a negative step subtracts."""
+        buttons = []
+        for step in steps:
+            text = f"&minus;{-step}" if step < 0 else f"+{step}"
+            kind = "counter-minus" if step < 0 else "counter-plus"
+            buttons += [
+                f"<label class='counter-button {kind} at-{self._id(value)}' "
+                f"for='{self._id(min(self.maximum, max(0, value + step)))}'>"
+                f"{text}</label>"
+                for value in self._values()
+            ]
+        return "".join(buttons)
+
+    def css(self) -> str:
+        """A rule per value: its number and buttons show while it's checked."""
+        rules = "".join(
+            f"body:has(#{self._id(value)}:checked) .at-{self._id(value)} "
+            "{ display: inline-flex; }\n"
+            for value in self._values()
+        )
+        return f"<style>\n{rules}</style>\n"
 
 
 INTERACTIVE_CSS = """
@@ -144,18 +211,25 @@ body.interactive h1.section-title { font-family: inherit; font-size: 24px; font-
 .vital-sub { font-size: 11px; color: #8a7f72; }
 .vital-hp { flex: 1; min-width: 300px; align-items: stretch; }
 .hp-line { display: flex; align-items: baseline; gap: 6px; }
-.hp-line input { width: 64px; font-size: 24px; font-weight: 700; border: 1px solid #ddd6cc;
-  border-radius: 6px; text-align: center; padding: 0; }
+.hp-line .counter-number { font-size: 24px; font-weight: 700; }
 .hp-max { font-size: 18px; color: #8a7f72; }
-.hp-temp { margin-left: auto; font-size: 12px; color: #8a7f72; }
-.hp-temp input { width: 44px; font-size: 14px; border: 1px solid #ddd6cc; border-radius: 6px;
-  text-align: center; }
 .hp-bar { height: 6px; background: #eee8df; border-radius: 3px; margin: 6px 0; overflow: hidden; }
-.hp-bar-fill { height: 100%; background: #4f9a5b; transition: width .2s; }
-.hp-actions { display: flex; gap: 6px; }
-.hp-actions input { width: 70px; border: 1px solid #ddd6cc; border-radius: 6px; padding: 3px 6px; }
-.hp-actions button { border: 1px solid #cfc6b9; background: #fff; border-radius: 6px;
-  cursor: pointer; padding: 3px 10px; }
+.hp-bar-fill { height: 100%; width: 100%; background: #4f9a5b; transition: width .2s; }
+/* Step buttons (see _Counter): hidden radios, a label per value and step. */
+.counter-radio { position: absolute; opacity: 0; width: 0; height: 0; margin: 0;
+  pointer-events: none; }
+.counter-number > span, .counter-button { display: none; }
+.counter-row { position: relative; display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap; }
+.counter-row + .counter-row { margin-top: 6px; }
+.counter-caption { font-size: 12px; color: #8a7f72; min-width: 4.5em; }
+.counter-button { align-items: center; justify-content: center; min-width: 38px;
+  padding: 4px 8px; border: 1px solid #cfc6b9; border-radius: 6px; background: #fff;
+  cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  font-variant-numeric: tabular-nums; }
+.counter-minus { color: #a8402b; }
+.counter-plus { color: #2f7a3c; }
+.counter-row .counter-number { min-width: 2em; text-align: center; font-weight: 700; }
 
 /* A card per ability, its saving throw and skills listed under it. */
 .abilities { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -330,9 +404,8 @@ summary.row-head::-webkit-details-marker { display: none; }
   margin-right: 4px; vertical-align: -1px; }
 .attune-line { margin-top: 10px; font-size: 13px; }
 .attune-line.over b { color: #c4553a; }
-.gold-line { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
-.gold-line input { width: 120px; font-size: 22px; font-weight: 700; border: 1px solid #ddd6cc;
-  border-radius: 6px; text-align: center; }
+.gold-line { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px;
+  font-size: 22px; font-weight: 700; }
 .switch { position: relative; width: 34px; height: 20px; flex: none; display: inline-block; }
 .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .switch span { position: absolute; inset: 0; background: #d9d1c5; border-radius: 10px;
@@ -381,8 +454,7 @@ summary.row-head::-webkit-details-marker { display: none; }
   .card { padding: 12px; margin-bottom: 10px; }
   .list-row { padding: 5px 0; }
   input { font-size: 16px !important; }
-  .hp-actions input { flex: 1; }
-  .hp-actions button { padding: 8px 16px; font-size: 15px; }
+  .counter-button { min-width: 44px; padding: 9px 6px; font-size: 15px; }
   .use-box { width: 24px; height: 24px; }
   .use-tracker { gap: 6px; }
   .row-head { padding: 12px; }
@@ -413,7 +485,13 @@ const STORE = "dnd-sheet:" + document.body.dataset.sheet;
 const state = JSON.parse(localStorage.getItem(STORE) || "{}");
 const persist = () => localStorage.setItem(STORE, JSON.stringify(state));
 const valueOf = el => el.type === "checkbox" ? el.checked : el.value;
-const setOn = (el, value) => { if (el.type === "checkbox") el.checked = value; else el.value = value; };
+// A radio group (a step counter) saves its checked value; a saved value
+// none of its radios has (an old sheet's) leaves the default checked.
+function setOn(el, value) {
+  if (el.type === "checkbox") el.checked = value;
+  else if (el.type === "radio") { if (el.value === String(value)) el.checked = true; }
+  else el.value = value;
+}
 
 // Every element with the same data-key shows the same value.
 function setKey(key, value) {
@@ -422,42 +500,28 @@ function setKey(key, value) {
     if (el.dataset.key === key) setOn(el, value);
   });
 }
-function saveAll() {
-  document.querySelectorAll("[data-key]").forEach(el => state[el.dataset.key] = valueOf(el));
-  persist();
-  updateHpBar();
-}
 function load() {
   document.querySelectorAll("[data-key]").forEach(el => {
     if (state[el.dataset.key] !== undefined) setOn(el, state[el.dataset.key]);
   });
-  updateHpBar();
 }
 
-const hp = () => document.getElementById("hp-current");
-const tempHp = () => document.getElementById("hp-temp");
-function updateHpBar() {
-  const fill = document.getElementById("hp-bar-fill");
-  const ratio = Math.max(0, Math.min(1, (parseInt(hp().value) || 0) / parseInt(hp().max)));
-  fill.style.width = (ratio * 100) + "%";
-  fill.style.background = ratio > .5 ? "#4f9a5b" : ratio > .25 ? "#d9a400" : "#c4553a";
-}
-function changeHp(sign) {
-  const amountInput = document.getElementById("hp-amount");
-  let amount = parseInt(amountInput.value) || 0;
-  let current = parseInt(hp().value) || 0;
-  if (sign < 0) {
-    const temp = parseInt(tempHp().value) || 0;
-    const absorbed = Math.min(temp, amount);
-    tempHp().value = temp - absorbed;
-    current = Math.max(0, current - (amount - absorbed));
-  } else {
-    current = Math.min(parseInt(hp().max), current + amount);
-  }
-  hp().value = current;
-  amountInput.value = "";
-  saveAll();
-  if (sign < 0) concentrationDamage(amount, current);
+// Hit Points lost to one hit can take several button taps: the taps within
+// a moment of each other count as one hit for the Concentration save.
+const currentHp = () => parseInt(document.querySelector("input[name=hp]:checked").value);
+let lastHp = 0;
+let hitDamage = 0;
+let hitTimer = null;
+function hpChanged() {
+  const lost = lastHp - currentHp();
+  lastHp = currentHp();
+  if (lost <= 0) return;
+  hitDamage += lost;
+  clearTimeout(hitTimer);
+  hitTimer = setTimeout(() => {
+    concentrationDamage(hitDamage, currentHp());
+    hitDamage = 0;
+  }, 1500);
 }
 
 // ── Attunement ──
@@ -467,16 +531,6 @@ function renderAttunement() {
   const attuned = document.querySelectorAll(".attune-toggle:checked").length;
   counter.textContent = attuned;
   counter.parentElement.classList.toggle("over", attuned > parseInt(counter.dataset.max));
-}
-function changeGold(sign) {
-  const gold = document.getElementById("gold");
-  const amountInput = document.getElementById("gold-amount");
-  const amount = parseFloat(amountInput.value) || 0;
-  const result = Math.round(((parseFloat(gold.value) || 0) + sign * amount) * 100) / 100;
-  if (result < 0) { toast("Not enough gold: you have " + gold.value + " GP."); return; }
-  gold.value = result;
-  amountInput.value = "";
-  saveAll();
 }
 
 // ── Concentration ──
@@ -572,7 +626,8 @@ function toast(text) {
 
 document.addEventListener("change", event => {
   const el = event.target;
-  if (el.dataset && el.dataset.key) { setKey(el.dataset.key, valueOf(el)); persist(); updateHpBar(); }
+  if (el.dataset && el.dataset.key) { setKey(el.dataset.key, valueOf(el)); persist(); }
+  if (el.name === "hp") hpChanged();
   if (el.name === "concentration") concentrationChanged(el);
   renderAttunement();
   if (el.checked && el.dataset.incapacitating) {
@@ -580,6 +635,7 @@ document.addEventListener("change", event => {
   }
 });
 load();
+lastHp = currentHp();
 setConcentration(state["concentration"] || "");
 renderAttunement();
 """
@@ -599,6 +655,20 @@ def _concentration_pill_css(spell_names: list[str]) -> str:
         for name in spell_names
     )
     return f"<style>\n{rules}</style>\n"
+
+
+def _hp_bar_css(max_hp: int) -> str:
+    """A rule per Hit Point value: the bar's length and colour while it's
+    the current one (green above half, yellow above a quarter, then red)."""
+    rules = []
+    for value in range(max_hp + 1):
+        ratio = value / max_hp
+        colour = "#4f9a5b" if ratio > 0.5 else "#d9a400" if ratio > 0.25 else "#c4553a"
+        rules.append(
+            f"body:has(#hp-{value}:checked) .hp-bar-fill "
+            f"{{ width: {ratio:.1%}; background: {colour}; }}\n"
+        )
+    return f"<style>\n{''.join(rules)}</style>\n"
 
 
 def _spell_level_title(level: int) -> str:
@@ -830,21 +900,28 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
     def _write_vitals(self, character: Character, file: TextIO) -> None:
         """The HP tracker, then AC, Initiative and Speed."""
         max_hp = character.calculate_hit_points()
+        hp = _Counter("hp", max_hp, max_hp)
+        # Temporary Hit Points don't stack, so the most a character gets at
+        # once stays well under its Hit Point maximum.
+        temp_hp = _Counter("hp-temp", max_hp, 0)
         file.write("<div class='vitals'>\n")
         file.write(
             "<div class='vital vital-hp'>"
             "<span class='vital-label'>Hit Points</span>"
-            "<div class='hp-line'>"
-            f"<input type='number' id='hp-current' data-key='hp' min='0' "
-            f"max='{max_hp}' value='{max_hp}'><span class='hp-max'>/ {max_hp}</span>"
-            "<span class='hp-temp'>Temp <input type='number' id='hp-temp' "
-            "data-key='hp-temp' min='0' value='0'></span></div>"
-            "<div class='hp-bar'><div class='hp-bar-fill' id='hp-bar-fill'></div></div>"
-            "<div class='hp-actions'>"
-            "<input type='number' id='hp-amount' min='0' inputmode='numeric' placeholder='Amount'>"
-            "<button onclick='changeHp(-1)'>Damage</button>"
-            "<button onclick='changeHp(1)'>Heal</button></div></div>\n"
+            f"<div class='hp-line'>{hp.number()}"
+            f"<span class='hp-max'>/ {max_hp}</span></div>"
+            "<div class='hp-bar'><div class='hp-bar-fill'></div></div>"
+            f"<div class='counter-row'>{hp.radios()}"
+            "<span class='counter-caption'>Damage</span>"
+            f"{hp.buttons([-10, -5, -1])}"
+            "<span class='counter-caption'>Heal</span>"
+            f"{hp.buttons([1, 5, 10])}</div>"
+            f"<div class='counter-row'>{temp_hp.radios()}"
+            "<span class='counter-caption'>Temp HP</span>"
+            f"{temp_hp.buttons([-5, -1])}{temp_hp.number()}"
+            f"{temp_hp.buttons([1, 5])}</div></div>\n"
         )
+        file.write(hp.css() + temp_hp.css() + _hp_bar_css(max_hp))
         ac_sub = (
             f"w/o shield {character.calculate_armor_class(ignore_shield=True)}"
             if self._has_shield_armor(character.armors)
@@ -1235,7 +1312,7 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             f"<a class='carry-cell g-{thing.group} carry-i{number}' "
             f"href='#item-{number}' title='{escape(thing.item.name)}'></a>"
             for number, thing in enumerate(listed)
-            for _ in range(thing.item.slots)
+            for _ in range(thing.slots)
         )
         slots = "<span class='carry-slot'></span>" * capacity
         sources = " · ".join(
@@ -1255,7 +1332,7 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             f"body:has(#carry-{number}:not(:checked)) .carry-i{number} "
             "{ display: none; }\n"
             for number, thing in enumerate(listed)
-            if thing.item.slots
+            if thing.slots
         )
         file.write(f"<style>\n{rules}</style>\n")
         groups_present = {thing.group for thing in listed}
@@ -1274,17 +1351,21 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
 
     @staticmethod
     def _write_gold_card(gold: float, file: TextIO) -> None:
-        """The character's gold, starting at the build's running total, with
-        an amount to spend or gain."""
+        """The character's gold in whole GP, starting at the build's running
+        total (rounded down, and 0 for a build that overspent), with buttons
+        to spend or gain it, up to _GOLD_HEADROOM more than that."""
+        start = max(0, int(gold))
+        counter = _Counter("gold", start + _GOLD_HEADROOM, start)
         file.write(
             "<div class='card'><h2>Gold</h2><div class='gold-line'>"
-            f"<input type='number' id='gold' data-key='gold' step='0.01' "
-            f"value='{gold:g}'><span>GP</span></div>"
-            "<div class='hp-actions'><input type='number' id='gold-amount' min='0' "
-            "step='0.01' inputmode='decimal' placeholder='Amount'>"
-            "<button onclick='changeGold(-1)'>Spend</button>"
-            "<button onclick='changeGold(1)'>Gain</button></div></div>\n"
+            f"{counter.number()}<span>GP</span></div>"
+            f"<div class='counter-row'>{counter.radios()}"
+            "<span class='counter-caption'>Spend</span>"
+            f"{counter.buttons([-100, -10, -1])}</div>"
+            "<div class='counter-row'><span class='counter-caption'>Gain</span>"
+            f"{counter.buttons([1, 10, 100])}</div></div>\n"
         )
+        file.write(counter.css())
 
     def _write_item_row(
         self,
@@ -1314,7 +1395,7 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                 f"class='attune-toggle' data-key='attune:{escape(key)}'>Attuned</label>"
             )
         pips = "".join(
-            f"<span class='pip g-{thing.group}'></span>" for _ in range(item.slots)
+            f"<span class='pip g-{thing.group}'></span>" for _ in range(thing.slots)
         )
         # Where it came from, for gear acquired after Starting Equipment
         # (most of it is from there, and saying so on every row is noise).
@@ -1330,7 +1411,7 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             f"data-key='carry:{escape(key)}' checked><span></span></label>"
             f"<span class='row-name'>{escape(item.name)}</span>{''.join(chips)}"
             f"<span class='row-end'><span class='row-meta'>{ownership}</span>"
-            f"<span class='pips' title='{item.slots} slot(s)'>{pips}</span></span>"
+            f"<span class='pips' title='{thing.slots} slot(s)'>{pips}</span></span>"
             "</summary><div class='row-body'>"
             f"{self._item_card_html(character, thing, include_probability_tables)}"
             "</div></details>\n"
