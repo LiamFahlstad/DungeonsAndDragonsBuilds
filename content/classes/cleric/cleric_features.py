@@ -113,7 +113,11 @@ class Spellcasting(Feature):
 
 class DivineOrderProtector(Feature):
     def __init__(self):
-        super().__init__(name="Divine Order: Protector", origin="Cleric Level 1")
+        super().__init__(
+            name="Divine Order: Protector",
+            origin="Cleric Level 1",
+            trigger=FeatureTrigger.PASSIVE,
+        )
 
     def apply(self, ledger_writer: LedgerWriter):
         # "...proficiency with Martial weapons and training with Heavy armor."
