@@ -50,6 +50,12 @@ from engine.spells.spell_enums import (
 )
 from engine.spells.spell_fields import Area, CastingTime, Components, Duration, Range
 from engine.character.view import CharacterView
+from content.spells.spell_summons import (
+    bestial_spirit,
+    otherworldly_steed,
+    spell_summons,
+)
+from engine.spells.summons import SummonSpec
 
 
 class HoldPerson(ClassSpell):
@@ -2584,6 +2590,9 @@ class FindSteed(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "b9295cf2466bd6c0")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, otherworldly_steed)
 
     @property
     def improved_description(self) -> list[Block]:
@@ -5185,6 +5194,9 @@ class SummonBeast(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "ba64f9f3bea0a10d")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, bestial_spirit)
 
     @property
     def improved_description(self) -> list[Block]:

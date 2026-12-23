@@ -27,6 +27,11 @@ from combat_effects.modifiers import ConditionImmunity, HitPointMaximum, Resista
 from engine.features.feature import FeatureTarget
 from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
 from engine.character.view import CharacterView
+from content.spells.spell_summons import (
+    fiendish_spirit,
+    spell_summons,
+)
+from engine.spells.summons import SummonSpec
 
 
 class ArcaneGate(ClassSpell):
@@ -3283,6 +3288,9 @@ class SummonFiend(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "ccf10b90f726b900")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, fiendish_spirit)
 
     @property
     def improved_description(self) -> list[Block]:

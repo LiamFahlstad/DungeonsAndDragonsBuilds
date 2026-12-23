@@ -157,13 +157,16 @@ asking a feature five questions.
   base class, default `[]`; `slot_level` is the level it's cast at (its own
   when not upcast), added by S4.3 so a spell can offer other specs by level. A summoning spell's class
   (`content/spells/spell_classes`) overrides it, as a feature
-  overrides `Feature.summons`, and calls its factory in
-  `content/spells/spell_summons.py`
-  (`SpellSummonFactory = Callable[[Ability | None], SummonSpec]`). The
-  factory gets the spell's `spell_casting_ability` (one character can have
-  a spell from two classes, and a spirit's attack bonus and save DC use
-  it); the character reaches the spec's `build` / `choices` / `count`
-  when they run. *(Revised 2026-12-02: this was a `SPELL_SUMMONS` table
+  overrides `Feature.summons`, and hands its factory in
+  `content/spells/spell_summons.py` to `spell_summons(self, factory)`
+  (`SpellSummonFactory = Callable[[SummoningSpell], SummonSpec]`). The
+  factory gets the copy's `SummoningSpell`: its `spell_casting_ability`
+  (one character can have a spell from two classes, and a spirit's attack
+  bonus and save DC use it), level, Concentration and duration; a copy
+  with no casting ability (the game's, cast by someone who doesn't know
+  the spell) summons nothing. The character reaches the spec's `build` /
+  `choices` / `count` when they run. *(Revised 2026-12-23 by S4.6: the
+  factory took `Ability | None`.)* *(Revised 2026-12-02: this was a `SPELL_SUMMONS` table
   keyed by spell name, which `Spell.summons` looked up. The spell base
   types moved to `model/content/`, which can't import content, and every
   spell is a class now; see the changelog.)*
@@ -465,14 +468,28 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   uses the slot's level), so they're entries here too (Appendix A).
   *Done when:* Summon Beast cast with a level 3 slot and a level 4 slot has
   different HP, and losing concentration removes it.
+  *Partly done 2026-12-23:* the helper (`spirit_spec`, `SpiritCast` in
+  content/spells/spell_summons.py) and the 2024 spells whose stat block the
+  CR 0 catalog has: Summon Aberration, Beast, Celestial, Construct, Dragon,
+  Elemental, Fey, Fiend, Undead and Giant Insect (and, with the same helper,
+  S4.8's steed and S4.9's objects). Left: Homunculus Servant, Summon
+  Dinosaur, Summon Plant, Spirit of Death and Summon Shadowspawn (no stat
+  block in the catalog), and concentration removing the summon (S4.4).
 - [ ] **S4.7** Animate Dead (Skeleton or Zombie; one creature plus two per
   slot level above 3; usually brought in with "Already summoned…").
 - [ ] **S4.8** Find Steed. Decide how a steed works without mounted combat
   when this starts (Q10); until then it stays a spell effect.
-- [ ] **S4.9** Animate Objects: Animated Object stat blocks up to your
+  *Stat block done 2026-12-23 with S4.6 (asked for in its brief):* casting
+  it summons the Otherworldly Steed (Celestial, Fey or Fiend), a creature
+  of its own that acts after you, until dismissed, replaced by the next,
+  or gone when you die. Riding it isn't modelled: that is still Q10.
+- [x] **S4.9** Animate Objects: Animated Object stat blocks up to your
   spellcasting modifier (a Large object counts two, a Huge one three; one
   summon per size), Slam damage by slot, `CONCENTRATION` 1 minute,
-  `VANISHES` (back to an object) at 0 HP.
+  `VANISHES` (back to an object) at 0 HP. *(Done 2026-12-23 with S4.6:
+  a size is offered only if one fits; no limit on how many are out, since
+  concentration ending the last cast is S4.4; the damage carried over to
+  the object isn't modelled.)*
 - [ ] **S4.10** Battle Familiar: Brute, Flyer or Stalker form by slot level
   (S4.6's helper), `OWN_INITIATIVE`, gone if you die, one at a time. Cast
   while a Find Familiar familiar is out, it changes that familiar's stat
@@ -830,6 +847,23 @@ them up.
   their JSON records) puts no badge on a targeted ally. The next slice
   needn't change their target field; if it wants the picker's row to
   say "no target", that's `spell_rows.py`'s option, not the spell class.
+- 2026-12-23: S4.6, the catalog's 2024 spells. `spirit_spec` / `SpiritCast`
+  (content/spells/spell_summons.py) make the spec of a spell that summons
+  one creature in a chosen form, scaling with the slot's level; each
+  spell's stat block function says only what is its own, its attacks as
+  `MeleeAttack` / `RangedAttack` / `MeleeOrRangedAttack` with the caster's
+  spell attack modifier (`calculate_attack_bonus_for_ability` with the
+  copy's ability), damage plus the spell's level, and their reach or
+  range (Giant Insect's Poison Jab reaches 10 ft., Summon Dragon's Rend
+  too). Saves write the caster's spell save DC into their text. Overrides
+  on Summon Aberration, Beast, Celestial, Construct, Dragon, Elemental,
+  Fey, Fiend, Undead, Giant Insect, Animate Objects (S4.9) and Find Steed
+  (S4.8's stat block; asked for in the brief although Q10's answer kept
+  it an effect until S4.8). The factory now takes a `SummoningSpell`
+  instead of `Ability | None` (3.2), and a copy with no casting ability
+  summons nothing: `CharacterView` has no `calculate_attack_bonus()`.
+  Concentration ending the summon is still S4.4. The CR 0 catalog's
+  entries for these stat blocks are left as they are.
 
 ## Appendix A. Spell classification
 

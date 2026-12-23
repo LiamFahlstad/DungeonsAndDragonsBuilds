@@ -12,6 +12,7 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QMenu, QMessageBox
 
+from combat.arena.reach import reach_ft
 from combat.encounters.scenario import CombatScenario
 from combat.fight.picked import picked_effect
 from combat.fight.picker.spell_rows import spell_option
@@ -33,6 +34,9 @@ from engine.character.character import Character
 from engine.character.view import CharacterView
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.spells.summons import SummonContext, SummonSpec
+from rules.abilities import Ability
+from rules.damage import DamageType
+from rules.dice import Dice
 from tests._builds import build
 from tests._combat_ui import qapp
 
@@ -90,14 +94,17 @@ def _sheet() -> Character:
     return build(HANNA_BUILD)
 
 
-def _in_fight(tmp_path) -> CombatAppQt:
-    """Hanna (initiative 15) against a Tiger (10) in the Den, started."""
+def _in_fight(tmp_path, sheet: Character | None = None) -> CombatAppQt:
+    """`sheet`'s character (Hanna unless given; initiative 15) against a
+    Tiger (10) in the Den, started."""
     qapp()
+    if sheet is None:
+        sheet = _sheet()
     logs = tmp_path / "combat_logs"
-    prepare_log(scenario_log_path(logs, DEN.name), DEN, [_sheet().character_name])
+    prepare_log(scenario_log_path(logs, DEN.name), DEN, [sheet.character_name])
     ui = CombatAppQt(
         [],
-        [_sheet()],
+        [sheet],
         combat_log_dir=logs,
         player_log_path=str(tmp_path / "player_logs" / "main_party.json"),
         scenarios=[DEN],
@@ -105,7 +112,7 @@ def _in_fight(tmp_path) -> CombatAppQt:
     ui._build_window()
     ui._load_encounter(DEN, restart=False)
     for unit in ui._initiative_row_units():
-        value = 15 if unit[0]["name"] == "Hanna" else 10
+        value = 15 if unit[0]["name"] == sheet.character_name else 10
         ui._initiative_inputs[id(unit[0])].setText(str(value))
     ui._start_combat()
     qapp().processEvents()
@@ -272,3 +279,50 @@ def test_the_use_cast_dialog_summons_with_nobody_targeted(tmp_path, find_familia
     ui._load_encounter(DEN, restart=False)
     assert _char(ui, FAMILIAR)[SLOT_KEY] == 2
     assert _order(ui) == ["Hanna", FAMILIAR, "Tiger"]
+
+
+ROWAN_BUILD = "Y2024DruidLandRowanThistledownCharacterBuilder"
+
+
+def test_casting_giant_insect_in_the_dialog_summons_its_stat_block(
+    tmp_path, monkeypatch
+):
+    # Rowan (Druid 20, Wisdom 20) casts Giant Insect, which she knows with
+    # Wisdom, from the Use / Cast dialog with a level 5 slot, picking Spider.
+    # Her spell attack modifier is +5 (Wisdom) + 6 (Proficiency Bonus) = +11.
+    # The spell's text, at level 5: AC 11 + 5 = 16; HP 30 + 10 for the one
+    # level above 4 = 40; Poison Jab reach 10 ft., 1d6 + 3 + 5 = 1d6 + 8
+    # Piercing plus 1d4 Poison; Web Bolt range 60 ft.
+    sheet = build(ROWAN_BUILD)
+    assert sheet.calculate_attack_bonus_for_ability(Ability.WISDOM) == 11
+
+    def pick_spider(menu: QMenu, *args):
+        (spider,) = [a for a in menu.actions() if a.text().endswith("(Spider)")]
+        return spider
+
+    monkeypatch.setattr(QMenu, "exec", pick_spider)
+    ui = _in_fight(tmp_path, sheet)
+    rowan = _char(ui, sheet.character_name)
+    ui._select_character(rowan)
+    ui.target_characters = []
+    option = spell_option(SpellFactory.create("Giant Insect"), rowan)
+    effect = picked_effect(option, ui._custom_save, owner=rowan)
+    assert effect is not None
+    ui._apply_custom_effect(dataclasses.replace(effect, slot_level=5))
+
+    insect = _char(ui, f"{sheet.character_name}'s Giant Insect")
+    assert (insect[SOURCE_KEY], insect[SLOT_KEY], insect[CHOICE_KEY]) == (
+        "spell:Giant Insect",
+        5,
+        "Spider",
+    )
+    assert (insect["ac"], insect["hp"], insect["max_hp"]) == (16, 40, 40)
+    assert reach_ft(insect) == 10
+    rows = {a.name: a.combat_effects[0] for a in insect["actions"] if a.combat_effects}
+    jab, bolt = rows["Poison Jab"], rows["Web Bolt"]
+    assert (jab.attack_bonus, jab.reach_ft) == (11, 10)
+    assert [(d.dice, d.damage_type) for d in jab.damage] == [
+        (Dice.parse("1d6 + 8"), DamageType.PIERCING),
+        (Dice.parse("1d4"), DamageType.POISON),
+    ]
+    assert (bolt.attack_bonus, bolt.range_ft) == (11, 60)

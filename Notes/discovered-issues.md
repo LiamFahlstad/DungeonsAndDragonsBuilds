@@ -442,24 +442,6 @@ Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge aft
 - 2026-12-22 main session (Claude Opus 5.5): effort small; criticality medium
 - 2026-12-22 main session (Claude Opus 5.5): effort medium; per_day is an explicit field in generated monsters.py: needs read_costs plus a regeneration, blocked by DI-156
 
-### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
-- **Status:** in-progress
-- **Area:** combat-simulator
-- **Where:** `content/monsters/cr_0/monsters.py`
-- **Effort:** large
-- **Criticality:** high
-
-The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Celestial, Construct, Elemental, Fey, Fiendish, Undead Spirit, Giant Insect, Animated Object, Otherworldly Steed). Their attacks say 'Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 + 3 + the spell's level ...', which the reader (combat/tools/monster_effect_text.py) can't turn into numbers, so they have no combat_effects: the turn column shows no to-hit, and since Phase 4.5 the map reads reach only from an attack effect's reach_ft, so Giant Insect's Poison Jab (reach 10 ft.) now counts as 5 ft. for opportunity attacks and grapples (before, its text was read). Fix: build these from the caster like the feature summons (model/content/summons, dice_plus), with attack effects that give reach_ft/range_ft; or give the catalog entries effects with a placeholder bonus. The Accursed Group's Grab ('reach 5 ft.' fragment, no effects) is the same gap at the default 5 ft.
-
-**History**
-- 2026-11-19 main session (explicit-attributes plan 4.5): found
-- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality high
-- 2026-12-22 main session (Claude Opus 5.5): marked in-progress; handed to combat-simulator
-- 2026-12-22 combat-simulator (Claude Opus 5.5): marked open; Investigated, not built: the caster-built route is blocked on shared summon code. The combat UI creates no spell summons at all (summon framework plan S4.3 undone): combat/fight/summoning.py's SummonSource holds a Feature, SOURCE_KEY is 'feature:<name>', source_for/feature_summons and summons_mixin read Feature.summons only, and no Spell overrides Spell.summons. CharacterView (engine/character/view.py) has no spell attack bonus. Needs S4.3 (spell source in SummonSource + log key + replay, slot paid by the cast), a view method for the spell attack bonus, then S4.6's scaling helper and one SummonSpec per spell in content/spells/spell_summons.py. Options reported to the main session.
-- 2026-12-22 combat-simulator (Claude Opus 5.5): marked in-progress; Started S4.3: spell summons in the combat UI
-- 2026-12-23 combat-simulator (Claude Opus 5.5): S4.3 first slice: a summon's source is a Summoner (FeatureSummoner/SpellSummoner, combat/fight/summoning.py); Spell.summons(character, slot_level); Cast Spell (_apply_cast_spell) summons via SummonsMixin._summon_from_spell, logged as spell:<name> + slot, undone with the cast, rebuilt on reopen (tests/combat/ui/test_spell_summons.py). Left: the Use / Cast dialog's cast (ConditionsMixin._apply_effect_to_targets, out of that slice's scope; it also stops with no living target, and the summon spells' target is ALLY) doesn't call _summon_from_spell; then the SummonSpecs per spell.
-- 2026-12-23 combat-simulator (Claude Opus 5.5): S4.3 done: the Use / Cast dialog's cast summons too (ConditionsMixin._apply_effect_to_targets via effect_summoner/_summon_from_spell, costs moved to _pay_for_effect), with no target needed; a summoning cast lands on nobody in both cast paths, so the spells' ALLY target puts no badge on an ally. Left for DI-108: one SummonSpec per 2024 summon spell (content/spells/spell_summons.py + summons() overrides) with attack effects giving reach_ft.
-
 ### DI-109 · Homebrew abilities in older save prose have no save or damage effects, so their picker rows roll nothing
 - **Status:** open
 - **Area:** monster-ability-converter
@@ -649,6 +631,30 @@ After the DI-035 fix, these still stop at ':' because their lists are in another
 
 **History**
 - 2026-12-22 main session (Claude Opus 5.5): found
+
+### DI-184 · Casting a summon spell the caster doesn't know summons nothing: CharacterView has no calculate_attack_bonus()
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `content/spells/spell_summons.py`, `engine/character/view.py`
+- **Effort:** small
+- **Criticality:** low
+
+spell_summoner (combat/fight/summoning.py) falls back to the game's copy (spell_casting_ability None) when the player doesn't know the spell. spell_summons() returns [] for that copy, so the cast goes through with no summon, because a spirit's attack bonus is the caster's spell attack modifier and CharacterView only offers calculate_attack_bonus_for_ability(ability). Fix: add calculate_attack_bonus() (Character already has it) to the CharacterView Protocol, and let SummoningSpell.ability be the character's own when the copy has none.
+
+**History**
+- 2026-12-23 combat-simulator (Claude Opus 5.5): found
+
+### DI-187 · The CR 0 catalog still lists the 2024 spell-summon stat blocks (Bestial Spirit, Giant Insect, ...) with unparsed 'Bonus equals your spell attack modifier' attacks
+- **Status:** open
+- **Area:** monster-designer
+- **Where:** `content/monsters/cr_0/monsters.py`
+- **Effort:** small
+- **Criticality:** low
+
+Casting the spells now builds these from the caster (content/spells/spell_summons.py), so the catalog entries (AberrantSpirit, AnimatedObject, BestialSpirit, CelestialSpirit, ConstructSpirit, DraconicSpirit, ElementalSpirit, FeySpirit, FiendishSpirit, GiantInsect, OtherworldlySteed) are only reachable as plain monsters (Add Combatant), where their attacks have no to-hit and Giant Insect's reach counts as 5 ft. Decide whether generate_monsters.py should skip them (they're placeholders with HP 0 for some) or keep them.
+
+**History**
+- 2026-12-23 combat-simulator (Claude Opus 5.5): found
 
 ## Fixed
 
@@ -1542,6 +1548,25 @@ Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot ra
 - 2026-11-19 main session (Claude Opus 5.5): marked in-progress
 - 2026-11-19 main session (Claude Opus 5.5): marked fixed; Test asserts Investiture of Stone's SPHERE 15 from-source area and that Lightning Lure has none; removed Lightning Lure's area=. explicit-attributes-plan updated
 
+### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `content/monsters/cr_0/monsters.py`
+- **Effort:** large
+- **Criticality:** high
+
+The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Celestial, Construct, Elemental, Fey, Fiendish, Undead Spirit, Giant Insect, Animated Object, Otherworldly Steed). Their attacks say 'Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 + 3 + the spell's level ...', which the reader (combat/tools/monster_effect_text.py) can't turn into numbers, so they have no combat_effects: the turn column shows no to-hit, and since Phase 4.5 the map reads reach only from an attack effect's reach_ft, so Giant Insect's Poison Jab (reach 10 ft.) now counts as 5 ft. for opportunity attacks and grapples (before, its text was read). Fix: build these from the caster like the feature summons (model/content/summons, dice_plus), with attack effects that give reach_ft/range_ft; or give the catalog entries effects with a placeholder bonus. The Accursed Group's Grab ('reach 5 ft.' fragment, no effects) is the same gap at the default 5 ft.
+
+**History**
+- 2026-11-19 main session (explicit-attributes plan 4.5): found
+- 2026-12-22 main session (Claude Opus 5.5): effort large; criticality high
+- 2026-12-22 main session (Claude Opus 5.5): marked in-progress; handed to combat-simulator
+- 2026-12-22 combat-simulator (Claude Opus 5.5): marked open; Investigated, not built: the caster-built route is blocked on shared summon code. The combat UI creates no spell summons at all (summon framework plan S4.3 undone): combat/fight/summoning.py's SummonSource holds a Feature, SOURCE_KEY is 'feature:<name>', source_for/feature_summons and summons_mixin read Feature.summons only, and no Spell overrides Spell.summons. CharacterView (engine/character/view.py) has no spell attack bonus. Needs S4.3 (spell source in SummonSource + log key + replay, slot paid by the cast), a view method for the spell attack bonus, then S4.6's scaling helper and one SummonSpec per spell in content/spells/spell_summons.py. Options reported to the main session.
+- 2026-12-22 combat-simulator (Claude Opus 5.5): marked in-progress; Started S4.3: spell summons in the combat UI
+- 2026-12-23 combat-simulator (Claude Opus 5.5): S4.3 first slice: a summon's source is a Summoner (FeatureSummoner/SpellSummoner, combat/fight/summoning.py); Spell.summons(character, slot_level); Cast Spell (_apply_cast_spell) summons via SummonsMixin._summon_from_spell, logged as spell:<name> + slot, undone with the cast, rebuilt on reopen (tests/combat/ui/test_spell_summons.py). Left: the Use / Cast dialog's cast (ConditionsMixin._apply_effect_to_targets, out of that slice's scope; it also stops with no living target, and the summon spells' target is ALLY) doesn't call _summon_from_spell; then the SummonSpecs per spell.
+- 2026-12-23 combat-simulator (Claude Opus 5.5): S4.3 done: the Use / Cast dialog's cast summons too (ConditionsMixin._apply_effect_to_targets via effect_summoner/_summon_from_spell, costs moved to _pay_for_effect), with no target needed; a summoning cast lands on nobody in both cast paths, so the spells' ALLY target puts no badge on an ally. Left for DI-108: one SummonSpec per 2024 summon spell (content/spells/spell_summons.py + summons() overrides) with attack effects giving reach_ft.
+- 2026-12-23 combat-simulator (Claude Opus 5.5): marked fixed; S4.6: Summon Aberration, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Undead, Giant Insect, Animate Objects and Find Steed summon a stat block built from the caster (content/spells/spell_summons.py, overrides in spell_classes level2-6): attacks are MeleeAttack/RangedAttack/MeleeOrRangedAttack with the caster's spell attack bonus, damage + the slot level, reach/range (Poison Jab reach 10). Follow-ups: DI-184 (unknown-spell cast), DI-185, DI-186, DI-187 (catalog entries; the Accursed Group's Grab gap is left there).
+
 ### DI-111 · test_imports_point_down and test_with_the_setting_off_a_recharge_is_a_reminder failed on HEAD since Phase 4.2 (R14)
 - **Status:** fixed
 - **Area:** combat-simulator
@@ -2259,6 +2284,32 @@ Since 1fca676e (Monk and Dance Bard weapon dice) tests/codebase/test_layering.py
 - 2026-12-22 main session (Claude Opus 5.5): found
 - 2026-12-22 main session (Claude Opus 5.5): marked in-progress; started
 - 2026-12-22 main session (Claude Opus 5.5): marked fixed; WeaponDamageDie.damage_roll now takes the CharacterView (the ledger's Formula pattern), imported at module level: no ClassLevels import, no TYPE_CHECKING block. Also fixed the Tavern Brawler tests 1fca676e left stale (Martial Arts now applies, so a Monk's strike is the Martial Arts die + Dex).
+
+### DI-185 · Summon Celestial: the repo's text gives the Celestial Spirit AC 11 + the spell's level for both kinds; check the Defender's +2 against the 2024 PHB
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** spells
+- **Where:** `content/spells/spell_classes/level5.py`, `content/spells/spell_summons.py`
+- **Effort:** small
+- **Criticality:** medium
+
+SummonCelestial's text, the CR 0 catalog and monsters_raw.json all say AC 11 (+ the spell's level). The 2024 PHB's Celestial Spirit is remembered as 'AC 11 + the spell's level + 2 (Defender only)', a parenthetical the scraper may have dropped (it dropped Animated Object's Large/Huge HP the same way). _celestial_spirit follows the repo's text; if the book has the +2, fix the spell text and add it there.
+
+**History**
+- 2026-12-23 combat-simulator (Claude Opus 5.5): found
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; 2024 Summon Celestial: AC 11 + the spell's level + 2 (Defender only). Defender at slot 6 now AC 19.
+
+### DI-186 · Animate Objects: the repo's spell text lacks the Large and Huge Animated Object Hit Points
+- **Status:** fixed · 2026-12-23 · uncommitted
+- **Area:** spells
+- **Where:** `content/spells/spell_classes/level5.py`, `content/spells/spell_summons.py`
+- **Effort:** small
+- **Criticality:** low
+
+The scraped Animated Object stat block keeps only 'HP 10 (Medium or smaller)' (its improved_description says the Large and Huge values aren't included). _OBJECT_SIZES in spell_summons.py uses the 2024 PHB's 20 (Large) and 40 (Huge), noted in a comment. Check them against the book and add them to the spell's text.
+
+**History**
+- 2026-12-23 combat-simulator (Claude Opus 5.5): found
+- 2026-12-23 main session (Claude Opus 5.5): marked fixed; Checked: 2024 Animate Objects gives HP 20 (Large) and 40 (Huge); the code's numbers are right.
 
 ## Won't fix
 

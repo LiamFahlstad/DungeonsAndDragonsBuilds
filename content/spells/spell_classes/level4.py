@@ -25,6 +25,14 @@ from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
 from engine.spells.spell_enums import CastingTimeType, DurationType, RangeType, School
 from engine.spells.spell_fields import CastingTime, Components, Duration, Range
 from engine.character.view import CharacterView
+from content.spells.spell_summons import (
+    aberrant_spirit,
+    construct_spirit,
+    elemental_spirit,
+    giant_insect,
+    spell_summons,
+)
+from engine.spells.summons import SummonSpec
 
 
 class IceStorm(ClassSpell):
@@ -1871,6 +1879,9 @@ class GiantInsect(ClassSpell):
     )
     converted_from = RecordStamp("spells_dnd2024.json", "f5b1133656a210b4")
 
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, giant_insect)
+
     @property
     def improved_description(self) -> list[Block]:
         return [
@@ -3433,6 +3444,9 @@ class SummonAberration(ClassSpell):
     )
     converted_from = RecordStamp("spells_dnd2024.json", "382702cafa0f8ba7")
 
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, aberrant_spirit)
+
     @property
     def improved_description(self) -> list[Block]:
         return [
@@ -3555,6 +3569,9 @@ class SummonConstruct(ClassSpell):
     )
     converted_from = RecordStamp("spells_dnd2024.json", "a07f102c67508d57")
 
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, construct_spirit)
+
     @property
     def improved_description(self) -> list[Block]:
         return [
@@ -3675,6 +3692,9 @@ class SummonElemental(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "5cd468056e7bfa44")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, elemental_spirit)
 
     @property
     def improved_description(self) -> list[Block]:

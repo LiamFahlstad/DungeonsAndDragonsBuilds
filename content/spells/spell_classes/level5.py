@@ -17,6 +17,14 @@ from combat_effects.area import (
 )
 from engine.features.feature import FeatureTarget
 from engine.features.feature_text import Block, Facts, Option, Paragraph, Table
+from content.spells.spell_summons import (
+    animated_object,
+    celestial_spirit,
+    draconic_spirit,
+    spell_summons,
+)
+from engine.spells.summons import SummonSpec
+from engine.character.view import CharacterView
 
 
 class AlustrielsMooncloak(ClassSpell):
@@ -110,6 +118,9 @@ class AnimateObjects(ClassSpell):
         target=FeatureTarget.OBJECT,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "f327fd185f762d72")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, animated_object)
 
     @property
     def improved_description(self) -> list[Block]:
@@ -3996,6 +4007,9 @@ class SummonCelestial(ClassSpell):
     )
     converted_from = RecordStamp("spells_dnd2024.json", "207f65350e267189")
 
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, celestial_spirit)
+
     @property
     def improved_description(self) -> list[Block]:
         return [
@@ -4041,7 +4055,7 @@ class SummonCelestial(ClassSpell):
                     Facts(
                         (
                             ("Type", "Large Celestial"),
-                            ("AC", "11 + the spell's level"),
+                            ("AC", "11 + the spell's level + 2 (Defender only)"),
                             ("Hit Points", "40 + 10 for each spell level above 5"),
                             ("Speed", "30 ft., Fly 40 ft."),
                             (
@@ -4196,6 +4210,9 @@ class SummonDragon(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "30688c0c977c4d7e")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, draconic_spirit)
 
     @property
     def improved_description(self) -> list[Block]:

@@ -44,6 +44,12 @@ from engine.spells.spell_enums import (
 )
 from engine.spells.spell_fields import Area, CastingTime, Components, Duration, Range
 from engine.character.view import CharacterView
+from content.spells.spell_summons import (
+    fey_spirit,
+    undead_spirit,
+    spell_summons,
+)
+from engine.spells.summons import SummonSpec
 
 
 class Fireball(ClassSpell):
@@ -4193,6 +4199,9 @@ class SummonFey(ClassSpell):
     )
     converted_from = RecordStamp("spells_dnd2024.json", "214bd2e68669df0c")
 
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, fey_spirit)
+
     @property
     def improved_description(self) -> list[Block]:
         return [
@@ -4495,6 +4504,9 @@ class SummonUndead(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "6fe63d001d5483ad")
+
+    def summons(self, character: CharacterView, slot_level: int) -> list[SummonSpec]:
+        return spell_summons(self, undead_spirit)
 
     @property
     def improved_description(self) -> list[Block]:
