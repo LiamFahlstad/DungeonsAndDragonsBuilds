@@ -12,8 +12,8 @@ from builds.characters.y2024_barbarian_berserker_pc1 import (
 from builds.characters.y2024_ranger_hunter_pc4 import (
     Y2024RangerHunterPC4CharacterBuilder,
 )
-from builds.characters.y2024_rogue_thief_pc3 import (
-    Y2024RogueThiefPC3CharacterBuilder,
+from builds.characters.y2024_rogue_assassin_pc3 import (
+    Y2024RogueAssassinPC3CharacterBuilder,
 )
 from builds.characters.y2024_warlock_fiend_pc5 import (
     Y2024WarlockFiendPC5CharacterBuilder,
@@ -48,7 +48,7 @@ CONFIG = CampaignSpec(
         members=[
             Y2024BarbarianBerserkerPC1CharacterBuilder,
             Y2024ClericLifePC2CharacterBuilder,
-            Y2024RogueThiefPC3CharacterBuilder,
+            Y2024RogueAssassinPC3CharacterBuilder,
             Y2024RangerHunterPC4CharacterBuilder,
             Y2024WarlockFiendPC5CharacterBuilder,
         ],

@@ -45,7 +45,7 @@ from builds.characters import (
     y2024_rogue_arcane_trickster_thum_schtock,
     y2024_rogue_assassin_lysandra_nightblade,
     y2024_rogue_shadow_monk_kagen_voidstep,
-    y2024_rogue_thief_pc3,
+    y2024_rogue_assassin_pc3,
     y2024_warlock_fiend_pc5,
     y2024_sorcerer_draconic_ignatia_emberscale,
     y2024_warlock_archfey_caelum_bladefey,
@@ -221,7 +221,7 @@ CHARACTERS: dict[str, BuildClass] = {
     "Y2024_Wizard_Divination_PercivalFarsight": y2024_wizard_divination_percival_farsight.Y2024WizardDivinationPercivalFarsightCharacterBuilder,
     "Y2024_Barbarian_Berserker_PC1": y2024_barbarian_berserker_pc1.Y2024BarbarianBerserkerPC1CharacterBuilder,
     "Y2024_Cleric_Life_PC2": y2024_cleric_life_pc2.Y2024ClericLifePC2CharacterBuilder,
-    "Y2024_Rogue_Thief_PC3": y2024_rogue_thief_pc3.Y2024RogueThiefPC3CharacterBuilder,
+    "Y2024_Rogue_Assassin_PC3": y2024_rogue_assassin_pc3.Y2024RogueAssassinPC3CharacterBuilder,
     "Y2024_Ranger_Hunter_PC4": y2024_ranger_hunter_pc4.Y2024RangerHunterPC4CharacterBuilder,
     "Y2024_Warlock_Fiend_PC5": y2024_warlock_fiend_pc5.Y2024WarlockFiendPC5CharacterBuilder,
 }

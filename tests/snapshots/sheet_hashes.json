@@ -2361,11 +2361,11 @@
  "Y2024_Barbarian_Berserker_PC1": {
   "full": {
    "character.html": "eb9aa6c5ba5baf8402fa84da3dfe4dadca7374529f56fb5984a361e7c8216ede",
-   "features/level_01.html": "768386b81de0fc1212e5b3cd84f5418ab2c8cd9b1bed55e7bcad9893320c7692",
+   "features/level_01.html": "9c7ff96d32260288086aba34facf5fce68efe94d370c40a2e1d29c58e5badd4d",
    "features/level_02.html": "8d6de3c6801a6401171f7f95bc8efc44fdba7e78d77e031a8d7f6b871d35cc30",
    "features/level_03.html": "9b9f1063fe3a54257e426cf2caa734cf37338477ec553d603ac308165c37b3c6",
-   "full_character_sheet.html": "0b835555a714d32cf7c0be9c02713ac1856a7b60df9e3005c250b10e35a27d3c",
-   "items.html": "91f30707647a69e12942845f330b40ed9ab1225e3aa34aeb0b1238ad3d6f15f7"
+   "full_character_sheet.html": "ad19d26022a6c6e8234c45ed86e5cba1ce5fec6000f631894c9a6a77aacd7ef4",
+   "items.html": "7a607ec580df10b7798cda68ac1d5829b890a02b663539b8f9ac2b1eb6658c9e"
   }
  },
  "Y2024_Barbarian_Berserker_YmiraSkullcrusher": {
@@ -2486,8 +2486,8 @@
    "features/level_01.html": "c0fa0a780896eb12a19d73aabceded62a3670a62c5bd7671473c95705c794dd0",
    "features/level_02.html": "822e03aef0c93e73f7bcbfdfb7a672d69d5d19eec3f384d622d77e3b3086f813",
    "features/level_03.html": "b58054e3b04664bcbef74040de73f227f3acf5946f45d45c3e14d473df72efc1",
-   "full_character_sheet.html": "84a3657c80c03403922eeef6a19dea3f7f82b24b2e0b32ed45c5a24bec8e64b3",
-   "items.html": "41759805b35130c5d4899e4b2d38fbc1840f2245b247f582e1d140dba0596c90"
+   "full_character_sheet.html": "9101cc32c0af18b6571e9250b763e4e68592d194ad0cc3b823d229a8b1a48689",
+   "items.html": "8460e3a3bf7a36dc53b3869b8a5cb5d791b510f32c788d5437141cd5e6bc95a1"
   }
  },
  "Y2024_Cleric_Light_GabrielGreybeard": {
@@ -2731,8 +2731,8 @@
    "features/level_02.html": "871a5073f624f9661e1dcb9e2f1e5f002e532cc3d7af89290c997d61bd4200f3",
    "features/level_03.html": "d25b778cf4901fe5dca10190d0b6d813cf47de5376a3f87a6e258195c0a99e3c",
    "fighting_styles.html": "9fa61660d91bdae12f2ce82270bc31322102456b137ab1664d9784bb5b795a3d",
-   "full_character_sheet.html": "3ff2ca6a6a9ada4b7b26bcc7dc96cd631f198557612d643ad3bb6eaf6c43d267",
-   "items.html": "d0a4e8ff028e372617ecbc95f0fa45a79834e05676a241d98f95cd75d4ad617b"
+   "full_character_sheet.html": "14bebeb64d2604db418139b48c06bbe5bc36fec2dd148d032c1cd6f6478a25c3",
+   "items.html": "7f56c4cfacbc10a6dbc4030cd910920ac1271ce35e8db092e14854db24d52b37"
   }
  },
  "Y2024_Rogue_ArcaneTrickster_ThumSchtock": {
@@ -2755,6 +2755,16 @@
    "features/level_04.html": "86b2ef4524d6826babcdaf46f35237007744ad66fdb33f818a75e1ae716c45bb",
    "full_character_sheet.html": "43da681d5df26e57237856315bb2e42e75613c48535eb23242f8821d85ff4329",
    "items.html": "449c7bb912dd344272ed5ab09e67fb7793b9b8afdd89899053c2fc612c5dcf89"
+  }
+ },
+ "Y2024_Rogue_Assassin_PC3": {
+  "full": {
+   "character.html": "ace533c504f64c16f1c6be4f1216a8b4ed73d03a75717858a2cec11b050beba8",
+   "features/level_01.html": "e88a67dea9055974e3fb77b403d4f20d4d6845005b94682013e389ee47fb7ac0",
+   "features/level_02.html": "dd62ecec7f2477302d5994d455f204b330011ae602b3e7f40c5bb9eba058f2dc",
+   "features/level_03.html": "a969f94cc6248039030c2d820c8dedffa6c6f465c0b979089a3e9decefb0fedf",
+   "full_character_sheet.html": "2020c42fd30f8b9904e5838e1b14b708ebccbbfa78cbb17a0e3d03159d8b70db",
+   "items.html": "28a282381b4223b43eb1aa8a940991adc37104730ae0c628b30a0767bf7e206a"
   }
  },
  "Y2024_Rogue_ShadowMonk_KagenVoidstep": {
@@ -2781,16 +2791,6 @@
    "features/level_19.html": "2b4389299ae1557b523b6c1e5b9e8926d90d7b6944554b6a4bea8d4ae61ea2de",
    "full_character_sheet.html": "12f69542ee8225cfafe94590a0cc4ff199677184b50cf87fa1ca4de0b6d70097",
    "items.html": "7ceefabce5c1589e87dd73e4a376ce65388b43f2240d018e9586440f4eecb793"
-  }
- },
- "Y2024_Rogue_Thief_PC3": {
-  "full": {
-   "character.html": "741d06d432beed275ef481fb255477491093d53315b20119c973208948ecca11",
-   "features/level_01.html": "413f372d1959aa1365bf1a9197c192d947495230ff07ccfd771dbe54ececf103",
-   "features/level_02.html": "dd62ecec7f2477302d5994d455f204b330011ae602b3e7f40c5bb9eba058f2dc",
-   "features/level_03.html": "ed905cfe1811ca63a61c9c146684836dd5febf567f4728297a3a3f3fc01e4bb3",
-   "full_character_sheet.html": "db0d748bba6cfda47afb5fec8c196c4a0b06939ac7d89463ab2f78258461a292",
-   "items.html": "23153f293d654ccb06c3ba1d92c5547e9e9d1f9d13deb5b6e58f270ff7395047"
   }
  },
  "Y2024_Sorcerer_Draconic_IgnatiaEmberscale": {
@@ -2830,12 +2830,12 @@
  },
  "Y2024_Warlock_Fiend_PC5": {
   "full": {
-   "character.html": "25debcb789259845810de989247470d13b97193bbb3516f92d4b9c985d9036ca",
-   "features/level_01.html": "101565d2c3f4c022fb6e5aa07c73044cf9efd99c165f311cc0f82d25f6fea15f",
+   "character.html": "71f596abacbe39c6075192bd09384c6eba7af7efed4f60f23222a8e349fc9d0d",
+   "features/level_01.html": "cc99975ef12dea83fa83fb944032cb726d4c1c992e008a0d7ae3429845139725",
    "features/level_02.html": "0d18f53fc3197ee4475b4f0d22775156bf90997b2206399fb074adcf94a8d334",
    "features/level_03.html": "51af6b0d45eba1cc3026de8f1e51675d6e03fd490c9f2dc1a0f03361a42e4922",
-   "full_character_sheet.html": "408e0ef705b0a2718f9f1e757cf30496c6a90129030ca0b78bbe880d22a5ea4c",
-   "items.html": "6f281a863ae463e79af61557ea2054285737172d9257c50a8fc2e13e63b56a6e"
+   "full_character_sheet.html": "2619fa5d68aa0b508acc997810d69a589221bf6ce2bfcfc4f15b4f8338ccda12",
+   "items.html": "e05264582d92097b83f183e8fbc4be8cdb2a5b964143dabda837311568703b28"
   }
  },
  "Y2024_Wizard_Bladesinger_IlyanaBladesong": {

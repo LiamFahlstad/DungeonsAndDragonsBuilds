@@ -22403,6 +22403,80 @@
    "Scimitar  1d20+6  dmg 1d6 +4"
   ]
  },
+ "Y2024_Rogue_Assassin_PC3": {
+  "Ability Scores": {
+   "CHA": 8,
+   "CON": 14,
+   "DEX": 16,
+   "INT": 16,
+   "STR": 8,
+   "WIS": 12
+  },
+  "Saving Throws": {
+   "CHA": -1,
+   "CON": 2,
+   "DEX": 5,
+   "INT": 5,
+   "STR": -1,
+   "WIS": 1
+  },
+  "ac": 15,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Rogue": 3
+  },
+  "conditions": [],
+  "create_name": "PC 3",
+  "damage_immunities": [],
+  "damage_resistances": [
+   {
+    "damage_types": [
+     "Necrotic"
+    ],
+    "note": ""
+   }
+  ],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Portal Jumper",
+   "Rogue Proficiencies",
+   "Class Skill Proficiencies",
+   "Expertise",
+   "Sneak Attack",
+   "Thieves' Cant",
+   "Weapon Mastery",
+   "Cunning Action",
+   "Steady Aim",
+   "Assassinate",
+   "Assassin's Tools",
+   "Resourceful",
+   "Skillful",
+   "Versatile",
+   "Lucky"
+  ],
+  "hp": 24,
+  "initiative_extra": 0,
+  "invocations": [],
+  "max_hp": 24,
+  "name": "PC 3",
+  "pact_slots": {},
+  "proficiency_bonus": 2,
+  "size": "Medium",
+  "speed": 30,
+  "spell_slots": {},
+  "spells_with_level": [],
+  "subclass": "Assassin",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+1  dmg 1d1 -1",
+   "Fireplace Poker  1d20+5  dmg 1d6 +3",
+   "Kitchen Knife  1d20+5  dmg 1d4 +3"
+  ]
+ },
  "Y2024_Rogue_ShadowMonk_KagenVoidstep": {
   "Ability Scores": {
    "CHA": 8,
@@ -22498,73 +22572,6 @@
    "Dagger  1d20+11  dmg 1d12 +5",
    "Scimitar  1d20+11  dmg 1d12 +5",
    "Shortbow  1d20+11  dmg 1d6 +5"
-  ]
- },
- "Y2024_Rogue_Thief_PC3": {
-  "Ability Scores": {
-   "CHA": 8,
-   "CON": 14,
-   "DEX": 16,
-   "INT": 16,
-   "STR": 8,
-   "WIS": 12
-  },
-  "Saving Throws": {
-   "CHA": -1,
-   "CON": 2,
-   "DEX": 5,
-   "INT": 5,
-   "STR": -1,
-   "WIS": 1
-  },
-  "ac": 15,
-  "ac_without_shield": null,
-  "class_levels": {
-   "Rogue": 3
-  },
-  "conditions": [],
-  "create_name": "PC 3",
-  "damage_immunities": [],
-  "damage_resistances": [],
-  "death_saves_fail": 0,
-  "death_saves_success": 0,
-  "features": [
-   "Free Background Ability Bonus",
-   "Free Background Skill Proficiency",
-   "Skilled",
-   "Rogue Proficiencies",
-   "Class Skill Proficiencies",
-   "Expertise",
-   "Sneak Attack",
-   "Thieves' Cant",
-   "Weapon Mastery",
-   "Cunning Action",
-   "Steady Aim",
-   "Fast Hands",
-   "Second Story Work",
-   "Resourceful",
-   "Skillful",
-   "Versatile",
-   "Lucky"
-  ],
-  "hp": 24,
-  "initiative_extra": 0,
-  "invocations": [],
-  "max_hp": 24,
-  "name": "PC 3",
-  "pact_slots": {},
-  "proficiency_bonus": 2,
-  "size": "Medium",
-  "speed": 30,
-  "spell_slots": {},
-  "spells_with_level": [],
-  "subclass": "Thief",
-  "temp_hp": 0,
-  "visibility_states": [],
-  "weapons": [
-   "Unarmed Strike  1d20+1  dmg 1d1 -1",
-   "Fireplace Poker  1d20+5  dmg 1d8 +3",
-   "Toy Bow  1d20+5  dmg 1d6 +3"
   ]
  },
  "Y2024_Sorcerer_Draconic_IgnatiaEmberscale": {
@@ -23060,13 +23067,20 @@
   "conditions": [],
   "create_name": "PC 5",
   "damage_immunities": [],
-  "damage_resistances": [],
+  "damage_resistances": [
+   {
+    "damage_types": [
+     "Fire"
+    ],
+    "note": ""
+   }
+  ],
   "death_saves_fail": 0,
   "death_saves_success": 0,
   "features": [
    "Free Background Ability Bonus",
    "Free Background Skill Proficiency",
-   "Crafter",
+   "Infernal Pact",
    "Spell Slots",
    "Warlock Proficiencies",
    "Class Skill Proficiencies",

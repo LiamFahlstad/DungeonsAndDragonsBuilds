@@ -16,8 +16,15 @@ woke. (GM: Krampus is a fiend too, and may know the voice in the clock.)
 Role: the blaster and the family's voice. Eldritch Blast, Hex and the
 Fiend's Scorching Ray and Burning Hands for damage, Command to make
 Krampus drop or flee, Armor of Agathys and Misty Step when Krampus gets
-close, Protection from Evil and Good against the fiend. Persuasion,
-Deception and Insight for talking.
+close, Protection from Evil and Good against the fiend. All four
+Charisma skills (Deception, Intimidation, Performance, Persuasion) and
+Insight for talking, and History: fifty years of the town's Christmases.
+
+Origin feat: Infernal Pact, the mark the fiend's bargain left on him. He
+has Resistance to Fire (the fire that nearly took his shop never burned
+him), 30 feet of Darkvision that sees through magical Darkness (Humans have
+none, and Krampus fights from the dark), and Deception. Deception comes
+from the feat, so his Warlock skills are Intimidation and History.
 
 Items: his theme is the watchmaker's eye for magic: a Magnifying Glass (his
 loupe) and two Spell Scrolls from the Warlock spell list (old Christmas
@@ -51,6 +58,7 @@ from content.items import armor, gear, weapons
 from content.species import human
 from content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
+from rules.damage import DamageType
 from engine.character.ability_scores import PointBuyAbilityScores
 from engine.items.item_improvements import Reskin
 
@@ -59,8 +67,8 @@ def get_starter_class_builder():
     return StarterClassBuilder(
         non_generic_arguments=WarlockFiendCustomStarterClassArgs(
             skills=[
-                Skill.ARCANA,
-                Skill.DECEPTION,
+                Skill.INTIMIDATION,
+                Skill.HISTORY,
             ],
         ),
         base_class_level=3,
@@ -81,14 +89,12 @@ def get_starter_class_builder():
         background_skill_proficiencies=backgrounds.FreeBackgroundSkillProficiency(
             [
                 Skill.INSIGHT,
-                Skill.HISTORY,
+                Skill.PERFORMANCE,
             ]
         ),
         add_default_equipment=False,
-        # The watchmaker's trade.
-        origin_feat=origin_feats.Crafter(
-            artisans_tools=["Tinker", "Woodcarver", "Smith"]
-        ),
+        # The fiend's bargain marked him: Fire Resistance, Darkvision, Deception.
+        origin_feat=origin_feats.InfernalPact(DamageType.FIRE),
         armor=[
             armor.StuddedLeatherArmor(
                 armor_improvements=[Reskin("Ugly Christmas Sweater")]
@@ -98,15 +104,7 @@ def get_starter_class_builder():
             weapons.Quarterstaff(weapon_improvements=[Reskin("Broom")]),
         ],
         items=[
-            # His father's pocket watch, ticking again: his arcane focus.
-            (gear.ArcaneFocus(), 1),
             (gear.SidePack(), 1),  # his old leather bag from the watch shop
-            (gear.MagnifyingGlass(), 1),  # his watchmaker's loupe
-            # Old Christmas cards whose greetings turned into spells. Krampus
-            # hides his magic in innocent things; Detect Magic finds it.
-            (gear.Scroll(Spells.DetectMagic), 1),
-            # Reads the sigil drawn around the house.
-            (gear.Scroll(Spells.ComprehendLanguages), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -142,4 +140,19 @@ class Y2024WarlockFiendPC5CharacterBuilder(CharacterBuilder):
                 skill_proficiency=Skill.PERSUASION,
                 origin_feat=origin_feats.Lucky(),
             ),
+        )
+        # Things grabbed from home on Christmas Eve, not bought: they
+        # don't come out of the starting gold.
+        self.add_adventuring_gear(
+            "Grabbed from home",
+            items=[
+                # His father's pocket watch, ticking again: his arcane focus.
+                (gear.ArcaneFocus(), 1),
+                (gear.MagnifyingGlass(), 1),  # his watchmaker's loupe
+                # Old Christmas cards whose greetings turned into spells. Krampus
+                # hides his magic in innocent things; Detect Magic finds it.
+                (gear.Scroll(Spells.DetectMagic), 1),
+                # Reads the sigil drawn around the house.
+                (gear.Scroll(Spells.ComprehendLanguages), 1),
+            ],
         )
