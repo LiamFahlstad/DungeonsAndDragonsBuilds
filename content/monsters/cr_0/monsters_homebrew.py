@@ -819,12 +819,12 @@ class NutcrackerSoldier(ExtendedCombatantData):
         super().__init__(
             combatant_type="Nutcracker Soldier",
             description="A painted wooden nutcracker in a red coat and tall black hat, its sabre raised. It marches in step with its comrades, and its great jaw snaps at anyone who comes close.",
-            hp=21,
-            ac=15,
+            hp=13,
+            ac=13,
             temp_hp=0,
             conditions=[],
             ability_scores={
-                Ability.STRENGTH: 14,
+                Ability.STRENGTH: 16,
                 Ability.DEXTERITY: 12,
                 Ability.CONSTITUTION: 12,
                 Ability.INTELLIGENCE: 6,
@@ -839,7 +839,7 @@ class NutcrackerSoldier(ExtendedCombatantData):
             alignment=Alignment.LAWFUL_NEUTRAL,
             size=CreatureSize.SMALL,
             ac_note="painted wood",
-            hp_formula="5d6 + 4",
+            hp_formula="3d6 + 3",
             speed_ground_ft=25,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -866,27 +866,27 @@ class NutcrackerSoldier(ExtendedCombatantData):
             actions=[
                 MeleeAttack(
                     name="Toy Sabre",
-                    attack_bonus=4,
-                    damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
+                    attack_bonus=5,
+                    damage=(CombatDamage("2d6 + 3", DamageType.SLASHING),),
                 ),
                 RangedAttack(
                     name="Toy Musket",
                     attack_bonus=3,
                     range_ft=40,
                     long_range_ft=120,
-                    damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
+                    damage=(CombatDamage("1d10 + 1", DamageType.PIERCING),),
                 ),
             ],
             bonus_actions=[],
             reactions=[
                 MonsterAbility(
                     name="Snapping Jaw",
-                    description="Trigger: A creature the nutcracker can see enters a space within 5 feet of it. Response: Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage.",
+                    description="Trigger: A creature the nutcracker can see enters a space within 5 feet of it. Response: Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Piercing damage.",
                     combat_effects=(
                         CombatEffect(
                             roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
+                            attack_bonus=5,
+                            damage=(CombatDamage("1d4 + 3", DamageType.PIERCING),),
                             reach_ft=5,
                         ),
                     ),
@@ -908,13 +908,13 @@ class PossessedTeddyBear(ExtendedCombatantData):
         super().__init__(
             combatant_type="Possessed Teddy Bear",
             description="A worn, much-loved teddy bear with stitched-on button eyes. Something else looks out through them now, and its soft arms squeeze far too hard.",
-            hp=18,
-            ac=11,
+            hp=13,
+            ac=10,
             temp_hp=0,
             conditions=[],
             ability_scores={
-                Ability.STRENGTH: 13,
-                Ability.DEXTERITY: 12,
+                Ability.STRENGTH: 14,
+                Ability.DEXTERITY: 10,
                 Ability.CONSTITUTION: 12,
                 Ability.INTELLIGENCE: 3,
                 Ability.WISDOM: 10,
@@ -928,7 +928,7 @@ class PossessedTeddyBear(ExtendedCombatantData):
             alignment=Alignment.CHAOTIC_NEUTRAL,
             size=CreatureSize.SMALL,
             ac_note="",
-            hp_formula="4d6 + 4",
+            hp_formula="3d6 + 3",
             speed_ground_ft=25,
             speed_fly_ft=None,
             speed_climb_ft=20,
@@ -958,8 +958,8 @@ class PossessedTeddyBear(ExtendedCombatantData):
             actions=[
                 MeleeAttack(
                     name="Creepy Hug",
-                    attack_bonus=3,
-                    damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
+                    attack_bonus=4,
+                    damage=(CombatDamage("1d8 + 2", DamageType.BLUDGEONING),),
                     additional_ruling="If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 11). Until the grapple ends, the teddy bear can't hug another creature, and it has Advantage on attack rolls against the grappled target.",
                     extra_effects=(
                         CombatEffect(
@@ -995,17 +995,17 @@ class MischievousChristmasElf(ExtendedCombatantData):
         super().__init__(
             combatant_type="Mischievous Christmas Elf",
             description="A grinning elf no taller than a child, in a green jerkin and a hat with a jingling bell. It darts in, jabs with a sharpened candy cane and is gone again, trailing tinsel.",
-            hp=13,
+            hp=10,
             ac=13,
             temp_hp=0,
             conditions=[],
             ability_scores={
                 Ability.STRENGTH: 6,
                 Ability.DEXTERITY: 16,
-                Ability.CONSTITUTION: 12,
+                Ability.CONSTITUTION: 10,
                 Ability.INTELLIGENCE: 8,
-                Ability.WISDOM: 8,
-                Ability.CHARISMA: 10,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 12,
             },
             saving_throws={},
             spell_slots={},
@@ -1015,7 +1015,7 @@ class MischievousChristmasElf(ExtendedCombatantData):
             alignment=Alignment.CHAOTIC_NEUTRAL,
             size=CreatureSize.SMALL,
             ac_note="",
-            hp_formula="3d6 + 3",
+            hp_formula="3d6",
             speed_ground_ft=30,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -1025,9 +1025,9 @@ class MischievousChristmasElf(ExtendedCombatantData):
             damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="darkvision 60 ft., Passive Perception 9",
+            senses="darkvision 60 ft., Passive Perception 10",
             darkvision_ft=60,
-            passive_perception=9,
+            passive_perception=10,
             languages="Common, Sylvan",
             traits=[
                 MonsterAbility(
@@ -1039,7 +1039,7 @@ class MischievousChristmasElf(ExtendedCombatantData):
                 MeleeAttack(
                     name="Candy-Cane Jab",
                     attack_bonus=5,
-                    damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
+                    damage=(CombatDamage("1d10 + 3", DamageType.PIERCING),),
                 ),
                 SavingThrowEffect(
                     name="Tangling Tinsel",

@@ -1125,8 +1125,8 @@ class PresentMimic(ExtendedCombatantData):
         super().__init__(
             combatant_type="Present Mimic",
             description="A large gift box in green-and-gold paper with a fat red bow. When someone reaches for it, the lid yawns open on rows of teeth and the sticky paper clings to their hands.",
-            hp=33,
-            ac=13,
+            hp=22,
+            ac=12,
             temp_hp=0,
             conditions=[],
             ability_scores={
@@ -1134,7 +1134,7 @@ class PresentMimic(ExtendedCombatantData):
                 Ability.DEXTERITY: 12,
                 Ability.CONSTITUTION: 13,
                 Ability.INTELLIGENCE: 5,
-                Ability.WISDOM: 12,
+                Ability.WISDOM: 14,
                 Ability.CHARISMA: 8,
             },
             saving_throws={},
@@ -1145,7 +1145,7 @@ class PresentMimic(ExtendedCombatantData):
             alignment=Alignment.NEUTRAL,
             size=CreatureSize.MEDIUM,
             ac_note="natural armor",
-            hp_formula="6d8 + 6",
+            hp_formula="4d8 + 4",
             speed_ground_ft=20,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -1157,9 +1157,9 @@ class PresentMimic(ExtendedCombatantData):
                 DamageTypeEntry(damage_types=[DamageType.ACID], note=""),
             ],
             condition_immunities=[Condition.PRONE],
-            senses="darkvision 60 ft., Passive Perception 11",
+            senses="darkvision 60 ft., Passive Perception 12",
             darkvision_ft=60,
-            passive_perception=11,
+            passive_perception=12,
             languages="",
             traits=[
                 MonsterAbility(
@@ -1177,7 +1177,7 @@ class PresentMimic(ExtendedCombatantData):
                     attack_bonus=5,
                     attack_bonus_note="(with Advantage against a creature grappled by the mimic)",
                     damage=(
-                        CombatDamage("1d8 + 3", DamageType.PIERCING),
+                        CombatDamage("2d8 + 3", DamageType.PIERCING),
                         CombatDamage("1d4", DamageType.ACID),
                     ),
                 ),
@@ -1185,7 +1185,7 @@ class PresentMimic(ExtendedCombatantData):
                     name="Ribbon Lash",
                     attack_bonus=5,
                     reach_ft=10,
-                    damage=(CombatDamage("1d6 + 3", DamageType.BLUDGEONING),),
+                    damage=(CombatDamage("1d10 + 3", DamageType.BLUDGEONING),),
                     additional_ruling="The mimic pulls the target up to 5 feet straight toward it.",
                     extra_effects=(
                         CombatEffect(
