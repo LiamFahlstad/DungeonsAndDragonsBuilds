@@ -16,12 +16,15 @@ python .claude/skills/code-smells/smells.py show CS-004
 python .claude/skills/code-smells/smells.py add --kind two-shapes \
     --title "Condition is an enum or its text in the badge log" \
     --area combat-simulator --where "combat/ui/conditions_mixin.py:210" --by code-reviewer \
-    --details "The smell, why it's fragile (what change breaks it, and how quietly), the fix."
+    --details "The smell, why it's fragile (what change breaks it, and how quietly), the fix." \
+    --effort medium --criticality high
+python .claude/skills/code-smells/smells.py list --status open --criticality high   # also --effort
 python .claude/skills/code-smells/smells.py update CS-004 --status in-progress --by combat-simulator
 python .claude/skills/code-smells/smells.py update CS-004 --status fixed --commit 03bcecb0 --by combat-simulator
 python .claude/skills/code-smells/smells.py update CS-004 --note "Also in rest.py" --by code-reviewer
 ```
 
+- Rate every new entry, as in the discovered-issues log. **Effort** (`small`: a few lines in one place or one helper replacing a few copies; `medium`: several files, a new type or a new test; `large`: a new model or format, a whole package, or persisted data that must keep loading). **Criticality**, how likely and how badly the code breaks quietly (`high`: a change that happens often in normal work, or has already happened, gives wrong numbers, loses user data or breaks saved logs and fights, with no error; `medium`: a plausible change breaks it, either silently in a less common case or loudly but far from the cause; `low`: unlikely change, a loud failure near the cause, readability only, or tooling and generators). Change a rating with `update --effort/--criticality`.
 - Never change the document with Edit or Write. The script holds a lock while it re-reads, changes one entry and swaps the file in, so writes from several agents at once never overwrite each other. A direct edit can.
 - The script always writes to the document in the **main checkout**, even from a `.claude/worktrees/` worktree.
 - Writing to it is always in scope, like the discovered-issues log: only through the script.

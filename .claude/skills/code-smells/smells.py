@@ -4,10 +4,12 @@ The same locked, main-checkout writer as the discovered-issues log (it imports t
 engine), with CS- ids and a required --kind.
 
     python .claude/skills/code-smells/smells.py list [--status open] [--kind getattr-probe] [--grep TEXT]
+        [--effort small] [--criticality high]
     python .claude/skills/code-smells/smells.py show CS-004
     python .claude/skills/code-smells/smells.py add --kind two-shapes --area combat-simulator \\
         --title "Damage log holds an enum or its text" \\
-        --where "combat/ui/damage_mixin.py:456" --by code-reviewer --details "..."
+        --where "combat/ui/damage_mixin.py:456" --by code-reviewer --details "..." \\
+        --effort small --criticality medium
     python .claude/skills/code-smells/smells.py update CS-004 --status fixed \\
         --commit 03bcecb0 --by combat-simulator
 """
@@ -37,6 +39,7 @@ CODE_SMELLS = LogSpec(
     env_override="CODE_SMELLS_FILE",
     noun="smell",
     kinds=KINDS,
+    rated=True,
     preamble="""# Code smells
 
 Code that gives the right result today but breaks quietly when something changes, or is harder
@@ -48,12 +51,14 @@ entries fixed, **only through the script**:
 ```bash
 python .claude/skills/code-smells/smells.py list --status open           # what's known
 python .claude/skills/code-smells/smells.py add --kind <kind> --title "..." --area <agent or area> \\
-    --where "<path:line>" --by <your name> --details "<the smell, why it's fragile, the fix>"
+    --where "<path:line>" --by <your name> --details "<the smell, why it's fragile, the fix>" \\
+    --effort small --criticality medium
 python .claude/skills/code-smells/smells.py update CS-007 --status fixed --commit <hash> --by <your name>
 ```
 
 Kinds: `getattr-probe`, `two-shapes`, `untyped-param`, `swallowed-exception`, `string-for-name`,
-`duplication`, `unclean-code`, `clever-not-simple`, `other`. The script locks the file, so several agents can write at the same time.
+`duplication`, `unclean-code`, `clever-not-simple`, `other`. Effort: `small`, `medium`, `large`;
+criticality: `low`, `medium`, `high` (the skill has the rubric). The script locks the file, so several agents can write at the same time.
 Don't edit entries with Edit/Write. The `code-smells` skill has the rules for when to add, fix or
 close one.
 """,

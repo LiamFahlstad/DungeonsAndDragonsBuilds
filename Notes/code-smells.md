@@ -25,6 +25,8 @@ close one.
 - **Kind:** duplication
 - **Area:** combat-simulator
 - **Where:** `engine/creatures/combatants.py:245`, `engine/creatures/monster_stat_text.py:121`, `combat/fight/monster_actions.py:33`, `combat/fight/monster_actions.py:220`, `combat/arena/arena.py:678`, `combat/ui/dialogs_mixin.py:626`, `sheets/creature_stat_blocks.py:315`, `combat/WildShape.py:51`
+- **Effort:** medium
+- **Criticality:** medium
 
 What: ExtendedCombatantData's ability lists (traits, actions, bonus_actions, reactions, legendary_actions, lair_actions, mythic_actions) are written out as string tuples in each place that walks them: Combatants.__attrs_post_init__ (setattr None -> []), MonsterStatText.SPELLCASTING_SECTIONS, monster_actions.ACTION_SECTIONS and ABILITY_SECTIONS, arena._STAT_BLOCK_SECTIONS, dialogs_mixin._MONSTER_ABILITY_SECTIONS (with titles), CreatureStatBlocks (getattr(monster, attribute_name) over (name, label) pairs, also for the three damage_* lists at :292) and WildShape._STAT_BLOCK_KEYS. Some are deliberate subsets (the turn panel shows no traits; reach only reads attacks), but nothing says which are subsets and which are meant to be all of them.
 
@@ -38,12 +40,15 @@ Fix: one table next to ExtendedCombatantData, e.g. ABILITY_SECTIONS: tuple[tuple
 - 2026-12-13 main-session: Wild Shape's copy (_STAT_BLOCK_KEYS) gone: wild_shape and combatant_from_stat_block share new_combatant.stat_block_statistics (clean-code loose step 8). Seven copies left.
 - 2026-12-13 main-session: combat/tools' copy (_ACTION_LIKE_FIELDS, read with getattr) is gone: monster_stats._action_like_abilities reads the action-like sections as fields, a subset pyright checks (clean-code Tools step 4). Six copies left.
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. arena.py's copy moved to combat/arena/reach.py:28 (_STAT_BLOCK_SECTIONS); others now at combatants.py:231, monster_stat_text.py:118, monster_actions.py:27 and :222, dialogs_mixin.py:629 (also read by player_view.py:271), creature_stat_blocks.py:324/:342.
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### CS-006 · A logged event's action and value are untyped: each Action's payload shape lives only in its writer and in apply_replay_action
 - **Status:** open
 - **Kind:** untyped-param
 - **Area:** combat-simulator
 - **Where:** `combat/ui/logging_mixin.py:111`, `combat/ui/state.py:755`, `combat/fight/log.py:214`
+- **Effort:** large
+- **Criticality:** high
 
 What: _log_event(text, ..., action=None, value=None) takes the Action and its payload untyped, and apply_replay_action(char, action: str, value) reads the payload back by literal keys per action (value["hp_delta"], value["temp_delta"], value["dmg"], value.get("knockout"), value["heal"], ...). The writers (combat/fight/damage.py:293, cascade.py:210, ...) build those dicts by hand. `action` is typed `str` on the reader although every writer passes the Action enum. The value is a dict for some actions, a name string for others (REGAIN_FEATURE_CHARGE gets the feature name).
 
@@ -55,12 +60,15 @@ Fix: one small frozen record per action that carries data (DamageLogged(hp_delta
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 code-smell-hunter: Also combat/fight/logger.py:17 (the Logger Protocol and LoggedLine type action: str | None, value: Any) and the payload readers in combat/fight/stats.py:81-125 and :204-228 (counted, newly_dead, source_name, dmg, heal, amount, condition, spell_name, each with an old-log non-dict branch).
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. apply_replay_action moved from combat/fight/log.py to combat/fight/replay.py:35 (still action: str, untyped value); _log_event now logging_mixin.py:115 and state.py:762.
+- 2026-12-23 main session (Claude Opus 5.5): effort large; criticality high
 
 ### CS-008 · Six hand-written attrs-to-JSON codecs with different rules, and a field-name type table for modifiers
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
 - **Where:** `combat_effects/area.py:191`, `combat_effects/gates.py:234`, `combat_effects/modifiers.py:902`, `combat_effects/modifiers.py:859`, `combat_effects/triggers.py:258`, `combat_effects/combat_effect.py:844`, `engine/creatures/monster_abilities.py:162`
+- **Effort:** large
+- **Criticality:** high
 
 What: each combat model class writes its own 'fields not at their default, enums as values' encoder: CombatArea.to_dict and _gate_to_dict turn a tuple into [item.value ...] (so a tuple of anything but enums breaks), modifier_to_dict also knows Dice, CombatTrigger.to_dict knows neither Dice nor nested records, CombatEffect._compact knows all of them, MonsterAbilities._plain knows MonsterCast. Exceptions are keyed by field-name strings (`field.name != "gives"`, `!= "event"`, `== "combat_effects"`, `== "cantrip"`). On the way back, modifier_from_dict validates through hand-written _PLAIN/_ENUMS/_ENUM_LISTS tables that map ~50 field names to types, a second copy of the attrs annotations (MonsterAbility.from_dict already uses typing.get_type_hints instead).
 
@@ -71,12 +79,15 @@ Fix: one shared encoder in one module (CombatEffect._compact's rules: Dice -> st
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-07 main session: Lean logs phase 3 deleted MonsterAbility.to_dict/from_dict and MonsterAbilities._plain: five codecs left (CombatArea, gates, modifiers, CombatTrigger, CombatEffect).
+- 2026-12-23 main session (Claude Opus 5.5): effort large; criticality high
 
 ### CS-020 · Spell cards recover a subclass's name by regex-parsing feature origin labels, with FeatureCards' private pattern
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
 - **Where:** `sheets/spell_cards.py:38`, `sheets/spell_cards.py:4`, `sheets/feature_cards.py:25`, `engine/records/grant_stamp.py:43`
+- **Effort:** medium
+- **Criticality:** low
 
 What: _subclass_label finds 'Light Domain Cleric' by scanning the character's subclass features, matching each origin against FeatureCards._LEVEL_LABEL (imported across modules though private) and checking `match.group(1).endswith(class_name)`; failing that, it turns GrantStamp.granted_by (the class as text) back into a CharacterClass with try/except ValueError and builds '<subclass> <class>'. Feature cards use the same regex to rewrite origins (_label_for).
 
@@ -90,12 +101,15 @@ Fix: give the subclass its display name as data (the subclass enum or the builde
 - 2026-12-05 character-engine-dev: marked open; Stopped: no structured subclass display name exists. 'Light Domain Cleric' is only in feature origin text and the names are irregular ('Path Of The Elements Barbarian', 'Aberrant Sorcerer' vs 'Lunar Sorcery Sorcerer', Monk Shadow shows 'Shadow Monk' in 2 builds and 'Warrior of Shadow Monk' in 1). Recording it needs ClassBuilder._grant_levels/Model/Grants.py (stamp) and a per-subclass label (ClassLevels or subclass builders), all outside this task's scope
 - 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: tools/scrapers/generate_class_handouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (character_creator/ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. The private-import part is gone (the pattern is now the public LEVEL_LABEL in engine/features/feature_labels.py); spell_cards._subclass_label (sheets/spell_cards.py:39) still parses origin labels.
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-029 · BuildSpec's expression fields are listed by hand in the loader and the codegen, two of the lists as attribute-name strings
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-creator-gui
 - **Where:** `character_creator/loader.py:123`, `character_creator/code_gen.py:220`, `character_creator/loader.py:304`, `character_creator/loader.py:334`
+- **Effort:** small
+- **Criticality:** medium
 
 What: Loader._carry_unknown_imports and CodeGen._imports_source each build "every expression in the spec" with the same 15 hand-written lines (origin_feat_expr, armor_exprs, weapon_exprs, starter_args_extra, extra_starter_kwargs, species_params, the two level-param dicts, replace_spells_expr, items_expr, tool_proficiencies_expr). Loader._parse_starter_call then maps build keywords to spec fields through name tuples, `getattr(spec, "armor_exprs")` and `setattr(spec, "items_expr", ...)`.
 
@@ -105,12 +119,15 @@ Fix: one method on BuildSpec, `def expressions(self) -> list[str]`, used by both
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort small; criticality medium
 
 ### CS-030 · The Creator builds a 'label + editor' parameter row in three places; the species copy lacks the enum-hint rule
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-creator-gui
 - **Where:** `character_creator/ui.py:1231`, `character_creator/ui.py:2001`, `character_creator/ui.py:1932`
+- **Effort:** medium
+- **Criticality:** medium
 
 What: ClassPickerEditor._rebuild_params, the add_param_rows closure inside CreatorApp.rebuild_levels and CreatorApp.rebuild_species_params each write the same row: a QWidget with a 160px 'secondary' QLabel aligned top, then an editor chosen by the same rule (an enum_param_hints match on a STR/RAW annotation gives an EnumEditor, or an OptionalEditor of one when not required; else make_editor). rebuild_species_params skips the enum-hint branch.
 
@@ -120,12 +137,15 @@ Fix: one module function `param_row(name, annotation, required, context, enum_hi
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### CS-031 · The Creator names ability-score modes, editor-row kinds and the six abilities with text copied across its modules
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-creator-gui
 - **Where:** `character_creator/ui.py:1501`, `character_creator/ui.py:2211`, `character_creator/ui.py:2344`, `character_creator/code_gen.py:13`, `character_creator/loader.py:264`, `character_creator/build_spec.py:31`, `character_creator/ui.py:65`, `character_creator/code_gen.py:107`
+- **Effort:** medium
+- **Criticality:** low
 
 What: (1) BuildSpec.ability_score_mode is the text 'standard_array' / 'point_buy' / 'manual', compared by literal in Ui.to_spec and _update_point_buy_label, CodeGen (_ABILITIES_CLASS_BY_MODE and the comment branch) and set by Loader from the AbilityScores class name prefix. (2) The level editors are keyed by tuples whose first item is 'base', 'sub' or 'args' (rebuild_levels, to_spec, apply_spec); the comment on self.level_editors still lists only 'base'|'sub'. (3) The six lowercase ability names are written out in Ui.ABILITY_NAMES, CodeGen._starter_builder_source and BuildSpec's default dict.
 
@@ -135,12 +155,15 @@ Fix: a small StrEnum for the mode (its member can carry the AbilityScores class 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-032 · The Creator infers skill pools, enum choices and granted spells by parsing content classes' source code
 - **Status:** open
 - **Kind:** clever-not-simple
 - **Area:** character-creator-gui
 - **Where:** `character_creator/registry.py:247`, `character_creator/registry.py:288`, `character_creator/registry.py:226`, `character_creator/registry.py:112`
+- **Effort:** large
+- **Criticality:** medium
 
 What: Registry.skill_pool_hints reads a level class's source with inspect.getsource + ast, finds calls that pass self.<param>, resolves the called feature class, and treats every `Skill.X` written anywhere in that feature's source as the parameter's choice pool. enum_param_hints does the same to decide that a str-annotated parameter holds members of whatever enum class appears in the same call. granted_member_names collects `Spells.X` literals passed to add_spell/add_cantrip/FeatureSpell in a module and the feature modules it imports.
 
@@ -150,12 +173,15 @@ Fix: declare the facts where they live and read them: a skill choice field annot
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### CS-033 · The Character Creator package is almost untyped (187 of 201 parameters bare), with types given in comments and a string-keyed context dict
 - **Status:** open
 - **Kind:** untyped-param
 - **Area:** character-creator-gui
 - **Where:** `character_creator/ui.py:1786`, `character_creator/ui.py:1360`, `character_creator/registry.py:35`, `character_creator/registry.py:618`, `character_creator/build_spec.py:19`, `character_creator/loader.py:224`, `character_creator/code_gen.py:78`
+- **Effort:** large
+- **Criticality:** medium
 
 What: in Ui.py 107 of 111 parameters have no annotation, Loader.py 35 of 35, Registry.py 30 of 33, CodeGen.py 15 of 20. ClassInfo/SubclassInfo/SpeciesInfo/SkillsBlockInfo give their field types in trailing comments (`# dict[int, type]`); BuildSpec's fields are bare `dict`/`list` with the shape in a comment. The editor `context` is a plain dict passed through make_editor, _default_enum_expr and ClassPickerEditor with four string keys ('level', 'enum_used', 'preferred_skills', 'skill_pool'); preferred_skills is built as 'Skill.X' text and split back with rsplit('.') to get the member name.
 
@@ -165,12 +191,15 @@ Fix: annotate the package (the info classes as attrs/dataclasses with typed fiel
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort large; criticality medium
 
 ### CS-034 · CreatorApp.to_spec both reads the widgets and validates the build, so the build checks exist only behind the window
 - **Status:** open
 - **Kind:** unclean-code
 - **Area:** character-creator-gui
 - **Where:** `character_creator/ui.py:2119`, `character_creator/ui.py:2222`
+- **Effort:** medium
+- **Criticality:** low
 
 What: to_spec (152 lines) reads every widget into a BuildSpec and, interleaved with that, validates it: the standard-array and point-buy rules, the class skill count and duplicates, background skill count, a missing origin feat, required level parameters and required starter arguments (the last two re-walk the registry's level classes and signature_params). It returns (spec, problems).
 
@@ -180,12 +209,15 @@ Fix: `to_spec()` only reads widgets; a plain `validate(spec: BuildSpec, registry
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-035 · Loading a build sets each editor without the lossless check, so values an editor can't show are silently replaced
 - **Status:** open
 - **Kind:** other
 - **Area:** character-creator-gui
 - **Where:** `character_creator/ui.py:2052`, `character_creator/ui.py:1950`, `character_creator/ui.py:823`, `character_creator/ui.py:907`, `character_creator/ui.py:690`
+- **Effort:** small
+- **Criticality:** high
 
 What: _lossless_set (set_expr, then check get_expr gives the same value back, else raise) exists, but only ExprListEditor and TupleEditor use it; ClassPickerEditor keeps unparseable text as raw code. The level rows (`editor.set_expr(self._level_cache[key])`), the species rows and the starter-argument rows call set_expr directly. There, SkillListEditor.set_expr ignores anything that isn't a literal list of attributes, AbilityBonusListEditor.set_expr swallows a SyntaxError and shows no rows, and IntEditor clamps to its range.
 
@@ -195,12 +227,15 @@ Fix: one place that sets a loaded value: `_set_loaded(editor, expr)` tries _loss
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort small; criticality high
 
 ### CS-037 · Class handouts keep a hand-written roster of every class and subclass that the content folders already define
-- **Status:** open
+- **Status:** in-progress
 - **Kind:** duplication
 - **Area:** content-scraper
 - **Where:** `tools/scrapers/generate_class_handouts.py:917`, `tools/scrapers/generate_class_handouts.py:947`, `tools/scrapers/generate_class_handouts.py:1124`, `tools/scrapers/generate_class_handouts.py:1554`, `tools/scrapers/generate_class_handouts.py:1592`
+- **Effort:** medium
+- **Criticality:** low
 
 What: GenerateClassHandouts lists every 2024 subclass in _SUBCLASS_RAW and every 2014 one in LEGACY_2014_SUBCLASSES as (module stem, display name, flavor-text file), and every class in CLASSES with a spellcasting ability; the feature module is then built from the stem as text (`f"...SubClassFeatures.{info.name}.{sub.py_stem}Features"`). The 2024 and 2014 subclass sections of build_class_page are two copies of the same ~30 lines (anchor, flavor, summary block, section HTML) differing in the package and badge.
 
@@ -210,12 +245,16 @@ Fix: walk the subclass modules the way the Creator's Registry.subclasses() does 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 content-scraper: marked in-progress; Step 7b of explicit-over-implicit plan: handouts read the catalog and build_with_defaults
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-038 · Class handouts build each feature by guessing constructor arguments, retrying every Skill permutation under except Exception
 - **Status:** open
 - **Kind:** clever-not-simple
 - **Area:** content-scraper
 - **Where:** `tools/scrapers/generate_class_handouts.py:1317`, `tools/scrapers/generate_class_handouts.py:1295`, `tools/scrapers/generate_class_handouts.py:1351`, `tools/scrapers/generate_class_handouts.py:1402`, `tools/scrapers/generate_class_handouts.py:1421`
+- **Effort:** medium
+- **Criticality:** low
 
 What: _instantiate_feature fills required arguments by type (_auto_fill_args: the first enum member, a generic Skill), and when the constructor raises anything, retries with every permutation of Skill for the skill parameters (18P3 = 4896 constructions for three), each under `except Exception: continue`. collect_features and render_feature_card then catch Exception again and print '[skip]'/'[render-fail]' or emit a 'Could not render' card. The feature's level is parsed from its origin text with `Level\s+(\d+)` (999 if absent), and two Druid features get hand-written HTML keyed by (module path string, class name string).
 
@@ -225,12 +264,15 @@ Fix: give features that take choices a documented example (a `handout_example()`
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-040 · The spell converter's import table maps ~80 class names to modules by hand; a class missing from it gets no import
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
 - **Where:** `tools/spell_class_converter.py:85`, `tools/spell_class_converter.py:537`, `tools/spell_class_converter.py:590`
+- **Effort:** medium
+- **Criticality:** low
 
 What: _IMPORTS is a hand-written {class name: module} table of everything generated spell code may name (enums, SpellFields, the combat model, every CombatModifiers class). _names_used keeps only names found in that table, and module_with writes imports for those alone. source_of meanwhile writes each value as `type(value).__name__(...)`, so it knows each class's real module (`type(value).__module__`) when it writes the call.
 
@@ -240,12 +282,15 @@ Fix: have source_of record `type(value).__module__` for each class it writes (re
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-045 · What each logged event adds to a combatant's stats is written three times: live, on replay, and for lifetime stats; they already disagree
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
 - **Where:** `combat/fight/damage.py:120`, `combat/fight/conditions.py:56`, `combat/fight/resources.py:155`, `combat/fight/health.py:64`, `combat/fight/log.py:214`, `combat/fight/stats.py:157`
+- **Effort:** large
+- **Criticality:** high
 
 What: the fight counts stats as it goes (take_damage writes damage_taken/damage_dealt/times_downed/knockouts into char["stats"], conditions.py conditions_given/received, resources.count_feature_use features_enabled, health.py healing). log.apply_replay_action counts the same things again from a logged (action, value) when a player log is replayed, and stats.compute_player_log_stats counts them a third time for the lifetime tabs and the report. Only the source side is shared (credit_source). Each copy also handles the old-log value shapes on its own.
 
@@ -258,12 +303,15 @@ Fix: one function in stats.py, count_event(stats_of: Callable[[str], dict], char
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. The replay copy is now combat/fight/replay.py:35; stats.py still has no ENABLE_FEATURE branch, and its docstring (stats.py:160) still points at logging_mixin's _apply_replay_action.
+- 2026-12-23 main session (Claude Opus 5.5): effort large; criticality high
 
 ### CS-049 · Trigger records type their payloads `object`: HitFiring.outcome beside its own Outcome union, TriggerRow.option, PendingAttack.rider and .step
 - **Status:** open
 - **Kind:** untyped-param
 - **Area:** combat-simulator
 - **Where:** `combat/lasting_effects/triggers.py:386`, `combat/lasting_effects/triggers.py:337`, `combat/lasting_effects/triggers.py:312`, `combat/lasting_effects/triggers.py:316`, `combat/fight/trigger_rows.py:20`, `combat/ui/damage_mixin.py:427`
+- **Effort:** medium
+- **Criticality:** medium
 
 What: HitFiring.outcome is `object` though the same file defines Outcome (the union of eight outcome classes) a few hundred lines down; HitFiring.question then isinstance-checks each event's outcome class, including DropOutcome and ComingDamage, which aren't in Outcome. TriggerRow.option is always an EffectOption (effect_options.triggered_rows builds every TriggerRow), PendingAttack.rider is a CustomEffect and PendingAttack.step a Step, all typed `object` because combat/lasting_effects can't import combat/Fight. Readers do `row.option if isinstance(row.option, EffectOption) else None` and `if isinstance(attack.rider, CustomEffect)`.
 
@@ -276,12 +324,15 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): combat/fight/trigger_rows.py:20 is now combat/fight/picker/trigger_rows.py:191 (option_of's isinstance).
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. PendingAttack (step/rider: object) and TriggerRow.option: object moved to combat/lasting_effects/firings.py:55-71 and :100.
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### CS-054 · Walking a log's rounds in order is re-implemented in five places, each re-deciding what to do with an old log's plain-text events
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
 - **Where:** `combat/fight/stats.py:169`, `combat/fight/log.py:189`, `combat/ui/logging_mixin.py:421`, `combat/ui/log_feed.py:30`, `combat/fight/public_log.py:170`, `combat/Summons.py:235`, `combat/PlayerLog.py:80`
+- **Effort:** medium
+- **Criticality:** medium
 
 What: PlayerLog.is_round_key exists, but stats.compute_player_log_stats, log.replay_player_log and logging_mixin each inline the same `k.startswith("round_") and k.split("_", 1)[1].isdigit()` and sort by `int(k.split("_", 1)[1])`; log_feed and public_log rebuild the sorted numbers and re-index data[f"round_{number}"]; Summons.dismissed walks the keys unsorted. Each then filters events itself: `isinstance(entry, dict) and "action" in entry`, EncounterLogs.event_text(event) for an old log's bare string, `isinstance(event, dict) and event.get(PUBLIC_KEY)`.
 
@@ -293,12 +344,15 @@ Fix: one generator in combat/PlayerLog.py, rounds(data) -> Iterator[tuple[int, l
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: combat/logs and summoning done in 19562b50: player_log.rounds(data) gives Round records in order, read by round_events, has_round_events and summoning.dismissed. Fight/stats.py, Fight/log.py, Fight/public_log.py, logging_mixin and log_feed still walk the keys themselves: their own areas.
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. is_round_key now combat/logs/player_log.py:96; the inline copies are at combat/fight/log.py:215, combat/fight/stats.py:173, combat/ui/logging_mixin.py:433; log_feed.py:30 still rebuilds the sorted numbers.
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality medium
 
 ### CS-055 · generate_monsters.py writes text fields into generated code inside hand-typed quotes instead of repr()
 - **Status:** open
 - **Kind:** other
 - **Area:** combat-simulator
 - **Where:** `tools/monsters/generate_monsters.py:154`, `tools/monsters/generate_monsters.py:162`, `tools/monsters/generate_monsters.py:167`, `tools/monsters/generate_monsters.py:178`
+- **Effort:** small
+- **Criticality:** medium
 
 What: generate_monster_class builds each class's source with an f-string. Some text fields go through !r (monster_type_note, description, speed_special_rules), but combatant_type, cr, ac_note, hp_formula, senses and languages are pasted between literal double quotes: `senses="{monster.get('senses', '')}"`. No value in today's monsters_raw.json has a quote or a backslash (checked), so the output is right today.
 
@@ -309,12 +363,15 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: Left open by the clean-code Tools area (closed 2026-12-13): it waits for DI-156, since fixing the quoting means regenerating, and today's generator doesn't reproduce the committed CR_*/monsters.py. The hand-quoted fields are still in generate_monster_class's f-string (combatant_type, cr, ac_note, hp_formula, senses, languages).
+- 2026-12-23 main session (Claude Opus 5.5): effort small; criticality medium
 
 ### CS-064 · MonsterType and CreatureType are two copies of the Monster Manual's creature types
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
 - **Where:** `engine/creatures/combatants.py:37`, `combat_effects/gates.py:34`, `combat/fight/gates.py:45`
+- **Effort:** medium
+- **Criticality:** low
 
 What: engine/creatures/combatants.py's MonsterType (str, Enum) and combat_effects/gates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
 
@@ -324,29 +381,36 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 
 **History**
 - 2026-12-15 main-session: found
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-065 · Each condition's rule is written twice: ConditionRule's glossary text and CONDITION_RULES' modifiers and Notes
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
 - **Where:** `combat/definitions.py:80`, `combat_effects/rules_conditions.py:40`
+- **Effort:** medium
+- **Criticality:** low
 
 ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/done/folder-structure-plan.md Step 4, which only moves.
 
 **History**
 - 2026-12-20 main-session: found
 - 2026-12-22 main-session: 2026-12-22 recheck: still open. combat/definitions.py is gone; ConditionRule now lives at combat/statuses.py:23.
+- 2026-12-23 main session (Claude Opus 5.5): effort medium; criticality low
 
 ### CS-067 · A combatant's active_spells entries are untyped dicts read with .get()
 - **Status:** open
 - **Kind:** two-shapes
 - **Area:** combat-simulator
 - **Where:** `combat/fight/cascade.py:424`, `combat/arena/lasting.py:73`
+- **Effort:** small
+- **Criticality:** medium
 
 char.get('active_spells') or [] and e.get('concentration') read a list of plain dicts with no TypedDict, so a missing or misspelled key reads as None or False instead of failing (P4, P8). The summon-framework plan's S4.4 would add a 'summoned' key to the same dicts. Fix: an ActiveSpell TypedDict (as combat/fight/combatant.py does for other state) with required keys read with [], and S4.4 adds summoned as a field of it.
 
 **History**
 - 2026-12-23 main session (Claude Opus 5.5): found
+- 2026-12-23 main session (Claude Opus 5.5): effort small; criticality medium
 
 ## Fixed
 
