@@ -62,7 +62,9 @@ LONG_FUNCTIONS = {
 # _ask_triggers and _edit_trigger came for WindowAsker and WindowApplyHooks).
 # -2 at its summon slice (_summon_from_spell and _roll_into_turn_order:
 # combat/fight/summons.py's summon_from_spell, R53).
-MAX_WINDOW_STATE_STUBS = 198
+# -3 at turn passing's duration slice (the three ticks are
+# combat/fight/durations.py's, R55).
+MAX_WINDOW_STATE_STUBS = 195
 MAX_INLINE_STYLES = 23
 
 

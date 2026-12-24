@@ -6,8 +6,6 @@ from combat.fight.spells import (
     log_spell_cast,
     spell_called,
     spell_recipients,
-    tick,
-    ticks_now,
 )
 from combat.logged_actions import Action
 from combat.lasting_effects.active_effects import (
@@ -121,46 +119,6 @@ class SpellsMixin(CombatWindowState):
         start_concentration."""
         run_step(self, start_concentration, source, name)
 
-    def _tick_active_spells(self, started: list[dict], new_round: bool):
-        """Deduct 6 seconds (one round) from the active spell timers due as the
-        turn passes to `started` (`new_round` when that begins a round),
-        expiring and logging any that reach zero, and dropping Concentrating if
-        its spell expired. A timer counts on the turn the spell was cast, like
-        a timed condition, so a late caster's spell lasts as long as anyone's;
-        at the round's start if that combatant has no turn (any more), or for
-        a timer that doesn't say."""
-        started_names = {c["name"] for c in started}
-        in_order = {c["name"] for c in self.initiative_order}
-        ticked = False
-        for char in self.characters:
-            active_spells = char.get("active_spells")
-            if not active_spells:
-                continue
-            remaining = []
-            expired_concentration = False
-            for entry in active_spells:
-                if not ticks_now(entry, started_names, in_order, new_round):
-                    remaining.append(entry)
-                    continue
-                ticked = True
-                if not tick(entry):
-                    remaining.append(entry)
-                else:
-                    self._log_event(
-                        f"{char['name']}'s {entry['name']} expires",
-                        note_turn=False,
-                        character=char["name"],
-                        value={"condition": entry["name"]},
-                    )
-                    if entry.get("concentration"):
-                        expired_concentration = True
-                    self._end_spell_effects(entry)
-            char["active_spells"] = remaining
-            if expired_concentration:
-                self._clear_concentration_if_unused(char)
-        if ticked:
-            self._rebuild_cards()
-
     @undoable
     def _remove_active_spell(self, char: dict, entry: dict):
         """Manually dismiss an active spell before its duration timer runs out."""
@@ -268,9 +226,10 @@ class SpellsMixin(CombatWindowState):
         badge_color = spell_badge_color(spell)
 
         # Duration -> a ticking bar, always tracked on the caster (source) regardless
-        # of who the badge lands on — _tick_active_spells/_clear_concentration_if_unused
-        # clear Concentrating off whichever character owns the expiring entry, and
-        # Concentrating itself is only ever added to the caster.
+        # of who the badge lands on — durations.py's tick_spell_timers and
+        # cascade.py's clear_concentration_if_unused clear Concentrating off
+        # whichever character owns the expiring entry, and Concentrating
+        # itself is only ever added to the caster.
         duration = spell.duration_seconds
         has_duration = bool(duration)
 

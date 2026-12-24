@@ -25,6 +25,11 @@ from combat.fight.fight import (
     start_turn,
     unit_label,
 )
+from combat.fight.durations import (
+    tick_effect_durations,
+    tick_feature_timers,
+    tick_spell_timers,
+)
 from combat.logs.player_log import has_round_events
 from combat_effects.modifiers import AtTurnEnd, AtTurnStart
 
@@ -34,6 +39,7 @@ from combat.fight.summoning import follows_owner, numbered, place_after_owners
 from combat.fight.rebuild import ad_hoc_combatant, note_start
 from combat.lasting_effects.ability_scores import ability_modifier_of
 from .state import CombatWindowState
+from .steps import run_step
 from .undo import undoable
 
 
@@ -103,7 +109,7 @@ class TurnsMixin(CombatWindowState):
         if new_round:
             self._log_event(f"--- Round {self.round_number} ---", note_turn=False)
             self.round_label.setText(f"Round {self.round_number}")
-            self._tick_active_features()
+            run_step(self, tick_feature_timers)
         # The action economy (Action/Bonus Action/Reaction) resets for whoever's
         # turn is now starting — other combatants keep their tallies until theirs does.
         for new_active in self._current_turn_group():
@@ -114,8 +120,10 @@ class TurnsMixin(CombatWindowState):
         for char in ended:
             # Sleep's second save, before its Incapacitated runs out.
             self._end_of_turn_saves(char, escalating=True)
-        self._tick_effect_durations(ended, self._current_turn_group(), new_round)
-        self._tick_active_spells(self._current_turn_group(), new_round)
+        run_step(
+            self, tick_effect_durations, ended, self._current_turn_group(), new_round
+        )
+        run_step(self, tick_spell_timers, self._current_turn_group(), new_round)
         for char in ended:
             self._end_of_turn_saves(char)
         self._turn_triggers(ended, AtTurnEnd)

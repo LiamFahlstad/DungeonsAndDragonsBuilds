@@ -15,10 +15,8 @@ from combat.turns import ActionCost, Phase
 from combat.statuses import CombatStatus
 from combat.lasting_effects.active_effects import (
     DurationRequest,
-    active_effects,
     drop_repeat_save,
     repeat_saves,
-    tick,
 )
 from combat.lasting_effects.outcomes import TriggerOutcome
 from combat.fight.apply import (
@@ -169,32 +167,6 @@ class ConditionsMixin(CombatWindowState):
         targets = self.target_characters if targets is None else targets
         source = self.selected_character or self._current_turn_character()
         run_step(self, add_custom_condition, cond, duration, notes, targets, source)
-
-    def _tick_effect_durations(
-        self, ended: list[dict], started: list[dict], new_round: bool
-    ):
-        """Count the effects' durations down as the turn passes from `ended`
-        to `started` (`new_round` when that begins a round), ending each one
-        whose time or turns run out."""
-        ended_names = {c["name"] for c in ended}
-        started_names = {c["name"] for c in started}
-        in_order = {c["name"] for c in self.initiative_order}
-        for char in self.characters:
-            effects = active_effects(char)
-            if not any(e["duration"] is not None for e in effects):
-                continue
-            for effect in list(effects):
-                duration = effect["duration"]
-                if duration is None:
-                    continue
-                if tick(duration, ended_names, started_names, new_round, in_order):
-                    self._log_event(
-                        f"{char['name']}'s {effect['name']} expires",
-                        note_turn=False,
-                        character=char["name"],
-                    )
-                    self._remove_condition_from(char, effect["name"])
-            self._rebuild_card(char)
 
     def _custom_condition_suggestions(self) -> list[str]:
         """What the Custom Condition dialog's name box offers: the rules

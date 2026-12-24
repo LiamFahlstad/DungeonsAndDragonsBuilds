@@ -919,17 +919,6 @@ class CombatWindowState:
     def _switch_to_initiative(self):
         raise NotImplementedError("TurnsMixin._switch_to_initiative")
 
-    def _tick_active_features(self):
-        raise NotImplementedError("FeaturesMixin._tick_active_features")
-
-    def _tick_active_spells(self, started: list[dict], new_round: bool):
-        raise NotImplementedError("SpellsMixin._tick_active_spells")
-
-    def _tick_effect_durations(
-        self, ended: list[dict], started: list[dict], new_round: bool
-    ):
-        raise NotImplementedError("ConditionsMixin._tick_effect_durations")
-
     def _undo_last(self):
         raise NotImplementedError("LoggingMixin._undo_last")
 

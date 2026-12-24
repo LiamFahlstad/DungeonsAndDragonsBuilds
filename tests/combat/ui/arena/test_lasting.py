@@ -25,6 +25,8 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.lasting import AREA_KEY, lasting_areas
 from combat.ui.arena_mixin import ARENA_PAGE, area_lasts
+from combat.ui.steps import run_step
+from combat.fight.durations import tick_spell_timers
 from combat.fight.picker.spell_rows import spell_named
 from combat.fight.saves import EffectOption, OptionKind
 from combat.encounters.basic_stat_blocks import Pirate
@@ -208,9 +210,9 @@ def test_an_area_without_concentration_lasts_its_spells_time(fight, monkeypatch)
     ]
     turn = ui._current_turn_group()  # whose turn it was put down on
     for _ in range(9):
-        ui._tick_active_spells(turn, new_round=False)
+        run_step(ui, tick_spell_timers, turn, new_round=False)
     assert lasting_areas(ui.characters, ui.arena_settings)
-    ui._tick_active_spells(turn, new_round=False)
+    run_step(ui, tick_spell_timers, turn, new_round=False)
     assert lasting_areas(ui.characters, ui.arena_settings) == []
 
 

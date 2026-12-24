@@ -23,7 +23,7 @@ Decisions. It's a living document, like the other combat plans.
 | Step | What | State |
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
-| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | Not started |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slice 1 done, the duration ticks are `combat/fight/durations.py` |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
@@ -281,3 +281,62 @@ with it, next to `balance-monster`, which scores one stat block.
   `leaving_on_own_turn` as the window does: pass that turn, then
   `Fight.remove`. **Step 1 is done:** the Use / Cast apply path runs
   without the window. Next: step 2, turn passing.
+- **R8 (step 2 surveyed and sliced; slice 1, the duration ticks, 2026-12-24).**
+  The refactor plan's R55 has slice 1's details. What `_pass_turn` and
+  rolling Initiative do, piece by piece (lines in the window at the
+  survey; what of it was Qt-free already; what it asks; what it draws):
+  - `FeaturesMixin._tick_active_features` (20), `ConditionsMixin.
+    _tick_effect_durations` (25), `SpellsMixin._tick_active_spells` (39):
+    their rules were core already (`active_effects.tick`, `spells.py`'s
+    `ticks_now` and `tick`, `cascade.py`'s `remove_condition`,
+    `end_spell_effects` and `clear_concentration_if_unused`). They ask
+    nothing and redraw cards.
+  - `ConditionsMixin._end_of_turn_saves` (30): `repeat_saves.py`'s
+    `roll_repeat`, `reminder` and `escalates` are core. It asks nothing
+    itself. It writes the window's `_turn_start_notes`, reads the setting
+    `monsters_roll_turn_dice` (`DamageSettings` has it) and keeps the roll
+    of a turn passed again in `_repeat_rolls`.
+  - `TurnPanelMixin._start_monster_turn` (32) and `_recharge_roll` (9):
+    Legendary Actions back and Recharge rolls, a d6 kept per turn in
+    `_recharge_rolls`. It asks nothing, logs a recharge, writes
+    `_turn_start_notes`, and `test_roll_sites.py` names both.
+  - `TurnPanelMixin._turn_triggers` (15), `_give_trigger_hit_points` (34)
+    and `ArenaMixin._kept_area_answers` (15): `turn_firings` and
+    `trigger_option` are core, and so are healing (`heal_target`) and
+    Temporary Hit Points (`grant_temp_hp`). They ask nothing and write
+    `_turn_start_prompts` (buttons) and `_turn_start_notes`.
+  - `ArenaMixin._remind_lasting_areas` (52) and `_offer_area_prompt`
+    (31): the map's questions are `combat/arena/` (Qt-free). They log
+    GM-only lines and write prompts and notes. A map painter test and
+    `.claude/skills/map-painter/map_tool.py` name it.
+  - `TurnsMixin._pass_turn` (26) and `_advance_turn` (23): `Fight.
+    pass_turn`, `start_turn` and `turn_is_dead` are core. The round line,
+    the skip-dead loop and the turn's first line are window code; the round
+    label, `_on_turn_changed` (22) and `_take_turn_reminders` (20) are
+    the window's own and stay.
+  - Initiative: `_roll_initiative` (5) writes its roll into an input field.
+    `_start_combat` (74) reads the initiative screen, asks the tie-break
+    dialog (`_show_tie_break_dialog`, 64: a new `Asker` question), places
+    summons after their owners, logs, and answers Initiative triggers.
+
+  The slices, in order:
+  1. The duration ticks: `combat/fight/durations.py`. **Done.**
+  2. End-of-turn saves: `repeat_saves.py`'s `end_of_turn_saves`.
+     `StepResult` gets `turn_notes` (what starting the turn did, for the
+     turn column) in place of `_turn_start_notes`.
+  3. A monster's turn start: Legendary Actions and Recharge rolls, with
+     `test_roll_sites.py`'s entries.
+  4. Turn triggers (`AtTurnStart` / `AtTurnEnd`) with the Hit Points they
+     give and the kept areas that answer them. `StepResult` gets
+     `turn_prompts` in place of `_turn_start_prompts`.
+  5. The kept areas' turn reminders (`_remind_lasting_areas`, which the
+     map_tool script names).
+  6. `pass_turn` itself: one core function in `_pass_turn`'s order, plus
+     `_advance_turn`'s skip-dead loop and the turn's first line. The window
+     keeps the round label, `_on_turn_changed` and the log write.
+  7. Initiative: rolling it and starting the fight, with the tie-break as
+     an `Asker` question.
+
+  Follow-up for slice 1's code: a summon spell's creature stays when the
+  spell's timer runs out (DI-201); `tick_spell_timers` is where it ends.
+  Left of step 2: slices 2-7.

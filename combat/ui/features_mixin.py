@@ -114,27 +114,6 @@ class FeaturesMixin(CombatWindowState):
 
         self._refresh_selected_card()
 
-    def _tick_active_features(self):
-        """Deduct 6 seconds (one round) from every combatant's active feature timers,
-        expiring and logging any that reach zero."""
-        for char in self.characters:
-            active_features = char.get("active_features")
-            if not active_features:
-                continue
-            remaining = []
-            for entry in active_features:
-                entry["time_left"] = max(entry["time_left"] - 6, 0)
-                if entry["time_left"] > 0:
-                    remaining.append(entry)
-                else:
-                    self._log_event(
-                        f"{char['name']}'s {entry['name']} expires",
-                        note_turn=False,
-                        character=char["name"],
-                    )
-            char["active_features"] = remaining
-        self._rebuild_cards()
-
     @undoable
     def _remove_active_feature(self, char: dict, entry: dict):
         """Manually dismiss an active feature before its duration timer runs out —
