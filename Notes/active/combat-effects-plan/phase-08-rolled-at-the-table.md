@@ -21,7 +21,7 @@ principle 13 is the rule; this is where each roll stands.
 | Times copies after the first (Scorching Ray's second and third rays) | `repeated()` | a roll per copy in each box ("17, 9, nat 20"); blank or missing ones roll | **built** (8.5) |
 | A fired row's damage, save and conditions (Hellish Rebuke) | `_use_trigger` → `_apply_row` | the pop-up's Edit... opens the dialog with it picked | already |
 | A fired row's damage reduction (Deflect Attacks, Stone's Endurance) | `_before_hit` | a box beside its checkbox in the pop-up | **built** (8.2) |
-| Hit Points a badge gives as a turn starts (Heroism) | `_give_trigger_hit_points` | dice from a player's badge, or a monster's with `monsters_roll_turn_dice` off: a turn-column button opening the dialog; a number is given by itself | **built** (8.6) |
+| Hit Points a badge gives as a turn starts (Heroism) | `turn_triggers.py`'s `turn_triggers` | dice from a player's badge, or a monster's with `monsters_roll_turn_dice` off: a turn-column button opening the dialog; a number is given by itself | **built** (8.6) |
 | A badge's Hit Point maximum with dice (Heroes' Feast's 2d10) | rolled as the badge is given (R85) | the dialog's Hit Point maximum box: one total, or one per target | **built** (8.6) |
 | A monster's recharge | `turn_start.py`'s `start_monster_turn` | `monsters_roll_turn_dice` off: a reminder, and ↺ makes the action ready | **built** (8.3) |
 | A monster's repeat save | `repeat_saves.py`'s `end_of_turn_saves` | `monsters_roll_turn_dice` off: a reminder, as a player's | **built** (8.3) |

@@ -36,7 +36,7 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 )
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.ui import turn_panel_mixin as turn_panel
+from combat.fight import turn_triggers
 from combat.fight.monster_actions import DamageRoll
 from combat.fight.saves import CustomEffect, roll_extra_damage
 from combat.ui.trigger_prompt import TriggerPrompt
@@ -529,13 +529,13 @@ def test_the_maximum_box_shows_only_for_a_pick_that_rolls_one(paladin, monkeypat
 
 def _heroism_with_dice(monkeypatch, dice: str):
     """Heroism's Temporary Hit Points as `dice` instead of a number."""
-    real = turn_panel.trigger_option
+    real = turn_triggers.trigger_option
 
     def with_dice(caster, source, effect):
         option = real(caster, source, effect)
         return replace(option, rolls=(DamageRoll(dice, None),))
 
-    monkeypatch.setattr(turn_panel, "trigger_option", with_dice)
+    monkeypatch.setattr(turn_triggers, "trigger_option", with_dice)
 
 
 def test_a_players_dice_hit_points_are_a_button_not_rolled(tmp_path, monkeypatch):

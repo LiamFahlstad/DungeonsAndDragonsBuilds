@@ -80,6 +80,7 @@ def show_step(app: CombatWindowState, result: StepResult):
             app._rebuild_card(char)
     _offer_prompts(app, result.prompts)
     app._turn_start_notes.extend(result.turn_notes)
+    app._turn_start_prompts.extend(result.turn_prompts)
     for line in result.status:
         if isinstance(line, StatusNotes):
             app._show_status(status_with(app._status_label.text(), line.notes))

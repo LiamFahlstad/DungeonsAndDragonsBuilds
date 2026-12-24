@@ -1461,22 +1461,6 @@ class ArenaMixin(CombatWindowState):
             AreaPrompt(caster, char, entry["name"], key, when, beside=beside)
         )
 
-    def _kept_area_answers(self, firing) -> bool:
-        """Whether a badge's turn trigger (Spirit Guardians' "if it ends its
-        turn in the Emanation") is answered by its area on the map instead:
-        the badge's caster keeps an area of the badge's name, the map is in
-        use and the creature is on it, so the area's own button comes when
-        it's in it, and none when it isn't."""
-        caster = self._arena_char(firing.caster or firing.bearer["name"])
-        if caster is None or not self.arena_settings.in_use:
-            return False
-        if position(firing.target) is None:
-            return False
-        return any(
-            entry.get(AREA_KEY) and entry["name"] == firing.badge
-            for entry in caster.get(ACTIVE_SPELLS_KEY) or []
-        )
-
     def _use_area_prompt(self, prompt: AreaPrompt):
         """A kept area's button pressed: the Use / Cast dialog on its effect
         (area_effect_row: Spirit Guardians' damage row, Moonbeam's own),

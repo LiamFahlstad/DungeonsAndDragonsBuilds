@@ -37,7 +37,6 @@ from combat.lasting_effects.firings import (
 from combat.lasting_effects.hits import hit_notes, hit_plan
 from combat.lasting_effects.outcomes import AttackOutcome, Outcome
 from combat.lasting_effects.roll_plans import attack_plan
-from combat.lasting_effects.triggers import turn_firings
 
 from combat.fight.attack_rolls import armor_bonus, stored_armor
 from combat.fight.apply_hooks import HitAnswer
@@ -66,13 +65,11 @@ from combat.fight.effect_saves import use_legendary_resistance
 from combat.fight.resources import spend_monster_action
 from .conditions_mixin import hit_rider
 from combat.fight.picker.monster_rows import monster_action_options, rolled_as
-from combat.fight.picker.trigger_rows import trigger_option
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import (
     _roll_d20,
     roll_bonuses,
     roll_extra_damage,
-    AmountKind,
 )
 from .roll_mode_box import roll_mode_in
 from .trigger_prompt import ask_triggers
@@ -545,57 +542,6 @@ class TurnPanelMixin(CombatWindowState):
         self._turn_start_prompts = []
 
     # ── Triggers ────────────────────────────────────────────────────────────
-
-    def _turn_triggers(self, turn: list[dict], kind: type):
-        """What the badges in the fight do as the turn of `turn` starts or
-        ends (`kind`: AtTurnStart or AtTurnEnd; combat/lasting_effects/triggers.py).
-        Hit Points one gives with nothing to decide are given here (Heroism's
-        Temporary Hit Points), and noted for the turn; anything else is a
-        prompt in the turn column for the GM."""
-        for firing in turn_firings(
-            self.characters, turn, kind, self._find_character_by_name
-        ):
-            if self._char_death_state(firing.target) == "dead":
-                continue
-            if self._kept_area_answers(firing):
-                continue  # its area on the map asks, if it's in it (step 24)
-            if firing.is_prompt or not self._give_trigger_hit_points(firing):
-                self._turn_start_prompts.append(firing)
-
-    def _give_trigger_hit_points(self, firing: Firing) -> bool:
-        """Give the Hit Points firing's effect gives, if that's all it does
-        (no roll, no damage, an amount known). Returns whether it did. Dice a
-        player rolls (a player's badge), or a monster's with the setting
-        monsters_roll_turn_dice off, are left to the turn-column button,
-        whose dialog takes the total rolled at the table (plan step 8.6)."""
-        caster = self._find_character_by_name(firing.caster) if firing.caster else None
-        option = trigger_option(caster, firing.source, firing.trigger.effect)
-        if (
-            option is None
-            or option.ability is not None
-            or option.roll == EffectRoll.ATTACK
-            or option.amount_kind not in (AmountKind.HEALING, AmountKind.TEMP_HP)
-            or not option.rolls
-        ):
-            return False
-        rolls = option.rolls_at(None)
-        at_the_table = caster is None or caster.get("_is_player")
-        if not all(roll.dice.is_flat for roll in rolls) and (
-            at_the_table or not self.settings.monsters_roll_turn_dice
-        ):
-            return False
-        amount = sum(roll.dice.roll() for roll in rolls)
-        target = firing.target
-        if option.amount_kind == AmountKind.TEMP_HP:
-            if amount > 0:
-                self._give_temp_hp(target, amount, caster)
-            text = f"{amount} temp HP"
-        else:
-            self._heal_target(target, amount, caster)
-            text = f"{amount} HP regained"
-        self._turn_start_notes.append(f"{firing.badge}: {text} for {target['name']}")
-        self._rebuild_card(target)
-        return True
 
     def _refresh_turn_prompts(self):
         """A button per prompt the turn's triggers left, under the reminders:

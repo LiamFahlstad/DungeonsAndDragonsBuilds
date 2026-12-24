@@ -603,9 +603,6 @@ class CombatWindowState:
     def _remind_lasting_areas(self, group: list[dict], ended: list[dict] | None = None):
         raise NotImplementedError("ArenaMixin._remind_lasting_areas")
 
-    def _kept_area_answers(self, firing: Firing) -> bool:
-        raise NotImplementedError("ArenaMixin._kept_area_answers")
-
     def _use_area_prompt(self, prompt: AreaPrompt):
         raise NotImplementedError("ArenaMixin._use_area_prompt")
 
@@ -661,9 +658,6 @@ class CombatWindowState:
 
     def _take_turn_reminders(self):
         raise NotImplementedError("TurnPanelMixin._take_turn_reminders")
-
-    def _turn_triggers(self, turn: list[dict], kind: type):
-        raise NotImplementedError("TurnPanelMixin._turn_triggers")
 
     def _toggle_hidden_from_players(self, char: dict):
         raise NotImplementedError("ConditionsMixin._toggle_hidden_from_players")

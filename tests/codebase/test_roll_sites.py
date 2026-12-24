@@ -72,7 +72,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("turn_start.py", "start_monster_turn", "_recharge_roll"): (
         "monsters_roll_turn_dice off: a reminder, and ↺"
     ),
-    ("turn_panel_mixin.py", "_give_trigger_hit_points", "roll"): (
+    ("turn_triggers.py", "_give_hit_points", "roll"): (
         "dice from a player's badge, or with monsters_roll_turn_dice off: a"
         " turn-column button opening the dialog (8.6)"
     ),

@@ -32,6 +32,7 @@ from combat.fight.durations import (
 )
 from combat.fight.repeat_saves import end_of_turn_saves
 from combat.fight.turn_start import start_monster_turn
+from combat.fight.turn_triggers import turn_triggers
 from combat.logs.player_log import has_round_events
 from combat_effects.modifiers import AtTurnEnd, AtTurnStart
 
@@ -134,8 +135,14 @@ class TurnsMixin(CombatWindowState):
         run_step(self, tick_spell_timers, self._current_turn_group(), new_round)
         for char in ended:
             run_step(self, end_of_turn_saves, char, monsters_roll=monsters_roll)
-        self._turn_triggers(ended, AtTurnEnd)
-        self._turn_triggers(self._current_turn_group(), AtTurnStart)
+        run_step(self, turn_triggers, ended, AtTurnEnd, monsters_roll=monsters_roll)
+        run_step(
+            self,
+            turn_triggers,
+            self._current_turn_group(),
+            AtTurnStart,
+            monsters_roll=monsters_roll,
+        )
         self._remind_lasting_areas(self._current_turn_group(), ended)
 
     def _is_first_turn(self) -> bool:

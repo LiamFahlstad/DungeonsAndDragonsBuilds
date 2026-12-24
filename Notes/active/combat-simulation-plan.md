@@ -23,7 +23,7 @@ Decisions. It's a living document, like the other combat plans.
 | Step | What | State |
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
-| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-3 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10) |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-4 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11) |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
@@ -354,3 +354,13 @@ with it, next to `balance-monster`, which scores one stat block.
   `StepResult.turn_notes`, like slice 2's. A simulator passes
   `monsters_roll=True`, so every recharge is rolled. Left of step 2:
   slices 4-7.
+- **R11 (step 2, slice 4: the turn triggers, 2026-12-24).** The
+  refactor plan's R58 has the details. `combat/fight/turn_triggers.py`'s
+  `turn_triggers(step, turn, kind, *, monsters_roll)` answers the
+  AtTurnStart and AtTurnEnd triggers of the badges in the fight: Hit
+  Points with nothing to decide (Heroism's) are given and noted in
+  `StepResult.turn_notes`; any other trigger is a button for the GM in
+  the new `StepResult.turn_prompts`, unless a kept area on the map
+  answers it. A simulator passes `monsters_roll=True`, so a monster's
+  dice are rolled; a player's dice and a `when` (Spirit Guardians) are
+  prompts it has to answer or drop. Left of step 2: slices 5-7.
