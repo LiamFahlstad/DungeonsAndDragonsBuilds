@@ -94,13 +94,6 @@ def with_shield(target: dict, wielding: bool | None) -> dict:
     return {**target, SHIELD_OFF: not wielding}
 
 
-def ignores_cover(pick: EffectOption | None) -> bool:
-    """Whether a pick takes Half and Three-Quarters Cover away
-    (EffectOption.ignores_cover: Sacred Flame), so only the map's Total
-    Cover is left."""
-    return pick is not None and pick.ignores_cover
-
-
 def armor_text(target: dict, wielding: bool | None = None) -> str:
     """What an attack roll against target has to meet: "AC 15", with its
     cover in it ("AC 17 (cover)"), or "AC ?" when that isn't known.

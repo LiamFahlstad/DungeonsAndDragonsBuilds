@@ -53,15 +53,13 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     # The Custom Effect dialog
     ("use_cast/texts.py", "damage_preview", "rolled_damage"): "a preview only",
     ("use_cast/dialog.py", "show_typed_type", "rolled_damage"): "a preview only",
-    (
-        "conditions_mixin.py",
-        "_apply_effect_to_targets",
-        "roll_planned_attack",
-    ): "a box per target (typedAttack)",
+    ("apply.py", "_roll_attack", "roll_planned_attack"): (
+        "a box per target (typedAttack)"
+    ),
     ("effects_given.py", "with_hit_extras", "roll_extra_damage"): (
         "a box under the target's row (typedExtra, 8.1)"
     ),
-    ("conditions_mixin.py", "_roll_effect_save", "roll_effect_save"): (
+    ("effect_saves.py", "save_against_effect", "roll_effect_save"): (
         "a box per target (typedTotal)"
     ),
     ("effects_given.py", "give_badge_modifiers", "rolled_modifiers"): (

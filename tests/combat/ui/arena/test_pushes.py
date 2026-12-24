@@ -15,6 +15,7 @@ from combat.arena.movement import MOVED_KEY
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, Spot
+from combat.fight import apply
 from combat.fight.picker.effect_options import effect_options
 from combat.lasting_effects.firings import OpportunityAttack
 from combat.logs.files import read_json
@@ -51,9 +52,7 @@ def _fight(tmp_path, monkeypatch, fails: bool = True, in_use: bool = True):
     ui.arena_settings.in_use = in_use
     ui._select_character(player)
     ui._set_targets([tiger])
-    monkeypatch.setattr(
-        type(ui), "_roll_effect_save", lambda self, *args, **kwargs: not fails
-    )
+    monkeypatch.setattr(apply, "save_against_effect", lambda *args, **kwargs: not fails)
     return ui, player, tiger
 
 

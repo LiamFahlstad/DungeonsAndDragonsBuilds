@@ -1,0 +1,223 @@
+# Plan: simulate encounters to balance them
+
+Goal: run an encounter of a campaign thousands of times without the window
+and say how it goes: how often the party wins, how often it's wiped out,
+how often a character dies, how many rounds it takes and how often
+characters drop to 0 Hit Points. Then the GM can try variants (fewer
+players, one monster fewer, more Hit Points) and pick the one that fits.
+
+It started from a throwaway Monte Carlo of the Krampus fight in "A
+Christmas Guest" (2026-12-24). That script hand-copied every number and
+rule, which is what this plan avoids: the simulator plays the fight
+through the combat engine, so it knows what the engine knows and nothing
+else.
+
+## How to use this document
+
+Each step has a row in Status. Update it as the step starts and ends, and
+record what changed against the plan in Revisions, and choices in
+Decisions. It's a living document, like the other combat plans.
+
+## Status
+
+| Step | What | State |
+|---|---|---|
+| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window; damage's triggers and the Concentration save (in `ApplyHooks.deal_damage`), then the trigger pop-ups, are left |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | Not started |
+| 3 | The simulator's skeleton and its command | Not started |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
+| 5 | Multiattack as data | Not started |
+| 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
+| 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
+| 8 | Variants side by side, a skill for balancing with it | Not started |
+
+## Design
+
+The simulator is a second user of `combat/fight/`, beside the window. A GM
+picks a row in the Use / Cast picker and the window applies it; the
+simulator's tactics pick a row and the same Qt-free code applies it. It
+adds only what a GM brings: who does what, and the dice.
+
+What the engine already offers, Qt-free:
+
+- combatants from a character sheet or a stat block
+  (`new_combatant.py`), the fight and its turn order (`fight.py`);
+- everything a combatant can use, as picker rows (`picker/effect_options.py`),
+  monsters' actions included (`monster_actions.py`, `picker/monster_rows.py`);
+- a row picked as the effect the dialog applies (`picked.py`'s
+  `picked_effect`), and paying for it (`resources.py`'s `use_pick`);
+- attack rolls with what conditions and badges do to them
+  (`lasting_effects/roll_plans.py`, `attacks.py`), a hit's extra damage
+  (`lasting_effects/hits.py`), saves (`saves.py`), damage and what it sets
+  off (`damage.py`), health and Death Saving Throws (`health.py`),
+  conditions (`cascade.py`);
+- a `Step` with a `Logger` and an `Asker`, so the fight can run with a
+  silent log and an automatic answerer.
+
+What still lives only in the window, and must move first:
+
+- **Applying an effect to its targets** (`ConditionsMixin._apply_effect_to_targets`,
+  223 lines): the costs, then per target the attack roll or save, the
+  damage, the conditions, what a hit sets off. Step 1.
+- **Passing a turn** (`TurnsMixin._pass_turn`): durations ticking down,
+  end-of-turn saves, turn triggers, recharges at a monster's turn start
+  (`TurnPanelMixin._recharge_roll`), and rolling Initiative. Step 2.
+
+Copying those into the simulator would put the same rules in two places,
+and the two would drift. So both move into `combat/fight/` and the window
+calls them from there, as the refactor plan's step 5.4 meant to do anyway.
+
+### Layout
+
+- `combat/simulation/`: a layer of its own above `combat/fight/`
+  (`tests/codebase/test_layering.py`): setting a fight up from an encounter,
+  the tactics, a turn, the runs and their report.
+- `tools/simulate_encounter.py`: the command. Only it knows the campaigns
+  (`campaigns/` sits above `combat/`), so it finds the encounter and hands
+  the simulator an `EncounterSpec` and the party's builders.
+
+```
+python -m tools.simulate_encounter --campaign a_christmas_guest \
+    --encounter a_christmas_guest_krampus --runs 2000 --seed 1 \
+    [--leave-out "PC 5"] [--count "Coal Crow=1"]
+```
+
+## Steps
+
+### Step 1: the apply path Qt-free
+
+Move `_apply_effect_to_targets` and the window methods it calls into
+`combat/fight/` (a module such as `apply.py`), returning what the window
+draws in its `StepResult`. The window's version becomes a call to it, and
+then refreshes its views. Questions in the middle (a trigger's pop-up, a
+hit's "use Shield?") go through the `Asker`. This is the refactor plan's
+5.4: follow its procedure and verification, and record it in both plans.
+Behaviour stays as it is: the combat UI tests and the `combat-ui-explore`
+sweep pass unchanged.
+
+### Step 2: turn passing Qt-free
+
+The same for `_pass_turn`'s work: `combat/fight/` passes a turn (its
+round, the timers, the saves, the triggers, the kept areas' reminders, a
+monster's recharges) and rolls Initiative, and the window logs and draws
+what it hands back.
+
+### Step 3: the skeleton
+
+- **Setup:** the party's builders (all, or all but those left out) and the
+  encounter's monsters (with counts changed), as fresh combatant dicts for
+  every run. Characters are built once.
+- **A turn:** its actions back; Death Saving Throws for one dying; otherwise
+  the tactic picks a row and its targets, and step 1's apply uses it.
+- **Tactics (first version):** a dying ally and a healing row: heal them.
+  Otherwise the row with the most expected damage against the enemy with
+  the fewest Hit Points. Expected damage comes from the row's numbers and
+  the target's AC or save, through `rules/odds.py`.
+- **The Asker** answers for the tactics: never "go ahead anyway" when
+  something has run out, and a trigger as the tactic says.
+- **The report:** per variant, wins, wipe-outs, runs where a character
+  died, rounds, drops to 0, and what wasn't simulated: each combatant's
+  rows the tactics never could use, and the encounter's description, as
+  the GM runs that by hand.
+
+Tests: a fight with a fixed seed ends the same way twice; a monster that
+can't miss a party that can't hit always wins; a dying character makes
+Death Saving Throws and is healed when an ally can.
+
+### Step 4: tactics beyond one Action
+
+Bonus Actions (Healing Word, Rage, Hunter's Mark, Hex), riders that are
+badges or hit extras (Sneak Attack, Hunter's Mark), when to spend slots,
+and a choice of target policy (the weakest, at random, the biggest threat),
+each named in the report.
+
+### Step 5: Multiattack as data
+
+`Multiattack.attacks_text` is free text ("two Rend attacks"), and the
+simulator never reads text. Give `Multiattack` the attacks it makes as
+fields (name and count), and convert the stat blocks
+(`monster-ability-converter`). The window's Multiattack button can use the
+same fields.
+
+### Step 6: where creatures stand
+
+See Q1.
+
+### Step 7: an encounter's own rules
+
+See Q2.
+
+### Step 8: variants side by side
+
+One command runs a list of variants (party sizes, monster counts, Hit
+Points) and prints one table. A skill says how to balance an encounter
+with it, next to `balance-monster`, which scores one stat block.
+
+## Decisions
+
+- **D1: the engine plays the fight.** The simulator never holds a rule of
+  its own. When it needs one that lives only in the window, the rule moves
+  to `combat/fight/` first (steps 1 and 2).
+- **D2: no text read for rules.** What a row does comes from its fields.
+  What has only text (a freeform ability, a GM-run phase) isn't
+  simulated, and the report says so.
+- **D3: reproducible runs.** The engine rolls with the `random` module, so
+  `--seed` seeds it once at the start.
+- **D4: tactics are simple, explicit and named.** No search or learning:
+  plain rules a reader can check, each named in the report.
+
+## Open questions
+
+- **Q1: positions.** Without a map, every creature reaches every other one,
+  and an area catches one target. Is a front line and a back line enough,
+  or should the fight be placed on the encounter's map (`combat/arena/`),
+  with tactics that move?
+- **Q2: an encounter's own rules.** The Krampus fight's darkness phase (half
+  damage and Disadvantage until three lights are lit) is in its
+  description only. Should rules like that become data on the
+  `EncounterSpec` (phases, with conditions and how they end), or stay with
+  the GM and outside the simulation?
+
+## Revisions
+
+- **R1 (2026-12-24).** Plan written after the Krampus Monte Carlo. Steps 1
+  and 2 come first because the clean simulator and the refactor plan need
+  the same moves.
+- **R2 (step 1, first slice, 2026-12-24).** The refactor plan's R49 has the
+  details. `apply_effect(step, effect, targets, *, source, caster,
+  saved_targets, hooks) -> EffectApplied | None` in `combat/fight/apply.py`
+  pays for the effect (`paying.py`), rolls each target's attack or save
+  (`effect_saves.py`), and gives its conditions, holds and push. What still
+  needs the window goes through `ApplyHooks` (`apply_hooks.py`): the
+  triggers before an attack roll, before a hit, after an attack and after a
+  failed save, a spell's summon, and `deal_damage`, which is the window's
+  `_deal_damage` with its damage triggers and its Concentration save. So a
+  simulator could call `apply_effect` today with hooks of its own (as
+  `tests/combat/fight/test_apply.py` does), but its `deal_damage` would
+  have to call `damage.py`'s `deal_damage` and roll the Concentration save
+  itself, which is a rule in two places (D1). Next, in order:
+  1. `_deal_damage` into the core (`damage.py` beside `deal_damage`):
+     `_before_damage`, `_drops_to_instead`, `_damage_saves` and the
+     Concentration save, with only the trigger pop-ups left as hooks. Then
+     `ApplyHooks.deal_damage` goes.
+  2. The triggers (`TurnPanelMixin`'s `_resolve_attack_triggers`,
+     `_answer_firings`, `_use_trigger`, `_before_hit`, `_before_attack_roll`,
+     `ConditionsMixin._reroll_failed_save`): which rows fire is the core's,
+     and the pop-up becomes one Asker question (`answer_triggers(firings) ->
+     TriggerChoice`). A trigger's row applies through `apply_effect`
+     itself. Then the other hooks go, but the summon.
+  3. A spell's summon (`SummonsMixin._summon_from_spell`): which spec is
+     an Asker question, bringing it in a core function.
+  4. Follow-ups from the review (2026-12-24): the window's
+     `ConditionsMixin._roll_effect_save` and `ArenaMixin._push_targets`
+     are left with only tests calling them (`test_player_server.py`,
+     `test_pushes.py`): point those tests at `save_against_effect` and
+     `push_targets` and delete the wrappers. And `test_apply.py` should
+     cover the hook contract a headless caller relies on: `before_hit`
+     answering a miss or a `reduction`, and `after_attack` called once per
+     attack with the damage dealt.
+- **R3 (step 1, review fixes, 2026-12-24).** `ignores_cover` moved from
+  `combat/ui/use_cast/texts.py` to `combat/fight/saves.py`, and the core
+  calls it instead of writing the rule out twice. `ApplyHooks.deal_damage`
+  names its flag `halved` (it was `saved`, which it doesn't mean) and takes
+  its flags by keyword.

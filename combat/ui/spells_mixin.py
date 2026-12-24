@@ -8,7 +8,6 @@ from combat.fight.spells import (
     spell_recipients,
     tick,
     ticks_now,
-    use_slot,
 )
 from combat.logged_actions import Action
 from combat.lasting_effects.active_effects import (
@@ -19,7 +18,8 @@ from combat.lasting_effects.active_effects import (
     note_origin,
 )
 from combat.fight.new_combatant import max_pact_slots
-from combat.fight.picker.costs import PactSlot, casting_time_cost
+from combat.fight.paying import spend_slot_or_say
+from combat.fight.picker.costs import casting_time_cost
 from engine.features.combat_adjustments import EffectSource, adjusted_effects
 from combat.fight.resources import spell_slot_lack
 from combat.fight.summoning import summoning_cast
@@ -55,16 +55,9 @@ class SpellsMixin(CombatWindowState):
 
     def _spend_slot(self, char: dict, level: int) -> bool:
         """Spend one of char's slots of `level`, as _cast_spell_slot_level
-        does; False, saying why, when there's none left."""
-        asked_for_pact = isinstance(level, PactSlot)
-        level = int(level)
-        if use_slot(self.logger, char, level, asked_for_pact) is None:
-            kind = "Pact Magic slots" if asked_for_pact else "slots"
-            self._show_status(
-                f"Nothing spent: {char['name']} has no level {level} {kind} left."
-            )
-            return False
-        return True
+        does; False, saying why, when there's none left: combat/fight/
+        paying.py's spend_slot_or_say."""
+        return run_step(self, spend_slot_or_say, char, level)
 
     @undoable
     def _regain_spell_slot(self):

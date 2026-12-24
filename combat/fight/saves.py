@@ -557,6 +557,13 @@ def save_against(
     )
 
 
+def ignores_cover(pick: EffectOption | None) -> bool:
+    """Whether a pick takes Half and Three-Quarters Cover away
+    (EffectOption.ignores_cover: Sacred Flame), so only the map's Total
+    Cover is left."""
+    return pick is not None and pick.ignores_cover
+
+
 def evades(char: dict, effect: "CustomEffect") -> bool:
     """Whether char's Evasion changes what `effect`'s save does to it: a save
     of Evasion's ability (Dexterity) against an effect that deals half

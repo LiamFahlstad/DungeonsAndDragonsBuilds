@@ -91,6 +91,13 @@ class Step:
     asker: Asker
     result: StepResult = field(default_factory=StepResult)
 
+    def take_result(self) -> StepResult:
+        """What the operation has left to show so far, handed over, and a
+        new StepResult begun for the rest: for a caller that shows it
+        partway (the combat window, before one of its own pop-ups)."""
+        taken, self.result = self.result, StepResult()
+        return taken
+
     def log(
         self,
         text: str,

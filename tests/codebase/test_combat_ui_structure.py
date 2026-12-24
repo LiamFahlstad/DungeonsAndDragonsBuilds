@@ -46,7 +46,6 @@ MAX_FUNCTION_LINES = 150
 
 # "path::Qualified.name" -> the most lines it may have.
 LONG_FUNCTIONS = {
-    "combat/ui/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
     "combat/ui/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
 }
 
@@ -57,7 +56,8 @@ LONG_FUNCTIONS = {
 # -1 at step 11a (_forget_effect_on had no callers, R40);
 # -1 as the card's death-save buttons became DamageMixin's own row.
 # (+1 for the card menu's Remove all conditions, -1 as CardsMixin took it.)
-MAX_WINDOW_STATE_STUBS = 207
+# -4 at step 5.4's apply slice (the apply path is combat/fight/apply.py's).
+MAX_WINDOW_STATE_STUBS = 203
 MAX_INLINE_STYLES = 23
 
 
@@ -129,7 +129,7 @@ MAX_FILE_LINES = 1000  # Q6
 # Repo-relative path -> the most lines it may have, and what happens to it:
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
-    "combat/ui/arena_mixin.py": (1660, "split in 9b, after step 7"),
+    "combat/ui/arena_mixin.py": (1617, "split in 9b, after step 7"),
     "combat/ui/use_cast/dialog.py": (
         1852,
         "9b moved its text helpers to use_cast/texts.py; UseCastDialog"
@@ -140,7 +140,7 @@ LONG_FILES = {
         "9b moves the More Info panel to dialogs/more_info.py",
     ),
     # +1 in the clean-code plan's Effects Step 1: three imports where one was.
-    "combat/ui/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
+    "combat/ui/turn_panel_mixin.py": (1136, "split in 9b, after step 7"),
 }
 
 

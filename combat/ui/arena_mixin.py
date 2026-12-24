@@ -85,7 +85,6 @@ from PyQt6.QtWidgets import (
 
 from combat.turns import Phase
 from combat.arena.movement import MOVED_KEY, movement_ft, remaining_ft
-from combat.lasting_effects.active_effects import longest_seconds
 from combat.arena.arena import (
     ArenaSettings,
     distance_ft,
@@ -151,13 +150,13 @@ from combat_effects.combat_effect import CombatPush
 
 from .area_request import AreaMove, AreaRequest
 from .arena_view import ArenaView, token_rows
-from combat.fight.effects_given import area_where, log_area_kept
+from combat.fight.effects_given import area_where
 from combat.fight.falling import land_fallers
 from combat.fight.moves import MoveKind, hazards_under, move_combatant, push_targets
 from combat.fight.picker.effect_options import area_effect_row
 from combat.fight.picker.pick_ranges import spell_range_ft
 from combat.fight.picker.spell_rows import spell_named
-from combat.fight.saves import CustomEffect, EffectOption, OptionKind
+from combat.fight.saves import EffectOption, OptionKind
 from .settings import ARENA_VIEW_KEY
 from .state import CombatWindowState
 from .steps import run_step
@@ -184,9 +183,6 @@ OTHER_COLOR = "other"
 _SWATCH_PX = 12
 # The area panel's rules text: tall enough for a few lines, scrolled past.
 _AREA_TEXT_HEIGHT = 96
-# How long an area kept with no time of its own lasts: an hour, for the GM
-# to end on the card (as a concentration effect with no time does).
-LONGEST_AREA = 60 * 60
 
 
 class ArenaMixin(CombatWindowState):
@@ -1370,42 +1366,6 @@ class ArenaMixin(CombatWindowState):
         """Where a kept area is, for the log: combat/fight/effects_given.py's
         area_where."""
         return run_step(self, area_where, record)
-
-    def _log_area_kept(self, holder: dict, label: str, record: AreaRecord):
-        """The GM-only log line for an area put on the map:
-        effects_given.py's log_area_kept."""
-        run_step(self, log_area_kept, holder, label, record)
-
-    def _hold_area(self, holder: dict, label: str, effect: CustomEffect):
-        """Keep effect's area on the map with no concentration: an active
-        spell of holder's that lasts as long as the spell does (Grease's
-        minute, by its pick or its name), else the effect's time (a
-        turn-long one, a round; none, an hour), and holds nothing else, so
-        ending it takes only the area away (Grease's Prone stays)."""
-        record = effect.area
-        if record is None:
-            return
-        pick = effect.pick
-        name = (pick.spell_name or pick.name) if pick is not None else effect.name
-        spell = spell_named(name) if name else None
-        seconds = spell.duration_seconds if spell is not None else None
-        if not seconds:
-            seconds = longest_seconds(effect.duration)
-        seconds = seconds or LONGEST_AREA
-        turn = self._current_turn_group()
-        holder.setdefault("active_spells", []).append(
-            {
-                "name": label,
-                "time_left": seconds,
-                "duration": seconds,
-                "concentration": False,
-                "applied": [],
-                "ticks_on": turn[0]["name"] if turn else None,
-                AREA_KEY: record,
-            }
-        )
-        self._log_area_kept(holder, label, record)
-        self._rebuild_card(holder)
 
     def _remind_lasting_areas(self, group: list[dict], ended: list[dict] | None = None):
         """Whoever starts its turn in an area that stays, or in a hazard, and

@@ -66,7 +66,8 @@ from combat.fight.monster_actions import (
     start_of_turn_traits,
 )
 from .player_server import PLAYER_PORT
-from combat.fight.resources import legendary_resistance_lack, spend_monster_action
+from combat.fight.effect_saves import use_legendary_resistance
+from combat.fight.resources import spend_monster_action
 from .conditions_mixin import hit_rider
 from combat.fight.picker.monster_rows import monster_action_options, rolled_as
 from combat.fight.picker.trigger_rows import (
@@ -541,23 +542,9 @@ class TurnPanelMixin(CombatWindowState):
     @undoable
     def _use_legendary_resistance(self, char: dict, *, ask: bool = False):
         """Spend one of char's Legendary Resistances. With none left, it's
-        used only if `ask` (the turn column's button) and the GM says yes."""
-        left = legendary_resistances_left(char)
-        if left <= 0 and not (
-            ask
-            and self._go_ahead_anyway(
-                char, "Use Legendary Resistance", [legendary_resistance_lack(char)]
-            )
-        ):
-            return
-        left = max(left - 1, 0)
-        char["legendary_resistances_left"] = left
-        self._log_event(
-            f"{char['name']} uses Legendary Resistance ({left} left)",
-            character=char["name"],
-        )
-        self._rebuild_card(char)
-        self._refresh_views()
+        used only if `ask` (the turn column's button) and the GM says yes:
+        combat/fight/effect_saves.py's use_legendary_resistance."""
+        run_step(self, use_legendary_resistance, char, ask=ask)
 
     @undoable
     def _restore_ability(self, char: dict, action: MonsterAction):

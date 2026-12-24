@@ -55,6 +55,7 @@ from combat.lasting_effects.firings import (
 from combat.lasting_effects.outcomes import (
     AttackOutcome,
     DropOutcome,
+    FailedSaveOutcome,
     Outcome,
     TriggerOutcome,
 )
@@ -62,11 +63,9 @@ from rules.reference import Rule
 from combat.encounters.scenario import CombatScenario
 from combat.fight.summoning import SummonOption
 from combat_effects.area import AreaTiming
-from combat_effects.combat_effect import CombatPush
 from engine.features.feature import Feature
 from engine.creatures.combatants import BasicCombatantData
 
-from combat.fight.attack_rolls import AttackRoll
 from combat.fight.monster_actions import MonsterAction
 from .player_server import PlayerServer
 from combat.fight.saves import CustomEffect, EffectOption
@@ -354,8 +353,10 @@ class CombatWindowState:
     def _end_of_turn_saves(self, char: dict, escalating: bool = False):
         raise NotImplementedError("ConditionsMixin._end_of_turn_saves")
 
-    def _start_concentration(self, source: dict, name: str):
-        raise NotImplementedError("SpellsMixin._start_concentration")
+    def _reroll_failed_save(
+        self, failed: FailedSaveOutcome, effect: CustomEffect
+    ) -> bool:
+        raise NotImplementedError("ConditionsMixin._reroll_failed_save")
 
     def _death_save_buttons(self, char: dict) -> QHBoxLayout:
         raise NotImplementedError("DamageMixin._death_save_buttons")
@@ -412,16 +413,6 @@ class CombatWindowState:
     ) -> bool:
         raise NotImplementedError("ConditionsMixin._apply_row")
 
-    def _resolve_attack_roll(
-        self,
-        target: dict,
-        roll: AttackRoll,
-        source: dict | None,
-        notes: tuple[str, ...] = (),
-        ignores_cover: bool = False,
-    ) -> tuple[bool | None, str]:
-        raise NotImplementedError("DamageMixin._resolve_attack_roll")
-
     def _attacker_distance_ft(
         self, attacker: dict | None, target: dict | None
     ) -> int | None:
@@ -463,14 +454,6 @@ class CombatWindowState:
 
     def _use_up_badges(self, attacker: dict | None, target: dict | None):
         raise NotImplementedError("DamageMixin._use_up_badges")
-
-    def _push_targets(
-        self, pusher: dict, push: CombatPush, targets: list[dict], label: str
-    ) -> list[str]:
-        raise NotImplementedError("ArenaMixin._push_targets")
-
-    def _use_legendary_resistance(self, char: dict, *, ask: bool = False):
-        raise NotImplementedError("TurnPanelMixin._use_legendary_resistance")
 
     def _spend_monster_action(
         self, char: dict, action: MonsterAction, *, ask: bool = True
@@ -640,9 +623,6 @@ class CombatWindowState:
 
     def _cancel_area_targeting(self) -> bool:
         raise NotImplementedError("ArenaMixin._cancel_area_targeting")
-
-    def _hold_area(self, holder: dict, label: str, effect) -> None:
-        raise NotImplementedError("ArenaMixin._hold_area")
 
     def _area_entered(self, who: str, area: AreaName, when: AreaTiming):
         raise NotImplementedError("ArenaMixin._area_entered")

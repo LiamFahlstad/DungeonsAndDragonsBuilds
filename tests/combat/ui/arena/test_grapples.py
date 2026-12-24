@@ -14,6 +14,7 @@ from combat.arena.grapples import GRAPPLER_KEY
 from combat.arena.movement import MOVED_KEY
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
+from combat.fight import apply
 from combat.fight.moves import MoveKind
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.encounter_log import PLAYER_FIGHT_KEYS
@@ -46,9 +47,7 @@ def _fight(tmp_path, monkeypatch):
     player[POSITION_KEY] = [5, 5]
     tiger[POSITION_KEY] = [6, 5]
     ui.arena_settings.in_use = True
-    monkeypatch.setattr(
-        type(ui), "_roll_effect_save", lambda self, *args, **kwargs: False
-    )
+    monkeypatch.setattr(apply, "save_against_effect", lambda *args, **kwargs: False)
     grapple = next(
         o for _, options in effect_options(player) for o in options if o.name == GRAPPLE
     )

@@ -1,0 +1,413 @@
+"""Applying a Use / Cast effect to its targets, Qt-free: what it costs its
+caster, then on each target its Hit Points, its attack roll or saving
+throw, its damage and conditions; then what holds what it gave (a
+Concentration, a kept area) and its push. The combat window's Apply calls
+it (ConditionsMixin._apply_effect_to_targets) and draws what it hands
+back; anything else that plays a fight can call it the same way.
+
+What still asks the GM in the middle (what the creatures answer an attack,
+a hit, a failed save or damage with, a spell's summon) goes through the
+ApplyHooks it's given (combat/fight/apply_hooks.py)."""
+
+from dataclasses import dataclass, field
+
+from combat.arena.lasting import AREA_KEY
+from combat.lasting_effects.active_effects import longest_seconds
+from combat.lasting_effects.outcomes import AttackOutcome, UsesOutcome
+from combat.lasting_effects.roll_plans import attack_plan
+
+from .apply_hooks import ApplyHooks
+from .attack_rolls import armor_in_use
+from .attacks import apply_reduction, resolve_attack_roll
+from .cascade import heal_target, remove_condition
+from .effect_saves import save_against_effect, save_damage
+from .effects_given import (
+    give_effect_conditions,
+    grant_temp_hp,
+    hold_concentration,
+    hold_given,
+    is_later_step,
+    log_area_kept,
+    passes_over,
+    regain_feature_uses,
+    set_shield,
+    with_hit_extras,
+)
+from .health import death_state
+from .moves import push_targets
+from .paying import pay_for_effect
+from .picked import attack_made_with
+from .picker.pick_ranges import pick_attack_range
+from .picker.spell_rows import spell_named
+from .saves import CustomEffect, ignores_cover, roll_planned_attack
+from .step import Step
+from .summoning import cast_level, effect_summoner
+
+# How long an area kept with no time of its own lasts: an hour, for the GM
+# to end on the card (as a concentration effect with no time does).
+LONGEST_AREA = 60 * 60
+
+
+@dataclass(frozen=True)
+class EffectApplied:
+    """What applying an effect came to, for its caller to show: each attack
+    roll's and save's outcome in turn (True for a hit, or a save made), what
+    each attack roll's check said, what its push said, and whether it used
+    one of a monster's actions."""
+
+    rolls: tuple[bool, ...]
+    attacks: tuple[str, ...]
+    pushed: tuple[str, ...]
+    used_monster_action: bool
+
+
+@dataclass
+class _OnTarget:
+    """What the effect came to on one target: its rolls' outcomes, what its
+    attack roll's check said, the conditions it gave, and whether it's
+    pushed."""
+
+    rolls: list[bool] = field(default_factory=list)
+    attack: str | None = None
+    given: list[dict] = field(default_factory=list)
+    pushed: bool = False
+
+
+@dataclass(frozen=True)
+class _AttackRolled:
+    """An attack roll against one target, checked and answered: whether it
+    hits (None when its AC isn't known), whether it's a Critical Hit, what
+    the check said, and the damage the target's answers take off."""
+
+    hit: bool | None
+    critical: bool
+    line: str
+    reduction: int
+
+
+def apply_effect(
+    step: Step,
+    effect: CustomEffect,
+    targets: list[dict],
+    *,
+    source: dict | None,
+    caster: dict | None,
+    saved_targets: list[dict],
+    hooks: ApplyHooks,
+) -> EffectApplied | None:
+    """Apply effect to every living one of `targets`: what it costs caster
+    (who pays, if anyone), then with an attack roll, source rolls against
+    each one's AC: a hit takes it all, a Critical Hit with the dice rolled
+    twice over, and a miss takes nothing. With a saving throw, each one
+    rolls, and a save halves the damage (or avoids it) and avoids the
+    condition. With neither, everyone takes it all, except `saved_targets`,
+    who saved by hand and count the same. Healing and Temporary Hit Points
+    go to every target first, whatever the roll. None when nothing was
+    applied (every target is dead, or it wasn't paid for)."""
+    # A summon spell lands on nobody, whoever is targeted: it makes its
+    # creature once it's paid for.
+    summoner = effect_summoner(caster, effect)
+    living = [t for t in targets if death_state(t) != "dead"]
+    if summoner is not None:
+        living = []
+    elif not living and effect.area is None:
+        step.result.say("Nothing applied: every target is dead.")
+        return None
+    label = effect.name or effect.condition or "the effect"
+    logged_use = False
+    # A kept area acting again (from_area) spends nothing: its cast did.
+    if caster is not None and not effect.from_area:
+        paid = pay_for_effect(step, caster, effect, label)
+        if paid is None:
+            return None
+        logged_use = paid
+        if summoner is not None:
+            hooks.summon_from_spell(caster, summoner.name, cast_level(effect))
+    if (
+        effect.attack_bonus is not None
+        and effect.name
+        and source is not None
+        and not logged_use
+    ):
+        # The attack lines stay as the player link reads them (public_log.py).
+        step.log(f"{source['name']} uses {effect.name}", character=source["name"])
+
+    rolls: list[bool] = []
+    attacks: list[str] = []
+    given: list[dict] = []
+    # Who its push moves: those its conditions land on.
+    to_push: list[dict] = []
+    for target in living:
+        saved = any(target is s for s in saved_targets)
+        on = _apply_to_target(step, effect, target, source, saved, hooks)
+        rolls += on.rolls
+        if on.attack is not None:
+            attacks.append(on.attack)
+        given += on.given
+        if on.pushed:
+            to_push.append(target)
+
+    _after_targets(step, effect, living, source, caster, label, given, hooks)
+    pushed: list[str] = []
+    if effect.push is not None and source is not None and to_push:
+        pushed = push_targets(step, source, effect.push, to_push, label)
+    return EffectApplied(
+        tuple(rolls),
+        tuple(attacks),
+        tuple(pushed),
+        logged_use
+        and effect.pick is not None
+        and effect.pick.monster_action is not None,
+    )
+
+
+def _apply_to_target(
+    step: Step,
+    effect: CustomEffect,
+    target: dict,
+    source: dict | None,
+    saved: bool,
+    hooks: ApplyHooks,
+) -> _OnTarget:
+    """effect on one living target: its Hit Points, its attack roll or save,
+    its damage, what the attack triggers, and the conditions it gives and
+    ends. `saved`: target saved by hand (½ Saved)."""
+    on = _OnTarget()
+    if passes_over(step, target, effect):
+        return on
+    _give_hit_points(step, effect, target, source)
+    # With what only some targets take, if this is one (Divine Smite's 1d8
+    # more for a Fiend or an Undead).
+    damage = effect.damage + effect.conditional_on(target)
+    attack: _AttackRolled | None = None
+    if effect.attack_bonus is not None:
+        attack = _roll_attack(step, effect, target, source, hooks)
+        on.rolls.append(attack.hit is not False)
+        on.attack = attack.line
+        if attack.hit is False:
+            if source is not None:
+                hooks.after_attack(
+                    AttackOutcome(
+                        source,
+                        target,
+                        False,
+                        **attack_made_with(effect),
+                        damage_dealt=0,
+                    )
+                )
+            return on
+        saved = False
+        damage = _hit_damage(step, effect, target, source, damage, attack)
+    if effect.ability is not None:
+        saved = save_against_effect(step, target, effect, source, hooks)
+        on.rolls.append(saved)
+    after_save = save_damage(step, target, effect, saved, bool(damage))
+    dealt = 0
+    if damage and not after_save.avoided:
+        critical = attack is not None and attack.critical
+        dealt = hooks.deal_damage(
+            target,
+            damage,
+            source,
+            check_resistance=effect.count_resistances,
+            halved=after_save.halved,
+            critical=critical,
+        )
+        if not any(c is target for c in step.fight.characters):
+            return on  # a summon that vanished at 0 HP
+    if attack is not None and source is not None:
+        # What the hit triggers is asked once the Apply is done.
+        hooks.after_attack(
+            AttackOutcome(
+                source,
+                target,
+                attack.hit,
+                critical=attack.critical,
+                **attack_made_with(effect),
+                damage_dealt=dealt,
+            )
+        )
+    if saved:
+        return on
+    on.pushed = effect.push is not None and target is not source
+    # What it ends (Lay on Hands' Poisoned) goes from the same targets its
+    # conditions would land on.
+    for condition in effect.pick.ends_conditions if effect.pick else ():
+        if condition in target["conditions"]:
+            remove_condition(step, target, condition, source=source)
+    on.given = give_effect_conditions(step, target, effect, source)
+    return on
+
+
+def _give_hit_points(
+    step: Step, effect: CustomEffect, target: dict, source: dict | None
+):
+    """What effect gives target whatever its roll: healing, Temporary Hit
+    Points, the feature uses its pick regains, and what its pick drops
+    target to instead of 0 (picked late: it comes back up to it)."""
+    if effect.healing:
+        heal_target(step, target, effect.healing, source)
+    if effect.temp_hp:
+        grant_temp_hp(step, target, effect.temp_hp, source)
+    if effect.pick is not None and effect.pick.regains:
+        regain_feature_uses(step, target, effect.pick)
+    drops_to = effect.pick.drops_to if effect.pick is not None else 0
+    if drops_to and target["hp"] <= 0:
+        # Picked late (asked too late, or the setting off): what it would
+        # have dropped to instead of 0, it comes back up to.
+        heal_target(step, target, drops_to, source)
+
+
+def _roll_attack(
+    step: Step,
+    effect: CustomEffect,
+    target: dict,
+    source: dict | None,
+    hooks: ApplyHooks,
+) -> _AttackRolled:
+    """effect's attack roll against target, rolled here or typed in (the
+    dialog's box per target), checked against its AC and answered by the
+    creature hit (hooks.before_hit)."""
+    assert effect.attack_bonus is not None  # the caller checks
+    no_partial_cover = ignores_cover(effect.pick)
+    # Its Shield wielded or set down first, as the dialog said.
+    set_shield(step, target, effect.shields.get(id(target)))
+    # The attacker's and the target's conditions count in a roll made here;
+    # one typed in gets what it couldn't count.
+    typed = effect.typed_attacks.get(id(target))
+    if typed is None:
+        # What others answer it with before it's rolled (Warding Flare's
+        # Disadvantage), counted in the roll.
+        hooks.before_attack_roll(source, target)
+    # Where the two are on the map settles Prone's "within 5 feet" in the
+    # roll, and Paralyzed's Critical Hit.
+    feet = step.fight.distance_ft(source, target)
+    # Its range too: Long range's Disadvantage counted, past its reach or
+    # range warned about (combat/arena/ranges.py).
+    reach = step.fight.range_check(
+        source, target, pick_attack_range(effect.pick, source)
+    )
+    plan = attack_plan(
+        source,
+        target,
+        effect.mode,
+        typed is not None,
+        feet,
+        reach.modifiers,
+        reach.sight,
+    )
+    if typed is not None:
+        roll, notes = typed, plan.notes
+    else:
+        roll, notes = roll_planned_attack(effect.attack_bonus, plan)
+    notes = (*notes, *reach.notes, *reach.warnings)
+    hit, line = resolve_attack_roll(step, target, roll, source, notes, no_partial_cover)
+    critical = roll.is_critical or (
+        hit is not False and step.fight.critical_against(source, target)
+    )
+    reduction = 0
+    if hit is not False and source is not None:
+        # What the target answers the hit with (Shield, Deflect Attacks),
+        # before its damage.
+        answer = hooks.before_hit(
+            AttackOutcome(
+                source,
+                target,
+                hit,
+                critical=critical,
+                **attack_made_with(effect),
+                total=roll.total,
+                armor=armor_in_use(
+                    step.fight.covered(source, target, None, no_partial_cover)
+                ),
+            )
+        )
+        if not answer.hits:
+            hit = False
+            line = f"{line}, then a miss"
+        reduction = answer.reduction
+    return _AttackRolled(hit, critical, line, reduction)
+
+
+def _hit_damage(
+    step: Step,
+    effect: CustomEffect,
+    target: dict,
+    source: dict | None,
+    damage: list[tuple[int, str]],
+    attack: _AttackRolled,
+) -> list[tuple[int, str]]:
+    """The damage a hit deals target: a Critical Hit's dice twice, with the
+    extra damage that comes with the hit, less what target's answers took
+    off it."""
+    if attack.critical:
+        damage = (effect.critical_damage or effect.damage) + effect.conditional_on(
+            target, critical=True
+        )
+    if damage:
+        damage = with_hit_extras(step, source, target, damage, effect, attack.critical)
+    if attack.reduction:
+        damage = apply_reduction(damage, attack.reduction)
+    return damage
+
+
+def _after_targets(
+    step: Step,
+    effect: CustomEffect,
+    living: list[dict],
+    source: dict | None,
+    caster: dict | None,
+    label: str,
+    given: list[dict],
+    hooks: ApplyHooks,
+):
+    """What comes once effect is on its targets: what follows its row of its
+    source's, the Concentration or kept area that holds what it gave, and
+    the damage type its source dealt last."""
+    pick = effect.pick
+    if pick is not None and pick.is_described and source is not None:
+        # What comes after this row of its source, on each of its targets
+        # (USES: Ice Knife's explosion after its shard, hit or miss).
+        for target in living:
+            if any(target is c for c in step.fight.characters):
+                hooks.after_attack(UsesOutcome(source, target, pick.name))
+    if effect.concentration and caster is not None:
+        hold_concentration(step, caster, label, effect, given)
+    elif effect.area is not None and source is not None:
+        hold_area(step, source, label, effect)
+    elif effect.from_area or is_later_step(effect):
+        hold_given(step, effect, given, caster)
+    if effect.damage and source is not None:
+        source["_last_damage_type"] = effect.damage[0][1]  # not an extra's
+
+
+def hold_area(step: Step, holder: dict, label: str, effect: CustomEffect):
+    """Keep effect's area on the map with no concentration: an active spell
+    of holder's that lasts as long as the spell does (Grease's minute, by
+    its pick or its name), else the effect's time (a turn-long one, a round;
+    none, an hour), and holds nothing else, so ending it takes only the
+    area away (Grease's Prone stays)."""
+    record = effect.area
+    if record is None:
+        return
+    pick = effect.pick
+    name = (pick.spell_name or pick.name) if pick is not None else effect.name
+    spell = spell_named(name) if name else None
+    seconds = spell.duration_seconds if spell is not None else None
+    if not seconds:
+        seconds = longest_seconds(effect.duration)
+    seconds = seconds or LONGEST_AREA
+    turn = step.fight.current_turn_group()
+    holder.setdefault("active_spells", []).append(
+        {
+            "name": label,
+            "time_left": seconds,
+            "duration": seconds,
+            "concentration": False,
+            "applied": [],
+            "ticks_on": turn[0]["name"] if turn else None,
+            AREA_KEY: record,
+        }
+    )
+    log_area_kept(step, holder, label, record)
+    step.result.change(holder)
