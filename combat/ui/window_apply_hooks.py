@@ -6,10 +6,9 @@ column as they are at that point of the apply. Also what the window's
 Settings make of the damage an apply deals (damage_settings)."""
 
 from combat.lasting_effects.firings import HitFiring
-from combat.lasting_effects.outcomes import AttackOutcome, FailedSaveOutcome, Outcome
-from combat.fight.apply_hooks import HitAnswer
+from combat.lasting_effects.outcomes import Outcome, TriggerOutcome
 from combat.fight.damage import DamageSettings
-from combat.fight.saves import CustomEffect
+from combat.fight.saves import EffectOption
 from combat.fight.step import Step
 
 from .settings import CombatSettings
@@ -30,34 +29,24 @@ class WindowApplyHooks:
         self._show_so_far()
         self._app._summon_from_spell(caster, spell_name, slot_level)
 
-    def before_attack_roll(self, attacker: dict | None, target: dict):
-        self._show_so_far()
-        self._app._before_attack_roll(attacker, target)
-
-    def before_hit(self, outcome: AttackOutcome) -> HitAnswer:
-        self._show_so_far()
-        hits, reduction = self._app._before_hit(outcome)
-        return HitAnswer(hits, reduction)
-
     def after_attack(self, outcome: Outcome):
         self._show_so_far()
         self._app._after_attack(outcome)
 
-    def reroll_failed_save(
-        self, failed: FailedSaveOutcome, effect: CustomEffect
+    def apply_row(
+        self,
+        owner: dict,
+        target: dict,
+        option: EffectOption,
+        answers: TriggerOutcome | None,
+        ticked: tuple[int, ...],
     ) -> bool:
         self._show_so_far()
-        return self._app._reroll_failed_save(failed, effect)
+        return self._app._apply_row(owner, target, option, answers, ticked)
 
-    def use_trigger(self, firing: HitFiring, notes: list[str]) -> bool:
+    def edit_trigger(self, firing: HitFiring):
         self._show_so_far()
-        return self._app._use_trigger(firing, notes)
-
-    def answer_firings(
-        self, asks: list[HitFiring], notes: list[str]
-    ) -> list[tuple[HitFiring, int | None]]:
-        self._show_so_far()
-        return self._app._answer_firings(asks, notes)
+        self._app._edit_trigger(firing)
 
 
 def damage_settings(settings: CombatSettings) -> DamageSettings:

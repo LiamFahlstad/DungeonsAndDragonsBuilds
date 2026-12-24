@@ -97,6 +97,13 @@ class Fight:
     round_number: int = 1
     phase: Phase = Phase.INITIATIVE
     arena_settings: ArenaSettings = field(default_factory=ArenaSettings)
+    # The once-per-turn triggered rows used, as (owner, row) names, and the
+    # turn they were used in, (round, turn index). Not undone: undoing one
+    # such use leaves it counted for the turn.
+    trigger_uses: tuple[tuple[int, int] | None, frozenset[tuple[str, str]]] = (
+        None,
+        frozenset(),
+    )
 
     # ---- The battle map, as the rules read it ----
     # Distances, sight, cover and range count only once the map is in use (a
@@ -215,6 +222,19 @@ class Fight:
     # ---- The turn order ----
     # An initiative group (initiative_units) stands together in the order and
     # takes one turn: current_turn_idx is its first member.
+
+    def triggers_used_this_turn(self) -> frozenset[tuple[str, str]]:
+        """The once-per-turn triggered rows used this turn, as (owner, row)
+        names."""
+        turn, used = self.trigger_uses
+        return (
+            used if turn == (self.round_number, self.current_turn_idx) else frozenset()
+        )
+
+    def note_trigger_used(self, owner: str, row: str):
+        """owner has used its once-per-turn row `row` this turn."""
+        turn = (self.round_number, self.current_turn_idx)
+        self.trigger_uses = (turn, self.triggers_used_this_turn() | {(owner, row)})
 
     def turn_span(self, idx: int) -> tuple[int, int]:
         """The slice [start, end) of initiative_order whose turn idx is in:

@@ -42,6 +42,7 @@ from combat.arena.geometry import Cell
 from combat.arena.lasting import AreaName, AreaPrompt
 from combat.arena.ranges import AttackRange, RangeCheck
 from combat.lasting_effects.sight import Seen
+from combat.fight.apply_hooks import HitAnswer
 from combat.fight.asker import Asker
 from combat.fight.logger import Logger
 from combat.fight.rebuild import Definitions
@@ -51,10 +52,10 @@ from combat.lasting_effects.firings import (
     HitFiring,
     OpportunityAttack,
     PendingAttack,
+    TriggerChoice,
 )
 from combat.lasting_effects.outcomes import (
     AttackOutcome,
-    FailedSaveOutcome,
     Outcome,
     TriggerOutcome,
 )
@@ -352,11 +353,6 @@ class CombatWindowState:
     def _end_of_turn_saves(self, char: dict, escalating: bool = False):
         raise NotImplementedError("ConditionsMixin._end_of_turn_saves")
 
-    def _reroll_failed_save(
-        self, failed: FailedSaveOutcome, effect: CustomEffect
-    ) -> bool:
-        raise NotImplementedError("ConditionsMixin._reroll_failed_save")
-
     def _death_save_buttons(self, char: dict) -> QHBoxLayout:
         raise NotImplementedError("DamageMixin._death_save_buttons")
 
@@ -374,23 +370,16 @@ class CombatWindowState:
     def _after_attack(self, outcome: Outcome):
         raise NotImplementedError("TurnPanelMixin._after_attack")
 
-    def _use_trigger(
-        self, firing: HitFiring, notes: list[str], targets: list[dict] | None = None
-    ) -> bool:
-        raise NotImplementedError("TurnPanelMixin._use_trigger")
+    def _ask_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
+        raise NotImplementedError("TurnPanelMixin._ask_triggers")
 
-    def _answer_firings(
-        self, asks: list[HitFiring], notes: list[str]
-    ) -> list[tuple[HitFiring, int | None]]:
-        raise NotImplementedError("TurnPanelMixin._answer_firings")
+    def _edit_trigger(self, firing: HitFiring):
+        raise NotImplementedError("TurnPanelMixin._edit_trigger")
 
     def _refresh_turn_prompts(self):
         raise NotImplementedError("TurnPanelMixin._refresh_turn_prompts")
 
-    def _before_attack_roll(self, attacker: dict | None, target: dict | None):
-        raise NotImplementedError("TurnPanelMixin._before_attack_roll")
-
-    def _before_hit(self, outcome: AttackOutcome) -> tuple[bool, int]:
+    def _before_hit(self, outcome: AttackOutcome) -> HitAnswer:
         raise NotImplementedError("TurnPanelMixin._before_hit")
 
     def _one_trigger_prompt(self) -> AbstractContextManager[None]:

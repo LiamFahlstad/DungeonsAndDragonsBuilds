@@ -4,12 +4,16 @@ asks through the Asker it was given instead of opening a dialog itself: the
 combat window answers with its dialogs (combat/ui/window_asker.py), and a
 test answers with a ScriptedAsker.
 
-So far the Asker asks one question: whether to go ahead with something a
-combatant has run out of (combat/fight/resources.py). The trigger pop-up and
-the initiative tie-break join it as the code that asks them moves here."""
+It asks whether to go ahead with something a combatant has run out of
+(combat/fight/resources.py), and what the creatures use of what an attack,
+a hit or a failed save lets them do (the trigger pop-up:
+combat/fight/trigger_answers.py). The initiative tie-break joins them as
+the code that asks it moves here."""
 
 from dataclasses import dataclass, field
 from typing import Protocol
+
+from combat.lasting_effects.firings import HitFiring, TriggerChoice
 
 
 class Asker(Protocol):
@@ -19,17 +23,38 @@ class Asker(Protocol):
         this turn")."""
         ...
 
+    def answer_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
+        """Which of `firings` (never empty) to use now, which to open the
+        Use / Cast dialog for, and what was rolled at the table for them;
+        the rest are declined."""
+        ...
+
 
 @dataclass
 class ScriptedAsker:
     """An Asker that answers from a script, for tests: each go_ahead_anyway
     takes the next of `answers` (or `default` once they run out), and every
-    question asked is kept in `asked` as (char's name, doing, missing)."""
+    question asked is kept in `asked` as (char's name, doing, missing).
+    answer_triggers uses each firing whose row is named in `trigger_uses`,
+    with what that says was rolled for it at the table (None: rolled here),
+    and declines the rest; the firings asked about are kept in
+    `asked_triggers`."""
 
     answers: list[bool] = field(default_factory=list)
     default: bool = False
     asked: list[tuple[str, str, list[str]]] = field(default_factory=list)
+    trigger_uses: dict[str, int | None] = field(default_factory=dict)
+    asked_triggers: list[list[HitFiring]] = field(default_factory=list)
 
     def go_ahead_anyway(self, char: dict, doing: str, missing: list[str]) -> bool:
         self.asked.append((char["name"], doing, list(missing)))
         return self.answers.pop(0) if self.answers else self.default
+
+    def answer_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
+        self.asked_triggers.append(list(firings))
+        used = [f for f in firings if f.row.name in self.trigger_uses]
+        rolled = [(f, self.trigger_uses[f.row.name]) for f in used]
+        return TriggerChoice(
+            apply=tuple(used),
+            rolled=tuple((f, total) for f, total in rolled if total is not None),
+        )

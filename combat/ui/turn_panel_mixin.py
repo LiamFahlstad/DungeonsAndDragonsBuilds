@@ -9,7 +9,6 @@ the column says there are no turns, and shows the between-encounters log."""
 import random
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import replace
 from textwrap import shorten
 
 from PyQt6.QtCore import Qt
@@ -44,15 +43,19 @@ from combat.lasting_effects.hits import hit_notes, hit_plan
 from combat.lasting_effects.outcomes import AttackOutcome, Outcome
 from combat.lasting_effects.roll_plans import attack_plan
 from combat.lasting_effects.triggers import (
-    attack_roll_firings,
     badge_hit_firings,
     turn_firings,
-    hit_by_firings,
     outcome_firings,
 )
 
 from combat.fight.attack_rolls import armor_bonus, stored_armor
-from combat.fight.attacks import settle_answered_hit
+from combat.fight.apply_hooks import HitAnswer
+from combat.fight.trigger_answers import (
+    answer_firings,
+    before_attack_roll,
+    before_hit,
+    use_trigger,
+)
 from .log_feed import LogFeed
 from rules.numbers import LEGENDARY_ACTIONS_PER_ROUND
 from combat.fight.monster_actions import (
@@ -75,7 +78,6 @@ from combat.fight.picker.trigger_rows import (
 )
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import (
-    EffectOption,
     _roll_d20,
     roll_bonuses,
     roll_extra_damage,
@@ -86,7 +88,8 @@ from .trigger_prompt import ask_triggers
 from combat.fight.player_knowledge import _player_names, _seen
 from .player_view import PlayerViewRow, PlayerViewWindow, player_view_rows
 from .state import CombatWindowState
-from .steps import run_step
+from .steps import run_step, show_step, window_step
+from .window_apply_hooks import WindowApplyHooks
 from combat.fight.fight import unit_label
 from .undo import undoable
 
@@ -103,20 +106,6 @@ def _firing_key(firing: HitFiring) -> tuple[int, int, str]:
     return (id(firing.owner), id(firing.target), firing.row.name)
 
 
-def _applies_nothing(option: EffectOption) -> bool:
-    """Whether a picker row puts nothing on a creature the simulator can show:
-    no roll, amount, condition, uses regained or condition ended (Push)."""
-    return not (
-        option.rolls
-        or option.condition
-        or option.ability
-        or option.bonus is not None
-        or option.regains
-        or option.drops_to
-        or option.ends_conditions
-    )
-
-
 class TurnPanelMixin(CombatWindowState):
     """Mixin for the turn column, monster turns and the players' screen."""
 
@@ -127,13 +116,6 @@ class TurnPanelMixin(CombatWindowState):
     # The buttons for the turn's prompts (_refresh_turn_prompts).
     _turn_prompts_box: QWidget
     _turn_prompts_layout: QVBoxLayout
-    # The once-per-turn triggered rows used, as (owner, row) names, and the
-    # turn they were used in, (round, turn index). Not undone: undoing one
-    # such use leaves it counted for the turn.
-    _trigger_uses: tuple[tuple[int, int] | None, frozenset[tuple[str, str]]] = (
-        None,
-        frozenset(),
-    )
     # While an Apply collects its outcomes (_one_trigger_prompt): the AUTO
     # firings already applied as their hit came, as (owner, target, row)
     # keys, so the pass at its end asks only about the rest (Q67).
@@ -822,7 +804,7 @@ class TurnPanelMixin(CombatWindowState):
             outcomes,
             triggered_rows,
             is_dead=is_dead,
-            used_this_turn=self._triggers_used_this_turn(),
+            used_this_turn=self.fight.triggers_used_this_turn(),
             # A `when`'s distance from the map (arena step 27), and Dark
             # One's Blessing's knockouts by others near its owner.
             distance_of=self._attacker_distance_ft,
@@ -891,122 +873,36 @@ class TurnPanelMixin(CombatWindowState):
         self, asks: list[HitFiring], notes: list[str]
     ) -> list[tuple[HitFiring, int | None]]:
         """Ask the GM about `asks` in one pop-up and do what they answer:
-        apply the checked ones, open the Custom Effect dialog for those to
-        edit, and log a line for the GM about each declined one (Q45), but
-        a Reaction: skipping one does nothing at all (R191).
-        Returns the firings applied, each with what was rolled at the table
-        for its own roll, if anything (TriggerChoice.rolled)."""
-        # A row aimed at other creatures offers who it can go on.
-        asks = [
-            (
-                replace(firing, others=self._others_near(firing))
-                if firing.row.trigger.aim is not TriggerAim.TARGET
-                else firing
-            )
-            for firing in asks
-        ]
-        choice = self._ask_triggers(asks)
-        applied = []
-        for firing in asks:
-            if any(firing is f for f in choice.apply):
-                targets = firing.aimed_targets(choice.aimed_at(firing))
-                if not targets:
-                    notes.append(
-                        f"{firing.row.name}: no creature picked to go on, not used"
-                    )
-                    continue
-                ticked = choice.conditional_for(firing)
-                if self._use_trigger(firing, notes, targets, ticked):
-                    applied.append((firing, choice.rolled_for(firing)))
-            elif (
-                not any(firing is f for f in choice.edit)
-                and not firing.row.takes_reaction
-            ):
-                self._log_event(
-                    f"{firing.caster} didn't use {firing.row.name}"
-                    f" on {firing.target['name']}",
-                    character=firing.caster,
-                    public=False,
-                )
-        for firing in choice.edit:
-            self._edit_trigger(firing)
+        combat/fight/trigger_answers.py's answer_firings."""
+        step = window_step(self)
+        applied = answer_firings(step, asks, notes, WindowApplyHooks(self, step))
+        show_step(self, step.result)
         return applied
 
     def _before_attack_roll(self, attacker: dict | None, target: dict | None):
         """What the others in the fight answer attacker's attack roll against
-        target with before it's rolled (ATTACKS: Warding Flare), asked now in
-        a pop-up of its own, as the roll is about to be made here (the Custom
-        Effect dialog's, a monster's action button's; one typed in is rolled
-        already). What it applies (Warding Flare's badge of Disadvantage on
-        that one roll) goes through _apply_row, inside the roll's undo step,
-        and the roll then counts it. With the setting ask_triggers off
-        nothing is asked: a turn-column button would come after the roll."""
-        if attacker is None or target is None or not self.settings.ask_triggers:
-            return
-        found = attack_roll_firings(
-            attacker,
-            target,
-            self.characters,
-            triggered_rows,
-            is_dead=lambda char: self._char_death_state(char) == "dead",
-            distance_of=self._attacker_distance_ft,
-            sees_of=self._sees_of,
-        )
-        if not found:
-            return
-        status = self._status_label.text()
-        notes: list[str] = []
-        self._answer_firings(found, notes)
-        self._show_status("; ".join(part for part in (status, *notes) if part))
+        target with before it's rolled (Warding Flare), asked now:
+        trigger_answers.py's before_attack_roll."""
+        step = window_step(self)
+        hooks = WindowApplyHooks(self, step)
+        ask = self.settings.ask_triggers
+        before_attack_roll(step, attacker, target, hooks, ask=ask)
+        show_step(self, step.result)
 
-    def _before_hit(self, outcome: AttackOutcome) -> tuple[bool, int]:
+    def _before_hit(self, outcome: AttackOutcome) -> HitAnswer:
         """What the creature hit answers the hit with before its damage is
-        dealt (HIT_BY: Shield, Deflect Attacks), asked now, in a pop-up of
-        its own: the answer changes the hit. What it applies goes through
-        the Custom Effect dialog's path (_apply_row), spending its Reaction,
-        slot or use, inside the hit's undo step. Returns whether the attack
-        still hits (Shield's +5 counted in the AC it's checked against now)
-        and the damage to take off it (what Deflect Attacks rolled). With
-        the setting ask_triggers off, each is a turn-column button instead,
-        and the hit is dealt as it is."""
-        found, spent = hit_by_firings(
-            outcome,
-            triggered_rows,
-            is_dead=lambda char: self._char_death_state(char) == "dead",
-            distance_of=self._attacker_distance_ft,
-            sees_of=self._sees_of,
-        )
-        if not found:
-            return True, 0
-        if not self.settings.ask_triggers:
-            self._hit_prompts = (*self._hit_prompts, *found)
-            self._refresh_turn_prompts()
-            return True, 0
-        status = self._status_label.text()
-        notes = list(spent)
-        answered = self._answer_firings(found, notes)
-        # What they did: combat/fight/attacks.py's settle_answered_hit.
-        hits, reduction = run_step(self, settle_answered_hit, outcome, answered, notes)
-        # Logging cleared the hit's own status line; it comes back first.
-        self._show_status("; ".join(part for part in (status, *notes) if part))
-        return hits, reduction
+        dealt (Shield, Deflect Attacks), asked now: trigger_answers.py's
+        before_hit."""
+        step = window_step(self)
+        hooks = WindowApplyHooks(self, step)
+        answer = before_hit(step, outcome, hooks, ask=self.settings.ask_triggers)
+        show_step(self, step.result)
+        return answer
 
     def _ask_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
         """The pop-up (trigger_prompt.py). Tests replace this, so no modal
         event loop runs in them."""
         return ask_triggers(self._window, firings)
-
-    def _others_near(self, firing: HitFiring) -> tuple[dict, ...]:
-        """Who a row aimed at other creatures can go on besides its target:
-        everyone else alive in the fight but its owner. Where they stand is
-        the GM's to judge."""
-        return tuple(
-            char
-            for char in self.characters
-            if char is not firing.owner
-            and char is not firing.target
-            and self._char_death_state(char) != "dead"
-        )
 
     def _use_trigger(
         self,
@@ -1016,39 +912,12 @@ class TurnPanelMixin(CombatWindowState):
         ticked: tuple[int, ...] = (),
     ) -> bool:
         """Apply a firing's row as picking it in the Custom Effect dialog
-        would, on `targets` (its own target if not given), noting in `notes`
-        why it couldn't be. `ticked`: its conditional parts the GM ticked
-        for firing's own target (TriggerChoice.conditional), dealt to that
-        target only. Returns whether it was, on any of them."""
-        option = firing.row.option
-        if not isinstance(option, EffectOption):
-            return False
-        used = False
-        for target in targets if targets is not None else [firing.target]:
-            own = ticked if target is firing.target else ()
-            if self._apply_row(firing.owner, target, option, firing.outcome, own):
-                used = True
-                if _applies_nothing(option):
-                    # What it does is done at the table (Push's 10 feet):
-                    # the log says it was used.
-                    self._log_event(
-                        f"{firing.caster} uses {firing.row.name} on {target['name']}",
-                        character=firing.caster,
-                    )
-            else:
-                notes.append(f"{firing.row.name} not used on {target['name']}")
-        if not used:
-            return False
-        if firing.row.reaction_unsaid:  # spent here, not by its row (DI-167)
-            self._add_action_use(ActionCost.REACTION, firing.owner, ask=False)
-        if firing.row.trigger.once_per_turn:
-            turn, used = self._trigger_uses
-            used = used if turn == self._turn_key() else frozenset()
-            self._trigger_uses = (
-                self._turn_key(),
-                used | {(firing.caster, firing.row.once_name)},
-            )
-        return True
+        would: trigger_answers.py's use_trigger."""
+        step = window_step(self)
+        hooks = WindowApplyHooks(self, step)
+        used = use_trigger(step, firing, notes, hooks, targets, ticked)
+        show_step(self, step.result)
+        return used
 
     def _edit_trigger(self, firing: HitFiring):
         """Open the Custom Effect dialog for a firing, its owner the source,
@@ -1065,14 +934,6 @@ class TurnPanelMixin(CombatWindowState):
         if source is not None and source is not owner:
             self._select_character(source)
         self._set_targets([t for t in targets if any(t is c for c in self.characters)])
-
-    def _turn_key(self) -> tuple[int, int]:
-        return (self.round_number, self.current_turn_idx)
-
-    def _triggers_used_this_turn(self) -> frozenset[tuple[str, str]]:
-        """The once-per-turn rows used this turn, as (owner, row) names."""
-        turn, used = self._trigger_uses
-        return used if turn == self._turn_key() else frozenset()
 
     # ── The players' screen ─────────────────────────────────────────────────
 

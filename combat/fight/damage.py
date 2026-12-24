@@ -6,7 +6,7 @@ falling Unconscious, failed Death Saving Throws at 0 Hit Points, a summon
 vanishing, a Concentration save owed. deal_hit is all of one hit: what the
 target answers it with first (Stone's Endurance, Relentless Endurance), the
 damage, the Concentration save and the saves it repeats, and what it
-triggers. The trigger pop-ups are its caller's (ApplyHooks)."""
+triggers. Using a triggered row goes through its caller (ApplyHooks)."""
 
 from dataclasses import dataclass, field
 
@@ -50,6 +50,7 @@ from .picker.trigger_rows import triggered_rows
 from .player_knowledge import note_damage_defense
 from .repeat_saves import repeat_saves_on_damage
 from .stats import _default_stats, damage_dealt_key, damage_taken_key
+from .trigger_answers import answer_firings, use_trigger
 from .step import Step
 from .summons import summons_die_with, vanish_at_zero_hp
 
@@ -399,8 +400,8 @@ def answer_coming_damage(
     (WOULD_TAKE_DAMAGE, damage_firings.py), before Resistance counts: what
     a row gives (Absorb Elements' Resistance) counts against this damage,
     and what it rolls (Stone's Endurance's 1d12 + Constitution) comes off
-    it. A row used by itself is applied (hooks.use_trigger), the rest asked
-    (hooks.answer_firings); when `ask` is off (the setting ask_triggers),
+    it. A row used by itself is applied (trigger_answers.py's use_trigger),
+    the rest asked (answer_firings); when `ask` is off (the setting ask_triggers),
     each is a turn-column button instead, and the damage is dealt as it is.
     Returns the damage left and what the status line should say once it's
     dealt."""
@@ -426,11 +427,11 @@ def answer_coming_damage(
     notes = list(spent)
     answered: list[tuple[HitFiring, int | None]] = []
     for firing in found:
-        if firing.mode is TriggerMode.AUTO and hooks.use_trigger(firing, notes):
+        if firing.mode is TriggerMode.AUTO and use_trigger(step, firing, notes, hooks):
             answered.append((firing, None))
     asks = [firing for firing in found if firing.mode is TriggerMode.ASK]
     if asks:
-        answered += hooks.answer_firings(asks, notes)
+        answered += answer_firings(step, asks, notes, hooks)
     reduction = answered_reduction(step, target, answered)
     return apply_reduction(parts, reduction), notes
 
@@ -449,8 +450,8 @@ def drops_to_instead(
     """The Hit Points target drops to instead of 0, if `parts` would drop
     it there and it uses something that says so (DROPS_TO_ZERO: Relentless
     Endurance's 1), before any of the damage is dealt: applied by itself
-    when there's nothing to decide (hooks.use_trigger), otherwise asked
-    (hooks.answer_firings). 0 when nothing is used. When `ask` is off (the
+    when there's nothing to decide (use_trigger), otherwise asked
+    (answer_firings). 0 when nothing is used. When `ask` is off (the
     setting ask_triggers), what would be asked is a turn-column button
     instead (picked late, it brings target back up), and target drops.
     Also what the status line should say of it once the damage is dealt
@@ -474,13 +475,13 @@ def drops_to_instead(
         return 0, notes
     used = []
     for firing in found:
-        if firing.mode is TriggerMode.AUTO and hooks.use_trigger(firing, notes):
+        if firing.mode is TriggerMode.AUTO and use_trigger(step, firing, notes, hooks):
             used.append(firing)
     asks = [firing for firing in found if firing.mode is TriggerMode.ASK]
     if asks and not ask:
         step.result.prompts.extend(asks)
     elif asks and not used:
-        used += [firing for firing, _ in hooks.answer_firings(asks, notes)]
+        used += [firing for firing, _ in answer_firings(step, asks, notes, hooks)]
     return max((firing.row.drops_to for firing in used), default=0), notes
 
 

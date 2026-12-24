@@ -5,10 +5,11 @@ Concentration, a kept area) and its push. The combat window's Apply calls
 it (ConditionsMixin._apply_effect_to_targets) and draws what it hands
 back; anything else that plays a fight can call it the same way.
 
-Its damage is damage.py's deal_hit. What still asks the GM in the middle
-(what the creatures answer an attack, a hit, a failed save or damage with,
-a spell's summon) goes through the ApplyHooks it's given (combat/fight/apply_hooks.py).
-"""
+Its damage is damage.py's deal_hit, and what the creatures answer an
+attack roll, a hit or a failed save with is trigger_answers.py's. What
+still goes through the window (using a triggered row, what an attack's
+outcome triggers, a spell's summon) goes through the ApplyHooks it's given
+(combat/fight/apply_hooks.py)."""
 
 from dataclasses import dataclass, field
 
@@ -44,6 +45,7 @@ from .picker.spell_rows import spell_named
 from .saves import CustomEffect, ignores_cover, roll_planned_attack
 from .step import Step
 from .summoning import cast_level, effect_summoner
+from .trigger_answers import before_attack_roll, before_hit
 
 # How long an area kept with no time of its own lasts: an hour, for the GM
 # to end on the card (as a concentration effect with no time does).
@@ -186,7 +188,7 @@ def _apply_to_target(
     damage = effect.damage + effect.conditional_on(target)
     attack: _AttackRolled | None = None
     if effect.attack_bonus is not None:
-        attack = _roll_attack(step, effect, target, source, hooks)
+        attack = _roll_attack(step, effect, target, source, hooks, settings)
         on.rolls.append(attack.hit is not False)
         on.attack = attack.line
         if attack.hit is False:
@@ -204,7 +206,9 @@ def _apply_to_target(
         saved = False
         damage = _hit_damage(step, effect, target, source, damage, attack)
     if effect.ability is not None:
-        saved = save_against_effect(step, target, effect, source, hooks)
+        saved = save_against_effect(
+            step, target, effect, source, hooks, ask=settings.ask_triggers
+        )
         on.rolls.append(saved)
     after_save = save_damage(step, target, effect, saved, bool(damage))
     dealt = 0
@@ -272,10 +276,11 @@ def _roll_attack(
     target: dict,
     source: dict | None,
     hooks: ApplyHooks,
+    settings: DamageSettings,
 ) -> _AttackRolled:
     """effect's attack roll against target, rolled here or typed in (the
     dialog's box per target), checked against its AC and answered by the
-    creature hit (hooks.before_hit)."""
+    creature hit (trigger_answers.py's before_hit)."""
     assert effect.attack_bonus is not None  # the caller checks
     no_partial_cover = ignores_cover(effect.pick)
     # Its Shield wielded or set down first, as the dialog said.
@@ -286,7 +291,7 @@ def _roll_attack(
     if typed is None:
         # What others answer it with before it's rolled (Warding Flare's
         # Disadvantage), counted in the roll.
-        hooks.before_attack_roll(source, target)
+        before_attack_roll(step, source, target, hooks, ask=settings.ask_triggers)
     # Where the two are on the map settles Prone's "within 5 feet" in the
     # roll, and Paralyzed's Critical Hit.
     feet = step.fight.distance_ft(source, target)
@@ -317,7 +322,8 @@ def _roll_attack(
     if hit is not False and source is not None:
         # What the target answers the hit with (Shield, Deflect Attacks),
         # before its damage.
-        answer = hooks.before_hit(
+        answer = before_hit(
+            step,
             AttackOutcome(
                 source,
                 target,
@@ -328,7 +334,9 @@ def _roll_attack(
                 armor=armor_in_use(
                     step.fight.covered(source, target, None, no_partial_cover)
                 ),
-            )
+            ),
+            hooks,
+            ask=settings.ask_triggers,
         )
         if not answer.hits:
             hit = False

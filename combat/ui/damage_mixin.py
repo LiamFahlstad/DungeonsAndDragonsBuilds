@@ -42,9 +42,8 @@ from combat.fight.attack_rolls import (
 )
 from combat.fight.saves import CustomEffect, save_modifier
 from combat.fight.cascade import apply_bloodied, heal_target, note_health_change
-from combat.fight.step import Step
 from .state import CombatWindowState
-from .steps import run_step, show_step
+from .steps import run_step, show_step, window_step
 from .window_apply_hooks import WindowApplyHooks, damage_settings
 from .undo import undoable
 
@@ -337,7 +336,7 @@ class DamageMixin(CombatWindowState):
                 attack.critical or self._critical_against(attack.attacker, target)
             )
             if attack is not None:
-                still, reduction = self._before_hit(
+                answer = self._before_hit(
                     AttackOutcome(
                         attack.attacker,
                         target,
@@ -349,7 +348,7 @@ class DamageMixin(CombatWindowState):
                         armor=armor_in_use(self._covered(attack.attacker, target)),
                     )
                 )
-                if not still:
+                if not answer.hits:
                     misses = [*misses, target]
                     results = "; ".join(
                         part
@@ -357,7 +356,7 @@ class DamageMixin(CombatWindowState):
                         if part
                     )
                     continue
-                these = apply_reduction(parts, reduction)
+                these = apply_reduction(parts, answer.reduction)
             # What answers the hit, taken before its damage can end it.
             badges = when_hit_badges(target)
             dealt = (
@@ -435,7 +434,7 @@ class DamageMixin(CombatWindowState):
         answers it with first, the damage, the Concentration save, and what
         the hit triggers, asked with the window's pop-ups. Returns the damage
         it took, after Resistance and Immunity."""
-        step = Step(self.fight, self.logger, self.asker)
+        step = window_step(self)
         taken = deal_hit(
             step,
             target,

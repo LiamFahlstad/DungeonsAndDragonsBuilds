@@ -4,9 +4,8 @@ with its cover and the modifiers its conditions and badges give, whether
 the roll hits, and what a hit is (a Critical Hit, what the GM should check).
 resolve_attack_roll logs it, notes it for the players and uses up the
 badges the roll used (R46), and settle_answered_hit does what the target's
-answers to a hit did. Asking for those answers, and applying them, is still
-the window's (TurnPanelMixin._before_hit), as a trigger's row applies
-through its Use / Cast apply path."""
+answers to a hit did. Asking for those answers, and applying them, is
+trigger_answers.py's before_hit."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -199,8 +198,8 @@ def settle_answered_hit(
     answered: list[tuple[HitFiring, int | None]],
     notes: list[str],
 ) -> tuple[bool, int]:
-    """What the target's answers to a hit did, once applied (the window
-    asks and applies them: TurnPanelMixin._before_hit): the damage each
+    """What the target's answers to a hit did, once applied (asked and
+    applied by trigger_answers.py's before_hit): the damage each
     takes off (Deflect Attacks' roll, or what was rolled at the table for
     it), logged, and whether the attack still hits, checked against the AC
     the answers left (Shield's +5). Adds a line to `notes` when it's a miss

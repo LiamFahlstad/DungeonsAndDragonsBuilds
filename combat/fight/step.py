@@ -8,6 +8,7 @@ column and the players' screen up to date) they put in the StepResult
 instead, and the window does it once, when the operation is over
 (combat/ui/steps.py's run_step)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -107,16 +108,49 @@ class StepResult:
             self.status.append(StatusNotes(tuple(notes)))
 
 
+def status_with(said: str, notes: list[str] | tuple[str, ...]) -> str:
+    """The status line `said` with `notes` added to its end."""
+    return "; ".join(part for part in (said, *notes) if part)
+
+
+def said_line(status: list[StatusLine | StatusNotes]) -> str:
+    """What the status line says once each of `status` is shown in turn,
+    from a blank line: a StatusLine in place of it, StatusNotes added to
+    it."""
+    line = ""
+    for entry in status:
+        if isinstance(entry, StatusNotes):
+            line = status_with(line, entry.notes)
+        else:
+            line = entry.text
+    return line
+
+
 @dataclass
 class Step:
     """What an operation is given: the fight, the window's (or a test's)
     Logger and Asker, and the StepResult it fills in. A Step is a Logger
-    itself, so what's logged through it clears the status said before."""
+    itself, so what's logged through it clears the status said before.
+    `shows`: who shows a StepResult partway through, and returns what the
+    status line says then (the combat window, before it asks the GM
+    something); None when nobody does."""
 
     fight: Fight
     logger: Logger
     asker: Asker
     result: StepResult = field(default_factory=StepResult)
+    shows: Callable[[StepResult], str] | None = None
+
+    def show_so_far(self) -> str:
+        """Hand what the operation has left to show so far to `shows`, and
+        return what the status line says then: before the GM is asked
+        something, and for a rule that puts the line back after what it
+        logs cleared it (a hit's line, once its triggers are answered).
+        With nobody showing it, it's kept for the end, and the line is what
+        this operation has said since it last logged (said_line)."""
+        if self.shows is None:
+            return said_line(self.result.status)
+        return self.shows(self.take_result())
 
     def take_result(self) -> StepResult:
         """What the operation has left to show so far, handed over, and a

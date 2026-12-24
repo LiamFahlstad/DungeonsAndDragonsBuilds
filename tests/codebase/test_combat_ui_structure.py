@@ -58,7 +58,9 @@ LONG_FUNCTIONS = {
 # (+1 for the card menu's Remove all conditions, -1 as CardsMixin took it.)
 # -4 at step 5.4's apply slice (the apply path is combat/fight/apply.py's).
 # -1 at its damage slice (_drop_firings: damage.py's deal_hit asks it, R50).
-MAX_WINDOW_STATE_STUBS = 202
+# -2 at its triggers slice (trigger_answers.py answers them, R51: four went,
+# _ask_triggers and _edit_trigger came for WindowAsker and WindowApplyHooks).
+MAX_WINDOW_STATE_STUBS = 200
 MAX_INLINE_STYLES = 23
 
 
@@ -140,8 +142,6 @@ LONG_FILES = {
         1380,
         "9b moves the More Info panel to dialogs/more_info.py",
     ),
-    # +1 in the clean-code plan's Effects Step 1: three imports where one was.
-    "combat/ui/turn_panel_mixin.py": (1126, "split in 9b, after step 7"),
 }
 
 

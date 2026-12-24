@@ -12,7 +12,7 @@ from typing import Concatenate, ParamSpec, TypeVar
 from combat.turns import ActionCost
 from combat.arena.lasting import AreaPrompt
 from combat.lasting_effects.firings import HitFiring, OpportunityAttack
-from combat.fight.step import AreaEntered, Step, StepResult, StatusNotes
+from combat.fight.step import AreaEntered, Step, StepResult, StatusNotes, status_with
 
 from .state import CombatWindowState
 
@@ -28,10 +28,22 @@ def run_step(
 ) -> R:
     """operation(step, *args, **kwargs) on app's fight, then what it left
     for the window shown (show_step). Returns what the operation returns."""
-    step = Step(app.fight, app.logger, app.asker)
+    step = window_step(app)
     value = operation(step, *args, **kwargs)
     show_step(app, step.result)
     return value
+
+
+def window_step(app: CombatWindowState) -> Step:
+    """A Step on app's fight with the window's Logger and Asker, which shows
+    what it has so far when asked to (Step.show_so_far): before a pop-up,
+    so the cards and the status line are up to date behind it."""
+
+    def shows(result: StepResult) -> str:
+        show_step(app, result)
+        return app._status_label.text()
+
+    return Step(app.fight, app.logger, app.asker, shows=shows)
 
 
 def show_step(app: CombatWindowState, result: StepResult):
@@ -54,8 +66,7 @@ def show_step(app: CombatWindowState, result: StepResult):
     _offer_prompts(app, result.prompts)
     for line in result.status:
         if isinstance(line, StatusNotes):
-            said = app._status_label.text()
-            app._show_status("; ".join(part for part in (said, *line.notes) if part))
+            app._show_status(status_with(app._status_label.text(), line.notes))
         else:
             app._show_status(line.text)
     for char, action_type in result.spent:

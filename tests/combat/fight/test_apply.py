@@ -1,9 +1,9 @@
 """Applying a Use / Cast effect without the combat window
 (combat/fight/apply.py's apply_effect): what it costs, the attack roll or
 saving throw on each target, the damage and the condition, logged through
-a RecordingLogger and asked through a ScriptedAsker, with test hooks in
-which nothing in the fight answers anything, or the creature hit answers
-the hit: the contract a caller with no window relies on.
+a RecordingLogger and asked through a ScriptedAsker, with test hooks that
+count a triggered row the GM uses as applied: the contract a caller with
+no window relies on.
 
 Expected values are the 2024 rules: the Rules Glossary's Attack Roll,
 Critical Hit, Saving Throw, Resistance, Concentration and Legendary
@@ -15,67 +15,78 @@ from dataclasses import dataclass, field
 import pytest
 
 from combat.fight.apply import apply_effect
-from combat.fight.apply_hooks import HitAnswer
 from combat.fight.asker import ScriptedAsker
 from combat.fight.attack_rolls import AttackRoll
 from combat.fight.damage import DamageSettings
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
-from combat.fight.saves import CustomEffect
+from combat.fight.new_combatant import combatant_from_character
+from combat.fight.picked import picked_effect
+from combat.fight.saves import CustomEffect, EffectOption
 from combat.fight.step import StatusLine, Step
 from combat.lasting_effects.firings import HitFiring
-from combat.lasting_effects.outcomes import AttackOutcome, FailedSaveOutcome, Outcome
+from combat.lasting_effects.outcomes import AttackOutcome, Outcome, TriggerOutcome
 from combat.turns import ActionCost, Phase
 from engine.creatures.combatants import DamageTypeEntry
+from builds.characters.y2024_bard_valor_clover import (
+    Y2024BardValorCloverCharacterBuilder as Clover,
+)
+from builds.characters.y2024_monk_elements_kivi_jatti import (
+    Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
+)
 from rules.abilities import Ability
 from rules.damage import DamageType
 
 
 @dataclass
 class _NothingAnswers:
-    """ApplyHooks for a fight where no creature has anything to answer
-    with: damage is dealt as it comes, and what the attacks come to is kept
-    in `outcomes`."""
+    """ApplyHooks for a fight played without a window: what the attacks
+    come to is kept in `outcomes`, and a triggered row the GM uses (asked
+    through the Asker) is applied as the Use / Cast dialog would apply it
+    picked and left as it is (picked_effect, then apply_effect), on its
+    user if it goes on its user, and kept in `rows_used` as (owner, row)."""
 
     step: Step
     outcomes: list[Outcome] = field(default_factory=list)
+    rows_used: list[tuple[str, str]] = field(default_factory=list)
 
     def summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
         raise AssertionError("no summon spell is cast here")
 
-    def before_attack_roll(self, attacker: dict | None, target: dict):
-        pass
-
-    def before_hit(self, outcome: AttackOutcome) -> HitAnswer:
-        return HitAnswer(hits=True)
-
     def after_attack(self, outcome: Outcome):
         self.outcomes.append(outcome)
 
-    def reroll_failed_save(
-        self, failed: FailedSaveOutcome, effect: CustomEffect
+    def apply_row(
+        self,
+        owner: dict,
+        target: dict,
+        option: EffectOption,
+        answers: TriggerOutcome | None,
+        ticked: tuple[int, ...],
     ) -> bool:
-        return False
+        self.rows_used.append((owner["name"], option.name))
+        effect = picked_effect(option, {}, answers, owner, ticked=ticked, target=target)
+        assert effect is not None, "a row with a damage type to choose"
+        on_self = effect.pick is not None and effect.pick.targets_self
+        apply_effect(
+            self.step,
+            effect,
+            [owner] if on_self else [target],
+            source=owner,
+            caster=owner,
+            saved_targets=[],
+            hooks=self,
+            settings=_SETTINGS,
+        )
+        return True
 
-    def use_trigger(self, firing: HitFiring, notes: list[str]) -> bool:
-        raise AssertionError("no creature here has a triggered row")
-
-    def answer_firings(
-        self, asks: list[HitFiring], notes: list[str]
-    ) -> list[tuple[HitFiring, int | None]]:
-        raise AssertionError("no creature here has a triggered row")
+    def edit_trigger(self, firing: HitFiring):
+        raise AssertionError("no row is opened in the dialog here")
 
 
-@dataclass
-class _HitAnswered(_NothingAnswers):
-    """ApplyHooks where the creature hit answers each hit with `answer`
-    (Shield turning it into a miss, Deflect Attacks taking some off)."""
-
-    answer: HitAnswer = HitAnswer(hits=True)
-
-    def before_hit(self, outcome: AttackOutcome) -> HitAnswer:
-        return self.answer
-
+# Clover's Shield, cast with the free use Magic Initiate gives, as its
+# triggered row is named.
+FREE_SHIELD = "Shield (Magic Initiate)"
 
 # The combat window's default Settings: what damage asks and rolls.
 _SETTINGS = DamageSettings(
@@ -299,39 +310,74 @@ def _attacks(hooks: _NothingAnswers) -> list[AttackOutcome]:
     return [o for o in hooks.outcomes if isinstance(o, AttackOutcome)]
 
 
-def test_a_hit_answered_with_a_miss_deals_no_damage():
-    """Shield's +5 AC counts "against the triggering attack", so a hit can
-    become a miss, and a miss deals no damage: what the attack comes to is
-    a miss with 0 damage."""
-    fighter, wizard = _creature("Fighter"), _creature("Wizard", ac=12)
-    step = _step(fighter, wizard)
-    hooks = _HitAnswered(step, answer=HitAnswer(hits=False))
+def test_a_hit_answered_with_shield_becomes_a_miss():
+    """Shield: "you have a +5 bonus to AC, including against the triggering
+    attack", so Clover's AC 18 is 23 against a 20, a miss, which deals no
+    damage: what the attack comes to is a miss with 0 damage."""
+    fighter = _creature("Fighter")
+    clover = combatant_from_character(Clover().build())
+    hp = clover["hp"]
+    asker = ScriptedAsker(trigger_uses={FREE_SHIELD: None})
+    step = _step(fighter, clover, asker=asker)
+    hooks = _NothingAnswers(step)
 
     applied = _apply(
-        step, _slash(wizard, AttackRoll(total=14)), fighter, wizard, hooks=hooks
+        step, _slash(clover, AttackRoll(total=20)), fighter, clover, hooks=hooks
     )
 
+    assert hooks.rows_used == [("Clover", FREE_SHIELD)]
     assert applied is not None and applied.rolls == (False,)
-    assert wizard["hp"] == 40
+    assert clover["hp"] == hp
     assert [(type(o), o.hit, o.damage_dealt) for o in _attacks(hooks)] == [
         (AttackOutcome, False, 0)
     ]
-    assert hooks.outcomes == _attacks(hooks)  # nothing else came of it
 
 
-def test_a_hit_answered_with_a_reduction_takes_it_off_the_damage():
-    """Deflect Attacks reduces "the attack's total damage against you": 3
-    off a 7 Slashing hit leaves 4."""
-    fighter, monk = _creature("Fighter"), _creature("Monk", ac=15)
-    step = _step(fighter, monk)
-    hooks = _HitAnswered(step, answer=HitAnswer(hits=True, reduction=3))
+def test_a_hit_answered_with_deflect_attacks_takes_its_roll_off_the_damage():
+    """Deflect Attacks: "reduce the attack's total damage against you", by
+    1d10 + Kivi's Dexterity modifier and Monk level (+8), as rolled for it
+    at the table: 12 off a 20 Slashing hit leaves 8."""
+    fighter = _creature("Fighter")
+    kivi = combatant_from_character(Kivi().build())
+    hp = kivi["hp"]
+    asker = ScriptedAsker(trigger_uses={"Deflect Attacks": 12})
+    step = _step(fighter, kivi, asker=asker)
+    hooks = _NothingAnswers(step)
 
-    applied = _apply(
-        step, _slash(monk, AttackRoll(total=20)), fighter, monk, hooks=hooks
+    greatsword = CustomEffect(
+        name="Greatsword",
+        damage=[(20, "Slashing")],
+        attack_bonus=5,
+        typed_attacks={id(kivi): AttackRoll(total=25)},
     )
 
+    applied = _apply(step, greatsword, fighter, kivi, hooks=hooks)
+
+    assert [row for _, row in hooks.rows_used] == ["Deflect Attacks"]
     assert applied is not None and applied.rolls == (True,)
-    assert monk["hp"] == 40 - 4
+    assert kivi["hp"] == hp - 8
+
+
+def test_a_hit_declined_is_dealt_as_it_is():
+    """Shield asked about and declined: the 20 hits AC 18, and all 7 damage
+    is dealt."""
+    fighter = _creature("Fighter")
+    clover = combatant_from_character(Clover().build())
+    hp = clover["hp"]
+    asker = ScriptedAsker()
+    step = _step(fighter, clover, asker=asker)
+    hooks = _NothingAnswers(step)
+
+    applied = _apply(
+        step, _slash(clover, AttackRoll(total=20)), fighter, clover, hooks=hooks
+    )
+
+    assert [[f.row.name for f in asked] for asked in asker.asked_triggers] == [
+        [FREE_SHIELD]
+    ]
+    assert hooks.rows_used == []
+    assert applied is not None and applied.rolls == (True,)
+    assert clover["hp"] == hp - 7
 
 
 def test_each_attack_is_answered_once_with_the_damage_it_dealt():
@@ -380,3 +426,15 @@ def test_damage_taken_while_concentrating_owes_a_save(damage, dc):
 
     assert cleric["concentration_checks"] == [dc]
     assert "Concentrating" in cleric["conditions"]
+
+
+def test_with_no_window_the_status_line_is_what_the_step_said():
+    """With nobody showing it partway, the line a rule reads back (to put
+    it back after its triggers' log lines) is what the step said since it
+    last logged, and nothing is handed over."""
+    step = _step(_creature("Fighter"))
+    step.result.say("Fighter: 20 vs AC 18, hit")
+    step.result.add_to_status(["Shield: no slots left"])
+
+    assert step.show_so_far() == "Fighter: 20 vs AC 18, hit; Shield: no slots left"
+    assert len(step.result.status) == 2

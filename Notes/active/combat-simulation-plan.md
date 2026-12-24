@@ -22,7 +22,7 @@ Decisions. It's a living document, like the other combat plans.
 
 | Step | What | State |
 |---|---|---|
-| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2, R4): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`); left: the triggers, whose pop-ups are still `ApplyHooks` (slice 3), and a spell's summon (slice 4) |
+| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2, R4, R5): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`); left: what an Apply's outcomes trigger and a row's apply (slice 3's rest), and a spell's summon (slice 4) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | Not started |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
@@ -239,3 +239,15 @@ with it, next to `balance-monster`, which scores one stat block.
   `before_hit`'s miss and reduction, `after_attack` once per attack with
   the damage dealt, and the Concentration save's DC. Left of step 1: slice
   3 (the triggers) and slice 4 (a spell's summon).
+- **R5 (step 1, slice 3's first part, 2026-12-24).** The refactor plan's
+  R51 has the details. What the creatures answer an attack roll (Warding
+  Flare), a hit (Shield, Deflect Attacks), damage (Stone's Endurance) or a
+  failed save (Indomitable) with is `combat/fight/trigger_answers.py`'s,
+  and the trigger pop-up is an Asker question, `answer_triggers(firings) ->
+  TriggerChoice`. A simulator answers it with an Asker of its own
+  (`ScriptedAsker(trigger_uses=...)` uses the rows it names) and gives
+  `ApplyHooks.apply_row` as `test_apply.py` does: `picked_effect`, then
+  `apply_effect`. Left of slice 3: collecting an Apply's outcomes and
+  asking about what they trigger once (`TurnPanelMixin._one_trigger_prompt`
+  and `_resolve_attack_triggers`), and `apply_row` as a core function, so
+  `after_attack` and `apply_row` leave `ApplyHooks`.

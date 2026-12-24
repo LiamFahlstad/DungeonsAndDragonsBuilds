@@ -4,6 +4,8 @@ the status line why nothing was done."""
 
 from PyQt6.QtWidgets import QMessageBox
 
+from combat.lasting_effects.firings import HitFiring, TriggerChoice
+
 from .state import CombatWindowState
 
 
@@ -26,3 +28,8 @@ class WindowAsker:
             return True
         self._app._show_status(f"Nothing done: {char['name']} is out of resources.")
         return False
+
+    def answer_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
+        """The trigger pop-up (trigger_prompt.py), through the window's
+        _ask_triggers, which tests replace so no modal event loop runs."""
+        return self._app._ask_triggers(firings)

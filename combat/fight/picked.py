@@ -1,6 +1,6 @@
 """What the Use / Cast dialog applies for a picker row picked and nothing
 edited, with no Qt: for a row a trigger fires (ConditionsMixin._apply_row,
-from TurnPanelMixin._use_trigger) and a monster's action button. Moved out of
+from trigger_answers.py's use_trigger) and a monster's action button. Moved out of
 combat/ui/conditions_mixin.py (Notes/active/combat-effects-plan/, step
 9.1; the refactor plan's step 5.4 moves the apply path's pieces here).
 

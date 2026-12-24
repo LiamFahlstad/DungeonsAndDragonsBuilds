@@ -13,6 +13,7 @@ from .monster_actions import legendary_resistances_left
 from .resources import go_ahead_anyway, legendary_resistance_lack
 from .saves import CustomEffect, evades, ignores_cover, roll_effect_save
 from .step import Step
+from .trigger_answers import reroll_failed_save
 
 
 def save_against_effect(
@@ -21,9 +22,13 @@ def save_against_effect(
     effect: CustomEffect,
     source: dict | None,
     hooks: ApplyHooks,
+    *,
+    ask: bool,
 ) -> bool:
     """Target's save against the effect, logged. A failure rolled here is
-    rerolled first if target has a row for it (hooks.reroll_failed_save),
+    rerolled first if target has a row for it (trigger_answers.py's
+    reroll_failed_save; with `ask` off, the setting ask_triggers, it's a
+    turn-column button instead),
     and a Legendary Resistance turns it into a success, if the dialog said
     to use one. The map's cover counts in a Dexterity save: from source, or
     from the area's point of origin (effect.cover_origin)."""
@@ -51,7 +56,7 @@ def save_against_effect(
         failed = FailedSaveOutcome(
             target, effect.ability, effect.dc, result.total, effect.name
         )
-        if hooks.reroll_failed_save(failed, effect):
+        if reroll_failed_save(step, failed, effect, hooks, ask=ask):
             return True
     if effect.use_legendary_resistance and legendary_resistances_left(target) > 0:
         use_legendary_resistance(step, target)

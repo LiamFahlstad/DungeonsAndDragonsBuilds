@@ -95,7 +95,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("attacks.py", "answered_reduction", "roll"): (
         "the trigger pop-up's box (triggerRolled, 8.2)"
     ),
-    ("conditions_mixin.py", "_reroll_failed_save", "roll_effect_save"): (
+    ("trigger_answers.py", "reroll_failed_save", "roll_effect_save"): (
         "the trigger pop-up's box (triggerRolled, 6.7): the new total"
     ),
     # Initiative

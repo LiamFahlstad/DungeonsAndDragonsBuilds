@@ -21,11 +21,9 @@ from combat.lasting_effects.active_effects import (
     repeat_saves,
     tick,
 )
-from combat.lasting_effects.outcomes import FailedSaveOutcome, TriggerOutcome
-from combat.lasting_effects.triggers import outcome_firings
+from combat.lasting_effects.outcomes import TriggerOutcome
 from combat.fight.apply import EffectApplied, apply_effect
 from combat.fight.picker.effect_options import COLLAPSED_CATEGORIES, effect_options
-from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.effects_given import (
     add_custom_condition,
     give_badge_modifiers,
@@ -34,7 +32,7 @@ from combat.fight.effects_given import (
 )
 from combat.fight.picked import option_duration, picked_effect
 from combat.fight.resources import effect_lacks
-from combat.fight.saves import CustomEffect, EffectOption, roll_effect_save
+from combat.fight.saves import CustomEffect, EffectOption
 from combat.fight.cascade import (
     add_condition,
     keep_hit_points_in_maximum,
@@ -42,10 +40,9 @@ from combat.fight.cascade import (
     spend_action,
 )
 from combat.fight.repeat_saves import escalates, reminder, roll_repeat
-from combat.fight.step import Step
 
 from .state import CombatWindowState
-from .steps import run_step, show_step
+from .steps import run_step, show_step, window_step
 from .tree_filter import filter_category_tree
 from .undo import undoable
 from .use_cast.dialog import UseCastDialog
@@ -235,7 +232,7 @@ class ConditionsMixin(CombatWindowState):
         is), paid for by the selected card, with the targets marked ½ Saved
         counted as saved. Then the end of the Apply is drawn
         (_show_applied)."""
-        step = Step(self.fight, self.logger, self.asker)
+        step = window_step(self)
         applied = apply_effect(
             step,
             effect,
@@ -288,7 +285,7 @@ class ConditionsMixin(CombatWindowState):
         """Use one picker row of owner's on target, as picking it in the
         Custom Effect dialog and applying it as it's filled in would: what
         it costs (a use, logged), its roll, damage and conditions. What a
-        hit triggers comes this way (TurnPanelMixin._use_trigger), with the
+        hit triggers comes this way (trigger_answers.py's use_trigger), with the
         hit it `answers` (picked.py: a Critical Hit's dice twice), and the
         conditional damage `ticked` for target in the trigger pop-up. Returns
         whether it was applied: not if owner is out of what it spends (no
@@ -392,48 +389,6 @@ class ConditionsMixin(CombatWindowState):
         give_effect_condition."""
         source = self.selected_character or self._current_turn_character()
         return run_step(self, give_effect_condition, target, effect, condition, source)
-
-    def _reroll_failed_save(
-        self, failed: FailedSaveOutcome, effect: CustomEffect
-    ) -> bool:
-        """Ask the creature that failed a save rolled here about its FAILS_SAVE
-        rows (Indomitable), now, in a pop-up of its own; one applied spends its
-        use, and the save is rolled again with its bonus, which it must keep.
-        Returns whether the new roll succeeds. With the setting ask_triggers
-        off, it's a turn-column button instead, and the save stays failed."""
-        found, spent = outcome_firings([failed], triggered_rows)
-        found = [f for f in found if f.row.reroll_save is not None]
-        if not found:
-            return False
-        if not self.settings.ask_triggers:
-            self._hit_prompts = (*self._hit_prompts, *found)
-            self._refresh_turn_prompts()
-            return False
-        status = self._status_label.text()
-        notes = list(spent)
-        applied = self._answer_firings(found[:1], notes)
-        success = False
-        for firing, at_table in applied:
-            bonus = firing.row.reroll_save or 0
-            plus = f" + {bonus}" if bonus else ""
-            if at_table is not None:
-                # The new total as rolled at the table, the bonus in it.
-                total, how = at_table, f"{at_table}, rolled at the table"
-            else:
-                again = roll_effect_save(failed.char, effect)
-                if again.total is None:
-                    continue
-                total = again.total + bonus
-                how = f"{again.total}{plus} = {total}"
-            success = total >= failed.dc
-            verb = "makes" if success else "fails"
-            self._log_event(
-                f"{failed.char['name']} rerolls the save with {firing.row.name}:"
-                f" {how}, {verb} it",
-                character=failed.char["name"],
-            )
-        self._show_status("; ".join(part for part in (status, *notes) if part))
-        return success
 
     def _end_of_turn_saves(self, char: dict, escalating: bool = False):
         """As char's turn ends, the saves that could end a condition on it
