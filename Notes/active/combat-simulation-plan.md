@@ -23,7 +23,7 @@ Decisions. It's a living document, like the other combat plans.
 | Step | What | State |
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
-| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-4 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11) |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-5 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12) |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
@@ -364,3 +364,14 @@ with it, next to `balance-monster`, which scores one stat block.
   answers it. A simulator passes `monsters_roll=True`, so a monster's
   dice are rolled; a player's dice and a `when` (Spirit Guardians) are
   prompts it has to answer or drop. Left of step 2: slices 5-7.
+- **R12 (step 2, slice 5: the kept areas' turn reminders, 2026-12-24).**
+  The refactor plan's R59 has the details.
+  `combat/fight/area_reminders.py`'s `remind_lasting_areas(step, turn,
+  ended, *, offered)` gives whoever starts or ends its turn in a kept
+  area (or by a wall's damaging side) a GM-only log line, and an
+  AreaPrompt in `StepResult.turn_prompts` when the area acts then; a
+  hazard as a turn starts is a line in `turn_notes`. `offered` is what
+  this Next has offered already, so an area acts on a creature once per
+  turn. A simulator answers or drops these AreaPrompts as it does the
+  turn triggers' Firings: where a creature is, it knows, but the area's
+  save is the GM's button. Left of step 2: slices 6-7.

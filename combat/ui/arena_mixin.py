@@ -63,7 +63,6 @@ painted on a cell, the target label says when a target is Lightly or
 Heavily Obscured, and walking onto a hazard (a campfire, a trap) or starting
 a turn on one is a reminder, as an area that stays is."""
 
-from collections.abc import Iterable
 from dataclasses import replace
 from html import escape
 
@@ -119,8 +118,6 @@ from combat.arena.lasting import (
     area_key,
     area_record,
     areas_at,
-    areas_beside,
-    areas_holding,
     entered,
     find_area,
     lasting_areas,
@@ -128,7 +125,6 @@ from combat.arena.lasting import (
     record_cells,
     record_end,
     record_move,
-    record_timing,
     time_left_text,
     who_is_in,
 )
@@ -149,9 +145,10 @@ from combat_effects.area import AreaTiming
 
 from .area_request import AreaMove, AreaRequest
 from .arena_view import ArenaView, token_rows
+from combat.fight.area_reminders import area_prompt
 from combat.fight.effects_given import area_where
 from combat.fight.falling import land_fallers
-from combat.fight.moves import MoveKind, hazards_under, move_combatant
+from combat.fight.moves import MoveKind, move_combatant
 from combat.fight.picker.effect_options import area_effect_row
 from combat.fight.picker.pick_ranges import spell_range_ft
 from combat.fight.picker.spell_rows import spell_named
@@ -1358,59 +1355,6 @@ class ArenaMixin(CombatWindowState):
         area_where."""
         return run_step(self, area_where, record)
 
-    def _remind_lasting_areas(self, group: list[dict], ended: list[dict] | None = None):
-        """Whoever starts its turn in an area that stays, or in a hazard, and
-        whoever just ended its turn in an area (`ended`): a GM-only log line
-        each ("Goblin starts its turn in Clover's Moonbeam."), and for an
-        area whose rules act then (record_timing: Web as a turn starts,
-        Moonbeam as one ends), its button in the turn column (an
-        AreaPrompt, step 24). A hazard is a reminder in the turn column, as
-        what starting the turn did."""
-        if self.phase != Phase.COMBAT:
-            return
-        settings = self._map_settings()
-        areas = lasting_areas(self.characters, settings)
-        for when, chars, verb in (
-            (AreaTiming.ENDS, ended or [], "ends"),
-            (AreaTiming.STARTS, group, "starts"),
-        ):
-            for char in chars:
-                if self._char_death_state(char) == "dead":
-                    continue
-                holding = areas_holding(char, areas, settings) if areas else []
-                for area in holding:
-                    self._offer_area_prompt(
-                        area.key, char, when, self._turn_start_prompts
-                    )
-                # By a wall's damaging side (Wall of Fire): as a turn ends.
-                beside = (
-                    areas_beside(char, areas, settings)
-                    if areas and when is AreaTiming.ENDS
-                    else []
-                )
-                for area in beside:
-                    self._offer_area_prompt(
-                        area.key, char, when, self._turn_start_prompts, beside=True
-                    )
-                    line = (
-                        f"{char['name']} ends its turn by {area.title}'s damaging side."
-                    )
-                    self._log_event(line, character=char["name"], public=False)
-                names = [area.title for area in holding]
-                hazards = (
-                    hazards_under(char, settings) if when is AreaTiming.STARTS else []
-                )
-                if not names and not hazards:
-                    continue
-                line = (
-                    f"{char['name']} {verb} its turn in {', '.join(names + hazards)}."
-                )
-                self._log_event(line, character=char["name"], public=False)
-                if hazards:
-                    self._turn_start_notes.append(
-                        f"{char['name']} starts its turn in {', '.join(hazards)}."
-                    )
-
     def _area_entered(self, who: str, area: AreaName, when: AreaTiming):
         """`who` is in kept area `area` now (walked in, ENTERS, or the area
         came onto it, MOVED_ONTO): its button, when its rules act then, kept
@@ -1422,44 +1366,18 @@ class ArenaMixin(CombatWindowState):
         prompts = list(self._hit_prompts)
         for entry in owner.get(ACTIVE_SPELLS_KEY) or []:
             if entry.get(AREA_KEY) and entry["name"] == area.name:
-                self._offer_area_prompt(
-                    area_key(entry), char, when, prompts, self._turn_prompts
+                prompt = area_prompt(
+                    self.fight,
+                    area_key(entry),
+                    char,
+                    when,
+                    (*prompts, *self._turn_prompts),
                 )
+                if prompt is not None:
+                    prompts.append(prompt)
         if len(prompts) != len(self._hit_prompts):
             self._hit_prompts = tuple(prompts)
             self._refresh_turn_prompts()
-
-    def _offer_area_prompt(
-        self,
-        key: str,
-        char: dict,
-        when: AreaTiming,
-        prompts: list,
-        also: Iterable = (),
-        beside: bool = False,
-    ):
-        """Add to `prompts` the button for kept area `key` acting on char
-        `when`, if its rules say it acts then (an area acting on who enters
-        it acts on who it's moved onto too), it's in combat, and there isn't
-        one for the same area and creature in `prompts` or `also` already
-        (a creature makes its save "only once per turn"). `beside`: char
-        ended its turn by a wall's damaging side, not in it."""
-        found = find_area(self.characters, key)
-        if self.phase != Phase.COMBAT or found is None:
-            return
-        caster, entry = found.caster, found.entry
-        if self._char_death_state(char) == "dead":
-            return
-        if when not in record_timing(entry[AREA_KEY]):
-            return
-        if any(
-            isinstance(p, AreaPrompt) and p.key == key and p.target is char
-            for p in (*prompts, *also)
-        ):
-            return
-        prompts.append(
-            AreaPrompt(caster, char, entry["name"], key, when, beside=beside)
-        )
 
     def _use_area_prompt(self, prompt: AreaPrompt):
         """A kept area's button pressed: the Use / Cast dialog on its effect

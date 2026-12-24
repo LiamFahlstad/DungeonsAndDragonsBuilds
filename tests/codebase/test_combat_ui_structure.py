@@ -70,7 +70,9 @@ LONG_FUNCTIONS = {
 # start_monster_turn).
 # -2 at its turn triggers slice (_turn_triggers and _kept_area_answers are
 # turn_triggers.py's).
-MAX_WINDOW_STATE_STUBS = 190
+# -1 at its kept areas' reminders slice (_remind_lasting_areas is
+# area_reminders.py's remind_lasting_areas).
+MAX_WINDOW_STATE_STUBS = 189
 MAX_INLINE_STYLES = 23
 
 
@@ -142,7 +144,7 @@ MAX_FILE_LINES = 1000  # Q6
 # Repo-relative path -> the most lines it may have, and what happens to it:
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
-    "combat/ui/arena_mixin.py": (1592, "split in 9b, after step 7"),
+    "combat/ui/arena_mixin.py": (1510, "split in 9b, after step 7"),
     "combat/ui/use_cast/dialog.py": (
         1852,
         "9b moved its text helpers to use_cast/texts.py; UseCastDialog"

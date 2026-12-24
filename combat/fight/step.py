@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from combat.arena.lasting import AreaName
+from combat.arena.lasting import AreaName, AreaPrompt
 from combat.turns import ActionCost
 from combat.lasting_effects.firings import Firing, HitFiring, OpportunityAttack
 from combat.lasting_effects.outcomes import Outcome
@@ -102,8 +102,10 @@ class StepResult:
     # window shows them with the next turn's reminders.
     turn_notes: list[str] = field(default_factory=list)
     # The turn-column buttons passing the turn came to, in order: a badge's
-    # trigger as a turn starts or ends that the GM answers (turn_triggers.py).
-    turn_prompts: list[Firing] = field(default_factory=list)
+    # trigger as a turn starts or ends that the GM answers (turn_triggers.py),
+    # then a kept area acting on who starts or ends its turn in it
+    # (area_reminders.py).
+    turn_prompts: list[Firing | AreaPrompt] = field(default_factory=list)
     # How the last effect applied went, for the turn column's result line
     # (apply.py's applied_summary); None leaves the line as it is.
     summary: str | None = None

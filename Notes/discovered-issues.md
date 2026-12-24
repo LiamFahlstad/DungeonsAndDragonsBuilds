@@ -738,6 +738,16 @@ Giant Insect (and the other Summon spells) say the creature disappears when the 
 **History**
 - 2026-12-24 combat-simulator: found
 
+### DI-202 · A lone creature in an area acting at turn start and end (Hunger of Hadar) gets only the end-of-turn button
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/area_reminders.py:53`
+
+remind_lasting_areas checks 'only once per turn' by area and creature across the ended and the starting turn of one Next. With one combatant (or all others dead and skipped), the same creature ends one turn and starts the next in the same call, so an area acting at both (Hunger of Hadar: Cold as its turn starts, Acid as it ends) offers only the ENDS button, though they are two turns. The window did the same before the move (it's kept for slice 5, a pure move). Fix: dedupe per turn (ended vs starting), not across the Next.
+
+**History**
+- 2026-12-24 combat-simulator: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

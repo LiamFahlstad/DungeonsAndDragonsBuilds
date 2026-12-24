@@ -30,6 +30,7 @@ from combat.fight.durations import (
     tick_feature_timers,
     tick_spell_timers,
 )
+from combat.fight.area_reminders import remind_lasting_areas
 from combat.fight.repeat_saves import end_of_turn_saves
 from combat.fight.turn_start import start_monster_turn
 from combat.fight.turn_triggers import turn_triggers
@@ -143,7 +144,13 @@ class TurnsMixin(CombatWindowState):
             AtTurnStart,
             monsters_roll=monsters_roll,
         )
-        self._remind_lasting_areas(self._current_turn_group(), ended)
+        run_step(
+            self,
+            remind_lasting_areas,
+            self._current_turn_group(),
+            ended,
+            offered=self._turn_start_prompts,
+        )
 
     def _is_first_turn(self) -> bool:
         """Fight.is_first_turn (combat/fight/fight.py)."""

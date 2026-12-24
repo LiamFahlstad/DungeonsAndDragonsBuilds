@@ -19,7 +19,9 @@ from combat.arena.arena import ArenaSettings, distance_ft, footprint, position
 from combat.arena.geometry import Cell
 from combat.arena.maps import MapDesign, map_path, read_map, write_map
 from combat.arena.terrain import Ground, Light, MapObject, Spot
+from combat.fight.area_reminders import remind_lasting_areas
 from combat.ui import CombatAppQt
+from combat.ui.steps import run_step
 from combat.ui.map_painter import (
     GROUND_TAB,
     HEIGHT_TAB,
@@ -430,7 +432,7 @@ def test_a_hazard_is_a_reminder_on_entering_and_at_a_turn_start(tmp_path):
     assert line in ui._status_label.text()
     assert any(line in text for text in _gm_lines(ui)), "a GM-only line"
     ui._turn_start_notes.clear()
-    ui._remind_lasting_areas([tiger])
+    run_step(ui, remind_lasting_areas, [tiger], [], offered=[])
     assert ui._turn_start_notes == ["Tiger starts its turn in Campfire at G3."]
 
 

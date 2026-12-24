@@ -600,9 +600,6 @@ class CombatWindowState:
     def _area_entered(self, who: str, area: AreaName, when: AreaTiming):
         raise NotImplementedError("ArenaMixin._area_entered")
 
-    def _remind_lasting_areas(self, group: list[dict], ended: list[dict] | None = None):
-        raise NotImplementedError("ArenaMixin._remind_lasting_areas")
-
     def _use_area_prompt(self, prompt: AreaPrompt):
         raise NotImplementedError("ArenaMixin._use_area_prompt")
 

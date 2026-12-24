@@ -50,10 +50,10 @@ FILES: dict[str, set[str] | None] = {
         "_distance_note",
         "_arena_distance",
         "_move_combatant",
-        "_remind_lasting_areas",
         "obscured_text",
     },
     "combat/fight/moves.py": {"relocate", "hazards_under"},
+    "combat/fight/area_reminders.py": {"remind_lasting_areas", "area_prompt"},
     "combat/ui/logging_mixin.py": {"_load_log_from_path"},
     "combat/ui/undo.py": {"UndoPoint", "capture", "restore", "changed_since"},
     "combat/ui/window_mixin.py": None,  # filtered by --grep only
