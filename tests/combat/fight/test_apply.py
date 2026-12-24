@@ -63,9 +63,6 @@ class _NothingAnswers:
     outcomes: list[Outcome] = field(default_factory=list)
     rows_used: list[tuple[str, str]] = field(default_factory=list)
 
-    def summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
-        raise AssertionError("no summon spell is cast here")
-
     def apply_row(
         self,
         owner: dict,

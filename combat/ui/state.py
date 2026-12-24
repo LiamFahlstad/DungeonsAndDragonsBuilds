@@ -499,9 +499,6 @@ class CombatWindowState:
     def _pick_summon(self, owner: dict, feature: Feature):
         raise NotImplementedError("SummonsMixin._pick_summon")
 
-    def _summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
-        raise NotImplementedError("SummonsMixin._summon_from_spell")
-
     def _summons_die_with(self, owner: dict):
         raise NotImplementedError("SummonsMixin._summons_die_with")
 
@@ -525,9 +522,6 @@ class CombatWindowState:
 
     def _forget_removed(self, char: dict):
         raise NotImplementedError("SummonsMixin._forget_removed")
-
-    def _roll_into_turn_order(self, char: dict) -> int:
-        raise NotImplementedError("TurnsMixin._roll_into_turn_order")
 
     def _can_set_initiative(self, char: dict) -> bool:
         raise NotImplementedError("TurnsMixin._can_set_initiative")

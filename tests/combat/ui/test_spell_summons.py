@@ -1,5 +1,5 @@
-"""A spell's summons in the combat window (combat/ui/summons_mixin.py's
-_summon_from_spell, combat/fight/summoning.py's SpellSummoner): casting a
+"""A spell's summons in the combat window (combat/fight/summons.py's
+summon_from_spell, combat/fight/summoning.py's SpellSummoner): casting a
 spell whose Spell.summons returns specs summons its creature at the level
 it's cast at, logged with a "spell:<name>" source and the slot, so Undo
 takes it back and reopening the fight builds it again. No spell overrides

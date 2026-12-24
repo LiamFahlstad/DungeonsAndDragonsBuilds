@@ -45,7 +45,7 @@ from combat.fight.new_combatant import combatant_from_stat_block
 from combat.fight.saves import CustomEffect, OptionKind
 from combat.fight.spells import spell_called
 from combat.logs.player_log import round_events
-from utils.wording import plural
+from utils.wording import name_with_note, plural
 from engine.character.character import Character
 from engine.features.feature import Feature
 from engine.spells.spell import Spell
@@ -113,6 +113,29 @@ class SummonPayment:
             kind = "Pact Magic slot" if self.pact else "slot"
             return f"a level {self.slot_level} {kind}"
         return "free"
+
+
+@dataclass(frozen=True)
+class SummonPick:
+    """One of the creatures a summon spell can make, with the choice it's
+    made with (a Bestial Spirit's Environment), for the GM to pick from
+    (Asker.pick_summon)."""
+
+    spec: SummonSpec
+    choice: str | None
+
+    @property
+    def label(self) -> str:
+        """What the pick is called: "Summon Bestial Spirit (Air)"."""
+        return name_with_note(summon_label(self.spec), self.choice or "")
+
+
+def summon_label(spec: SummonSpec) -> str:
+    """The verb and name for summoning spec, by what it summons, not the
+    feature: "Summon Drake Companion", "Summon Wildfire Spirit" (from
+    Summon Wildfire Spirit), "Summon Dancing Item" (from Animating
+    Performance). A source with several specs gets one entry for each."""
+    return f"Summon {spec.name}"
 
 
 def cost_options(

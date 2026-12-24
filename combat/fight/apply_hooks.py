@@ -1,13 +1,13 @@
 """What applying an effect (combat/fight/apply.py), dealing a hit
 (damage.py's deal_hit) or answering a trigger (trigger_answers.py,
 outcome_triggers.py) hands back to its caller in the middle: using a
-triggered row, opening the Use / Cast dialog for one, and a spell's summon.
+triggered row, and opening the Use / Cast dialog for one.
 
 Using a row is apply.py's apply_row, which applies an effect and so can
 trigger rows again: the modules that use a row are below apply.py, so they
 reach it through the caller's hooks, which call apply_row (the combat
-window's draw it too: combat/ui/window_apply_hooks.py). The dialog and the
-summon are still the window's own."""
+window's draw it too: combat/ui/window_apply_hooks.py). The dialog is
+the window's own."""
 
 from dataclasses import dataclass
 from typing import Protocol
@@ -28,11 +28,6 @@ class HitAnswer:
 
 
 class ApplyHooks(Protocol):
-    def summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
-        """caster has paid for a cast of `spell_name` with a slot of
-        `slot_level`: what the spell summons comes into the fight."""
-        ...
-
     def apply_row(
         self,
         owner: dict,

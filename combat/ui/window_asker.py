@@ -1,9 +1,12 @@
 """The combat window's Asker (combat/fight/asker.py): it asks the GM with a
-dialog over the window. No is each question's default, and a No says on
-the status line why nothing was done."""
+dialog over the window, or a menu at the mouse. No is a yes-or-no
+question's default, and a No says on the status line why nothing was
+done."""
 
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtGui import QCursor
+from PyQt6.QtWidgets import QMenu, QMessageBox
 
+from combat.fight.summoning import SummonPick
 from combat.lasting_effects.firings import HitFiring, TriggerChoice
 
 from .state import CombatWindowState
@@ -33,3 +36,14 @@ class WindowAsker:
         """The trigger pop-up (trigger_prompt.py), through the window's
         _ask_triggers, which tests replace so no modal event loop runs."""
         return self._app._ask_triggers(firings)
+
+    def pick_summon(self, picks: list[SummonPick]) -> SummonPick | None:
+        """A menu of `picks` at the mouse, styled by the application's style
+        sheet (CombatAppQt.run)."""
+        menu = QMenu(self._app._window)
+        actions = [menu.addAction(pick.label) for pick in picks]
+        picked = menu.exec(QCursor.pos())
+        for action, pick in zip(actions, picks):
+            if action is picked:
+                return pick
+        return None

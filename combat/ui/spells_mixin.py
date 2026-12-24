@@ -23,6 +23,7 @@ from combat.fight.picker.costs import casting_time_cost
 from engine.features.combat_adjustments import EffectSource, adjusted_effects
 from combat.fight.resources import spell_slot_lack
 from combat.fight.summoning import summoning_cast
+from combat.fight.summons import summon_from_spell
 from combat.fight.cascade import (
     clear_concentration_if_unused,
     end_concentration_spells,
@@ -216,8 +217,9 @@ class SpellsMixin(CombatWindowState):
         adds a condition badge (with the description as a hover tooltip) on its
         recipient(s) and increments the caster's spells_cast stat. A spell
         that summons (Spell.summons) summons its creature at the level it's
-        cast at (_summon_from_spell). slot_level is the spell slot it uses,
-        higher than the spell's level to upcast it; None uses no slot.
+        cast at (combat/fight/summons.py's summon_from_spell). slot_level is
+        the spell slot it uses, higher than the spell's level to upcast it;
+        None uses no slot.
 
         No window path calls it (the Use / Cast dialog casts through
         _apply_effect_to_targets): tests cast a spell through it. Kept until
@@ -316,7 +318,7 @@ class SpellsMixin(CombatWindowState):
             )
 
         # A summon spell's creature, made at the level it's cast at.
-        self._summon_from_spell(source, spell.name, cast_level)
+        run_step(self, summon_from_spell, source, spell.name, cast_level)
 
         self._save_fight_state()
         self._refresh_selected_card()

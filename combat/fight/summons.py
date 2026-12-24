@@ -1,18 +1,23 @@
-"""Players' summons in a fight, Qt-free (Notes/active/combat-ui-refactor-plan.md,
-step 5.3, summons): whose summon a combatant is, which of a player's summons
-a feature made, whether there's room for another, the summons a player could
-have out before the fight, and the ones the last encounter left out that come
-back in this one. The summons themselves (made, numbered, placed after their
-owners, carried over) are combat/fight/summoning.py. A summon leaving the fight,
-vanishing at 0 Hit Points or dropping with its owner is here too, logged
-(R45); the combat window summons and dismisses them and builds their menus
-(SummonsMixin)."""
+"""Players' summons in a fight, Qt-free: whose summon a combatant is, which
+of a player's summons a feature made, whether there's room for another, the
+summons a player could have out before the fight, and the ones the last
+encounter left out that come back in this one. The summons themselves
+(made, numbered, placed after their owners, carried over) are
+combat/fight/summoning.py. Bringing summons into the fight (bring_in: in
+the turn order and on the battle map) and logging it (log_summoned), a
+summon spell's creature (summon_from_spell, the GM picking which through
+the Asker), and a summon leaving the fight, vanishing at 0 Hit Points or
+dropping with its owner are here too, logged. The combat window pays for a
+feature's summon and builds the summon menus (SummonsMixin)."""
 
+import random
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
 import combat.logs.player_log as PlayerLog
 from combat.arena.grapples import grappled_by
+from combat.arena.placement import place_summons
 from combat.logged_actions import Action
 from combat.statuses import CombatStatus
 from combat.turns import Phase
@@ -25,10 +30,12 @@ from combat.fight.summoning import (
     FeatureSummoner,
     PlayedLog,
     SummonOption,
+    SummonPick,
     Summoner,
     carried_state,
     create,
     feature_summons,
+    follows_owner,
     is_out,
     last_seen,
     make_room,
@@ -40,15 +47,22 @@ from combat.fight.summoning import (
     source_for,
     summon_event,
     summon_name,
+    summoning_cast,
     vanishes_at_zero_hp,
 )
 from engine.character.character import Character
+from utils.wording import name_with_note
 from rules.conditions import Condition
-from engine.spells.summons import SummonContext, SummonLifetime, SummonSpec
+from engine.spells.summons import (
+    OnZeroHp,
+    SummonContext,
+    SummonLifetime,
+    SummonSpec,
+)
 
 from .cascade import apply_bloodied, end_concentration_spells, remove_condition
 from .falling import land_fallers
-from .fight import Fight
+from .fight import Fight, initiative_modifier
 from .rebuild import note_start
 from .stats import _default_stats
 from .step import Step
@@ -107,6 +121,165 @@ def room_for(
     it can't be summoned while the ones out are (make_room)."""
     out = [c for c in same_summons(fight, owner, summoner, spec) if is_out(c)]
     return make_room(out, spec, spec.count(owner["_stat_block"], ctx))
+
+
+@dataclass(frozen=True)
+class Joined:
+    """The summons that came into the fight (bring_in), and the initiative
+    each one that rolls its own rolled, by name."""
+
+    new: list[dict]
+    rolls: dict[str, int]
+
+    def names(self) -> str:
+        """What a summon line calls them: "Hanna's Owl and Hanna's Owl 2"."""
+        return " and ".join(c["name"] for c in self.new)
+
+    def rolled(self) -> str:
+        """What a summon line says of the initiative they rolled: "" when
+        none rolled, " (initiative 14)" for one, " (initiative Wolf 14, Wolf
+        2 9)" for several."""
+        if not self.rolls:
+            return ""
+        if len(self.rolls) == 1:
+            return f" (initiative {next(iter(self.rolls.values()))})"
+        each = ", ".join(f"{name} {value}" for name, value in self.rolls.items())
+        return f" (initiative {each})"
+
+
+def summon_from_spell(step: Step, caster: dict, spell_name: str, slot_level: int):
+    """caster has cast the spell `spell_name`, paid for with a slot of
+    `slot_level` (its own level when it isn't upcast): what the spell
+    summons (Spell.summons) comes out at full Hit Points in the turn order,
+    made at that level, replacing the oldest when there's no room for it
+    (bring_in). With several specs or choices, the GM picks one
+    (Asker.pick_summon). Nothing else is spent. A spell that summons
+    nothing, or a caster who isn't a player, does nothing."""
+    summoner = summoning_cast(caster, spell_name, slot_level)
+    if summoner is None:
+        return
+    sheet = caster["_stat_block"]
+    picked = _pick_summon(step, sheet, summoner.specs(sheet, slot_level))
+    if picked is None:
+        step.say_now(f"No summon: nothing picked for {spell_name}.")
+        return
+    ctx = SummonContext(choice=picked.choice, slot_level=slot_level)
+    gone = room_for(step.fight, caster, summoner, picked.spec, ctx)
+    if gone is None:
+        step.say_now(
+            f"No summon: {spell_name} can't make another {picked.spec.name} while"
+            f" {caster['name']}'s is out."
+        )
+        return
+    joined = bring_in(step, caster, summoner, picked.spec, ctx, gone)
+    log_summoned(step, caster, joined, picked.choice)
+
+
+def log_summoned(step: Step, owner: dict, joined: Joined, choice: str | None):
+    """Log that owner summoned the ones `joined` brought in (with `choice`,
+    and the initiative they rolled), and have every card, the turn column
+    and the views brought up to date."""
+    summoned = name_with_note(joined.names(), choice or "")
+    step.log(
+        f"{owner['name']} summons {summoned}{joined.rolled()}",
+        character=owner["name"],
+        action=Action.SUMMON,
+        value=summon_event(joined.new, initiative=joined.rolls),
+    )
+    step.result.all_cards = True
+    step.result.turn = step.fight.phase == Phase.COMBAT
+    step.result.views = True
+
+
+def _pick_summon(
+    step: Step, sheet: Character, specs: list[SummonSpec]
+) -> SummonPick | None:
+    """Which of a spell's `specs` to summon, with which of its choices: the
+    only one there is, or the GM's pick (Asker.pick_summon)."""
+    picks = [
+        SummonPick(spec, choice)
+        for spec in specs
+        for choice in spec.choices(sheet) or [None]
+    ]
+    if len(picks) == 1:
+        return picks[0]
+    return step.asker.pick_summon(picks)
+
+
+def bring_in(
+    step: Step,
+    owner: dict,
+    summoner: Summoner,
+    spec: SummonSpec,
+    ctx: SummonContext,
+    gone: list[dict],
+) -> Joined:
+    """Make spec's creatures and put them in the fight (_join_fight), once
+    `gone` (the ones they replace, logged) and the ones of spec that aren't
+    out and won't be back (an older log's hidden one, a drake at 0 Hit
+    Points) are out of it. Logging the summon itself is the caller's."""
+    for char in gone:
+        step.log(
+            f"{char['name']} vanishes: {owner['name']} summons another",
+            character=owner["name"],
+            action=Action.DISMISS,
+            value=summon_event([char], replaced=True),
+        )
+        _leave(step, char)
+    for char in same_summons(step.fight, owner, summoner, spec):
+        if not is_out(char) and (
+            char.get("hidden_from_players") or spec.on_zero_hp is OnZeroHp.VANISHES
+        ):
+            _leave(step, char)
+    taken = {c["name"] for c in step.fight.characters}
+    new = create(owner["_stat_block"], summoner, spec, ctx, taken)
+    return Joined(new, _join_fight(step, new))
+
+
+def _leave(step: Step, char: dict):
+    """char leaves the fight (remove_from_fight), and what that leaves to
+    show is shown before the new ones come: passing its own turn, if it
+    was its, comes first."""
+    remove_from_fight(step, char)
+    step.show_so_far()
+
+
+def _join_fight(step: Step, new: list[dict]) -> dict[str, int]:
+    """Put the summons `new` in the fight, beside their owners on the
+    battle map (when they're on it) and, when the fight is on, in the turn
+    order, keeping whoever's turn it is: right after their owners, or, one
+    that rolls its own initiative, where its roll puts it (before the
+    fight, a row of its own on the initiative screen:
+    StepResult.initiative_rows; between encounters, right after their
+    owners, with no turns to take). Returns each roll, by name."""
+    fight = step.fight
+    for char in new:
+        char["stats"] = _default_stats()
+    place_summons(new, fight.characters, fight.map_settings())
+    own = [c for c in new if not follows_owner(c)]
+    follow = [c for c in new if follows_owner(c)]
+    rolls: dict[str, int] = {}
+    if fight.phase == Phase.COMBAT and fight.initiative_order:
+        # Whoever's turn it is keeps it.
+        fight.follow_owners_in_turn_order(follow)
+        for char in own:
+            rolls[char["name"]] = _roll_into_turn_order(fight, char)
+            fight.place_as_in_turn_order(char)
+        fight.characters[:] = place_after_owners(fight.characters, follow)
+        return rolls
+    fight.characters[:] = place_after_owners(fight.characters, new)
+    if fight.phase == Phase.INITIATIVE:
+        step.result.initiative_rows += own
+    return rolls
+
+
+def _roll_into_turn_order(fight: Fight, char: dict) -> int:
+    """Roll char's initiative (a summon with its own, summoned during the
+    fight) and put it in the turn order by it (Fight.place_in_turn_order).
+    Returns the roll."""
+    value = random.randint(1, 20) + initiative_modifier(char)
+    fight.place_in_turn_order(char, value)
+    return value
 
 
 def already_summoned_options(fight: Fight) -> list[SummonOption]:

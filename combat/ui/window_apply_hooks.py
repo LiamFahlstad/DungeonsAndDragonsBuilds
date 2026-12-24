@@ -25,10 +25,6 @@ class WindowApplyHooks:
         """Draw what the apply has left to draw up to now."""
         show_step(self._app, self._step.take_result())
 
-    def summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
-        self._show_so_far()
-        self._app._summon_from_spell(caster, spell_name, slot_level)
-
     def apply_row(
         self,
         owner: dict,

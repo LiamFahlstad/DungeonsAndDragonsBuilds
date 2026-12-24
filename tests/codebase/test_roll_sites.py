@@ -101,8 +101,8 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     # Initiative
     ("turns_mixin.py", "_add_initiative_row._roll", "randint"): "the row's box",
     ("turns_mixin.py", "_roll_initiative", "randint"): "the row's box",
-    ("turns_mixin.py", "_roll_into_turn_order", "randint"): "helper",
-    ("summons_mixin.py", "_join_fight", "_roll_into_turn_order"): (
+    ("summons.py", "_roll_into_turn_order", "randint"): "helper",
+    ("summons.py", "_join_fight", "_roll_into_turn_order"): (
         "the card's Set initiative... (8.4)"
     ),
     # Not a rules roll: the free d20 under the turn panel.

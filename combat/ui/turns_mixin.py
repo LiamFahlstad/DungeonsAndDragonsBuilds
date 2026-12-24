@@ -288,14 +288,6 @@ class TurnsMixin(CombatWindowState):
                 row.deleteLater()
         self._check_start_button()
 
-    def _roll_into_turn_order(self, char: dict) -> int:
-        """Roll char's initiative (a summon with its own, summoned during the
-        fight) and put it in the turn order by it (Fight.place_in_turn_order).
-        Returns the roll."""
-        value = random.randint(1, 20) + initiative_modifier(char)
-        self.fight.place_in_turn_order(char, value)
-        return value
-
     def _can_set_initiative(self, char: dict) -> bool:
         """Whether char's initiative can be set by itself (Set initiative...):
         in a fight, with a turn of its own, not an initiative group's."""

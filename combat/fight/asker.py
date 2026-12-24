@@ -7,13 +7,16 @@ test answers with a ScriptedAsker.
 It asks whether to go ahead with something a combatant has run out of
 (combat/fight/resources.py), and what the creatures use of what an attack,
 a hit or a failed save lets them do (the trigger pop-up:
-combat/fight/trigger_answers.py). The initiative tie-break joins them as
+combat/fight/trigger_answers.py), and which creature a summon spell makes
+(combat/fight/summons.py). The initiative tie-break joins them as
 the code that asks it moves here."""
 
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from combat.lasting_effects.firings import HitFiring, TriggerChoice
+
+from .summoning import SummonPick
 
 
 class Asker(Protocol):
@@ -29,6 +32,11 @@ class Asker(Protocol):
         the rest are declined."""
         ...
 
+    def pick_summon(self, picks: list[SummonPick]) -> SummonPick | None:
+        """Which of `picks` a summon spell makes (asked only when there
+        isn't just one); None when nothing is picked."""
+        ...
+
 
 @dataclass
 class ScriptedAsker:
@@ -38,13 +46,17 @@ class ScriptedAsker:
     answer_triggers uses each firing whose row is named in `trigger_uses`,
     with what that says was rolled for it at the table (None: rolled here),
     and declines the rest; the firings asked about are kept in
-    `asked_triggers`."""
+    `asked_triggers`. pick_summon picks the one whose label is
+    `summon_pick` (None: nothing), and keeps each question's labels in
+    `asked_summons`."""
 
     answers: list[bool] = field(default_factory=list)
     default: bool = False
     asked: list[tuple[str, str, list[str]]] = field(default_factory=list)
     trigger_uses: dict[str, int | None] = field(default_factory=dict)
     asked_triggers: list[list[HitFiring]] = field(default_factory=list)
+    summon_pick: str | None = None
+    asked_summons: list[list[str]] = field(default_factory=list)
 
     def go_ahead_anyway(self, char: dict, doing: str, missing: list[str]) -> bool:
         self.asked.append((char["name"], doing, list(missing)))
@@ -58,3 +70,10 @@ class ScriptedAsker:
             apply=tuple(used),
             rolled=tuple((f, total) for f, total in rolled if total is not None),
         )
+
+    def pick_summon(self, picks: list[SummonPick]) -> SummonPick | None:
+        self.asked_summons.append([pick.label for pick in picks])
+        for pick in picks:
+            if pick.label == self.summon_pick:
+                return pick
+        return None

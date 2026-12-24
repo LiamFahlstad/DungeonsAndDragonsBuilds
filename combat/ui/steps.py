@@ -61,12 +61,18 @@ def show_step(app: CombatWindowState, result: StepResult):
     Attack buttons (arena step 23), save the fight state and bring the views
     up to date, as the operation asked. Whoever left on a turn that was
     theirs alone has it passed first, as Next passes it (inside the
-    operation's undo step), and leaves the fight after."""
+    operation's undo step), and leaves the fight after. Whoever joined
+    before the fight with an initiative of their own gets a row on the
+    initiative screen."""
     for char in result.leaving_on_own_turn:
         app._advance_turn()
         app.fight.remove(char)
     for char in result.removed:
         app._forget_removed(char)
+    for char in result.initiative_rows:
+        app._add_initiative_row([char])
+    if result.initiative_rows:
+        app._check_start_button()
     if result.all_cards:
         app._rebuild_cards()
     else:

@@ -7,10 +7,11 @@ back; anything else that plays a fight can call it the same way.
 
 Its damage is damage.py's deal_hit, what the creatures answer an attack
 roll, a hit or a failed save with is trigger_answers.py's, and what its
-outcomes trigger is outcome_triggers.py's. A triggered row is applied as
-the Use / Cast dialog would apply it picked (apply_row), through the
-ApplyHooks it's given (combat/fight/apply_hooks.py), which also bring in
-a spell's summon and open the dialog for a row the GM edits."""
+outcomes trigger is outcome_triggers.py's, and a spell's summon is
+summons.py's. A triggered row is applied as the Use / Cast dialog would
+apply it picked (apply_row), through the ApplyHooks it's given
+(combat/fight/apply_hooks.py), which also open the dialog for a row the GM
+edits."""
 
 from dataclasses import dataclass, field, replace
 
@@ -48,6 +49,7 @@ from .resources import effect_lacks
 from .saves import CustomEffect, EffectOption, ignores_cover, roll_planned_attack
 from .step import Step
 from .summoning import cast_level, effect_summoner
+from .summons import summon_from_spell
 from .trigger_answers import before_attack_roll, before_hit
 
 # How long an area kept with no time of its own lasts: an hour, for the GM
@@ -142,7 +144,12 @@ def apply_effect(
             return None
         logged_use = paid
         if summoner is not None:
-            hooks.summon_from_spell(caster, summoner.name, cast_level(effect))
+            # What the cast said is shown before its creature comes, and the
+            # creature before the apply goes on: bringing the views up to
+            # date can log (a falling flyer), which clears a line said later.
+            step.show_so_far()
+            summon_from_spell(step, caster, summoner.name, cast_level(effect))
+            step.show_so_far()
     if (
         effect.attack_bonus is not None
         and effect.name

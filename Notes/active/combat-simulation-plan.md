@@ -22,7 +22,7 @@ Decisions. It's a living document, like the other combat plans.
 
 | Step | What | State |
 |---|---|---|
-| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2, R4, R5, R6): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, and a triggered row with `apply_row`; left: a spell's summon (slice 4) |
+| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | Not started |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
@@ -266,3 +266,18 @@ with it, next to `balance-monster`, which scores one stat block.
   `test_apply.py`'s `_NothingAnswers` does, and give the summon (slice 4)
   and `edit_trigger`, which a simulator never gets (its Asker edits
   nothing). Left of step 1: slice 4.
+- **R7 (step 1, slice 4: a spell's summon, 2026-12-24).** The refactor
+  plan's R53 has the details. `combat/fight/summons.py`'s
+  `summon_from_spell` brings a summon spell's creature in once the cast is
+  paid for, and `apply_effect` calls it itself, so `ApplyHooks` holds only
+  `apply_row` (the seam, R6) and `edit_trigger` (the dialog). Which form
+  or spec it makes is `Asker.pick_summon`; a simulator's Asker answers it
+  (a `ScriptedAsker` takes `summon_pick`, a form's label such as "Summon
+  Giant Insect (Wasp)"). `bring_in` puts the creatures in the turn order
+  and on the map, and rolls the initiative of one that rolls its own.
+  What's left for the window to do is in the StepResult: `all_cards`,
+  `turn`, `views`, `removed`, `leaving_on_own_turn` (a replaced summon on
+  its own turn) and the new `initiative_rows`. A simulator handles
+  `leaving_on_own_turn` as the window does: pass that turn, then
+  `Fight.remove`. **Step 1 is done:** the Use / Cast apply path runs
+  without the window. Next: step 2, turn passing.

@@ -60,7 +60,9 @@ LONG_FUNCTIONS = {
 # -1 at its damage slice (_drop_firings: damage.py's deal_hit asks it, R50).
 # -2 at its triggers slice (trigger_answers.py answers them, R51: four went,
 # _ask_triggers and _edit_trigger came for WindowAsker and WindowApplyHooks).
-MAX_WINDOW_STATE_STUBS = 200
+# -2 at its summon slice (_summon_from_spell and _roll_into_turn_order:
+# combat/fight/summons.py's summon_from_spell, R53).
+MAX_WINDOW_STATE_STUBS = 198
 MAX_INLINE_STYLES = 23
 
 

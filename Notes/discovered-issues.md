@@ -728,6 +728,16 @@ Sneak Attack: 'Once per turn, you can deal an extra 1d6 damage to one creature y
 **History**
 - 2026-12-24 main-session: found
 
+### DI-201 · Combat UI: a summon spell's creature stays when its spell ends (Concentration broken or duration over)
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/summons.py (bring_in), combat/fight/cascade.py (end_concentration_spells)`
+
+Giant Insect (and the other Summon spells) say the creature disappears when the spell ends. Nothing reads SummonLifetime.DURATION when the spell's Concentration ends or its duration runs out, so the creature stays in the fight. Seen with a second cast of Giant Insect: Rowan's Concentration on the first ends, and the first insect leaves only because the new one replaces it. This was already the case before step 5.4's summon slice (R53), which only moved the code. Fix: when a summon spell ends, dismiss its owner's summons from that spell (Action.DISMISS), e.g. from end_concentration_spells / the duration tick.
+
+**History**
+- 2026-12-24 combat-simulator: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

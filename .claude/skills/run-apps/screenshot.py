@@ -161,8 +161,7 @@ def find_summon(ui, label: str):
     """(owner, feature, spec) of the first player in the window whose card
     menu has a "Summon <spec>" entry matching `label` ("Drake Companion" or
     "Summon Drake Companion", any case)."""
-    from combat.ui.summons_mixin import _summon_label
-    from combat.fight.summoning import feature_summons
+    from combat.fight.summoning import feature_summons, summon_label
     from engine.character.character import Character
 
     wanted = label.strip().lower().removeprefix("summon ").strip()
@@ -172,7 +171,7 @@ def find_summon(ui, label: str):
         if not char.get("_is_player") or not isinstance(sheet, Character):
             continue
         for source in feature_summons(sheet):
-            known.append(f"{char['name']}: {_summon_label(source.spec)}")
+            known.append(f"{char['name']}: {summon_label(source.spec)}")
             if source.spec.name.lower() == wanted:
                 return char, source.feature, source.spec
     sys.exit(

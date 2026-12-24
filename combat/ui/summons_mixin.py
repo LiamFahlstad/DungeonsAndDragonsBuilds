@@ -36,7 +36,6 @@ from pathlib import Path
 from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QMenu
 
-from combat.arena.placement import place_summons
 from combat.logged_actions import Action
 from combat.turns import Phase
 from combat.fight.summoning import (
@@ -46,23 +45,22 @@ from combat.fight.summoning import (
     Summoner,
     choice_of,
     cost_options,
-    create,
     feature_summons,
-    follows_owner,
     is_out,
     owner_name,
-    place_after_owners,
     summon_event,
-    summoning_cast,
+    summon_label,
 )
 from engine.character.character import Character
 from engine.features.feature import Feature
-from engine.spells.summons import OnZeroHp, SummonContext, SummonSpec
+from engine.spells.summons import SummonContext, SummonSpec
 
 from combat.fight.picker.costs import PactSlot, feature_action_cost
 from combat.fight.summons import (
     already_summoned_options,
+    bring_in,
     carry_summons_over,
+    log_summoned,
     owner_summons,
     remove_from_fight,
     room_for,
@@ -74,7 +72,6 @@ from combat.fight.summons import (
 from .state import CombatWindowState
 from .steps import run_step
 from combat.fight.rebuild import Definitions
-from combat.fight.stats import _default_stats
 from .styles import QSS
 from .undo import undoable
 
@@ -164,20 +161,20 @@ class SummonsMixin(CombatWindowState):
         payments = self._payments(owner, feature, spec)
         summoner = FeatureSummoner(feature)
         if room_for(self.fight, owner, summoner, spec, SummonContext()) is None:
-            action = menu.addAction(f"{_summon_label(spec)} (one is already out)")
+            action = menu.addAction(f"{summon_label(spec)} (one is already out)")
             assert action is not None  # addAction with a text always makes one
             action.setEnabled(False)
             return
         if not payments:
-            label = f"{_summon_label(spec)} ({_unpaid_text(feature, spec)})"
+            label = f"{summon_label(spec)} ({_unpaid_text(feature, spec)})"
             self._add_summon_entry(
                 menu, label, owner, sheet, feature, spec, current, None
             )
             return
-        label = f"{_summon_label(spec)} ({payments[0].text})"
+        label = f"{summon_label(spec)} ({payments[0].text})"
         self._add_summon_entry(menu, label, owner, sheet, feature, spec, current, None)
         if len(payments) > 1:
-            other = menu.addMenu(f"{_summon_label(spec)} using…")
+            other = menu.addMenu(f"{summon_label(spec)} using…")
             assert other is not None  # addMenu with a title always makes one
             other.setStyleSheet(QSS)
             for payment in payments[1:]:
@@ -292,139 +289,8 @@ class SummonsMixin(CombatWindowState):
             self._pay_for_summon(owner, payment)
         if action_cost is not None:
             self._add_action_use(action_cost, owner, ask=False)
-        new, rolls = self._bring_in(owner, summoner, spec, ctx, gone)
-        chosen = f" ({choice})" if choice else ""
-        self._log_event(
-            f"{owner['name']} summons {_names(new)}{chosen}{_rolled(rolls)}",
-            character=owner["name"],
-            action=Action.SUMMON,
-            value=summon_event(new, initiative=rolls),
-        )
-        self._rebuild_cards()
-        if self.phase == Phase.COMBAT:
-            self._refresh_turn()
-        self._refresh_views()
-
-    def _summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
-        """caster has cast the spell `spell_name` with a slot of `slot_level`
-        (its own level when it isn't upcast): what the spell summons
-        (Spell.summons) comes out at full Hit Points in the turn order, as
-        _summon's do, made at that level, replacing the oldest when there's
-        no room for it. With several specs or choices, the GM picks one at
-        the mouse. The cast has paid for it: nothing else is spent. A spell
-        that summons nothing, or a caster who isn't a player, does nothing."""
-        summoner = summoning_cast(caster, spell_name, slot_level)
-        if summoner is None:
-            return
-        sheet = caster["_stat_block"]
-        picked = self._pick_spell_summon(sheet, summoner.specs(sheet, slot_level))
-        if picked is None:
-            self._show_status(f"No summon: nothing picked for {spell_name}.")
-            return
-        spec, choice = picked
-        ctx = SummonContext(choice=choice, slot_level=slot_level)
-        gone = room_for(self.fight, caster, summoner, spec, ctx)
-        if gone is None:
-            self._show_status(
-                f"No summon: {spell_name} can't make another {spec.name} while"
-                f" {caster['name']}'s is out."
-            )
-            return
-        new, rolls = self._bring_in(caster, summoner, spec, ctx, gone)
-        chosen = f" ({choice})" if choice else ""
-        self._log_event(
-            f"{caster['name']} summons {_names(new)}{chosen}{_rolled(rolls)}",
-            character=caster["name"],
-            action=Action.SUMMON,
-            value=summon_event(new, initiative=rolls),
-        )
-        self._rebuild_cards()
-        if self.phase == Phase.COMBAT:
-            self._refresh_turn()
-        self._refresh_views()
-
-    def _pick_spell_summon(
-        self, sheet: Character, specs: list[SummonSpec]
-    ) -> tuple[SummonSpec, str | None] | None:
-        """Which of a spell's `specs` to summon, with which of its choices
-        (a Bestial Spirit's Environment): the only one there is, or the GM's
-        pick from a menu at the mouse. None when they pick nothing."""
-        picks: list[tuple[SummonSpec, str | None]] = [
-            (spec, choice) for spec in specs for choice in spec.choices(sheet) or [None]
-        ]
-        if len(picks) == 1:
-            return picks[0]
-        # Styled by the application's style sheet (CombatAppQt.run).
-        menu = QMenu(self._window)
-        actions = []
-        for spec, choice in picks:
-            label = _summon_label(spec) + (f" ({choice})" if choice else "")
-            actions.append(menu.addAction(label))
-        picked = menu.exec(QCursor.pos())
-        for action, pick in zip(actions, picks):
-            if action is picked:
-                return pick
-        return None
-
-    def _bring_in(
-        self,
-        owner: dict,
-        summoner: Summoner,
-        spec: SummonSpec,
-        ctx: SummonContext,
-        gone: list[dict],
-    ) -> tuple[list[dict], dict[str, int]]:
-        """Make spec's creatures and put them in the fight (_join_fight), once
-        `gone` (the ones they replace, logged) and the ones of spec that
-        aren't out and won't be back (an older log's hidden one, a drake at
-        0 Hit Points) are out of it. Returns the new ones, and the initiative
-        each one that rolls its own rolled."""
-        for char in gone:
-            self._log_event(
-                f"{char['name']} vanishes: {owner['name']} summons another",
-                character=owner["name"],
-                action=Action.DISMISS,
-                value=summon_event([char], replaced=True),
-            )
-            self._remove_from_fight(char)
-        for char in same_summons(self.fight, owner, summoner, spec):
-            if not is_out(char) and (
-                char.get("hidden_from_players") or spec.on_zero_hp is OnZeroHp.VANISHES
-            ):
-                self._remove_from_fight(char)
-        taken = {c["name"] for c in self.characters}
-        new = create(owner["_stat_block"], summoner, spec, ctx, taken)
-        return new, self._join_fight(new)
-
-    def _join_fight(self, new: list[dict]) -> dict[str, int]:
-        """Put the summons `new` in the window and, when the fight is on, in
-        the turn order, keeping whoever's turn it is: right after their
-        owners, or, one that rolls its own initiative, where its roll puts it
-        (before the fight, a row of its own on the initiative screen; between
-        encounters, right after their owners, with no turns to take).
-        Returns each roll, by name."""
-        for char in new:
-            char["stats"] = _default_stats()
-        # On the battle map, beside their owners (when they're on it).
-        place_summons(new, self.characters, self._map_settings())
-        own = [c for c in new if not follows_owner(c)]
-        follow = [c for c in new if follows_owner(c)]
-        rolls: dict[str, int] = {}
-        if self.phase == Phase.COMBAT and self.initiative_order:
-            # Whoever's turn it is keeps it.
-            self.fight.follow_owners_in_turn_order(follow)
-            for char in own:
-                rolls[char["name"]] = self._roll_into_turn_order(char)
-                self.fight.place_as_in_turn_order(char)
-            self.characters[:] = place_after_owners(self.characters, follow)
-            return rolls
-        self.characters[:] = place_after_owners(self.characters, new)
-        if self.phase == Phase.INITIATIVE:
-            for char in own:
-                self._add_initiative_row([char])
-            if own:
-                self._check_start_button()
-        return rolls
+        joined = run_step(self, bring_in, owner, summoner, spec, ctx, gone)
+        run_step(self, log_summoned, owner, joined, choice)
 
     def _remove_from_fight(self, char: dict):
         """Take char out of the fight: combat/fight/summons.py's
@@ -502,39 +368,18 @@ class SummonsMixin(CombatWindowState):
                 f" {owner['name']}'s is out."
             )
             return
-        new, rolls = self._bring_in(owner, summoner, spec, ctx, gone)
+        joined = run_step(self, bring_in, owner, summoner, spec, ctx, gone)
         self._log_event(
-            f"{_names(new)} joins the fight, already summoned{_rolled(rolls)}",
+            f"{joined.names()} joins the fight, already summoned{joined.rolled()}",
             note_turn=False,
             character=owner["name"],
             action=Action.SUMMON,
-            value=summon_event(new, before_combat=True, initiative=rolls),
+            value=summon_event(joined.new, before_combat=True, initiative=joined.rolls),
         )
         self._rebuild_cards()
         if self.phase == Phase.COMBAT:
             self._refresh_turn()
         self._refresh_views()
-
-
-def _names(chars: list[dict]) -> str:
-    return " and ".join(c["name"] for c in chars)
-
-
-def _rolled(rolls: dict[str, int]) -> str:
-    """What a summon line says of the initiative its summons rolled."""
-    if not rolls:
-        return ""
-    if len(rolls) == 1:
-        return f" (initiative {next(iter(rolls.values()))})"
-    return " (initiative " + ", ".join(f"{n} {v}" for n, v in rolls.items()) + ")"
-
-
-def _summon_label(spec: SummonSpec) -> str:
-    """The menu's verb and name for summoning spec, by what it summons, not
-    the feature: "Summon Drake Companion", "Summon Wildfire Spirit" (from
-    Summon Wildfire Spirit), "Summon Dancing Item" (from Animating
-    Performance). A source with several specs gets one entry for each."""
-    return f"Summon {spec.name}"
 
 
 def _unpaid_text(feature: Feature, spec: SummonSpec) -> str:

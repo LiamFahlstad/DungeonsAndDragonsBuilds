@@ -81,6 +81,10 @@ class StepResult:
     # in the fight, so the window passes their turn as Next passes it, then
     # takes them out of it (Fight.remove).
     leaving_on_own_turn: list[dict] = field(default_factory=list)
+    # Who joined before the fight with an initiative of their own to roll
+    # (a summon): the window gives each a row of its own on the initiative
+    # screen.
+    initiative_rows: list[dict] = field(default_factory=list)
     # Whether to rebuild every card (one left the grid) and bring the turn
     # highlight, tracker and turn buttons up to date.
     all_cards: bool = False
