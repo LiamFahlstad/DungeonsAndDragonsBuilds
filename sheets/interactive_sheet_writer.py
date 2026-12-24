@@ -210,10 +210,20 @@ body.interactive h1.section-title { font-family: inherit; font-size: 24px; font-
 .vital-value { font-size: 24px; font-weight: 700; }
 .vital-sub { font-size: 11px; color: #8a7f72; }
 .vital-hp { flex: 1; min-width: 300px; align-items: stretch; }
-.hp-line { display: flex; align-items: baseline; gap: 6px; }
-.hp-line .counter-number { font-size: 24px; font-weight: 700; }
+/* HP: the number between its -1 and +1, the bar under it, then Temp HP
+   on one line: its label left, its own -1, number and +1 right. */
+.counter-row.hp-main { flex-wrap: nowrap; justify-content: space-between; margin-top: 6px; }
+.hp-main .counter-button { min-width: 52px; height: 40px; padding: 0 10px; font-size: 17px;
+  border-radius: 10px; }
+.hp-line { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.hp-main .hp-line .counter-number { font-size: 30px; font-weight: 700; min-width: 0; }
 .hp-max { font-size: 18px; color: #8a7f72; }
-.hp-bar { height: 6px; background: #eee8df; border-radius: 3px; margin: 6px 0; overflow: hidden; }
+.hp-bar { height: 6px; background: #eee8df; border-radius: 3px; margin: 10px 0 4px;
+  overflow: hidden; }
+.counter-row.hp-temp { flex-wrap: nowrap; justify-content: space-between;
+  border-top: 1px solid #eee8df; padding-top: 8px; margin-top: 8px; }
+.hp-temp-controls { display: flex; align-items: center; gap: 6px; }
+.hp-temp .counter-button { min-width: 38px; height: 32px; padding: 0 8px; font-size: 14px; }
 .hp-bar-fill { height: 100%; width: 100%; background: #4f9a5b; transition: width .2s; }
 /* Step buttons (see _Counter): hidden radios, a label per value and step. */
 .counter-radio { position: absolute; opacity: 0; width: 0; height: 0; margin: 0;
@@ -428,6 +438,9 @@ summary.row-head::-webkit-details-marker { display: none; }
 .attune-chip input { display: none; }
 .attune-chip:has(input:checked) { background: #7a43b0; color: #fff; border-color: #7a43b0; }
 .row-body .gear-header, .row-body h3 { display: none; }
+/* The printable sheet flows its item list in two columns; a row holds one
+   item, which would then be split across them. */
+.row-body .gear-list { column-count: 1; }
 .row-body .gear-entry, .row-body .weapon-entry, .row-body .armor-entry { border: none;
   box-shadow: none; padding: 0; margin: 0; background: none; }
 
@@ -908,18 +921,15 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         file.write(
             "<div class='vital vital-hp'>"
             "<span class='vital-label'>Hit Points</span>"
+            f"<div class='counter-row hp-main'>{hp.radios()}{hp.buttons([-1])}"
             f"<div class='hp-line'>{hp.number()}"
             f"<span class='hp-max'>/ {max_hp}</span></div>"
+            f"{hp.buttons([1])}</div>"
             "<div class='hp-bar'><div class='hp-bar-fill'></div></div>"
-            f"<div class='counter-row'>{hp.radios()}"
-            "<span class='counter-caption'>Damage</span>"
-            f"{hp.buttons([-10, -5, -1])}"
-            "<span class='counter-caption'>Heal</span>"
-            f"{hp.buttons([1, 5, 10])}</div>"
-            f"<div class='counter-row'>{temp_hp.radios()}"
-            "<span class='counter-caption'>Temp HP</span>"
-            f"{temp_hp.buttons([-5, -1])}{temp_hp.number()}"
-            f"{temp_hp.buttons([1, 5])}</div></div>\n"
+            f"<div class='counter-row hp-temp'>{temp_hp.radios()}"
+            "<span class='vital-label'>Temp HP</span>"
+            f"<div class='hp-temp-controls'>{temp_hp.buttons([-1])}"
+            f"{temp_hp.number()}{temp_hp.buttons([1])}</div></div></div>\n"
         )
         file.write(hp.css() + temp_hp.css() + _hp_bar_css(max_hp))
         ac_sub = (
