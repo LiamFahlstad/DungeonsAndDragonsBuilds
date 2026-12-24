@@ -656,9 +656,6 @@ class CombatWindowState:
     def _show_typed_damage_type(self, text: str):
         raise NotImplementedError("DamageMixin._show_typed_damage_type")
 
-    def _start_monster_turn(self, char: dict):
-        raise NotImplementedError("TurnPanelMixin._start_monster_turn")
-
     def _start_player_server(self, host: str):
         raise NotImplementedError("TurnPanelMixin._start_player_server")
 

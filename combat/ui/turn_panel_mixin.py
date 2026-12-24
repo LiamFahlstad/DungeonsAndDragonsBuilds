@@ -6,7 +6,6 @@ the combatant's public keys, so undo and a saved fight keep them. The encounter
 log fills the bottom of the column, with its own scrollbar. Between encounters
 the column says there are no turns, and shows the between-encounters log."""
 
-import random
 from collections.abc import Iterator
 from contextlib import contextmanager
 from textwrap import shorten
@@ -54,7 +53,6 @@ from combat.fight.trigger_answers import (
     use_trigger,
 )
 from .log_feed import LogFeed
-from rules.numbers import LEGENDARY_ACTIONS_PER_ROUND
 from combat.fight.monster_actions import (
     MonsterAction,
     is_spent,
@@ -524,49 +522,6 @@ class TurnPanelMixin(CombatWindowState):
         self._refresh_views()
 
     # ── Turns starting ──────────────────────────────────────────────────────
-
-    def _start_monster_turn(self, char: dict):
-        """What the rules do by themselves as char's turn starts: it regains
-        its legendary actions and rolls to recharge what it has spent. Notes
-        what happened in _turn_start_notes."""
-        name = f"{char['name']}: " if len(self._current_turn_group()) > 1 else ""
-        if char.get("legendary_actions_left", LEGENDARY_ACTIONS_PER_ROUND) < (
-            LEGENDARY_ACTIONS_PER_ROUND
-        ):
-            char["legendary_actions_left"] = LEGENDARY_ACTIONS_PER_ROUND
-            self._turn_start_notes.append(
-                f"{name}Legendary actions back to {LEGENDARY_ACTIONS_PER_ROUND}"
-            )
-        spent = char.get("spent_abilities", {})
-        for _, actions in monster_actions(char):
-            for action in actions:
-                if action.recharge_on is None or action.name not in spent:
-                    continue
-                if not self.settings.monsters_roll_turn_dice:
-                    # Rolled at the table: ↺ makes it ready (_restore_ability).
-                    self._turn_start_notes.append(
-                        f"{name}{action.name}: roll its recharge (a d6 of"
-                        f" {action.recharge_on} or more), ↺ if it comes back"
-                    )
-                    continue
-                roll = self._recharge_roll(char, action)
-                if roll >= action.recharge_on:
-                    del spent[action.name]
-                    text = f"{action.name} recharged (rolled {roll})"
-                    self._log_event(f"{char['name']}'s {text}", character=char["name"])
-                else:
-                    text = f"{action.name} not recharged (rolled {roll})"
-                self._turn_start_notes.append(f"{name}{text}")
-
-    def _recharge_roll(self, char: dict, action: MonsterAction) -> int:
-        """The d6 for action on this turn. Undoing the turn and pressing Next
-        again gets the same one, so a failed recharge has no second chance.
-        It's in an underscore key so undo leaves it alone."""
-        rolls = char.setdefault("_recharge_rolls", {})
-        turn = (self.round_number, self.current_turn_idx, action.name)
-        if turn not in rolls:
-            rolls[turn] = random.randint(1, 6)
-        return rolls[turn]
 
     def _take_turn_reminders(self):
         """What to remember this turn: what starting it did (once), and what's

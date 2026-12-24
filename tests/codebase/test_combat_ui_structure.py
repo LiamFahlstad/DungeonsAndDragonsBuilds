@@ -66,7 +66,9 @@ LONG_FUNCTIONS = {
 # combat/fight/durations.py's, R55).
 # -2 at its end-of-turn saves slice (_end_of_turn_saves is repeat_saves.py's
 # end_of_turn_saves; _end_spell_effects had no caller from another mixin).
-MAX_WINDOW_STATE_STUBS = 193
+# -1 at its monster turn start slice (_start_monster_turn is turn_start.py's
+# start_monster_turn).
+MAX_WINDOW_STATE_STUBS = 192
 MAX_INLINE_STYLES = 23
 
 

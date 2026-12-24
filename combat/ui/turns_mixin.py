@@ -31,6 +31,7 @@ from combat.fight.durations import (
     tick_spell_timers,
 )
 from combat.fight.repeat_saves import end_of_turn_saves
+from combat.fight.turn_start import start_monster_turn
 from combat.logs.player_log import has_round_events
 from combat_effects.modifiers import AtTurnEnd, AtTurnStart
 
@@ -113,12 +114,11 @@ class TurnsMixin(CombatWindowState):
             run_step(self, tick_feature_timers)
         # The action economy (Action/Bonus Action/Reaction) resets for whoever's
         # turn is now starting — other combatants keep their tallies until theirs does.
+        monsters_roll = self.settings.monsters_roll_turn_dice
         for new_active in self._current_turn_group():
             start_turn(new_active)  # its actions back, its movement anew
-            if self._char_death_state(new_active) != "dead":
-                self._start_monster_turn(new_active)
+            run_step(self, start_monster_turn, new_active, monsters_roll=monsters_roll)
             self._rebuild_card(new_active)
-        monsters_roll = self.settings.monsters_roll_turn_dice
         for char in ended:
             # Sleep's second save, before its Incapacitated runs out.
             run_step(

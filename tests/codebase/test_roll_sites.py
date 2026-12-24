@@ -49,7 +49,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("saves.py", "rolled_damage", "roll"): "helper",
     ("saves.py", "read_damage", "rolled_damage"): "the Damage field: a total",
     ("saves.py", "read_hit_points", "rolled_damage"): "the Damage field: a total",
-    ("turn_panel_mixin.py", "_recharge_roll", "randint"): "helper",
+    ("turn_start.py", "_recharge_roll", "randint"): "helper",
     # The Custom Effect dialog
     ("use_cast/texts.py", "damage_preview", "rolled_damage"): "a preview only",
     ("use_cast/dialog.py", "show_typed_type", "rolled_damage"): "a preview only",
@@ -69,7 +69,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("repeat_saves.py", "roll_repeat", "roll_repeat_save"): (
         "a player's is a reminder; a monster's with monsters_roll_turn_dice off"
     ),
-    ("turn_panel_mixin.py", "_start_monster_turn", "_recharge_roll"): (
+    ("turn_start.py", "start_monster_turn", "_recharge_roll"): (
         "monsters_roll_turn_dice off: a reminder, and ↺"
     ),
     ("turn_panel_mixin.py", "_give_trigger_hit_points", "roll"): (

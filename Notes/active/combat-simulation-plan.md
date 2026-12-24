@@ -23,7 +23,7 @@ Decisions. It's a living document, like the other combat plans.
 | Step | What | State |
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
-| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-2 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9) |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-3 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10) |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
@@ -61,7 +61,7 @@ What still lives only in the window, and must move first:
   damage, the conditions, what a hit sets off. Step 1.
 - **Passing a turn** (`TurnsMixin._pass_turn`): durations ticking down,
   end-of-turn saves, turn triggers, recharges at a monster's turn start
-  (`TurnPanelMixin._recharge_roll`), and rolling Initiative. Step 2.
+  (now `combat/fight/turn_start.py`'s), and rolling Initiative. Step 2.
 
 Copying those into the simulator would put the same rules in two places,
 and the two would drift. So both move into `combat/fight/` and the window
@@ -346,3 +346,11 @@ with it, next to `balance-monster`, which scores one stat block.
   turn column's lines, which a simulator can read or drop. It takes
   the setting as `monsters_roll`: a simulator passes True, so every
   save is rolled. Left of step 2: slices 3-7.
+- **R10 (step 2, slice 3: a monster's turn start, 2026-12-24).** The
+  refactor plan's R57 has the details. `combat/fight/turn_start.py`'s
+  `start_monster_turn(step, char, *, monsters_roll)` gives back
+  Legendary Action uses and rolls each spent Recharge action, a d6
+  kept in `_recharge_rolls`. Its lines go in
+  `StepResult.turn_notes`, like slice 2's. A simulator passes
+  `monsters_roll=True`, so every recharge is rolled. Left of step 2:
+  slices 4-7.
