@@ -139,7 +139,7 @@ class Y2024RogueAssassinPC3CharacterBuilder(CharacterBuilder):
             starter_class_builder=get_starter_class_builder(),
             species_builder=human.HumanSpeciesBuilder(
                 skill_proficiency=Skill.RELIGION,
-                origin_feat=origin_feats.Lucky(),
+                origin_feat=origin_feats.Alert(),
             ),
         )
         # Things grabbed from home on Christmas Eve, not bought: they

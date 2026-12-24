@@ -22131,10 +22131,10 @@
    "Resourceful",
    "Skillful",
    "Versatile",
-   "Alert"
+   "Lucky"
   ],
   "hp": 28,
-  "initiative_extra": 2,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 28,
   "name": "PC 4",
@@ -22454,10 +22454,10 @@
    "Resourceful",
    "Skillful",
    "Versatile",
-   "Lucky"
+   "Alert"
   ],
   "hp": 24,
-  "initiative_extra": 0,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 24,
   "name": "PC 3",

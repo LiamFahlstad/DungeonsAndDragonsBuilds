@@ -2726,12 +2726,12 @@
  },
  "Y2024_Ranger_Hunter_PC4": {
   "full": {
-   "character.html": "fbf5a12b83f612592e68fef360a3935f51d4132dbda83b443e7e1c3ddd269184",
-   "features/level_01.html": "8f3fd8d25f504f5bc53a8ab245f0871fbd9b318a3030da6323f08810b37acd68",
+   "character.html": "96abb71c004d16e5699cde43f4559b72a44056f565c17ce3f8be3d38d582b1cd",
+   "features/level_01.html": "570c384c97037104d51648571996fa34828464b7e987b159c9850d6a4da748bd",
    "features/level_02.html": "871a5073f624f9661e1dcb9e2f1e5f002e532cc3d7af89290c997d61bd4200f3",
    "features/level_03.html": "d25b778cf4901fe5dca10190d0b6d813cf47de5376a3f87a6e258195c0a99e3c",
    "fighting_styles.html": "9fa61660d91bdae12f2ce82270bc31322102456b137ab1664d9784bb5b795a3d",
-   "full_character_sheet.html": "9eb8328e7bf668abbc8076f5bed6d8244c5f42187cd4a1e9b2a9695ce091907d",
+   "full_character_sheet.html": "69c5fbd3ca1ae0f03969d051021b526f029157de2acca115eca9aa528eab1924",
    "items.html": "7f56c4cfacbc10a6dbc4030cd910920ac1271ce35e8db092e14854db24d52b37"
   }
  },
@@ -2759,11 +2759,11 @@
  },
  "Y2024_Rogue_Assassin_PC3": {
   "full": {
-   "character.html": "ace533c504f64c16f1c6be4f1216a8b4ed73d03a75717858a2cec11b050beba8",
-   "features/level_01.html": "e88a67dea9055974e3fb77b403d4f20d4d6845005b94682013e389ee47fb7ac0",
+   "character.html": "72a69a034640df0052ed228e0d373e428442650e588e96ffe9109412993851ff",
+   "features/level_01.html": "1b2b14eb3d65ab43732780dc04964786a85d326448765c1c0aa9c9fe88289487",
    "features/level_02.html": "dd62ecec7f2477302d5994d455f204b330011ae602b3e7f40c5bb9eba058f2dc",
    "features/level_03.html": "a969f94cc6248039030c2d820c8dedffa6c6f465c0b979089a3e9decefb0fedf",
-   "full_character_sheet.html": "2020c42fd30f8b9904e5838e1b14b708ebccbbfa78cbb17a0e3d03159d8b70db",
+   "full_character_sheet.html": "5bffcbf8d6068c283696831e0b2f5ca9e0793b833096281fe671d3c93f40d85b",
    "items.html": "28a282381b4223b43eb1aa8a940991adc37104730ae0c628b30a0767bf7e206a"
   }
  },

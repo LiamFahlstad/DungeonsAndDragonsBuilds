@@ -25884,7 +25884,7 @@
   ],
   "hp": 28,
   "immune": [],
-  "init": 5,
+  "init": 3,
   "init_roll": "DiceRollCondition.NEUTRAL",
   "pact": [],
   "resist": [],
@@ -26388,7 +26388,7 @@
   ],
   "hp": 24,
   "immune": [],
-  "init": 3,
+  "init": 5,
   "init_roll": "DiceRollCondition.ADVANTAGE",
   "pact": [],
   "resist": [

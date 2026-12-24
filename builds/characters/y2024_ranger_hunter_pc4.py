@@ -125,7 +125,7 @@ class Y2024RangerHunterPC4CharacterBuilder(CharacterBuilder):
             starter_class_builder=get_starter_class_builder(),
             species_builder=human.HumanSpeciesBuilder(
                 skill_proficiency=Skill.STEALTH,
-                origin_feat=origin_feats.Alert(),
+                origin_feat=origin_feats.Lucky(),
             ),
         )
         # Things grabbed from home on Christmas Eve, not bought: they
