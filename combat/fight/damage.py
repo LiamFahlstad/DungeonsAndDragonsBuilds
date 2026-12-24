@@ -39,6 +39,7 @@ from .cascade import (
     remove_condition,
 )
 from .concentration_saves import ask_concentration_save
+from .outcome_triggers import after_attack
 from .health import (
     DEAD,
     DEATH_SAVES_TO_END,
@@ -327,10 +328,10 @@ def deal_hit(
     (deal_damage, its Resistances and the like counted if
     `check_resistance`; `critical` fails two Death Saving Throws at 0 Hit
     Points), the Concentration save it owes, the saves it repeats as it
-    takes damage, and what the hit triggers (hooks.after_attack: Hellish
-    Rebuke, Harvest Undead). What its answers spent or couldn't use is
-    added to the status line at the end. Returns the damage it took, after
-    Resistance and Immunity."""
+    takes damage, and what the hit triggers (outcome_triggers.py's
+    after_attack: Hellish Rebuke, Harvest Undead). What its answers spent
+    or couldn't use is added to the status line at the end. Returns the
+    damage it took, after Resistance and Immunity."""
     state_before = death_state(target)
     parts, notes = answer_coming_damage(
         step,
@@ -379,7 +380,7 @@ def deal_hit(
         step, target, dealt.damage_saves, monsters_roll=settings.monsters_roll_turn_dice
     )
     for outcome in (*dealt.outcomes, *bloodied_outcomes(dealt, target, source)):
-        hooks.after_attack(outcome)
+        after_attack(step, outcome, hooks, ask=settings.ask_triggers)
     # After the damage, whose log lines cleared the status line.
     step.result.add_to_status(notes)
     return dealt.taken

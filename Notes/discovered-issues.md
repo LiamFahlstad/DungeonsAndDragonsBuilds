@@ -716,6 +716,18 @@ Each class's level 19 calls data.add_feature(self.epic_boon), so the boon is sta
 **History**
 - 2026-12-23 content-scraper: found
 
+### DI-200 · A once-per-turn triggered row (Sneak Attack) is offered only for the first creature an Apply hits
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/lasting_effects/triggers.py:252`
+- **Effort:** small
+- **Criticality:** low
+
+Sneak Attack: 'Once per turn, you can deal an extra 1d6 damage to one creature you hit'. outcome_firings skips a once_per_turn row's later firings in the same collection, so a Shortsword Apply hitting the Orc and the Ogre offers Sneak Attack for the Orc alone and the GM can't pick the Ogre in the pop-up. Fix: offer it for every creature hit, and let the pop-up take at most one of them.
+
+**History**
+- 2026-12-24 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

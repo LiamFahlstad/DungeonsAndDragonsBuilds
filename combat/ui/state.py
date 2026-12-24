@@ -47,6 +47,7 @@ from combat.fight.asker import Asker
 from combat.fight.logger import Logger
 from combat.fight.rebuild import Definitions
 from combat.fight.fight import Fight
+from combat.fight.step import OutcomeCollector
 from combat.lasting_effects.firings import (
     Firing,
     HitFiring,
@@ -167,12 +168,11 @@ class CombatWindowState:
     # (ArenaMixin), and what a kept area does to whoever it's moved onto or
     # enters it (AreaPrompt), for the rest of the turn (TurnPanelMixin).
     _hit_prompts: tuple[HitFiring | OpportunityAttack | AreaPrompt, ...] = ()
-    # One Apply's attack outcomes, while its hits are being dealt: their
-    # triggers are asked about together once it's done (None: no Apply is
-    # collecting them; TurnPanelMixin._one_trigger_prompt).
-    # Damage dealt from a creature is one too (Hellish Rebuke's), and a
-    # creature reduced to 0 Hit Points (Dark One's Blessing's).
-    _attack_outcomes: tuple[Outcome, ...] | None = None
+    # The outcomes one of the window's operations is collecting (an Apply's
+    # hits, the Damage field's), to ask about what they trigger once it's
+    # done (TurnPanelMixin._one_trigger_prompt): every window Step shares it
+    # (steps.py's window_step).
+    _outcome_collector: OutcomeCollector
     # An attack rolled in one step whose damage the next applies: a monster's
     # action button's (valid while _rolled_damage_text is), and the Attack
     # roll field's Enter (valid while its step is the last undo step).

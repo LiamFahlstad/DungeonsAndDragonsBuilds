@@ -14,6 +14,9 @@ from combat.arena.geometry import Cell
 from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode, speeds
 from combat.ui.arena_view import token_rows
 from combat.fight.picker.effect_options import effect_options
+from combat.fight.attack_rolls import AttackRoll
+from combat.fight.saves import CustomEffect
+from combat_effects.combat_effect import CombatPush
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.fight.encounter_log import TURN_PREFIX
 from content.monsters.cr_1.monsters import GiantEagle
@@ -165,6 +168,30 @@ def test_a_prone_flyer_falls(fight):
     assert line in _logged(ui) and line in ui._status_label.text()
     ui._refresh_views()
     assert _logged(ui).count(line) == 1, "it falls once"
+
+
+def test_an_attack_that_knocks_a_flyer_prone_says_its_hit_after_the_fall(fight):
+    """A hit that knocks the flying Eagle Prone and pushes it: the Eagle
+    falls (logged), and the status line ends on the attack's own line, which
+    the Apply says last."""
+    ui, eagle, pirate, _ = fight
+    _fly(ui, eagle)
+    _bar(ui)[2].setValue(30)
+    ui._select_character(pirate)
+    ui.target_characters = [eagle]
+    slam = CustomEffect(
+        name="Slam",
+        condition="Prone",
+        attack_bonus=5,
+        typed_attacks={id(eagle): AttackRoll(total=25)},
+        damage=[(3, "Bludgeoning")],
+        push=CombatPush(5),
+    )
+    ui._apply_custom_effect(slam)
+    assert ALTITUDE_KEY not in eagle
+    assert any(f"{EAGLE} falls 30 ft." in line for line in _logged(ui))
+    status = ui._status_label.text()
+    assert "vs AC" in status and "falls" not in status
 
 
 def _cast_fly_on(ui, monkeypatch, caster: dict, target: dict):

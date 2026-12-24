@@ -400,6 +400,10 @@ class Fight:
         at = next(i for i, c in enumerate(self.initiative_order) if c is current)
         self.current_turn_idx = self.turn_span(at)[0]
 
+    def character_named(self, name: str) -> dict | None:
+        """The one in the fight called `name`, if anyone is."""
+        return next((c for c in self.characters if c.get("name") == name), None)
+
     def remove(self, char: dict):
         """Take char out of characters and, in the turns, out of the turn
         order, keeping whoever's turn it is (the next one's, when it was

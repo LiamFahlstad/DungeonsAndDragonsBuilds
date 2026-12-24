@@ -35,6 +35,12 @@ def death_state(char: dict) -> str:
     return DYING
 
 
+def is_dead(char: dict) -> bool:
+    """Whether char is dead (death_state), so out of what the fight's rules
+    offer it."""
+    return death_state(char) == DEAD
+
+
 def bloodied_change(char: dict) -> bool | None:
     """Whether char should gain Bloodied (True: at half its Hit Point
     maximum or less, above 0) or lose it (False), or neither (None: it has

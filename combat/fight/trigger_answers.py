@@ -7,8 +7,8 @@ ApplyHooks.apply_row). damage.py's deal_hit uses them for what a creature
 answers damage with.
 
 What an attack's outcome triggers once it's over (Hellish Rebuke, a
-weapon's riders) is collected and asked about by the window
-(TurnPanelMixin._resolve_attack_triggers), which uses these too."""
+weapon's riders) is collected and asked about by outcome_triggers.py,
+which uses these too."""
 
 from dataclasses import replace
 
@@ -26,21 +26,10 @@ from .apply_hooks import ApplyHooks, HitAnswer
 from .attacks import settle_answered_hit
 from .cascade import spend_action
 from .fight import Fight
-from .health import DEAD, death_state
+from .health import is_dead
 from .picker.trigger_rows import triggered_rows
 from .saves import CustomEffect, EffectOption, roll_effect_save
 from .step import Step, status_with
-
-
-def _is_dead(char: dict) -> bool:
-    return death_state(char) == DEAD
-
-
-def _say_now(step: Step, text: str):
-    """The status line says `text`, shown now: what's logged after it in
-    the same operation clears it, as it would the window's line."""
-    step.result.say(text)
-    step.show_so_far()
 
 
 def applies_nothing(option: EffectOption) -> bool:
@@ -64,7 +53,7 @@ def others_near(fight: Fight, firing: HitFiring) -> tuple[dict, ...]:
     return tuple(
         char
         for char in fight.characters
-        if char is not firing.owner and char is not firing.target and not _is_dead(char)
+        if char is not firing.owner and char is not firing.target and not is_dead(char)
     )
 
 
@@ -177,7 +166,7 @@ def before_attack_roll(
         target,
         step.fight.characters,
         triggered_rows,
-        is_dead=_is_dead,
+        is_dead=is_dead,
         distance_of=step.fight.distance_ft,
         sees_of=lambda viewer, other: step.fight.sees(viewer, other).can,
     )
@@ -187,7 +176,7 @@ def before_attack_roll(
     notes: list[str] = []
     answer_firings(step, found, notes, hooks)
     # Logging cleared the line it said; it comes back now.
-    _say_now(step, status_with(said, notes))
+    step.say_now(status_with(said, notes))
 
 
 def before_hit(
@@ -203,7 +192,7 @@ def before_hit(
     found, spent = hit_by_firings(
         outcome,
         triggered_rows,
-        is_dead=_is_dead,
+        is_dead=is_dead,
         distance_of=step.fight.distance_ft,
         sees_of=lambda viewer, other: step.fight.sees(viewer, other).can,
     )
@@ -217,7 +206,7 @@ def before_hit(
     answered = answer_firings(step, found, notes, hooks)
     hits, reduction = settle_answered_hit(step, outcome, answered, notes)
     # Logging cleared the hit's own status line; it comes back now.
-    _say_now(step, status_with(said, notes))
+    step.say_now(status_with(said, notes))
     return HitAnswer(hits, reduction)
 
 
@@ -264,5 +253,5 @@ def reroll_failed_save(
             f" {how}, {verb} it",
             character=failed.char["name"],
         )
-    _say_now(step, status_with(said, notes))
+    step.say_now(status_with(said, notes))
     return success

@@ -5,17 +5,18 @@ Concentration, a kept area) and its push. The combat window's Apply calls
 it (ConditionsMixin._apply_effect_to_targets) and draws what it hands
 back; anything else that plays a fight can call it the same way.
 
-Its damage is damage.py's deal_hit, and what the creatures answer an
-attack roll, a hit or a failed save with is trigger_answers.py's. What
-still goes through the window (using a triggered row, what an attack's
-outcome triggers, a spell's summon) goes through the ApplyHooks it's given
-(combat/fight/apply_hooks.py)."""
+Its damage is damage.py's deal_hit, what the creatures answer an attack
+roll, a hit or a failed save with is trigger_answers.py's, and what its
+outcomes trigger is outcome_triggers.py's. A triggered row is applied as
+the Use / Cast dialog would apply it picked (apply_row), through the
+ApplyHooks it's given (combat/fight/apply_hooks.py), which also bring in
+a spell's summon and open the dialog for a row the GM edits."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from combat.arena.lasting import AREA_KEY
 from combat.lasting_effects.active_effects import longest_seconds
-from combat.lasting_effects.outcomes import AttackOutcome, UsesOutcome
+from combat.lasting_effects.outcomes import AttackOutcome, TriggerOutcome, UsesOutcome
 from combat.lasting_effects.roll_plans import attack_plan
 
 from .apply_hooks import ApplyHooks
@@ -38,11 +39,13 @@ from .effects_given import (
 )
 from .health import death_state
 from .moves import push_targets
+from .outcome_triggers import after_attack, collect_outcomes
 from .paying import pay_for_effect
-from .picked import attack_made_with
+from .picked import attack_made_with, picked_effect
 from .picker.pick_ranges import pick_attack_range
 from .picker.spell_rows import spell_named
-from .saves import CustomEffect, ignores_cover, roll_planned_attack
+from .resources import effect_lacks
+from .saves import CustomEffect, EffectOption, ignores_cover, roll_planned_attack
 from .step import Step
 from .summoning import cast_level, effect_summoner
 from .trigger_answers import before_attack_roll, before_hit
@@ -63,6 +66,17 @@ class EffectApplied:
     attacks: tuple[str, ...]
     pushed: tuple[str, ...]
     used_monster_action: bool
+
+
+@dataclass(frozen=True)
+class RowApplied:
+    """What using a picker row came to (apply_row): the effect it was
+    applied as, the targets it went on, and what applying it came to (None:
+    nothing was, every target being dead)."""
+
+    effect: CustomEffect
+    targets: tuple[dict, ...]
+    applied: EffectApplied | None
 
 
 @dataclass
@@ -153,7 +167,17 @@ def apply_effect(
         if on.pushed:
             to_push.append(target)
 
-    _after_targets(step, effect, living, source, caster, label, given, hooks)
+    _after_targets(
+        step,
+        effect,
+        living,
+        source,
+        caster,
+        label,
+        given,
+        hooks,
+        ask=settings.ask_triggers,
+    )
     pushed: list[str] = []
     if effect.push is not None and source is not None and to_push:
         pushed = push_targets(step, source, effect.push, to_push, label)
@@ -193,14 +217,17 @@ def _apply_to_target(
         on.attack = attack.line
         if attack.hit is False:
             if source is not None:
-                hooks.after_attack(
+                after_attack(
+                    step,
                     AttackOutcome(
                         source,
                         target,
                         False,
                         **attack_made_with(effect),
                         damage_dealt=0,
-                    )
+                    ),
+                    hooks,
+                    ask=settings.ask_triggers,
                 )
             return on
         saved = False
@@ -229,7 +256,8 @@ def _apply_to_target(
             return on  # a summon that vanished at 0 HP
     if attack is not None and source is not None:
         # What the hit triggers is asked once the Apply is done.
-        hooks.after_attack(
+        after_attack(
+            step,
             AttackOutcome(
                 source,
                 target,
@@ -237,7 +265,9 @@ def _apply_to_target(
                 critical=attack.critical,
                 **attack_made_with(effect),
                 damage_dealt=dealt,
-            )
+            ),
+            hooks,
+            ask=settings.ask_triggers,
         )
     if saved:
         return on
@@ -376,6 +406,8 @@ def _after_targets(
     label: str,
     given: list[dict],
     hooks: ApplyHooks,
+    *,
+    ask: bool,
 ):
     """What comes once effect is on its targets: what follows its row of its
     source's, the Concentration or kept area that holds what it gave, and
@@ -386,7 +418,9 @@ def _after_targets(
         # (USES: Ice Knife's explosion after its shard, hit or miss).
         for target in living:
             if any(target is c for c in step.fight.characters):
-                hooks.after_attack(UsesOutcome(source, target, pick.name))
+                after_attack(
+                    step, UsesOutcome(source, target, pick.name), hooks, ask=ask
+                )
     if effect.concentration and caster is not None:
         hold_concentration(step, caster, label, effect, given)
     elif effect.area is not None and source is not None:
@@ -427,3 +461,109 @@ def hold_area(step: Step, holder: dict, label: str, effect: CustomEffect):
     )
     log_area_kept(step, holder, label, record)
     step.result.change(holder)
+
+
+def goes_on_its_user(effect: CustomEffect) -> bool:
+    """Whether effect goes on whoever uses it alone, whoever is targeted
+    (Second Wind's row: targets_self)."""
+    return effect.pick is not None and effect.pick.targets_self
+
+
+def show_applied(
+    step: Step, effect: CustomEffect, targets: list[dict], applied: EffectApplied
+):
+    """Leave for whoever shows the step what the end of an Apply shows: the
+    targets' cards, the fight state saved, how it went for the turn
+    column's result line (applied_summary), the views brought up to date
+    when it pushed (the tokens moved) or used a monster's action (its
+    button spent), and the attack rolls' and the push's lines on the status
+    line, after what was logged."""
+    for target in targets:
+        step.result.change(target)
+    step.result.save_begun = True
+    step.result.summary = applied_summary(effect, applied.rolls)
+    if applied.pushed or applied.used_monster_action:
+        step.result.views = True
+        # Bringing the views up to date lands a flyer pushed or knocked
+        # Prone, which logs its fall: the attack line comes after it.
+        step.show_so_far()
+    if applied.attacks or applied.pushed:
+        attacks = "; ".join(applied.attacks)
+        step.result.say(" ".join(filter(None, [attacks, *applied.pushed])))
+
+
+def applied_summary(effect: CustomEffect, rolls: tuple[bool, ...]) -> str:
+    """How an effect applied went, in a line: its name, its attack rolls'
+    hits and misses or its saves made and failed (`rolls`, in turn), its
+    damage, healing, Temporary Hit Points, condition and the conditions it
+    ends. Each target's roll is in the log."""
+    words = [effect.name] if effect.name else []
+    if effect.attack_bonus is not None:
+        hits = sum(rolls)
+        words.append(f"Attack: {hits} hit, {len(rolls) - hits} missed")
+    if effect.ability is not None:
+        saved = sum(rolls)
+        words.append(
+            f"DC {effect.dc} {effect.ability.short_name}: {saved} saved,"
+            f" {len(rolls) - saved} failed"
+        )
+    words += [f"{amount} {damage_type}" for amount, damage_type in effect.damage]
+    if effect.healing:
+        words.append(f"heals {effect.healing}")
+    if effect.temp_hp:
+        words.append(f"{effect.temp_hp} temp HP")
+    if effect.condition:
+        words.append(effect.condition)
+    if effect.pick is not None and effect.pick.ends_conditions:
+        words.append(f"ends {' or '.join(effect.pick.ends_conditions)}")
+    return " · ".join(words)
+
+
+def apply_row(
+    step: Step,
+    owner: dict,
+    target: dict,
+    option: EffectOption,
+    answers: TriggerOutcome | None,
+    ticked: tuple[int, ...],
+    *,
+    last_save: dict,
+    hooks: ApplyHooks,
+    settings: DamageSettings,
+) -> RowApplied | None:
+    """Use owner's picker row `option` on target, as picking it in the Use
+    / Cast dialog and applying it as it's filled in would: what it costs (a
+    use, logged), its roll, damage and conditions, on owner if it goes on
+    its user (Second Wind), and what that triggers, asked about once it's
+    applied. A DC or attack bonus the row leaves unset is the dialog's last
+    (`last_save`). `answers`: the hit it comes with (a Critical Hit's dice
+    twice), `ticked`: its conditional parts the GM ticked for target
+    (picked.py's picked_effect). None when it isn't applied: its damage
+    type is to be chosen, or owner is out of what it spends (no uses left,
+    the action used), which the caller says."""
+    effect = picked_effect(
+        option, last_save, answers, owner, ticked=ticked, target=target
+    )
+    if effect is None or any(effect_lacks(step.fight.phase, owner, effect)):
+        return None
+    if option.note:
+        # No dialog shows its note, so what it gives carries it (a grapple's
+        # escape DC).
+        effect = replace(effect, notes=option.note)
+    targets = [owner] if goes_on_its_user(effect) else [target]
+    with collect_outcomes(step, hooks, ask=settings.ask_triggers):
+        applied = apply_effect(
+            step,
+            effect,
+            targets,
+            source=owner,
+            caster=owner,
+            saved_targets=[],
+            hooks=hooks,
+            settings=settings,
+        )
+        if applied is not None:
+            show_applied(step, effect, targets, applied)
+            # Shown before what it triggers is asked about.
+            step.show_so_far()
+    return RowApplied(effect, tuple(targets), applied)

@@ -6,22 +6,26 @@ count a triggered row the GM uses as applied: the contract a caller with
 no window relies on.
 
 Expected values are the 2024 rules: the Rules Glossary's Attack Roll,
-Critical Hit, Saving Throw, Resistance, Concentration and Legendary
-Resistance (SourceTexts/RulesGlossary/), the Action economy's one Action a
-turn, and Shield's and Deflect Attacks' answers to a hit."""
+Critical Hit, Saving Throw, Resistance, Concentration, Legendary
+Resistance and Bonus Action (SourceTexts/RulesGlossary/), the Action
+economy's one Action a turn, Shield's and Deflect Attacks' answers to a
+hit, and Sneak Attack, the Topple and Vex masteries and Second Wind as the
+Rogue's, the weapons' and the Fighter's texts have them."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import pytest
 
-from combat.fight.apply import apply_effect
+from combat.fight.apply import RowApplied, apply_effect, apply_row
 from combat.fight.asker import ScriptedAsker
 from combat.fight.attack_rolls import AttackRoll
 from combat.fight.damage import DamageSettings
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
 from combat.fight.new_combatant import combatant_from_character
+from combat.fight.outcome_triggers import collect_outcomes
 from combat.fight.picked import picked_effect
+from combat.fight.picker.effect_options import ATTACKS, effect_options
 from combat.fight.saves import CustomEffect, EffectOption
 from combat.fight.step import StatusLine, Step
 from combat.lasting_effects.firings import HitFiring
@@ -31,8 +35,17 @@ from engine.creatures.combatants import DamageTypeEntry
 from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder as Clover,
 )
+from builds.characters.y2024_fighter_champion_osric_ironheart import (
+    Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
+)
 from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
+)
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
+    Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
+)
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
+    Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
 from rules.abilities import Ability
 from rules.damage import DamageType
@@ -40,11 +53,11 @@ from rules.damage import DamageType
 
 @dataclass
 class _NothingAnswers:
-    """ApplyHooks for a fight played without a window: what the attacks
-    come to is kept in `outcomes`, and a triggered row the GM uses (asked
-    through the Asker) is applied as the Use / Cast dialog would apply it
-    picked and left as it is (picked_effect, then apply_effect), on its
-    user if it goes on its user, and kept in `rows_used` as (owner, row)."""
+    """ApplyHooks for a fight played without a window: a triggered row the
+    GM uses (asked through the Asker) is applied as the Use / Cast dialog
+    would apply it picked and left as it is (apply.py's apply_row), and
+    kept in `rows_used` as (owner, row). What the attacks of one _apply
+    came to, as it collected them, is kept in `outcomes`."""
 
     step: Step
     outcomes: list[Outcome] = field(default_factory=list)
@@ -52,9 +65,6 @@ class _NothingAnswers:
 
     def summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
         raise AssertionError("no summon spell is cast here")
-
-    def after_attack(self, outcome: Outcome):
-        self.outcomes.append(outcome)
 
     def apply_row(
         self,
@@ -64,21 +74,20 @@ class _NothingAnswers:
         answers: TriggerOutcome | None,
         ticked: tuple[int, ...],
     ) -> bool:
-        self.rows_used.append((owner["name"], option.name))
-        effect = picked_effect(option, {}, answers, owner, ticked=ticked, target=target)
-        assert effect is not None, "a row with a damage type to choose"
-        on_self = effect.pick is not None and effect.pick.targets_self
-        apply_effect(
+        row = apply_row(
             self.step,
-            effect,
-            [owner] if on_self else [target],
-            source=owner,
-            caster=owner,
-            saved_targets=[],
+            owner,
+            target,
+            option,
+            answers,
+            ticked,
+            last_save={},
             hooks=self,
             settings=_SETTINGS,
         )
-        return True
+        if row is not None:
+            self.rows_used.append((owner["name"], option.name))
+        return row is not None
 
     def edit_trigger(self, firing: HitFiring):
         raise AssertionError("no row is opened in the dialog here")
@@ -125,17 +134,24 @@ def _apply(
     saved_targets: list[dict] | None = None,
     hooks: _NothingAnswers | None = None,
 ):
-    """effect used by source (who pays for it) on targets."""
-    return apply_effect(
-        step,
-        effect,
-        list(targets),
-        source=source,
-        caster=source,
-        saved_targets=saved_targets or [],
-        hooks=hooks or _NothingAnswers(step),
-        settings=_SETTINGS,
-    )
+    """effect used by source (who pays for it) on targets, its outcomes
+    collected (kept in hooks.outcomes) and what they trigger asked about
+    once it's done, as the window's Apply does."""
+    hooks = hooks or _NothingAnswers(step)
+    with collect_outcomes(step, hooks, ask=_SETTINGS.ask_triggers):
+        before = len(step.collector.outcomes or ())
+        applied = apply_effect(
+            step,
+            effect,
+            list(targets),
+            source=source,
+            caster=source,
+            saved_targets=saved_targets or [],
+            hooks=hooks,
+            settings=_SETTINGS,
+        )
+        hooks.outcomes += (step.collector.outcomes or ())[before:]
+    return applied
 
 
 def _slash(target: dict, roll: AttackRoll, **keys) -> CustomEffect:
@@ -305,7 +321,7 @@ def test_a_second_action_in_a_turn_is_asked_about_first(go_ahead):
 
 
 def _attacks(hooks: _NothingAnswers) -> list[AttackOutcome]:
-    """What the attacks came to, as hooks.after_attack was told, without
+    """What the attacks came to, as their Apply collected them, without
     what the damage set off (DamageOutcome)."""
     return [o for o in hooks.outcomes if isinstance(o, AttackOutcome)]
 
@@ -381,7 +397,7 @@ def test_a_hit_declined_is_dealt_as_it_is():
 
 
 def test_each_attack_is_answered_once_with_the_damage_it_dealt():
-    """One attack roll per target, each answered once (after_attack) with
+    """One attack roll per target, each collected once (after_attack) with
     the damage that target took: all 7 for the Orc, half of it rounded down
     for the Ogre, which has Resistance to Slashing damage."""
     fighter, orc = _creature("Fighter"), _creature("Orc", ac=15)
@@ -438,3 +454,108 @@ def test_with_no_window_the_status_line_is_what_the_step_said():
 
     assert step.show_so_far() == "Fighter: 20 vs AC 18, hit; Shield: no slots left"
     assert len(step.result.status) == 2
+
+
+def _row(char: dict, name: str, title: str | None = None) -> EffectOption:
+    """char's picker row `name` (under the heading `title`, if given)."""
+    return next(
+        option
+        for heading, options in effect_options(char, ())
+        if title is None or heading == title
+        for option in options
+        if option.name == name
+    )
+
+
+def _weapon(char: dict, name: str, *rolls: tuple[dict, int]) -> CustomEffect:
+    """char's weapon attack `name`, picked and left as it is, with each
+    (target, total) roll typed in at the table."""
+    effect = picked_effect(_row(char, name, ATTACKS), {}, owner=char)
+    assert effect is not None
+    typed = {id(target): AttackRoll(total=total) for target, total in rolls}
+    return replace(effect, typed_attacks=typed)
+
+
+def test_what_one_applys_hits_trigger_is_asked_about_once():
+    """Topple: "If you hit a creature with this weapon, you can force the
+    creature to make a Constitution saving throw". Ymira's Maul hits the
+    Orc and the Ogre in one Apply (18 against AC 15), and the GM is asked
+    once, about both hits in the one question (with whatever else the hits
+    offer, such as Frenzy)."""
+    ymira = combatant_from_character(Ymira().build())
+    orc, ogre = _creature("Orc", ac=15), _creature("Ogre", ac=15)
+    asker = ScriptedAsker()
+    step = _step(ymira, orc, ogre, asker=asker)
+
+    maul = _weapon(ymira, "Maul", (orc, 18), (ogre, 18))
+    _apply(step, maul, ymira, orc, ogre)
+
+    (question,) = asker.asked_triggers
+    topples = [f.target["name"] for f in question if f.row.name == "Maul: Topple"]
+    assert topples == ["Orc", "Ogre"]
+
+
+def test_a_row_that_happens_by_itself_is_applied_before_the_next_attack():
+    """Vex: "If you hit a creature with this weapon and deal damage to the
+    creature, you have Advantage on your next attack roll against that
+    creature". Of Thum's two Shortsword attacks in one operation, the
+    first's Vex is on the Orc before the second is rolled, and the second
+    roll uses it up; its own hit gives a new one. Vex isn't a choice, so
+    only Sneak Attack ("Once per turn") is asked about, once, at the
+    end."""
+    thum = combatant_from_character(Thum().build())
+    orc = _creature("Orc", ac=15)
+    asker = ScriptedAsker()
+    step = _step(thum, orc, asker=asker)
+    hooks = _NothingAnswers(step)
+    first = _weapon(thum, "Shortsword", (orc, 18))
+
+    with collect_outcomes(step, hooks, ask=_SETTINGS.ask_triggers):
+        _apply(step, first, thum, orc, hooks=hooks)
+        assert "Vex" in orc["conditions"]
+        assert asker.asked_triggers == []
+        _apply(step, replace(first, action_cost=None), thum, orc, hooks=hooks)
+
+    assert hooks.rows_used == [("Thum Schtock", "Shortsword: Vex")] * 2
+    assert isinstance(step.logger, RecordingLogger)
+    assert step.logger.texts.count("Orc's Vex is used up") == 1
+    assert "Vex" in orc["conditions"]
+    # Once per turn, so offered once for the Orc, however often it's hit.
+    asked = [[f.row.name for f in question] for question in asker.asked_triggers]
+    assert asked == [["Sneak Attack"]]
+
+
+def test_a_row_used_through_apply_row_goes_on_its_user_and_spends_its_cost():
+    """Second Wind: "As a Bonus Action, you can use it to regain Hit Points
+    equal to 1d10 plus your Fighter level". Used with the Orc targeted, it
+    heals Osric (Fighter 4: 5 to 14) and not the Orc. Bonus Action: "You
+    can take only one Bonus Action on your turn", so a second use this turn
+    isn't applied."""
+    osric = combatant_from_character(Osric().build())
+    osric["hp"] = 10
+    orc = _creature("Orc", hp=20)
+    step = _step(osric, orc)
+    hooks = _NothingAnswers(step)
+    second_wind = _row(osric, "Second Wind")
+
+    def use() -> RowApplied | None:
+        return apply_row(
+            step,
+            osric,
+            orc,
+            second_wind,
+            None,
+            (),
+            last_save={},
+            hooks=hooks,
+            settings=_SETTINGS,
+        )
+
+    used = use()
+
+    assert used is not None and used.targets == (osric,)
+    assert 10 + 5 <= osric["hp"] <= 10 + 14
+    assert orc["hp"] == 20
+    healed = osric["hp"]
+    assert use() is None
+    assert osric["hp"] == healed

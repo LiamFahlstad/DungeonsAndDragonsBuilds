@@ -1,17 +1,19 @@
 """What applying an effect (combat/fight/apply.py), dealing a hit
-(damage.py's deal_hit) or answering a trigger (trigger_answers.py) hands
-back to its caller in the middle: using a triggered row as the Use / Cast
-dialog would, opening that dialog for one, what an attack's outcome
-triggers once it's over, and a spell's summon. Those still go through the
-combat window's own Apply, dialog and menus, so the window answers them
-(combat/ui/window_apply_hooks.py); a caller with no window gives answers of
-its own."""
+(damage.py's deal_hit) or answering a trigger (trigger_answers.py,
+outcome_triggers.py) hands back to its caller in the middle: using a
+triggered row, opening the Use / Cast dialog for one, and a spell's summon.
+
+Using a row is apply.py's apply_row, which applies an effect and so can
+trigger rows again: the modules that use a row are below apply.py, so they
+reach it through the caller's hooks, which call apply_row (the combat
+window's draw it too: combat/ui/window_apply_hooks.py). The dialog and the
+summon are still the window's own."""
 
 from dataclasses import dataclass
 from typing import Protocol
 
 from combat.lasting_effects.firings import HitFiring
-from combat.lasting_effects.outcomes import Outcome, TriggerOutcome
+from combat.lasting_effects.outcomes import TriggerOutcome
 
 from .saves import EffectOption
 
@@ -31,11 +33,6 @@ class ApplyHooks(Protocol):
         `slot_level`: what the spell summons comes into the fight."""
         ...
 
-    def after_attack(self, outcome: Outcome):
-        """What an attack's outcome triggers, or what comes after a row of
-        its source's (UsesOutcome: Ice Knife's explosion)."""
-        ...
-
     def apply_row(
         self,
         owner: dict,
@@ -44,11 +41,10 @@ class ApplyHooks(Protocol):
         answers: TriggerOutcome | None,
         ticked: tuple[int, ...],
     ) -> bool:
-        """Use owner's picker row `option` on target, as picking it in the
-        Use / Cast dialog and applying it as it's filled in would, as the
-        answer to `answers` (a Critical Hit's dice twice), with the
-        conditional parts `ticked` for target. Returns whether it was
-        applied: not if owner is out of what it spends."""
+        """Use owner's picker row `option` on target with apply.py's
+        apply_row, as the answer to `answers` (a Critical Hit's dice
+        twice), with the conditional parts `ticked` for target. Returns
+        whether it was applied: not if owner is out of what it spends."""
         ...
 
     def edit_trigger(self, firing: HitFiring):

@@ -1,6 +1,5 @@
 """Conditions mixin for CombatAppQt."""
 
-from dataclasses import replace
 from html import escape
 
 from PyQt6.QtCore import Qt
@@ -22,7 +21,12 @@ from combat.lasting_effects.active_effects import (
     tick,
 )
 from combat.lasting_effects.outcomes import TriggerOutcome
-from combat.fight.apply import EffectApplied, apply_effect
+from combat.fight.apply import (
+    apply_effect,
+    apply_row,
+    goes_on_its_user,
+    show_applied,
+)
 from combat.fight.picker.effect_options import COLLAPSED_CATEGORIES, effect_options
 from combat.fight.effects_given import (
     add_custom_condition,
@@ -30,8 +34,7 @@ from combat.fight.effects_given import (
     give_effect_condition,
     give_effect_conditions,
 )
-from combat.fight.picked import option_duration, picked_effect
-from combat.fight.resources import effect_lacks
+from combat.fight.picked import option_duration
 from combat.fight.saves import CustomEffect, EffectOption
 from combat.fight.cascade import (
     add_condition,
@@ -213,7 +216,7 @@ class ConditionsMixin(CombatWindowState):
         (Second Wind: targets_self) goes on the source alone, whoever is
         targeted; the targets stay as they were."""
         owner = self.selected_character or self._current_turn_character()
-        if effect.pick is not None and effect.pick.targets_self and owner is not None:
+        if goes_on_its_user(effect) and owner is not None:
             targets, saved_targets = self.target_characters, self._saved_targets
             self.target_characters, self._saved_targets = [owner], []
             try:
@@ -230,40 +233,26 @@ class ConditionsMixin(CombatWindowState):
         """Apply a Custom dialog effect to every living target: combat/fight/
         apply.py's apply_effect, from the selected card (else whose turn it
         is), paid for by the selected card, with the targets marked ½ Saved
-        counted as saved. Then the end of the Apply is drawn
-        (_show_applied)."""
+        counted as saved. Its end shown (apply.py's show_applied), the ½
+        Saved marks go."""
         step = window_step(self)
+        targets = list(self.target_characters)
         applied = apply_effect(
             step,
             effect,
-            list(self.target_characters),
+            targets,
             source=self.selected_character or self._current_turn_character(),
             caster=self.selected_character,
             saved_targets=list(self._saved_targets),
             hooks=WindowApplyHooks(self, step),
             settings=damage_settings(self.settings),
         )
+        if applied is not None:
+            show_applied(step, effect, targets, applied)
         show_step(self, step.result)
         if applied is not None:
-            self._show_applied(effect, applied)
-
-    def _show_applied(self, effect: CustomEffect, applied: EffectApplied):
-        """The end of an Apply: the ½ Saved marks gone, the targets' cards
-        redrawn, the fight state saved, how it went in the turn column, and
-        the attack rolls' and the push's lines on the status line."""
-        self._saved_targets = []
-        self._update_target_label()
-        for target in self.target_characters:
-            self._rebuild_card(target)
-        self._save_fight_state()
-        self._show_effect_summary(effect, applied.rolls)
-        if applied.pushed:
-            self._refresh_views()  # the tokens where they were pushed to
-        elif applied.used_monster_action:
-            self._refresh_views()  # the turn column's button shows it spent
-        if applied.attacks or applied.pushed:  # last, as logging clears it
-            attacks = "; ".join(applied.attacks)
-            self._show_status(" ".join(filter(None, [attacks, *applied.pushed])))
+            self._saved_targets = []
+            self._update_target_label()
 
     @undoable
     def _apply_custom_effects(self, effects: list[CustomEffect]):
@@ -274,6 +263,7 @@ class ConditionsMixin(CombatWindowState):
             for effect in effects:
                 self._apply_custom_effect(effect)
 
+    @undoable
     def _apply_row(
         self,
         owner: dict,
@@ -283,38 +273,26 @@ class ConditionsMixin(CombatWindowState):
         ticked: tuple[int, ...] = (),
     ) -> bool:
         """Use one picker row of owner's on target, as picking it in the
-        Custom Effect dialog and applying it as it's filled in would: what
-        it costs (a use, logged), its roll, damage and conditions. What a
-        hit triggers comes this way (trigger_answers.py's use_trigger), with the
-        hit it `answers` (picked.py: a Critical Hit's dice twice), and the
-        conditional damage `ticked` for target in the trigger pop-up. Returns
-        whether it was applied: not if owner is out of what it spends (no
-        uses left, the action used), which the caller says."""
-        effect = picked_effect(
-            option, self._custom_save, answers, owner, ticked=ticked, target=target
+        Custom Effect dialog and applying it as it's filled in would:
+        combat/fight/apply.py's apply_row, with the dialog's last DC and
+        attack bonus for one the row leaves unset. What a hit triggers comes
+        this way (trigger_answers.py's use_trigger). Returns whether it was
+        applied: not if owner is out of what it spends, which the caller
+        says."""
+        step = window_step(self)
+        used = apply_row(
+            step,
+            owner,
+            target,
+            option,
+            answers,
+            ticked,
+            last_save=self._custom_save,
+            hooks=WindowApplyHooks(self, step),
+            settings=damage_settings(self.settings),
         )
-        if effect is None or any(self._effect_lacks(owner, effect)):
-            return False
-        if option.note:
-            # No dialog shows its note, so what it gives carries it (a
-            # grapple's escape DC).
-            effect = replace(effect, notes=option.note)
-        source, targets = self.selected_character, self.target_characters
-        saved_targets = self._saved_targets
-        self.selected_character, self.target_characters = owner, [target]
-        self._saved_targets = []
-        try:
-            self._apply_custom_effect(effect)
-        finally:
-            self.selected_character, self.target_characters = source, targets
-            self._saved_targets = saved_targets
-            self._update_target_label()
-        return True
-
-    def _effect_lacks(self, caster: dict, effect: CustomEffect) -> list[str | None]:
-        """What caster is out of that the effect spends: resources.py's
-        effect_lacks."""
-        return effect_lacks(self.phase, caster, effect)
+        show_step(self, step.result)
+        return used is not None
 
     def _effect_picker(
         self, source: dict | None
@@ -420,30 +398,6 @@ class ConditionsMixin(CombatWindowState):
             )
             line, rolls[key] = run_step(self, roll_repeat, char, effect, rolls.get(key))
             self._turn_start_notes.append(line)
-
-    def _show_effect_summary(self, effect: CustomEffect, results: tuple[bool, ...]):
-        """Say how it went in the turn column; the log has each target's roll."""
-        words = [effect.name] if effect.name else []
-        if effect.attack_bonus is not None:
-            hits = sum(results)
-            words.append(f"Attack: {hits} hit, {len(results) - hits} missed")
-        if effect.ability is not None:
-            saved = sum(results)
-            words.append(
-                f"DC {effect.dc} {effect.ability.short_name}: {saved} saved,"
-                f" {len(results) - saved} failed"
-            )
-        words += [f"{amount} {damage_type}" for amount, damage_type in effect.damage]
-        if effect.healing:
-            words.append(f"heals {effect.healing}")
-        if effect.temp_hp:
-            words.append(f"{effect.temp_hp} temp HP")
-        if effect.condition:
-            words.append(effect.condition)
-        if effect.pick is not None and effect.pick.ends_conditions:
-            words.append(f"ends {' or '.join(effect.pick.ends_conditions)}")
-        self._action_result_label.setText(" · ".join(words))
-        self._action_result_label.setToolTip("")
 
     def _show_custom_condition_dialog(
         self, pick: str = "", cost: ActionCost | None = None, kept_area: str = ""

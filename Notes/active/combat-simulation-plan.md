@@ -22,7 +22,7 @@ Decisions. It's a living document, like the other combat plans.
 
 | Step | What | State |
 |---|---|---|
-| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2, R4, R5): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`); left: what an Apply's outcomes trigger and a row's apply (slice 3's rest), and a spell's summon (slice 4) |
+| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2, R4, R5, R6): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, and a triggered row with `apply_row`; left: a spell's summon (slice 4) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | Not started |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
@@ -251,3 +251,18 @@ with it, next to `balance-monster`, which scores one stat block.
   asking about what they trigger once (`TurnPanelMixin._one_trigger_prompt`
   and `_resolve_attack_triggers`), and `apply_row` as a core function, so
   `after_attack` and `apply_row` leave `ApplyHooks`.
+- **R6 (step 1, slice 3's rest, 2026-12-24).** The refactor plan's R52 has
+  the details. What an Apply's outcomes trigger is
+  `combat/fight/outcome_triggers.py`'s: `collect_outcomes` collects them
+  and asks once at its end, `after_attack` applies the AUTO rows as each
+  outcome comes, and `resolve_outcome_triggers` does both for a list. The
+  collection is `step.py`'s `OutcomeCollector`, carried by the Step.
+  `apply.py`'s `apply_row` uses a triggered row as the Use / Cast dialog
+  would. `ApplyHooks.after_attack` went, but `apply_row` stays as the hook
+  through which a row's use goes back up to `apply.py`. That isn't a rule in
+  the hook: the modules that use a row are below `apply.py`, and a cycle
+  isn't broken with a function-level import. So a simulator's hooks call
+  `apply_row(step, ..., last_save={}, hooks=self, settings=...)`, as
+  `test_apply.py`'s `_NothingAnswers` does, and give the summon (slice 4)
+  and `edit_trigger`, which a simulator never gets (its Asker edits
+  nothing). Left of step 1: slice 4.

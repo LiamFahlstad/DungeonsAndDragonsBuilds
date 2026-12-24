@@ -6,7 +6,7 @@ column as they are at that point of the apply. Also what the window's
 Settings make of the damage an apply deals (damage_settings)."""
 
 from combat.lasting_effects.firings import HitFiring
-from combat.lasting_effects.outcomes import Outcome, TriggerOutcome
+from combat.lasting_effects.outcomes import TriggerOutcome
 from combat.fight.damage import DamageSettings
 from combat.fight.saves import EffectOption
 from combat.fight.step import Step
@@ -28,10 +28,6 @@ class WindowApplyHooks:
     def summon_from_spell(self, caster: dict, spell_name: str, slot_level: int):
         self._show_so_far()
         self._app._summon_from_spell(caster, spell_name, slot_level)
-
-    def after_attack(self, outcome: Outcome):
-        self._show_so_far()
-        self._app._after_attack(outcome)
 
     def apply_row(
         self,

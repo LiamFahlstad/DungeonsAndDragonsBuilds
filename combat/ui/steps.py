@@ -37,13 +37,22 @@ def run_step(
 def window_step(app: CombatWindowState) -> Step:
     """A Step on app's fight with the window's Logger and Asker, which shows
     what it has so far when asked to (Step.show_so_far): before a pop-up,
-    so the cards and the status line are up to date behind it."""
+    so the cards and the status line are up to date behind it. Every one
+    shares the window's OutcomeCollector, so what one of the window's
+    operations collects (_one_trigger_prompt) gathers the outcomes of the
+    Steps inside it."""
 
     def shows(result: StepResult) -> str:
         show_step(app, result)
         return app._status_label.text()
 
-    return Step(app.fight, app.logger, app.asker, shows=shows)
+    return Step(
+        app.fight,
+        app.logger,
+        app.asker,
+        shows=shows,
+        collector=app._outcome_collector,
+    )
 
 
 def show_step(app: CombatWindowState, result: StepResult):
@@ -82,6 +91,9 @@ def show_step(app: CombatWindowState, result: StepResult):
             app._refresh_turn_prompts()
     if result.spent:
         app._refresh_selected_card()
+    if result.summary is not None:
+        app._action_result_label.setText(result.summary)
+        app._action_result_label.setToolTip("")
     if result.save:
         app._write_log(app._read_log())
     elif result.save_begun:

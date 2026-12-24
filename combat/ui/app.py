@@ -12,6 +12,7 @@ from combat.encounters.config import CombatantSpec
 from combat.arena.lasting import AreaPrompt
 from combat.lasting_effects.firings import Firing
 from combat.fight.fight import Fight
+from combat.fight.step import OutcomeCollector
 from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
@@ -110,6 +111,7 @@ class CombatAppQt(
         self.fight = Fight()
         self.asker = WindowAsker(self)
         self.logger = WindowLogger(self)
+        self._outcome_collector = OutcomeCollector()
         # The tracked party by character name; who of them is in the window
         # depends on the encounter (_set_party).
         self._party_sheets = {}

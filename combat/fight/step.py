@@ -15,6 +15,7 @@ from typing import Any
 from combat.arena.lasting import AreaName
 from combat.turns import ActionCost
 from combat.lasting_effects.firings import HitFiring, OpportunityAttack
+from combat.lasting_effects.outcomes import Outcome
 from combat_effects.area import AreaTiming
 
 from .asker import Asker
@@ -92,6 +93,9 @@ class StepResult:
     prompts: list[OpportunityAttack | AreaEntered | HitFiring] = field(
         default_factory=list
     )
+    # How the last effect applied went, for the turn column's result line
+    # (apply.py's applied_summary); None leaves the line as it is.
+    summary: str | None = None
 
     def change(self, char: dict):
         """char's card needs redrawing."""
@@ -126,6 +130,22 @@ def said_line(status: list[StatusLine | StatusNotes]) -> str:
     return line
 
 
+# A triggered row as one collection counts it applied: (id of its owner, id
+# of its target, its row's name).
+FiringKey = tuple[int, int, str]
+
+
+@dataclass
+class OutcomeCollector:
+    """The outcomes an operation is collecting, to ask about what they
+    trigger once, at its end (outcome_triggers.py's collect_outcomes), and
+    the rows that happen by themselves (AUTO) applied already as each
+    outcome came. `outcomes` is None while nothing is collecting."""
+
+    outcomes: tuple[Outcome, ...] | None = None
+    auto_fired: frozenset[FiringKey] = frozenset()
+
+
 @dataclass
 class Step:
     """What an operation is given: the fight, the window's (or a test's)
@@ -133,13 +153,22 @@ class Step:
     itself, so what's logged through it clears the status said before.
     `shows`: who shows a StepResult partway through, and returns what the
     status line says then (the combat window, before it asks the GM
-    something); None when nobody does."""
+    something); None when nobody does. `collector`: the outcomes being
+    collected; a caller that runs one operation as several Steps (the
+    combat window: one for each of its methods) gives them all the same."""
 
     fight: Fight
     logger: Logger
     asker: Asker
     result: StepResult = field(default_factory=StepResult)
     shows: Callable[[StepResult], str] | None = None
+    collector: OutcomeCollector = field(default_factory=OutcomeCollector)
+
+    def say_now(self, text: str):
+        """The status line says `text`, shown now: what's logged after it in
+        the same operation clears it, as it would the window's line."""
+        self.result.say(text)
+        self.show_so_far()
 
     def show_so_far(self) -> str:
         """Hand what the operation has left to show so far to `shows`, and

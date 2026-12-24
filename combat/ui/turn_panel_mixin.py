@@ -25,31 +25,28 @@ from PyQt6.QtWidgets import (
 
 import combat.logs.player_log as PlayerLog
 from combat.turns import ActionCost, Phase
-from combat_effects.modifiers import WhenHit
 from combat_effects.triggers import TriggerAim
 from combat.arena.lasting import AreaPrompt
 from combat.fight.monster_actions import monster_action_range
-from combat.lasting_effects.active_effects import ActiveEffect
 from combat.lasting_effects.firings import (
     Firing,
     HitFiring,
     OpportunityAttack,
     PendingAttack,
     TriggerChoice,
-    TriggerMode,
-    TriggerRow,
 )
 from combat.lasting_effects.hits import hit_notes, hit_plan
 from combat.lasting_effects.outcomes import AttackOutcome, Outcome
 from combat.lasting_effects.roll_plans import attack_plan
-from combat.lasting_effects.triggers import (
-    badge_hit_firings,
-    turn_firings,
-    outcome_firings,
-)
+from combat.lasting_effects.triggers import turn_firings
 
 from combat.fight.attack_rolls import armor_bonus, stored_armor
 from combat.fight.apply_hooks import HitAnswer
+from combat.fight.outcome_triggers import (
+    after_attack,
+    collect_outcomes,
+    resolve_outcome_triggers,
+)
 from combat.fight.trigger_answers import (
     answer_firings,
     before_attack_roll,
@@ -71,11 +68,7 @@ from combat.fight.effect_saves import use_legendary_resistance
 from combat.fight.resources import spend_monster_action
 from .conditions_mixin import hit_rider
 from combat.fight.picker.monster_rows import monster_action_options, rolled_as
-from combat.fight.picker.trigger_rows import (
-    badge_trigger_row,
-    trigger_option,
-    triggered_rows,
-)
+from combat.fight.picker.trigger_rows import trigger_option
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import (
     _roll_d20,
@@ -101,11 +94,6 @@ _RIDER_LENGTH = 130
 _CHOOSE_A_TYPE = "type"
 
 
-def _firing_key(firing: HitFiring) -> tuple[int, int, str]:
-    """A firing as one Apply counts it: its owner, its target and its row."""
-    return (id(firing.owner), id(firing.target), firing.row.name)
-
-
 class TurnPanelMixin(CombatWindowState):
     """Mixin for the turn column, monster turns and the players' screen."""
 
@@ -116,10 +104,6 @@ class TurnPanelMixin(CombatWindowState):
     # The buttons for the turn's prompts (_refresh_turn_prompts).
     _turn_prompts_box: QWidget
     _turn_prompts_layout: QVBoxLayout
-    # While an Apply collects its outcomes (_one_trigger_prompt): the AUTO
-    # firings already applied as their hit came, as (owner, target, row)
-    # keys, so the pass at its end asks only about the rest (Q67).
-    _auto_fired: frozenset[tuple[int, int, str]] = frozenset()
 
     # ── Building and refreshing ─────────────────────────────────────────────
 
@@ -727,147 +711,35 @@ class TurnPanelMixin(CombatWindowState):
 
     @contextmanager
     def _one_trigger_prompt(self) -> Iterator[None]:
-        """Collect the attack outcomes of everything inside (an Apply's
-        Times copies, its targets), and ask about what they trigger once, at
-        the end (Q41). What happens by itself (AUTO) is applied as each
-        outcome comes instead, so the Vex the first of two attacks gives
-        counts in the second's roll (Q67). Nested, only the outermost asks."""
-        if self._attack_outcomes is not None:
+        """Collect the outcomes of everything inside (an Apply's Times
+        copies, its targets, the Damage field's hits), and ask about what
+        they trigger once, at the end: outcome_triggers.py's
+        collect_outcomes."""
+        step = window_step(self)
+        hooks = WindowApplyHooks(self, step)
+        with collect_outcomes(step, hooks, ask=self.settings.ask_triggers):
             yield
-            return
-        self._attack_outcomes = ()
-        self._auto_fired = frozenset()
-        try:
-            yield
-            outcomes: list[Outcome] = [*(self._attack_outcomes or ())]
-            done = self._auto_fired
-        finally:
-            self._attack_outcomes = None
-            self._auto_fired = frozenset()
-        self._resolve_attack_triggers(outcomes, done=done)
+        show_step(self, step.result)
 
     def _after_attack(self, outcome: Outcome):
-        """What an attack roll's outcome triggers: asked about now, or with
-        the rest of its Apply's (_one_trigger_prompt), its AUTO rows applied
-        now either way (Q67). Every hit path calls it: the Custom Effect
-        dialog, the main window's Attack roll and Damage fields, a monster's
-        action button. Damage a creature dealt another comes this way too
-        (DamageMixin._deal_damage), for what the one damaged answers it with
-        (TAKES_DAMAGE: Hellish Rebuke), and a creature reduced to 0 Hit
-        Points, for what the one that did it gets (REDUCES_TO_ZERO: Dark
-        One's Blessing)."""
-        if self._attack_outcomes is not None:
-            self._attack_outcomes = (*self._attack_outcomes, outcome)
-            self._apply_auto_firings_now(outcome)
-            return
-        self._resolve_attack_triggers([outcome])
+        """What an attack roll's outcome triggers, asked about now or with the
+        rest of its operation's: outcome_triggers.py's after_attack. The
+        main window's Attack roll and Damage fields and a monster's action
+        button call it."""
+        step = window_step(self)
+        hooks = WindowApplyHooks(self, step)
+        after_attack(step, outcome, hooks, ask=self.settings.ask_triggers)
+        show_step(self, step.result)
 
-    def _apply_auto_firings_now(self, outcome: Outcome):
-        """Apply the AUTO rows `outcome` triggers while its Apply is still
-        collecting (Q67), and remember them so its end doesn't apply them
-        again. A second hit's row is applied again when its gates let it (the
-        Vex the second roll used up is given anew; a Prone target isn't
-        knocked Prone twice; a once-per-turn row is used once). They're
-        applied as at the end: what they trigger in turn is resolved by
-        itself, not collected with the Apply's."""
-        found, _ = self._hit_firings([outcome])
-        autos = [f for f in found if f.mode is TriggerMode.AUTO]
-        if not autos:
-            return
-        collecting, done = self._attack_outcomes, self._auto_fired
-        done = done | {_firing_key(f) for f in autos}
-        status = self._status_label.text()
-        notes: list[str] = []
-        self._attack_outcomes = None
-        try:
-            for firing in autos:
-                self._use_trigger(firing, notes)
-        finally:
-            self._attack_outcomes, self._auto_fired = collecting, done
-        # Logging cleared the hit's own status line; it comes back first.
-        self._show_status("; ".join(part for part in (status, *notes) if part))
-
-    def _hit_firings(
-        self, outcomes: list[Outcome]
-    ) -> tuple[list[HitFiring], list[str]]:
-        """What `outcomes` trigger (outcome_firings: the rows of whoever each
-        is about), and for each hit, what the badges of the creature hit
-        answer it with once its damage is dealt (badge_hit_firings: Armor of
-        Agathys' Cold damage, Q57), each once per (owner, target, row), as
-        the rows are (Q41). With the rows with no uses left, for the status
-        line."""
-
-        def is_dead(char: dict) -> bool:
-            return self._char_death_state(char) == "dead"
-
-        found, spent = outcome_firings(
-            outcomes,
-            triggered_rows,
-            is_dead=is_dead,
-            used_this_turn=self.fight.triggers_used_this_turn(),
-            # A `when`'s distance from the map (arena step 27), and Dark
-            # One's Blessing's knockouts by others near its owner.
-            distance_of=self._attacker_distance_ft,
-            sees_of=self._sees_of,
-            others=self.characters,
-        )
-        seen = {_firing_key(f) for f in found}
-        for outcome in outcomes:
-            if not isinstance(outcome, AttackOutcome):
-                continue
-            for firing in badge_hit_firings(
-                outcome,
-                self._badge_trigger_row,
-                is_dead=is_dead,
-                distance_of=self._attacker_distance_ft,
-                sees_of=self._sees_of,
-            ):
-                if _firing_key(firing) not in seen:
-                    seen.add(_firing_key(firing))
-                    found.append(firing)
-        return found, spent
-
-    def _badge_trigger_row(
-        self, bearer: dict, record: ActiveEffect, modifier: WhenHit
-    ) -> TriggerRow | None:
-        """The row a badge's WhenHit uses, as its caster has it (the bearer,
-        if the caster isn't in the fight any more)."""
-        name = record.get("caster")
-        caster = self._find_character_by_name(name) if name else None
-        return badge_trigger_row(caster or bearer, record.get("source"), modifier)
-
-    def _resolve_attack_triggers(
-        self,
-        outcomes: list[Outcome],
-        done: frozenset[tuple[int, int, str]] = frozenset(),
-    ):
-        """Apply what `outcomes` trigger that happens by itself (AUTO), then
-        ask about the rest in one pop-up (with the setting ask_triggers off,
-        as turn-column buttons instead). What's applied goes through the Custom Effect
-        dialog's path (_apply_row), inside the hit's undo step; a declined
-        one logs a line for the GM only (Q45), but for a Reaction, which
-        logs nothing (R191). Rows with no uses left are
-        left out and said in the status line (Q42). `done`: the AUTO
-        firings applied already, as their hit came (Q67)."""
-        if not outcomes:
-            return
-        found, spent = self._hit_firings(outcomes)
-        found = [f for f in found if _firing_key(f) not in done]
-        status = self._status_label.text()
-        notes = list(spent)
-        for firing in found:
-            if firing.mode is TriggerMode.AUTO:
-                self._use_trigger(firing, notes)
-        asks = [f for f in found if f.mode is TriggerMode.ASK]
-        if asks and not self.settings.ask_triggers:
-            # A button each in the turn column, for the rest of the turn.
-            self._hit_prompts = (*self._hit_prompts, *asks)
-            self._refresh_turn_prompts()
-        elif asks:
-            self._answer_firings(asks, notes)
-        if notes or found:
-            # Logging cleared the hit's own status line; it comes back first.
-            self._show_status("; ".join(part for part in (status, *notes) if part))
+    def _resolve_attack_triggers(self, outcomes: list[Outcome]):
+        """Apply what `outcomes` trigger that happens by itself, then ask about
+        the rest in one pop-up (or as turn-column buttons): outcome_triggers.py's
+        resolve_outcome_triggers. Rolling Initiative calls it."""
+        step = window_step(self)
+        hooks = WindowApplyHooks(self, step)
+        ask = self.settings.ask_triggers
+        resolve_outcome_triggers(step, outcomes, hooks, ask=ask)
+        show_step(self, step.result)
 
     def _answer_firings(
         self, asks: list[HitFiring], notes: list[str]
