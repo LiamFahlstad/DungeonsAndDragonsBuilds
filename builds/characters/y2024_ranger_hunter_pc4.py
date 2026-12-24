@@ -110,7 +110,8 @@ def get_starter_class_builder():
                 ),
             },
             subclass_features_by_level={
-                # Krampus fights alone: Colossus Slayer, not Horde Breaker.
+                # Krampus is the one big target (his two crows die fast): Colossus
+                # Slayer, not Horde Breaker.
                 3: RangerHunterLevel3(hunters_prey=ColossusSlayerChoice()),
             },
         ),

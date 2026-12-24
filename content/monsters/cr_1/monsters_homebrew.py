@@ -10,6 +10,7 @@ from engine.creatures.combatants import (
 )
 from engine.creatures.monster_abilities import (
     CreatureSpecies,
+    Flyby,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -23,6 +24,8 @@ from combat_effects.combat_effect import (
     CombatHitPoints,
     CombatPush,
     EffectRoll,
+    TurnEdge,
+    TurnOf,
 )
 from rules.species import Species
 from combat_effects.area import CombatArea, CombatAreaShape
@@ -1210,8 +1213,96 @@ class PresentMimic(ExtendedCombatantData):
         )
 
 
+class CoalCrow(ExtendedCombatantData):
+    """One of the two crows that fly with Krampus in "A Christmas Guest":
+    they mob whoever stands next to him and blind whoever pins him down,
+    so the party can't lock the boss down alone."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Coal Crow",
+            description="A crow as big as a dog, with soot falling from its feathers and eyes that glow like embers. Krampus's crows sit on the roofs on Christmas Eve and watch the children through the windows, and they caw the names of the naughty ones to their master.",
+            hp=33,
+            ac=13,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 8,
+                Ability.DEXTERITY: 16,
+                Ability.CONSTITUTION: 14,
+                Ability.INTELLIGENCE: 7,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 10,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1",
+            monster_type=MonsterType.FIEND,
+            monster_type_note="",
+            alignment=Alignment.LAWFUL_EVIL,
+            size=CreatureSize.SMALL,
+            ac_note="",
+            hp_formula="6d6 + 12",
+            speed_ground_ft=10,
+            speed_fly_ft=50,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={Skill.PERCEPTION: 2},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.FIRE], note=""),
+            ],
+            damage_immunities=[],
+            condition_immunities=[],
+            senses="darkvision 120 ft., Passive Perception 12",
+            darkvision_ft=120,
+            passive_perception=12,
+            languages="understands Abyssal and Common but can't speak",
+            traits=[
+                Flyby(creature_name="crow"),
+                MonsterAbility(
+                    name="Mobbing",
+                    description="The crow has Advantage on attack rolls against a creature within 5 feet of Krampus.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Beak",
+                    attack_bonus=5,
+                    damage=(
+                        CombatDamage("1d10 + 3", DamageType.PIERCING),
+                        CombatDamage("1d4", DamageType.FIRE),
+                    ),
+                ),
+                SavingThrowEffect(
+                    name="Soot Burst (Recharge 5-6)",
+                    ability=Ability.DEXTERITY,
+                    dc=12,
+                    target="each creature other than Krampus and his crows in a 10-foot Emanation originating from the crow",
+                    damage=(CombatDamage("2d4", DamageType.FIRE),),
+                    failure_effect="and the creature has the Blinded condition until the end of its next turn.",
+                    half_on_success=True,
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.BLINDED, until=(TurnEdge.END, TurnOf.TARGET)
+                        ),
+                    ),
+                    area=CombatArea(CombatAreaShape.EMANATION, 10),
+                    recharge=5,
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
 MONSTERS: tuple[type[ExtendedCombatantData], ...] = (
     AccursedGroupOf3,
+    CoalCrow,
     CommonCultist,
     CurseBodyBroken,
     CurseChannelerOfTheBlackTongues,

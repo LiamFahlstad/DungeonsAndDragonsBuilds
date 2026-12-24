@@ -64,13 +64,16 @@ Against the five level 3 players (`--difficulty`):
   players**) and remove the present. A present broken before it opens never
   releases its toy, so remove that toy instead. The Mimic is revealed when
   someone touches it or it attacks.
-- **Krampus** is 2,300 XP, Beyond High (High on this repo's 1.5x boss budgets).
-  He fights alone. The darkness phase (half damage, Disadvantage on attacks
+- **Krampus** is 2,200 XP, Beyond High (High on this repo's 1.5x boss budgets):
+  Krampus (CR 5) and two Coal Crows (CR 1), so the players can't end the
+  fight by locking him down alone. The crows have Advantage against anyone
+  within 5 feet of him (Mobbing) and blind whoever pins him with Soot Burst;
+  they die in about two hits each, and the darkness doesn't protect them. The darkness phase (half damage, Disadvantage on attacks
   against him until the fuse box, fireplace and tree are lit), using the
   house, and the last stand at 25% HP are run by the GM. His Naughty List
   Advantage, Shadow Step and the sack's escape check are applied by hand.
 
 Monsters (homebrew): Nutcracker Soldier, Possessed Teddy Bear, Mischievous
 Christmas Elf and Wrapped Present in `content/monsters/cr_0/monsters_homebrew.py`,
-Present Mimic in `cr_1`, Runaway Toy Train in `cr_2`, Krampus in `cr_6`.
+Present Mimic and Coal Crow in `cr_1`, Runaway Toy Train in `cr_2`, Krampus in `cr_5`.
 Printable sheets: `python run_monster_sheets.py --encounter a_christmas_guest_old_presents`.

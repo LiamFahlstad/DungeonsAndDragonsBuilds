@@ -30,9 +30,9 @@ from content.monsters.cr_0.monsters_homebrew import (
     PossessedTeddyBear,
     WrappedPresent,
 )
-from content.monsters.cr_1.monsters_homebrew import PresentMimic
+from content.monsters.cr_1.monsters_homebrew import CoalCrow, PresentMimic
 from content.monsters.cr_2.monsters_homebrew import RunawayToyTrain
-from content.monsters.cr_6.monsters_homebrew import Krampus
+from content.monsters.cr_5.monsters_homebrew import Krampus
 
 CONFIG = CampaignSpec(
     name="a_christmas_guest",
@@ -99,7 +99,9 @@ CONFIG = CampaignSpec(
             id="a_christmas_guest_krampus",
             title="Krampus",
             description=(
-                "The boss fight in the family's house. Phase 1, darkness: every light "
+                "The boss fight in the family's house: Krampus and his two Coal Crows, "
+                "who mob anyone within 5 feet of him and blind whoever pins him "
+                "down. Phase 1, darkness: every light "
                 "is out; Krampus takes half damage, attacks against him have "
                 "Disadvantage, and Shadow Step works everywhere. The players relight "
                 "the fuse box (two players together), the fireplace and the Christmas "
@@ -109,11 +111,12 @@ CONFIG = CampaignSpec(
                 "keep them lit for three rounds or defeat him."
             ),
             difficulty=(
-                "Beyond High for five level 3 players (2,300 XP, High 2,000); High on the 1.5x boss budgets. On top of the darkness phase."
+                "Beyond High for five level 3 players (2,200 XP, High 2,000); High on the 1.5x boss budgets. On top of the darkness phase, which protects only Krampus."
             ),
             boss=True,
             monsters=[
                 CombatantSpec(Krampus),
+                CombatantSpec(CoalCrow, "Coal Crow", count=2, group="Coal Crows"),
             ],
         ),
     ],
