@@ -119,7 +119,7 @@ def escalate(step: Step, char: dict, effect: ActiveEffect):
     entry = effect["repeat_save"]
     assert entry is not None  # the caller checks
     caster_name = effect.get("caster")
-    caster = next((c for c in step.fight.characters if c["name"] == caster_name), None)
+    caster = step.fight.character_named(caster_name) if caster_name else None
     badges = [
         badge
         for badge in (effect["name"], *entry.get("also", ()))

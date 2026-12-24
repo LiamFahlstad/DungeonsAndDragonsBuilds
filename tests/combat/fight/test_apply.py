@@ -26,6 +26,7 @@ from combat.fight.new_combatant import combatant_from_character
 from combat.fight.outcome_triggers import collect_outcomes
 from combat.fight.picked import picked_effect
 from combat.fight.picker.effect_options import ATTACKS, effect_options
+from combat.fight.row_user import RowUser
 from combat.fight.saves import CustomEffect, EffectOption
 from combat.fight.step import StatusLine, Step
 from combat.lasting_effects.firings import HitFiring
@@ -50,46 +51,6 @@ from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
 from rules.abilities import Ability
 from rules.damage import DamageType
 
-
-@dataclass
-class _NothingAnswers:
-    """ApplyHooks for a fight played without a window: a triggered row the
-    GM uses (asked through the Asker) is applied as the Use / Cast dialog
-    would apply it picked and left as it is (apply.py's apply_row), and
-    kept in `rows_used` as (owner, row). What the attacks of one _apply
-    came to, as it collected them, is kept in `outcomes`."""
-
-    step: Step
-    outcomes: list[Outcome] = field(default_factory=list)
-    rows_used: list[tuple[str, str]] = field(default_factory=list)
-
-    def apply_row(
-        self,
-        owner: dict,
-        target: dict,
-        option: EffectOption,
-        answers: TriggerOutcome | None,
-        ticked: tuple[int, ...],
-    ) -> bool:
-        row = apply_row(
-            self.step,
-            owner,
-            target,
-            option,
-            answers,
-            ticked,
-            last_save={},
-            hooks=self,
-            settings=_SETTINGS,
-        )
-        if row is not None:
-            self.rows_used.append((owner["name"], option.name))
-        return row is not None
-
-    def edit_trigger(self, firing: HitFiring):
-        raise AssertionError("no row is opened in the dialog here")
-
-
 # Clover's Shield, cast with the free use Magic Initiate gives, as its
 # triggered row is named.
 FREE_SHIELD = "Shield (Magic Initiate)"
@@ -101,6 +62,36 @@ _SETTINGS = DamageSettings(
     monsters_roll_concentration=False,
     monsters_roll_turn_dice=True,
 )
+
+
+@dataclass
+class _NothingAnswers(RowUser):
+    """ApplyHooks for a fight played without a window: a triggered row the
+    GM uses (asked through the Asker) is applied as the Use / Cast dialog
+    would apply it picked and left as it is (row_user.py's RowUser), with
+    the window's default Settings, and kept in `rows_used` as (owner, row).
+    What the attacks of one _apply came to, as it collected them, is kept
+    in `outcomes`."""
+
+    settings: DamageSettings = _SETTINGS
+    outcomes: list[Outcome] = field(default_factory=list)
+    rows_used: list[tuple[str, str]] = field(default_factory=list)
+
+    def apply_row(
+        self,
+        owner: dict,
+        target: dict,
+        option: EffectOption,
+        answers: TriggerOutcome | None,
+        ticked: tuple[int, ...],
+    ) -> bool:
+        used = super().apply_row(owner, target, option, answers, ticked)
+        if used:
+            self.rows_used.append((owner["name"], option.name))
+        return used
+
+    def edit_trigger(self, firing: HitFiring):
+        raise AssertionError("no row is opened in the dialog here")
 
 
 def _creature(name: str, *, hp: int = 40, ac: int = 15, **keys) -> dict:

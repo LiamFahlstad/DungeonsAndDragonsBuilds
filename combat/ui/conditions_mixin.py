@@ -23,7 +23,6 @@ from combat.lasting_effects.active_effects import (
 from combat.lasting_effects.outcomes import TriggerOutcome
 from combat.fight.apply import (
     apply_effect,
-    apply_row,
     goes_on_its_user,
     show_applied,
 )
@@ -274,25 +273,17 @@ class ConditionsMixin(CombatWindowState):
     ) -> bool:
         """Use one picker row of owner's on target, as picking it in the
         Custom Effect dialog and applying it as it's filled in would:
-        combat/fight/apply.py's apply_row, with the dialog's last DC and
+        combat/fight/row_user.py's use_row, with the dialog's last DC and
         attack bonus for one the row leaves unset. What a hit triggers comes
         this way (trigger_answers.py's use_trigger). Returns whether it was
         applied: not if owner is out of what it spends, which the caller
         says."""
         step = window_step(self)
-        used = apply_row(
-            step,
-            owner,
-            target,
-            option,
-            answers,
-            ticked,
-            last_save=self._custom_save,
-            hooks=WindowApplyHooks(self, step),
-            settings=damage_settings(self.settings),
+        used = WindowApplyHooks(self, step).use_row(
+            owner, target, option, answers, ticked
         )
         show_step(self, step.result)
-        return used is not None
+        return used
 
     def _effect_picker(
         self, source: dict | None
