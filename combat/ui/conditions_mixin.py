@@ -15,8 +15,6 @@ from combat.turns import ActionCost, Phase
 from combat.statuses import CombatStatus
 from combat.lasting_effects.active_effects import (
     DurationRequest,
-    drop_repeat_save,
-    repeat_saves,
 )
 from combat.lasting_effects.outcomes import TriggerOutcome
 from combat.fight.apply import (
@@ -39,7 +37,6 @@ from combat.fight.cascade import (
     remove_condition,
     spend_action,
 )
-from combat.fight.repeat_saves import escalates, reminder, roll_repeat
 
 from .state import CombatWindowState
 from .steps import run_step, show_step, window_step
@@ -330,37 +327,6 @@ class ConditionsMixin(CombatWindowState):
         give_effect_condition."""
         source = self.selected_character or self._current_turn_character()
         return run_step(self, give_effect_condition, target, effect, condition, source)
-
-    def _end_of_turn_saves(self, char: dict, escalating: bool = False):
-        """As char's turn ends, the saves that could end a condition on it
-        (combat/fight/repeat_saves.py). A monster rolls, keeping the roll if
-        the turn is undone and passed again; a player rolls at the table, so
-        they get a reminder, as a monster does with the setting
-        monsters_roll_turn_dice off. `escalating`: only the saves whose
-        failure gives more (Sleep's), made before what they're against runs
-        out at this turn's end; otherwise only the others."""
-        if self._char_death_state(char) == "dead":
-            return
-        for effect in list(repeat_saves(char)):
-            condition = effect["name"]
-            if condition not in char["conditions"]:
-                drop_repeat_save(char, condition)
-                continue
-            entry = effect["repeat_save"]
-            if entry is None or escalates(effect) != escalating:
-                continue  # dropped by an earlier save this turn, or not now
-            if char.get("_is_player") or not self.settings.monsters_roll_turn_dice:
-                self._turn_start_notes.append(reminder(char, effect))
-                continue
-            rolls = char.setdefault("_repeat_rolls", {})
-            key = (
-                self.round_number,
-                self.current_turn_idx,
-                condition,
-                entry["ability"],
-            )
-            line, rolls[key] = run_step(self, roll_repeat, char, effect, rolls.get(key))
-            self._turn_start_notes.append(line)
 
     def _show_custom_condition_dialog(
         self, pick: str = "", cost: ActionCost | None = None, kept_area: str = ""

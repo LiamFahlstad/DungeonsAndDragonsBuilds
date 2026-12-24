@@ -25,7 +25,7 @@ class CombatSettings:
     # triggers is asked in a pop-up, or off, as turn-column buttons (Q40).
     ask_triggers: bool = True
     # Dice nobody is asked about (in the Damage section, which has room) (TurnPanelMixin._start_monster_turn,
-    # ConditionsMixin._end_of_turn_saves): off, each is a turn reminder,
+    # repeat_saves.py's end_of_turn_saves): off, each is a turn reminder,
     # rolled at the table (plan principle 13).
     monsters_roll_turn_dice: bool = True
     # Initiative (TurnsMixin._start_combat)

@@ -24,7 +24,7 @@ principle 13 is the rule; this is where each roll stands.
 | Hit Points a badge gives as a turn starts (Heroism) | `_give_trigger_hit_points` | dice from a player's badge, or a monster's with `monsters_roll_turn_dice` off: a turn-column button opening the dialog; a number is given by itself | **built** (8.6) |
 | A badge's Hit Point maximum with dice (Heroes' Feast's 2d10) | rolled as the badge is given (R85) | the dialog's Hit Point maximum box: one total, or one per target | **built** (8.6) |
 | A monster's recharge | `_start_monster_turn` | `monsters_roll_turn_dice` off: a reminder, and ↺ makes the action ready | **built** (8.3) |
-| A monster's repeat save | `_end_of_turn_saves` | `monsters_roll_turn_dice` off: a reminder, as a player's | **built** (8.3) |
+| A monster's repeat save | `repeat_saves.py`'s `end_of_turn_saves` | `monsters_roll_turn_dice` off: a reminder, as a player's | **built** (8.3) |
 | A monster's Concentration save | `_ask_concentration_saves` | `monsters_roll_concentration` off (the default): on its card | already |
 | A player's repeat, Concentration and death saves | nothing | reminders and card buttons | already |
 | A badge's turn-end damage (Spirit Guardians) | its turn-column button opens the dialog | the dialog's boxes | already |

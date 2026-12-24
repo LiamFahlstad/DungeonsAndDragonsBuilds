@@ -97,6 +97,10 @@ class StepResult:
     prompts: list[OpportunityAttack | AreaEntered | HitFiring] = field(
         default_factory=list
     )
+    # What passing the turn noted for the turn column, in order: a save
+    # rolled as a turn ended, or a reminder to roll it at the table. The
+    # window shows them with the next turn's reminders.
+    turn_notes: list[str] = field(default_factory=list)
     # How the last effect applied went, for the turn column's result line
     # (apply.py's applied_summary); None leaves the line as it is.
     summary: str | None = None

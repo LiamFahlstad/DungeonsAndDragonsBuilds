@@ -23,7 +23,7 @@ Decisions. It's a living document, like the other combat plans.
 | Step | What | State |
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
-| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slice 1 done, the duration ticks are `combat/fight/durations.py` |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-2 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9) |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
@@ -340,3 +340,9 @@ with it, next to `balance-monster`, which scores one stat block.
   Follow-up for slice 1's code: a summon spell's creature stays when the
   spell's timer runs out (DI-201); `tick_spell_timers` is where it ends.
   Left of step 2: slices 2-7.
+- **R9 (step 2, slice 2: the end-of-turn saves, 2026-12-24).** The
+  refactor plan's R56 has the details. `repeat_saves.py`'s
+  `end_of_turn_saves` makes them; `StepResult.turn_notes` carries the
+  turn column's lines, which a simulator can read or drop. It takes
+  the setting as `monsters_roll`: a simulator passes True, so every
+  save is rolled. Left of step 2: slices 3-7.

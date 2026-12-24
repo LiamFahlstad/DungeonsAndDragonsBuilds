@@ -347,12 +347,6 @@ class CombatWindowState:
     def _held_by_effect(self, applied: dict, excluding: dict | None = None) -> bool:
         raise NotImplementedError("SpellsMixin._held_by_effect")
 
-    def _end_spell_effects(self, entry: dict):
-        raise NotImplementedError("SpellsMixin._end_spell_effects")
-
-    def _end_of_turn_saves(self, char: dict, escalating: bool = False):
-        raise NotImplementedError("ConditionsMixin._end_of_turn_saves")
-
     def _death_save_buttons(self, char: dict) -> QHBoxLayout:
         raise NotImplementedError("DamageMixin._death_save_buttons")
 

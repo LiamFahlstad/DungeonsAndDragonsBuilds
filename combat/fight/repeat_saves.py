@@ -8,9 +8,9 @@ gives those conditions (Sleep's Unconscious): the badge that stood for the
 effect's conditions stands for them then, so they end with it (waking as it
 takes damage, or the caster's Concentration ending).
 
-The window's ConditionsMixin rolls a monster's end-of-turn saves through
-roll_repeat, and damage.py's deal_hit the saves damage asks for
-(repeat_saves_on_damage); a player's are reminders, rolled at the table."""
+Passing a turn makes the end-of-turn saves (end_of_turn_saves), and
+damage.py's deal_hit the saves damage asks for (repeat_saves_on_damage); a
+player's are reminders, rolled at the table."""
 
 from combat.lasting_effects.active_effects import (
     ActiveEffect,
@@ -19,9 +19,11 @@ from combat.lasting_effects.active_effects import (
     find_effect,
     link_badge,
     note_origin,
+    repeat_saves,
 )
 
 from .cascade import add_condition, remove_condition
+from .health import is_dead
 from .monster_actions import legendary_resistances_left
 from rules.abilities import Ability
 
@@ -172,3 +174,40 @@ def repeat_saves_on_damage(
             line, _ = roll_repeat(step, target, effect, on_damage=True)
             notes.append(line)
     step.result.add_to_status(notes)
+
+
+def end_of_turn_saves(
+    step: Step, char: dict, *, monsters_roll: bool, escalating: bool = False
+):
+    """As char's turn ends, the saves that could end a condition on it, each
+    a line for the turn column (StepResult.turn_notes). A monster rolls when
+    `monsters_roll` (the setting monsters_roll_turn_dice), keeping the roll
+    if the turn is undone and passed again; a player rolls at the table, so
+    the line reminds them, as it does for a monster with `monsters_roll`
+    off. `escalating`: only the saves whose failure gives more (Sleep's),
+    made before what they're against runs out at this turn's end;
+    otherwise only the others. A dead creature makes none."""
+    if is_dead(char):
+        return
+    for effect in list(repeat_saves(char)):
+        condition = effect["name"]
+        if condition not in char["conditions"]:
+            drop_repeat_save(char, condition)
+            continue
+        entry = effect["repeat_save"]
+        if entry is None or escalates(effect) != escalating:
+            continue  # dropped by an earlier save this turn, or not now
+        if char.get("_is_player") or not monsters_roll:
+            step.result.turn_notes.append(reminder(char, effect))
+            continue
+        rolls = char.setdefault("_repeat_rolls", {})
+        key = (
+            step.fight.round_number,
+            step.fight.current_turn_idx,
+            condition,
+            entry["ability"],
+        )
+        line, rolls[key] = roll_repeat(step, char, effect, rolls.get(key))
+        step.result.turn_notes.append(line)
+        # Shown as it's rolled: the next save's lines come after its own.
+        step.show_so_far()

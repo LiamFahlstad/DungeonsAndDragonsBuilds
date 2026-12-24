@@ -64,7 +64,9 @@ LONG_FUNCTIONS = {
 # combat/fight/summons.py's summon_from_spell, R53).
 # -3 at turn passing's duration slice (the three ticks are
 # combat/fight/durations.py's, R55).
-MAX_WINDOW_STATE_STUBS = 195
+# -2 at its end-of-turn saves slice (_end_of_turn_saves is repeat_saves.py's
+# end_of_turn_saves; _end_spell_effects had no caller from another mixin).
+MAX_WINDOW_STATE_STUBS = 193
 MAX_INLINE_STYLES = 23
 
 
