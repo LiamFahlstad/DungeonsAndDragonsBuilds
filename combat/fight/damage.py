@@ -3,27 +3,34 @@
 amount, and what taking it does to its Hit Points and the fight's
 statistics; and one hit dealt, logged, with what it sets off (R45): Bloodied,
 falling Unconscious, failed Death Saving Throws at 0 Hit Points, a summon
-vanishing, a Concentration save owed. What it asks first (what the target
-drops to instead of 0) and what it triggers after are the window's
-(DamageMixin._deal_damage), as the triggers still go through its Use / Cast
-apply path."""
+vanishing, a Concentration save owed. deal_hit is all of one hit: what the
+target answers it with first (Stone's Endurance, Relentless Endurance), the
+damage, the Concentration save and the saves it repeats, and what it
+triggers. The trigger pop-ups are its caller's (ApplyHooks)."""
 
 from dataclasses import dataclass, field
 
 from combat.logged_actions import Action
 from combat.lasting_effects.active_effects import damage_saves
+from combat.lasting_effects.damage_firings import coming_damage_firings, drop_firings
 from combat.lasting_effects.defenses import immune_to_damage, resists, vulnerable_to
+from combat.lasting_effects.firings import HitFiring, TriggerMode
 from combat.lasting_effects.outcomes import (
     BloodiedOutcome,
+    ComingDamage,
     DamageOutcome,
+    DropOutcome,
     KnockoutOutcome,
     Outcome,
 )
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from combat.fight.summoning import vanishes_at_zero_hp
 from rules.conditions import Condition
 from combat_effects.modifiers import EndEvent
 from engine.creatures.combatants import DamageTypeEntry
 
+from .apply_hooks import ApplyHooks
+from .attacks import answered_reduction, apply_reduction
 from .cascade import (
     add_condition,
     apply_bloodied,
@@ -31,8 +38,17 @@ from .cascade import (
     note_health_change,
     remove_condition,
 )
-from .health import DEATH_SAVES_TO_END, damage_at_zero_hp, death_state, dies_outright
+from .concentration_saves import ask_concentration_save
+from .health import (
+    DEAD,
+    DEATH_SAVES_TO_END,
+    damage_at_zero_hp,
+    death_state,
+    dies_outright,
+)
+from .picker.trigger_rows import triggered_rows
 from .player_knowledge import note_damage_defense
+from .repeat_saves import repeat_saves_on_damage
 from .stats import _default_stats, damage_dealt_key, damage_taken_key
 from .step import Step
 from .summons import summons_die_with, vanish_at_zero_hp
@@ -145,9 +161,9 @@ def take_damage(
 
 @dataclass
 class DamageDealt:
-    """What deal_damage leaves the window to finish, in its order: the
+    """What deal_damage leaves deal_hit to finish, in its order: the
     damage taken (after Resistance and Immunity), whether that's owed a
-    Concentration save (DamageMixin._ask_concentration_save asks it), and
+    Concentration save (concentration_saves.py asks it), and
     what the hit triggers, fired after that (DamageOutcome, KnockoutOutcome,
     then bloodied_outcomes', judged once the save is settled)."""
 
@@ -157,7 +173,7 @@ class DamageDealt:
     concentration_save: bool = False
     outcomes: list[Outcome] = field(default_factory=list)
     # The badges whose save it repeats as it takes damage (their record's
-    # "on_damage": Tasha's Hideous Laughter), which the window rolls or
+    # "on_damage": Tasha's Hideous Laughter), which deal_hit rolls or
     # reminds of after the Concentration save (plan step 9.10).
     damage_saves: list[str] = field(default_factory=list)
 
@@ -181,8 +197,8 @@ def deal_damage(
     failed Death Saving Throws if it was at 0 Hit Points already
     (`state_before`, its death state before the hit: two if the hit is
     `critical`, see take_damage_at_zero_hp). It drops to no fewer than
-    `drops_to` Hit Points, what the window asked it drops to instead of 0
-    (DamageMixin._drops_to_instead: Relentless Endurance); if that's above
+    `drops_to` Hit Points, what deal_hit asked it drops to instead of 0
+    (drops_to_instead: Relentless Endurance); if that's above
     0, the hit leaves it there, and it isn't knocked out."""
     taken = 0
     knockout = False
@@ -256,8 +272,8 @@ def deal_damage(
 def bloodied_outcomes(
     dealt: DamageDealt, target: dict, source: dict | None
 ) -> list[Outcome]:
-    """What the one the hit left Bloodied does then (Harvest Undead). The
-    window asks it after the hit's Concentration save, as that save, lost,
+    """What the one the hit left Bloodied does then (Harvest Undead).
+    deal_hit asks it after the hit's Concentration save, as that save, lost,
     can take a badge's Hit Point maximum off, and Bloodied with it."""
     if (
         not dealt.was_bloodied
@@ -266,6 +282,206 @@ def bloodied_outcomes(
     ):
         return [BloodiedOutcome(target, source)]
     return []
+
+
+# ---- One hit, with what it asks first and what it sets off ----
+
+
+@dataclass(frozen=True)
+class DamageSettings:
+    """What the GM has chosen to be asked, and what rolled here, as a
+    creature takes damage: the combat window's Settings of these names. A
+    caller with no GM gives its own."""
+
+    # What a creature answers damage with (Stone's Endurance, Relentless
+    # Endurance) is asked now; off, each is a turn-column button instead
+    # (StepResult.prompts), and the damage is dealt as it is.
+    ask_triggers: bool
+    # Damage taken while concentrating asks for a Concentration save.
+    ask_concentration_saves: bool
+    # A monster's Concentration save is rolled here, not on its card.
+    monsters_roll_concentration: bool
+    # A monster rolls here the saves it repeats as it takes damage; off,
+    # each is a reminder, rolled at the table.
+    monsters_roll_turn_dice: bool
+
+
+def deal_hit(
+    step: Step,
+    target: dict,
+    parts: list[tuple[int, str]],
+    source: dict | None,
+    *,
+    check_resistance: bool,
+    halved: bool,
+    critical: bool,
+    hooks: ApplyHooks,
+    settings: DamageSettings,
+) -> int:
+    """One hit on target (or the damage of a save made for half: `halved`)
+    of each (amount, damage type) in parts, with all it sets off, in order:
+    what target answers the damage with first (answer_coming_damage: Absorb
+    Elements' Resistance, Stone's Endurance), what it can drop to instead
+    of 0 (drops_to_instead: Relentless Endurance), the damage itself
+    (deal_damage, its Resistances and the like counted if
+    `check_resistance`; `critical` fails two Death Saving Throws at 0 Hit
+    Points), the Concentration save it owes, the saves it repeats as it
+    takes damage, and what the hit triggers (hooks.after_attack: Hellish
+    Rebuke, Harvest Undead). What its answers spent or couldn't use is
+    added to the status line at the end. Returns the damage it took, after
+    Resistance and Immunity."""
+    state_before = death_state(target)
+    parts, notes = answer_coming_damage(
+        step,
+        target,
+        parts,
+        source,
+        check_resistance=check_resistance,
+        halved=halved,
+        hooks=hooks,
+        ask=settings.ask_triggers,
+    )
+    if not parts:  # all taken off (Stone's Endurance)
+        step.result.add_to_status(notes)
+        return 0
+    drops_to, drop_notes = drops_to_instead(
+        step,
+        target,
+        parts,
+        source,
+        check_resistance=check_resistance,
+        halved=halved,
+        hooks=hooks,
+        ask=settings.ask_triggers,
+    )
+    notes += drop_notes
+    dealt = deal_damage(
+        step,
+        target,
+        parts,
+        source,
+        check_resistance,
+        halved,
+        critical=critical,
+        state_before=state_before,
+        drops_to=drops_to,
+        ask_concentration=settings.ask_concentration_saves,
+    )
+    if dealt.concentration_save:
+        ask_concentration_save(
+            step,
+            target,
+            dealt.taken,
+            monsters_roll=settings.monsters_roll_concentration,
+        )
+    repeat_saves_on_damage(
+        step, target, dealt.damage_saves, monsters_roll=settings.monsters_roll_turn_dice
+    )
+    for outcome in (*dealt.outcomes, *bloodied_outcomes(dealt, target, source)):
+        hooks.after_attack(outcome)
+    # After the damage, whose log lines cleared the status line.
+    step.result.add_to_status(notes)
+    return dealt.taken
+
+
+def answer_coming_damage(
+    step: Step,
+    target: dict,
+    parts: list[tuple[int, str]],
+    source: dict | None,
+    *,
+    check_resistance: bool,
+    halved: bool,
+    hooks: ApplyHooks,
+    ask: bool,
+) -> tuple[list[tuple[int, str]], list[str]]:
+    """What target answers `parts` with before they're dealt
+    (WOULD_TAKE_DAMAGE, damage_firings.py), before Resistance counts: what
+    a row gives (Absorb Elements' Resistance) counts against this damage,
+    and what it rolls (Stone's Endurance's 1d12 + Constitution) comes off
+    it. A row used by itself is applied (hooks.use_trigger), the rest asked
+    (hooks.answer_firings); when `ask` is off (the setting ask_triggers),
+    each is a turn-column button instead, and the damage is dealt as it is.
+    Returns the damage left and what the status line should say once it's
+    dealt."""
+    coming = [  # halved if it saved, leaving out what it's immune to
+        (amount // 2 if halved else amount, kind or "")
+        for amount, kind in parts
+        if damage_after_defenses(target, amount, kind, check_resistance, halved)
+    ]
+    outcome = ComingDamage(
+        target,
+        source,
+        sum(amount for amount, _ in coming),
+        tuple(dict.fromkeys(kind for _, kind in coming)),
+    )
+    found, spent = coming_damage_firings(
+        outcome, triggered_rows, is_dead=lambda char: death_state(char) == DEAD
+    )
+    if not found:
+        return parts, []
+    if not ask:
+        step.result.prompts.extend(found)
+        return parts, []
+    notes = list(spent)
+    answered: list[tuple[HitFiring, int | None]] = []
+    for firing in found:
+        if firing.mode is TriggerMode.AUTO and hooks.use_trigger(firing, notes):
+            answered.append((firing, None))
+    asks = [firing for firing in found if firing.mode is TriggerMode.ASK]
+    if asks:
+        answered += hooks.answer_firings(asks, notes)
+    reduction = answered_reduction(step, target, answered)
+    return apply_reduction(parts, reduction), notes
+
+
+def drops_to_instead(
+    step: Step,
+    target: dict,
+    parts: list[tuple[int, str]],
+    source: dict | None,
+    *,
+    check_resistance: bool,
+    halved: bool,
+    hooks: ApplyHooks,
+    ask: bool,
+) -> tuple[int, list[str]]:
+    """The Hit Points target drops to instead of 0, if `parts` would drop
+    it there and it uses something that says so (DROPS_TO_ZERO: Relentless
+    Endurance's 1), before any of the damage is dealt: applied by itself
+    when there's nothing to decide (hooks.use_trigger), otherwise asked
+    (hooks.answer_firings). 0 when nothing is used. When `ask` is off (the
+    setting ask_triggers), what would be asked is a turn-column button
+    instead (picked late, it brings target back up), and target drops.
+    Also what the status line should say of it once the damage is dealt
+    ("Relentless Endurance: no uses left")."""
+    if target["hp"] <= 0:
+        return 0, []
+    damage = sum(
+        damage_after_defenses(target, amount, kind, check_resistance, halved)
+        for amount, kind in parts
+    )
+    past_temp = damage - min(target.get("temp_hp", 0), damage)
+    if past_temp < target["hp"]:
+        return 0, []
+    found, spent = drop_firings(
+        DropOutcome(target, source, damage, past_temp - target["hp"]),
+        triggered_rows,
+        maximum=hit_point_maximum(target),
+    )
+    notes = list(spent)
+    if not found:
+        return 0, notes
+    used = []
+    for firing in found:
+        if firing.mode is TriggerMode.AUTO and hooks.use_trigger(firing, notes):
+            used.append(firing)
+    asks = [firing for firing in found if firing.mode is TriggerMode.ASK]
+    if asks and not ask:
+        step.result.prompts.extend(asks)
+    elif asks and not used:
+        used += [firing for firing, _ in hooks.answer_firings(asks, notes)]
+    return max((firing.row.drops_to for firing in used), default=0), notes
 
 
 def damage_target(

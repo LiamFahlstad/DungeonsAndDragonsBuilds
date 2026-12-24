@@ -12,7 +12,7 @@ from typing import Concatenate, ParamSpec, TypeVar
 from combat.turns import ActionCost
 from combat.arena.lasting import AreaPrompt
 from combat.lasting_effects.firings import HitFiring, OpportunityAttack
-from combat.fight.step import AreaEntered, Step, StepResult
+from combat.fight.step import AreaEntered, Step, StepResult, StatusNotes
 
 from .state import CombatWindowState
 
@@ -52,8 +52,12 @@ def show_step(app: CombatWindowState, result: StepResult):
         for char in result.changed:
             app._rebuild_card(char)
     _offer_prompts(app, result.prompts)
-    for text in result.status:
-        app._show_status(text)
+    for line in result.status:
+        if isinstance(line, StatusNotes):
+            said = app._status_label.text()
+            app._show_status("; ".join(part for part in (said, *line.notes) if part))
+        else:
+            app._show_status(line.text)
     for char, action_type in result.spent:
         if action_type != ActionCost.REACTION:
             continue
@@ -78,22 +82,25 @@ def show_step(app: CombatWindowState, result: StepResult):
 
 
 def _offer_prompts(
-    app: CombatWindowState, prompts: list[OpportunityAttack | AreaEntered]
+    app: CombatWindowState,
+    prompts: list[OpportunityAttack | AreaEntered | HitFiring],
 ):
-    """Add a move's turn-column buttons in the order it came to them: an
+    """Add the turn-column buttons an operation came to, in order: an
     Opportunity Attack unless the same attacker, mover and kind has one
-    already (one button however often it walks), and a kept area's button
-    for whoever entered it, when its rules act then (ArenaMixin's
-    _area_entered)."""
-    attacks = False
+    already (one button however often it walks), a kept area's button for
+    whoever entered it, when its rules act then (ArenaMixin's
+    _area_entered), and a trigger offered instead of asked."""
+    buttons = False
     for prompt in prompts:
         if isinstance(prompt, AreaEntered):
             app._area_entered(prompt.who, prompt.area, prompt.when)
             continue
-        attacks = True
-        if not any(_same_attack(prompt, p) for p in app._hit_prompts):
+        buttons = True
+        if isinstance(prompt, HitFiring):
             app._hit_prompts = (*app._hit_prompts, prompt)
-    if attacks:
+        elif not any(_same_attack(prompt, p) for p in app._hit_prompts):
+            app._hit_prompts = (*app._hit_prompts, prompt)
+    if buttons:
         app._refresh_turn_prompts()
 
 

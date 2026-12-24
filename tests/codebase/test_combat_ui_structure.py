@@ -57,7 +57,8 @@ LONG_FUNCTIONS = {
 # -1 as the card's death-save buttons became DamageMixin's own row.
 # (+1 for the card menu's Remove all conditions, -1 as CardsMixin took it.)
 # -4 at step 5.4's apply slice (the apply path is combat/fight/apply.py's).
-MAX_WINDOW_STATE_STUBS = 203
+# -1 at its damage slice (_drop_firings: damage.py's deal_hit asks it, R50).
+MAX_WINDOW_STATE_STUBS = 202
 MAX_INLINE_STYLES = 23
 
 
@@ -129,7 +130,7 @@ MAX_FILE_LINES = 1000  # Q6
 # Repo-relative path -> the most lines it may have, and what happens to it:
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
-    "combat/ui/arena_mixin.py": (1617, "split in 9b, after step 7"),
+    "combat/ui/arena_mixin.py": (1608, "split in 9b, after step 7"),
     "combat/ui/use_cast/dialog.py": (
         1852,
         "9b moved its text helpers to use_cast/texts.py; UseCastDialog"
@@ -140,7 +141,7 @@ LONG_FILES = {
         "9b moves the More Info panel to dialogs/more_info.py",
     ),
     # +1 in the clean-code plan's Effects Step 1: three imports where one was.
-    "combat/ui/turn_panel_mixin.py": (1136, "split in 9b, after step 7"),
+    "combat/ui/turn_panel_mixin.py": (1126, "split in 9b, after step 7"),
 }
 
 

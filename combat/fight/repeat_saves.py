@@ -9,8 +9,8 @@ effect's conditions stands for them then, so they end with it (waking as it
 takes damage, or the caster's Concentration ending).
 
 The window's ConditionsMixin rolls a monster's end-of-turn saves through
-roll_repeat, and DamageMixin the saves damage asks for; a player's are
-reminders, rolled at the table."""
+roll_repeat, and damage.py's deal_hit the saves damage asks for
+(repeat_saves_on_damage); a player's are reminders, rolled at the table."""
 
 from combat.lasting_effects.active_effects import (
     ActiveEffect,
@@ -145,3 +145,30 @@ def spend_legendary_resistance(step: Step, char: dict):
     )
     step.result.change(char)
     step.result.views = True
+
+
+def repeat_saves_on_damage(
+    step: Step, target: dict, badges: list[str], *, monsters_roll: bool
+):
+    """The saves target repeats as it took damage, one for each of `badges`
+    still on it (Tasha's Hideous Laughter's, with Advantage): a monster
+    rolls when `monsters_roll` (the setting monsters_roll_turn_dice), and
+    the status line says how it went; a player's, or any with it off, is a
+    GM-only log line, to roll at the table."""
+    notes = []
+    for badge in badges:
+        effect = find_effect(target, badge)
+        if effect is None or effect["repeat_save"] is None:
+            continue  # ended with one before it
+        if badge not in target["conditions"]:
+            continue
+        if target.get("_is_player") or not monsters_roll:
+            step.log(
+                f"{reminder(target, effect, on_damage=True)} (at the table)",
+                character=target["name"],
+                public=False,
+            )
+        else:
+            line, _ = roll_repeat(step, target, effect, on_damage=True)
+            notes.append(line)
+    step.result.add_to_status(notes)

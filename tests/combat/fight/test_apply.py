@@ -2,11 +2,13 @@
 (combat/fight/apply.py's apply_effect): what it costs, the attack roll or
 saving throw on each target, the damage and the condition, logged through
 a RecordingLogger and asked through a ScriptedAsker, with test hooks in
-which nothing in the fight answers anything.
+which nothing in the fight answers anything, or the creature hit answers
+the hit: the contract a caller with no window relies on.
 
 Expected values are the 2024 rules: the Rules Glossary's Attack Roll,
-Critical Hit, Saving Throw and Legendary Resistance (SourceTexts/
-RulesGlossary/), and the Action economy's one Action a turn."""
+Critical Hit, Saving Throw, Resistance, Concentration and Legendary
+Resistance (SourceTexts/RulesGlossary/), the Action economy's one Action a
+turn, and Shield's and Deflect Attacks' answers to a hit."""
 
 from dataclasses import dataclass, field
 
@@ -16,15 +18,17 @@ from combat.fight.apply import apply_effect
 from combat.fight.apply_hooks import HitAnswer
 from combat.fight.asker import ScriptedAsker
 from combat.fight.attack_rolls import AttackRoll
-from combat.fight.damage import deal_damage
+from combat.fight.damage import DamageSettings
 from combat.fight.fight import Fight
-from combat.fight.health import death_state
 from combat.fight.logger import RecordingLogger
 from combat.fight.saves import CustomEffect
-from combat.fight.step import Step
+from combat.fight.step import StatusLine, Step
+from combat.lasting_effects.firings import HitFiring
 from combat.lasting_effects.outcomes import AttackOutcome, FailedSaveOutcome, Outcome
 from combat.turns import ActionCost, Phase
+from engine.creatures.combatants import DamageTypeEntry
 from rules.abilities import Ability
+from rules.damage import DamageType
 
 
 @dataclass
@@ -53,29 +57,33 @@ class _NothingAnswers:
     ) -> bool:
         return False
 
-    def deal_damage(
-        self,
-        target: dict,
-        parts: list[tuple[int, str]],
-        source: dict | None,
-        *,
-        check_resistance: bool,
-        halved: bool,
-        critical: bool,
-    ) -> int:
-        dealt = deal_damage(
-            self.step,
-            target,
-            parts,
-            source,
-            check_resistance,
-            halved,
-            critical=critical,
-            state_before=death_state(target),
-            drops_to=0,
-            ask_concentration=True,
-        )
-        return dealt.taken
+    def use_trigger(self, firing: HitFiring, notes: list[str]) -> bool:
+        raise AssertionError("no creature here has a triggered row")
+
+    def answer_firings(
+        self, asks: list[HitFiring], notes: list[str]
+    ) -> list[tuple[HitFiring, int | None]]:
+        raise AssertionError("no creature here has a triggered row")
+
+
+@dataclass
+class _HitAnswered(_NothingAnswers):
+    """ApplyHooks where the creature hit answers each hit with `answer`
+    (Shield turning it into a miss, Deflect Attacks taking some off)."""
+
+    answer: HitAnswer = HitAnswer(hits=True)
+
+    def before_hit(self, outcome: AttackOutcome) -> HitAnswer:
+        return self.answer
+
+
+# The combat window's default Settings: what damage asks and rolls.
+_SETTINGS = DamageSettings(
+    ask_triggers=True,
+    ask_concentration_saves=True,
+    monsters_roll_concentration=False,
+    monsters_roll_turn_dice=True,
+)
 
 
 def _creature(name: str, *, hp: int = 40, ac: int = 15, **keys) -> dict:
@@ -98,7 +106,14 @@ def _step(*chars: dict, asker: ScriptedAsker | None = None) -> Step:
     return Step(fight, RecordingLogger(), asker or ScriptedAsker())
 
 
-def _apply(step: Step, effect: CustomEffect, source: dict, *targets: dict, **kw):
+def _apply(
+    step: Step,
+    effect: CustomEffect,
+    source: dict,
+    *targets: dict,
+    saved_targets: list[dict] | None = None,
+    hooks: _NothingAnswers | None = None,
+):
     """effect used by source (who pays for it) on targets."""
     return apply_effect(
         step,
@@ -106,8 +121,9 @@ def _apply(step: Step, effect: CustomEffect, source: dict, *targets: dict, **kw)
         list(targets),
         source=source,
         caster=source,
-        saved_targets=kw.get("saved_targets", []),
-        hooks=_NothingAnswers(step),
+        saved_targets=saved_targets or [],
+        hooks=hooks or _NothingAnswers(step),
+        settings=_SETTINGS,
     )
 
 
@@ -254,7 +270,7 @@ def test_nothing_is_applied_when_every_target_is_dead():
     applied = _apply(step, _slash(orc, AttackRoll(total=20)), fighter, orc)
 
     assert applied is None
-    assert step.result.status == ["Nothing applied: every target is dead."]
+    assert step.result.status == [StatusLine("Nothing applied: every target is dead.")]
 
 
 @pytest.mark.parametrize("go_ahead", [False, True])
@@ -275,3 +291,92 @@ def test_a_second_action_in_a_turn_is_asked_about_first(go_ahead):
     assert (applied is not None) is go_ahead
     assert orc["hp"] == (40 - 7 if go_ahead else 40)
     assert fighter["action_uses"][ActionCost.ACTION] == (2 if go_ahead else 1)
+
+
+def _attacks(hooks: _NothingAnswers) -> list[AttackOutcome]:
+    """What the attacks came to, as hooks.after_attack was told, without
+    what the damage set off (DamageOutcome)."""
+    return [o for o in hooks.outcomes if isinstance(o, AttackOutcome)]
+
+
+def test_a_hit_answered_with_a_miss_deals_no_damage():
+    """Shield's +5 AC counts "against the triggering attack", so a hit can
+    become a miss, and a miss deals no damage: what the attack comes to is
+    a miss with 0 damage."""
+    fighter, wizard = _creature("Fighter"), _creature("Wizard", ac=12)
+    step = _step(fighter, wizard)
+    hooks = _HitAnswered(step, answer=HitAnswer(hits=False))
+
+    applied = _apply(
+        step, _slash(wizard, AttackRoll(total=14)), fighter, wizard, hooks=hooks
+    )
+
+    assert applied is not None and applied.rolls == (False,)
+    assert wizard["hp"] == 40
+    assert [(type(o), o.hit, o.damage_dealt) for o in _attacks(hooks)] == [
+        (AttackOutcome, False, 0)
+    ]
+    assert hooks.outcomes == _attacks(hooks)  # nothing else came of it
+
+
+def test_a_hit_answered_with_a_reduction_takes_it_off_the_damage():
+    """Deflect Attacks reduces "the attack's total damage against you": 3
+    off a 7 Slashing hit leaves 4."""
+    fighter, monk = _creature("Fighter"), _creature("Monk", ac=15)
+    step = _step(fighter, monk)
+    hooks = _HitAnswered(step, answer=HitAnswer(hits=True, reduction=3))
+
+    applied = _apply(
+        step, _slash(monk, AttackRoll(total=20)), fighter, monk, hooks=hooks
+    )
+
+    assert applied is not None and applied.rolls == (True,)
+    assert monk["hp"] == 40 - 4
+
+
+def test_each_attack_is_answered_once_with_the_damage_it_dealt():
+    """One attack roll per target, each answered once (after_attack) with
+    the damage that target took: all 7 for the Orc, half of it rounded down
+    for the Ogre, which has Resistance to Slashing damage."""
+    fighter, orc = _creature("Fighter"), _creature("Orc", ac=15)
+    ogre = _creature(
+        "Ogre",
+        ac=15,
+        damage_resistances=[DamageTypeEntry(damage_types=[DamageType.SLASHING])],
+    )
+    step = _step(fighter, orc, ogre)
+    hooks = _NothingAnswers(step)
+    effect = CustomEffect(
+        name="Longsword",
+        damage=[(7, "Slashing")],
+        attack_bonus=5,
+        typed_attacks={id(orc): AttackRoll(total=20), id(ogre): AttackRoll(total=20)},
+    )
+
+    _apply(step, effect, fighter, orc, ogre, hooks=hooks)
+
+    assert [(o.target["name"], o.hit, o.damage_dealt) for o in _attacks(hooks)] == [
+        ("Orc", True, 7),
+        ("Ogre", True, 3),
+    ]
+
+
+@pytest.mark.parametrize("damage, dc", [(7, 10), (30, 15)])
+def test_damage_taken_while_concentrating_owes_a_save(damage, dc):
+    """Concentration: taking damage asks for a Constitution save, "DC 10 or
+    half the damage taken (round down), whichever number is higher": a
+    player's is owed on its card, to roll at the table."""
+    fighter = _creature("Fighter")
+    cleric = _creature("Cleric", conditions=["Concentrating"], _is_player=True)
+    step = _step(fighter, cleric)
+    effect = CustomEffect(
+        name="Longsword",
+        damage=[(damage, "Slashing")],
+        attack_bonus=5,
+        typed_attacks={id(cleric): AttackRoll(total=20)},
+    )
+
+    _apply(step, effect, fighter, cleric)
+
+    assert cleric["concentration_checks"] == [dc]
+    assert "Concentrating" in cleric["conditions"]

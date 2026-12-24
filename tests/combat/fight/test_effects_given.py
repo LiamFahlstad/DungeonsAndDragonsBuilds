@@ -28,7 +28,7 @@ from combat.fight.logger import RecordingLogger
 from combat.fight.resources import effect_lacks
 from combat.fight.saves import CustomEffect, EffectOption, OptionKind
 from combat.fight.spells import active_spell_record
-from combat.fight.step import Step
+from combat.fight.step import StatusLine, Step
 from combat.fight.wild_shape import can_cast_or_say
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.wild_shape import assume_form, form_badge
@@ -199,7 +199,9 @@ def test_a_druid_in_a_beast_form_casts_only_its_circle_spells():
     assert can_cast_or_say(step, druid, "Moonbeam")
     assert not can_cast_or_say(step, druid, "Thunderwave")
     assert step.result.status == [
-        f"No spell cast: {druid['name']} can't cast Thunderwave in Brown Bear form."
+        StatusLine(
+            f"No spell cast: {druid['name']} can't cast Thunderwave in Brown Bear form."
+        )
     ]
 
 

@@ -16,6 +16,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, Spot
 from combat.fight import apply
+from combat.fight.moves import push_targets
 from combat.fight.picker.effect_options import effect_options
 from combat.lasting_effects.firings import OpportunityAttack
 from combat.logs.files import read_json
@@ -25,6 +26,7 @@ from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from combat_effects.combat_effect import CombatPush
 from engine.items.unarmed_strike_effects import SHOVE_PRONE, SHOVE_PUSH
+from combat.ui.steps import run_step
 from tests._combat_ui import make_ui
 
 
@@ -202,7 +204,7 @@ def test_too_big_for_the_push_stays_and_is_logged(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path, monkeypatch)
     tiger["size"] = CreatureSize.HUGE
     mastery = CombatPush(10, up_to=True, largest=CreatureSize.LARGE)
-    lines = ui._push_targets(player, mastery, [tiger], "Push")
+    lines = run_step(ui, push_targets, player, mastery, [tiger], "Push")
     assert _at(tiger) == Cell(6, 5)
     assert lines == ["Tiger isn't moved by Push: only Large or smaller is."]
     assert _logged(ui, lines[0])

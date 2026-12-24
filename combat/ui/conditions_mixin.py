@@ -24,7 +24,6 @@ from combat.lasting_effects.active_effects import (
 from combat.lasting_effects.outcomes import FailedSaveOutcome, TriggerOutcome
 from combat.lasting_effects.triggers import outcome_firings
 from combat.fight.apply import EffectApplied, apply_effect
-from combat.fight.effect_saves import save_against_effect
 from combat.fight.picker.effect_options import COLLAPSED_CATEGORIES, effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.effects_given import (
@@ -51,7 +50,7 @@ from .tree_filter import filter_category_tree
 from .undo import undoable
 from .use_cast.dialog import UseCastDialog
 from .use_cast.texts import SUMMARY_COLOR, where_from
-from .window_apply_hooks import WindowApplyHooks
+from .window_apply_hooks import WindowApplyHooks, damage_settings
 
 
 def hit_rider(option: EffectOption) -> CustomEffect | None:
@@ -245,6 +244,7 @@ class ConditionsMixin(CombatWindowState):
             caster=self.selected_character,
             saved_targets=list(self._saved_targets),
             hooks=WindowApplyHooks(self, step),
+            settings=damage_settings(self.settings),
         )
         show_step(self, step.result)
         if applied is not None:
@@ -392,17 +392,6 @@ class ConditionsMixin(CombatWindowState):
         give_effect_condition."""
         source = self.selected_character or self._current_turn_character()
         return run_step(self, give_effect_condition, target, effect, condition, source)
-
-    def _roll_effect_save(
-        self, target: dict, effect: CustomEffect, source: dict | None = None
-    ) -> bool:
-        """Target's save against the effect, logged: combat/fight/
-        effect_saves.py's save_against_effect."""
-        step = Step(self.fight, self.logger, self.asker)
-        hooks = WindowApplyHooks(self, step)
-        saved = save_against_effect(step, target, effect, source, hooks)
-        show_step(self, step.result)
-        return saved
 
     def _reroll_failed_save(
         self, failed: FailedSaveOutcome, effect: CustomEffect

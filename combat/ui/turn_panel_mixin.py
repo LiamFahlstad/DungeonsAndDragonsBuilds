@@ -41,9 +41,8 @@ from combat.lasting_effects.firings import (
     TriggerRow,
 )
 from combat.lasting_effects.hits import hit_notes, hit_plan
-from combat.lasting_effects.outcomes import AttackOutcome, DropOutcome, Outcome
+from combat.lasting_effects.outcomes import AttackOutcome, Outcome
 from combat.lasting_effects.roll_plans import attack_plan
-from combat.lasting_effects.stats_in_use import hit_point_maximum
 from combat.lasting_effects.triggers import (
     attack_roll_firings,
     badge_hit_firings,
@@ -52,7 +51,6 @@ from combat.lasting_effects.triggers import (
     outcome_firings,
 )
 
-from combat.lasting_effects.damage_firings import drop_firings
 from combat.fight.attack_rolls import armor_bonus, stored_armor
 from combat.fight.attacks import settle_answered_hit
 from .log_feed import LogFeed
@@ -992,14 +990,6 @@ class TurnPanelMixin(CombatWindowState):
         # Logging cleared the hit's own status line; it comes back first.
         self._show_status("; ".join(part for part in (status, *notes) if part))
         return hits, reduction
-
-    def _drop_firings(self, outcome: DropOutcome) -> tuple[list[HitFiring], list[str]]:
-        """What the creature outcome's damage would drop to 0 Hit Points can
-        use instead (drop_firings: Relentless Endurance), for
-        DamageMixin._drops_to_instead, which asks."""
-        return drop_firings(
-            outcome, triggered_rows, maximum=hit_point_maximum(outcome.target)
-        )
 
     def _ask_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
         """The pop-up (trigger_prompt.py). Tests replace this, so no modal

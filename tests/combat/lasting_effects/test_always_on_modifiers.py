@@ -391,7 +391,6 @@ def test_a_monsters_concentration_save_counts_war_caster(fight, monkeypatch):
     makes it a save against a magical effect is the GM's to judge, so the
     Tiger's Magic Resistance is noted, not counted."""
     ui, _, tiger = fight
-    ui.settings.monsters_roll_concentration = True
     tiger["Saving Throws"] = {"CON": 2}
     tiger["_feature_objects"] = [WarCaster(4, Ability.WISDOM)]
     tiger["conditions"].append("Concentrating")
@@ -399,7 +398,7 @@ def test_a_monsters_concentration_save_counts_war_caster(fight, monkeypatch):
         {"name": "Hold", "time_left": 60, "duration": 60, "concentration": True}
     ]
     _d20s(monkeypatch, 6, 12)
-    ui._ask_concentration_save(tiger, 10)
+    ui._roll_concentration(tiger, 10)
     assert "Concentrating" in tiger["conditions"]
     assert (
         "Tiger keeps concentration (DC 10, rolled 14, War Caster: Advantage,"

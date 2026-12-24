@@ -146,13 +146,12 @@ from combat.arena.speeds import (
 )
 from combat.arena.terrain import Light, MapObject
 from combat_effects.area import AreaTiming
-from combat_effects.combat_effect import CombatPush
 
 from .area_request import AreaMove, AreaRequest
 from .arena_view import ArenaView, token_rows
 from combat.fight.effects_given import area_where
 from combat.fight.falling import land_fallers
-from combat.fight.moves import MoveKind, hazards_under, move_combatant, push_targets
+from combat.fight.moves import MoveKind, hazards_under, move_combatant
 from combat.fight.picker.effect_options import area_effect_row
 from combat.fight.picker.pick_ranges import spell_range_ft
 from combat.fight.picker.spell_rows import spell_named
@@ -1294,14 +1293,6 @@ class ArenaMixin(CombatWindowState):
         """Put char's anchor on `cell`, one undo step: combat/fight/moves.py's
         move_combatant."""
         run_step(self, move_combatant, char, cell, kind)
-
-    def _push_targets(
-        self, pusher: dict, push: CombatPush, targets: list[dict], label: str
-    ) -> list[str]:
-        """Move each of `targets` (those `label` landed on) as `push` says,
-        part of the Apply's undo step: combat/fight/moves.py's push_targets.
-        Returns the lines to show."""
-        return run_step(self, push_targets, pusher, push, targets, label)
 
     def _distance_note(self, target: dict) -> str:
         """ " (25 ft.)": how far `target` is from the source, for the target

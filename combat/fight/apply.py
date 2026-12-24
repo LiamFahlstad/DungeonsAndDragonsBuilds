@@ -5,9 +5,10 @@ Concentration, a kept area) and its push. The combat window's Apply calls
 it (ConditionsMixin._apply_effect_to_targets) and draws what it hands
 back; anything else that plays a fight can call it the same way.
 
-What still asks the GM in the middle (what the creatures answer an attack,
-a hit, a failed save or damage with, a spell's summon) goes through the
-ApplyHooks it's given (combat/fight/apply_hooks.py)."""
+Its damage is damage.py's deal_hit. What still asks the GM in the middle
+(what the creatures answer an attack, a hit, a failed save or damage with,
+a spell's summon) goes through the ApplyHooks it's given (combat/fight/apply_hooks.py).
+"""
 
 from dataclasses import dataclass, field
 
@@ -20,6 +21,7 @@ from .apply_hooks import ApplyHooks
 from .attack_rolls import armor_in_use
 from .attacks import apply_reduction, resolve_attack_roll
 from .cascade import heal_target, remove_condition
+from .damage import DamageSettings, deal_hit
 from .effect_saves import save_against_effect, save_damage
 from .effects_given import (
     give_effect_conditions,
@@ -94,6 +96,7 @@ def apply_effect(
     caster: dict | None,
     saved_targets: list[dict],
     hooks: ApplyHooks,
+    settings: DamageSettings,
 ) -> EffectApplied | None:
     """Apply effect to every living one of `targets`: what it costs caster
     (who pays, if anyone), then with an attack roll, source rolls against
@@ -102,7 +105,8 @@ def apply_effect(
     rolls, and a save halves the damage (or avoids it) and avoids the
     condition. With neither, everyone takes it all, except `saved_targets`,
     who saved by hand and count the same. Healing and Temporary Hit Points
-    go to every target first, whatever the roll. None when nothing was
+    go to every target first, whatever the roll. `settings`: what the
+    damage asks and rolls (damage.py's deal_hit). None when nothing was
     applied (every target is dead, or it wasn't paid for)."""
     # A summon spell lands on nobody, whoever is targeted: it makes its
     # creature once it's paid for.
@@ -139,7 +143,7 @@ def apply_effect(
     to_push: list[dict] = []
     for target in living:
         saved = any(target is s for s in saved_targets)
-        on = _apply_to_target(step, effect, target, source, saved, hooks)
+        on = _apply_to_target(step, effect, target, source, saved, hooks, settings)
         rolls += on.rolls
         if on.attack is not None:
             attacks.append(on.attack)
@@ -168,6 +172,7 @@ def _apply_to_target(
     source: dict | None,
     saved: bool,
     hooks: ApplyHooks,
+    settings: DamageSettings,
 ) -> _OnTarget:
     """effect on one living target: its Hit Points, its attack roll or save,
     its damage, what the attack triggers, and the conditions it gives and
@@ -205,13 +210,16 @@ def _apply_to_target(
     dealt = 0
     if damage and not after_save.avoided:
         critical = attack is not None and attack.critical
-        dealt = hooks.deal_damage(
+        dealt = deal_hit(
+            step,
             target,
             damage,
             source,
             check_resistance=effect.count_resistances,
             halved=after_save.halved,
             critical=critical,
+            hooks=hooks,
+            settings=settings,
         )
         if not any(c is target for c in step.fight.characters):
             return on  # a summon that vanished at 0 HP

@@ -22,7 +22,7 @@ Decisions. It's a living document, like the other combat plans.
 
 | Step | What | State |
 |---|---|---|
-| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window; damage's triggers and the Concentration save (in `ApplyHooks.deal_damage`), then the trigger pop-ups, are left |
+| 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | Started (R2, R4): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`); left: the triggers, whose pop-ups are still `ApplyHooks` (slice 3), and a spell's summon (slice 4) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | Not started |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
@@ -221,3 +221,21 @@ with it, next to `balance-monster`, which scores one stat block.
   calls it instead of writing the rule out twice. `ApplyHooks.deal_damage`
   names its flag `halved` (it was `saved`, which it doesn't mean) and takes
   its flags by keyword.
+- **R4 (step 1, second slice, 2026-12-24).** Damage is the core's (the
+  refactor plan's R50 has the details). `combat/fight/damage.py`'s
+  `deal_hit(step, target, parts, source, *, check_resistance, halved,
+  critical, hooks, settings) -> int` is all of one hit: what the target
+  answers it with first (`answer_coming_damage`), what it drops to instead
+  of 0 (`drops_to_instead`), the damage (`deal_damage`), the Concentration
+  save (`combat/fight/concentration_saves.py`), the saves it repeats as it
+  takes damage (`repeat_saves.py`'s `repeat_saves_on_damage`) and what it
+  triggers. `apply_effect` calls it itself, so `ApplyHooks.deal_damage`
+  went; the trigger pop-ups are two new hooks, `use_trigger` and
+  `answer_firings`, which slice 3 makes core logic and one Asker question.
+  The GM's Settings that change it come in as `DamageSettings` (passed to
+  `apply_effect` and `deal_hit`), which a simulator fills in itself
+  (monsters roll their own saves). The R2 follow-ups (item 4) are done:
+  `_roll_effect_save` and `_push_targets` went, and `test_apply.py` covers
+  `before_hit`'s miss and reduction, `after_attack` once per attack with
+  the damage dealt, and the Concentration save's DC. Left of step 1: slice
+  3 (the triggers) and slice 4 (a spell's summon).

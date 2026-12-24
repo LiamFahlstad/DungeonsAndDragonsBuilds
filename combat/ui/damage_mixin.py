@@ -11,21 +11,15 @@ from combat.arena.ranges import (
     RangeCheck,
 )
 from combat.logged_actions import Action
-from combat.lasting_effects.active_effects import find_effect
-from combat.lasting_effects.always_on import KEEPS_CONCENTRATION
-from combat.lasting_effects.damage_firings import coming_damage_firings
-from combat.lasting_effects.firings import PendingAttack, TriggerMode
+from combat.lasting_effects.firings import PendingAttack
 from combat.lasting_effects.hit_badges import HitBadges, when_hit_badges
 from combat.lasting_effects.hits import extra_text, hit_extras
-from combat.lasting_effects.outcomes import AttackOutcome, ComingDamage, DropOutcome
-from combat.lasting_effects.roll_modes import NEUTRAL
+from combat.lasting_effects.outcomes import AttackOutcome
 from combat.lasting_effects.sight import Seen
 from rules.abilities import Ability
 from rules.conditions import Condition
-from rules.numbers import concentration_save_dc
 from combat.fight.amounts import AmountError, parse_amount, parse_damage
 from combat.fight.attacks import (
-    answered_reduction,
     apply_reduction,
     resolve_attack_roll,
     use_up_badges,
@@ -38,25 +32,20 @@ from combat.fight.health import (
     revive,
     succeed_death_save,
 )
-from combat.fight.damage import (
-    damage_after_defenses,
-    bloodied_outcomes,
-    damage_type_modifier,
-    deal_damage,
-)
-from combat.fight.picker.trigger_rows import triggered_rows
+from combat.fight.concentration_saves import roll_concentration, settle_concentration
+from combat.fight.damage import damage_type_modifier, deal_hit
 from combat.fight.effects_given import grant_temp_hp
 from combat.fight.attack_rolls import (
     AttackRoll,
     armor_in_use,
     parse_attack_roll,
 )
-from combat.fight.saves import CustomEffect, roll_save, save_modifier
+from combat.fight.saves import CustomEffect, save_modifier
 from combat.fight.cascade import apply_bloodied, heal_target, note_health_change
-from combat.fight.repeat_saves import reminder, roll_repeat
 from combat.fight.step import Step
 from .state import CombatWindowState
 from .steps import run_step, show_step
+from .window_apply_hooks import WindowApplyHooks, damage_settings
 from .undo import undoable
 
 
@@ -441,176 +430,25 @@ class DamageMixin(CombatWindowState):
         saved: bool,
         critical: bool = False,
     ) -> int:
-        """One hit on target, of each (amount, damage type) in parts
-        (combat/fight/damage.py's deal_damage), then what it leaves the
-        window: the Concentration save asked, what the hit triggers, and
-        what the status line says of what it dropped to instead of 0.
-        Returns the damage it took, after Resistance and Immunity. Target
-        first answers the damage, if it can (_before_damage: Absorb
-        Elements' Resistance counts against it). If it would drop target to
-        0 Hit Points, target is asked next about what it can drop to
-        instead (_drops_to_instead: Relentless Endurance); if it does, the
-        hit leaves it there, and it isn't knocked out."""
-        state_before = self._char_death_state(target)
-        parts, notes = self._before_damage(
-            target, parts, source, check_resistance, saved
-        )
-        if not parts:  # all taken off (Stone's Endurance)
-            self._add_status_notes(notes)
-            return 0
-        drops_to, drop_notes = self._drops_to_instead(
-            target, parts, source, check_resistance, saved
-        )
-        notes += drop_notes
+        """One hit on target, of each (amount, damage type) in parts, with
+        all it sets off (combat/fight/damage.py's deal_hit): what target
+        answers it with first, the damage, the Concentration save, and what
+        the hit triggers, asked with the window's pop-ups. Returns the damage
+        it took, after Resistance and Immunity."""
         step = Step(self.fight, self.logger, self.asker)
-        dealt = deal_damage(
+        taken = deal_hit(
             step,
             target,
             parts,
             source,
-            check_resistance,
-            saved,
+            check_resistance=check_resistance,
+            halved=saved,
             critical=critical,
-            state_before=state_before,
-            drops_to=drops_to,
-            ask_concentration=self.settings.ask_concentration_saves,
+            hooks=WindowApplyHooks(self, step),
+            settings=damage_settings(self.settings),
         )
         show_step(self, step.result)
-        if dealt.concentration_save:
-            self._ask_concentration_save(target, dealt.taken)
-        self._damage_saves(target, dealt.damage_saves)
-        for outcome in (*dealt.outcomes, *bloodied_outcomes(dealt, target, source)):
-            self._after_attack(outcome)
-        # After the damage, whose log lines cleared the status line.
-        self._add_status_notes(notes)
-        return dealt.taken
-
-    def _add_status_notes(self, notes: list[str]):
-        """Add `notes` to the end of the status line, if there are any."""
-        if notes:
-            status = self._status_label.text()
-            self._show_status("; ".join(part for part in (status, *notes) if part))
-
-    def _before_damage(
-        self,
-        target: dict,
-        parts: list[tuple[int, str]],
-        source: dict | None,
-        check_resistance: bool,
-        saved: bool,
-    ) -> tuple[list[tuple[int, str]], list[str]]:
-        """What target answers `parts` with before they're dealt
-        (WOULD_TAKE_DAMAGE, damage_firings.py), asked now in a pop-up of its
-        own, before Resistance counts: what a row gives (Absorb Elements'
-        Resistance) counts against this damage, and what it rolls (Stone's
-        Endurance's 1d12 + Constitution) comes off it, inside the hit's undo
-        step. Returns the damage left and what the status line should say
-        once it's dealt. With the setting ask_triggers off, each is a
-        turn-column button instead, and the damage is dealt as it is."""
-        coming = [  # halved if it saved, leaving out what it's immune to
-            (amount // 2 if saved else amount, kind or "")
-            for amount, kind in parts
-            if damage_after_defenses(target, amount, kind, check_resistance, saved)
-        ]
-        outcome = ComingDamage(
-            target,
-            source,
-            sum(amount for amount, _ in coming),
-            tuple(dict.fromkeys(kind for _, kind in coming)),
-        )
-        found, spent = coming_damage_firings(
-            outcome,
-            triggered_rows,
-            is_dead=lambda char: self._char_death_state(char) == "dead",
-        )
-        if not found:
-            return parts, []
-        if not self.settings.ask_triggers:
-            self._hit_prompts = (*self._hit_prompts, *found)
-            self._refresh_turn_prompts()
-            return parts, []
-        notes = list(spent)
-        answered: list = [
-            (firing, None)
-            for firing in found
-            if firing.mode is TriggerMode.AUTO and self._use_trigger(firing, notes)
-        ]
-        asks = [firing for firing in found if firing.mode is TriggerMode.ASK]
-        if asks:
-            answered += self._answer_firings(asks, notes)
-        reduction = run_step(self, answered_reduction, target, answered)
-        return apply_reduction(parts, reduction), notes
-
-    def _damage_saves(self, target: dict, badges: list[str]):
-        """The saves target repeats as it took damage (Tasha's Hideous
-        Laughter's, with Advantage: combat/fight/repeat_saves.py): a
-        monster rolls, and the status line says how it went; a player's (or
-        any, with monsters_roll_turn_dice off) is a GM-only log line, to roll
-        at the table, as the hit's own status comes after it."""
-        notes = []
-        for badge in badges:
-            effect = find_effect(target, badge)
-            if effect is None or effect["repeat_save"] is None:
-                continue  # ended with one before it
-            if badge not in target["conditions"]:
-                continue
-            at_table = target.get("_is_player") or not (
-                self.settings.monsters_roll_turn_dice
-            )
-            if at_table:
-                text = f"{reminder(target, effect, on_damage=True)} (at the table)"
-                self._log_event(text, character=target["name"], public=False)
-            else:
-                line, _ = run_step(self, roll_repeat, target, effect, on_damage=True)
-                notes.append(line)
-        if notes:
-            status = self._status_label.text()
-            self._show_status("; ".join(part for part in (status, *notes) if part))
-
-    def _drops_to_instead(
-        self,
-        target: dict,
-        parts: list[tuple[int, str]],
-        source: dict | None,
-        check_resistance: bool,
-        saved: bool,
-    ) -> tuple[int, list[str]]:
-        """The Hit Points target drops to instead of 0, if `parts` would drop
-        it there and it uses something that says so (DROPS_TO_ZERO: Relentless
-        Endurance's 1): applied by itself when nothing's to decide, otherwise
-        asked now, in a pop-up of its own, before any of the damage is dealt;
-        what it spends is spent inside the hit's undo step. 0 when nothing
-        is used. With the setting ask_triggers off, it's a turn-column button
-        instead (picked late, it brings target back up), and target drops.
-        Also what the status line should say of it once the damage is dealt
-        ("Relentless Endurance: no uses left")."""
-        if target["hp"] <= 0:
-            return 0, []
-        damage = sum(
-            damage_after_defenses(target, amount, kind, check_resistance, saved)
-            for amount, kind in parts
-        )
-        past_temp = damage - min(target.get("temp_hp", 0), damage)
-        if past_temp < target["hp"]:
-            return 0, []
-        found, spent = self._drop_firings(
-            DropOutcome(target, source, damage, past_temp - target["hp"])
-        )
-        notes = list(spent)
-        drops_to = 0
-        if found:
-            used = []
-            for firing in found:
-                if firing.mode is TriggerMode.AUTO and self._use_trigger(firing, notes):
-                    used.append(firing)
-            asks = [f for f in found if f.mode is TriggerMode.ASK]
-            if asks and not self.settings.ask_triggers:
-                self._hit_prompts = (*self._hit_prompts, *asks)
-                self._refresh_turn_prompts()
-            elif asks and not used:
-                used += [firing for firing, _ in self._answer_firings(asks, notes)]
-            drops_to = max((f.row.drops_to for f in used), default=0)
-        return drops_to, notes
+        return taken
 
     def _note_health(self, char: dict):
         """Note what the change of HP that's just over showed the players, and
@@ -657,31 +495,11 @@ class DamageMixin(CombatWindowState):
         """Return the CON saving throw modifier for a character."""
         return save_modifier(char, Ability.CONSTITUTION)
 
-    def _ask_concentration_save(self, char: dict, dmg: int):
-        """Ask for the Constitution save that dmg forces: on char's card, or
-        rolled here for a monster with the setting on."""
-        dc = concentration_save_dc(dmg)
-        if self.settings.monsters_roll_concentration and not char.get("_is_player"):
-            self._roll_concentration(char, dc)
-            return
-        char.setdefault("concentration_checks", []).append(dc)
-        self._write_log(self._read_log())  # a continued fight still owes it
-        self._rebuild_card(char)
-
     @undoable
     def _roll_concentration(self, char: dict, dc: int):
-        """A monster's Concentration save, a Constitution saving throw: its
-        modifiers count as in any save rolled here (Bless's 1d4, a mode),
-        and the log says how."""
-        result = roll_save(
-            self.fight.with_auras(char),  # Aura of Protection's bonus
-            Ability.CONSTITUTION,
-            dc,
-            NEUTRAL,
-            one_die_if_straight=True,
-            against=KEEPS_CONCENTRATION,
-        )
-        self._settle_concentration(char, dc, result.success, result.total, result.note)
+        """A monster's Concentration save, rolled from its card:
+        combat/fight/concentration_saves.py's roll_concentration."""
+        run_step(self, roll_concentration, char, dc)
 
     @undoable
     def _settle_concentration(
@@ -692,43 +510,9 @@ class DamageMixin(CombatWindowState):
         roll: int | None = None,
         note: str = "",
     ):
-        """The result of a Concentration save asked for on char's card, with
-        `note` on how it was rolled, if it was rolled here."""
-        checks = char.get("concentration_checks", [])
-        if dc in checks:
-            checks.remove(dc)
-        if not checks:
-            char.pop("concentration_checks", None)
-        name = char["name"]
-        result = f"DC {dc}, rolled {roll}" if roll is not None else f"DC {dc}"
-        if note:
-            result = f"{result}, {note}"
-        if kept:
-            self._log_event(
-                f"{name} keeps concentration ({result})",
-                character=name,
-                value={"condition": "Concentrating"},
-            )
-            self._rebuild_card(char)
-            return
-        char.pop("concentration_checks", None)
-        if "Concentrating" in char.get("conditions", []):
-            char["conditions"].remove("Concentrating")
-            self._end_concentration_spells(char)
-        # Concentration is always lost by the caster's own failed save,
-        # so the caster is both source and target here.
-        cond_value = {
-            "condition": "Concentrating",
-            "source_name": name,
-            "target_name": name,
-        }
-        self._log_event(
-            f"{name} loses concentration ({result})",
-            character=name,
-            action=Action.REMOVE_CONDITION,
-            value=cond_value,
-        )
-        self._rebuild_card(char)
+        """The result of a Concentration save asked for on char's card:
+        combat/fight/concentration_saves.py's settle_concentration."""
+        run_step(self, settle_concentration, char, dc, kept, roll, note)
 
     @undoable
     def _apply_heal(self):

@@ -24,7 +24,7 @@ from combat.fight.cascade import (
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
 from combat.fight.spells import active_spell_record
-from combat.fight.step import Step
+from combat.fight.step import StatusLine, Step
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.wild_shape import assume_form, current_form, form_badge
 from tests._builds import build
@@ -134,7 +134,9 @@ def test_with_a_speed_of_0_standing_up_is_warned_about():
     monk["speed"], monk[POSITION_KEY] = 0, [1, 1]
     step = _step(monk)
     remove_condition(step, monk, "Prone")
-    assert step.result.status == ["Monk has a Speed of 0 and can't stand up."]
+    assert step.result.status == [
+        StatusLine("Monk has a Speed of 0 and can't stand up.")
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +271,7 @@ def test_a_line_logged_after_a_status_clears_it():
     step.log("Something happened")
     assert step.result.status == []
     step.result.say("Now")
-    assert step.result.status == ["Now"]
+    assert step.result.status == [StatusLine("Now")]
 
 
 def test_changed_keeps_each_combatant_once_by_identity():

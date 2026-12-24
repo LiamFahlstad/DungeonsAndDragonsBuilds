@@ -13,7 +13,7 @@ from typing import Any
 
 from combat.arena.lasting import AreaName
 from combat.turns import ActionCost
-from combat.lasting_effects.firings import OpportunityAttack
+from combat.lasting_effects.firings import HitFiring, OpportunityAttack
 from combat_effects.area import AreaTiming
 
 from .asker import Asker
@@ -32,6 +32,22 @@ class AreaEntered:
     when: AreaTiming
 
 
+@dataclass(frozen=True)
+class StatusLine:
+    """A line the status line says in place of what it said."""
+
+    text: str
+
+
+@dataclass(frozen=True)
+class StatusNotes:
+    """Notes added to the end of the status line as it stands when they
+    come (what a hit's triggers spent or couldn't use, after the hit's own
+    line), rather than a line of their own in its place."""
+
+    notes: tuple[str, ...]
+
+
 @dataclass
 class StepResult:
     """What an operation leaves for the window to show."""
@@ -39,9 +55,10 @@ class StepResult:
     # Whose cards to redraw, each once (kept by identity: two combatants'
     # dicts can be equal).
     changed: list[dict] = field(default_factory=list)
-    # What the status line says, in order. A line logged after one clears
-    # it, as the window's _log_event clears the status line.
-    status: list[str] = field(default_factory=list)
+    # What the status line says, in order: a line in place of what it said
+    # (StatusLine), or notes added to it (StatusNotes). A line logged after
+    # one clears it, as the window's _log_event clears the status line.
+    status: list[StatusLine | StatusNotes] = field(default_factory=list)
     # Whether to save the fight state now: something changed after the
     # last line logged saved it (what the players have seen of a creature).
     save: bool = False
@@ -69,7 +86,11 @@ class StepResult:
     # The turn-column buttons a move came to, in order: an Opportunity
     # Attack (or Reactive Strike) its walk allows, and whoever entered a
     # kept area. The window adds them to its hit prompts.
-    prompts: list[OpportunityAttack | AreaEntered] = field(default_factory=list)
+    # A trigger the GM is offered later instead of asked now (the setting
+    # ask_triggers off: Stone's Endurance, Relentless Endurance) is one too.
+    prompts: list[OpportunityAttack | AreaEntered | HitFiring] = field(
+        default_factory=list
+    )
 
     def change(self, char: dict):
         """char's card needs redrawing."""
@@ -77,7 +98,13 @@ class StepResult:
             self.changed.append(char)
 
     def say(self, text: str):
-        self.status.append(text)
+        self.status.append(StatusLine(text))
+
+    def add_to_status(self, notes: list[str]):
+        """Add `notes`, if there are any, to the end of the status line as
+        it stands then."""
+        if notes:
+            self.status.append(StatusNotes(tuple(notes)))
 
 
 @dataclass

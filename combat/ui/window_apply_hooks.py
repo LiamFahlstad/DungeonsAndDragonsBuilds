@@ -2,13 +2,17 @@
 over to the window's own method, which asks with its pop-ups and menus and
 draws as it goes. So what the apply has left to draw so far is drawn
 first, and the window reads the status line, the cards and the turn
-column as they are at that point of the apply."""
+column as they are at that point of the apply. Also what the window's
+Settings make of the damage an apply deals (damage_settings)."""
 
+from combat.lasting_effects.firings import HitFiring
 from combat.lasting_effects.outcomes import AttackOutcome, FailedSaveOutcome, Outcome
 from combat.fight.apply_hooks import HitAnswer
+from combat.fight.damage import DamageSettings
 from combat.fight.saves import CustomEffect
 from combat.fight.step import Step
 
+from .settings import CombatSettings
 from .state import CombatWindowState
 from .steps import show_step
 
@@ -45,17 +49,23 @@ class WindowApplyHooks:
         self._show_so_far()
         return self._app._reroll_failed_save(failed, effect)
 
-    def deal_damage(
-        self,
-        target: dict,
-        parts: list[tuple[int, str]],
-        source: dict | None,
-        *,
-        check_resistance: bool,
-        halved: bool,
-        critical: bool,
-    ) -> int:
+    def use_trigger(self, firing: HitFiring, notes: list[str]) -> bool:
         self._show_so_far()
-        return self._app._deal_damage(
-            target, parts, source, check_resistance, halved, critical=critical
-        )
+        return self._app._use_trigger(firing, notes)
+
+    def answer_firings(
+        self, asks: list[HitFiring], notes: list[str]
+    ) -> list[tuple[HitFiring, int | None]]:
+        self._show_so_far()
+        return self._app._answer_firings(asks, notes)
+
+
+def damage_settings(settings: CombatSettings) -> DamageSettings:
+    """What the GM's Settings say damage asks and rolls (damage.py's
+    deal_hit)."""
+    return DamageSettings(
+        ask_triggers=settings.ask_triggers,
+        ask_concentration_saves=settings.ask_concentration_saves,
+        monsters_roll_concentration=settings.monsters_roll_concentration,
+        monsters_roll_turn_dice=settings.monsters_roll_turn_dice,
+    )

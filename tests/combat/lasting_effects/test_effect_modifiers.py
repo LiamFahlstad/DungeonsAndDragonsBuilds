@@ -543,9 +543,8 @@ def test_a_broken_concentration_takes_blesss_modifier(fight):
 
 
 def _concentrating_monster(ui, tiger):
-    """The Tiger concentrates on a spell (+2 to Constitution saves) and rolls
-    its own Concentration saves."""
-    ui.settings.monsters_roll_concentration = True
+    """The Tiger concentrates on a spell (+2 to Constitution saves), and its
+    Concentration save is rolled from its card."""
     tiger["Saving Throws"] = {**tiger["Saving Throws"], "CON": 2}
     tiger["conditions"].append("Concentrating")
     tiger["active_spells"] = [
@@ -560,7 +559,7 @@ def test_a_blessed_monsters_concentration_save_adds_1d4(fight, monkeypatch):
     _cast_bless(ui, pirate, tiger)
     _concentrating_monster(ui, tiger)
     _dice(monkeypatch, d20s=(6,), d4s=(3,))  # a straight roll throws one d20
-    ui._ask_concentration_save(tiger, 10)
+    ui._roll_concentration(tiger, 10)
     assert "Concentrating" in tiger["conditions"]
     assert "Tiger keeps concentration (DC 10, rolled 11, Bless: +3 (1d4))" in _log(ui)
 
@@ -570,7 +569,7 @@ def test_a_monsters_concentration_save_without_bonuses_is_as_before(fight, monke
     ui, _, tiger = fight
     _concentrating_monster(ui, tiger)
     _dice(monkeypatch, d20s=(6,))
-    ui._ask_concentration_save(tiger, 10)
+    ui._roll_concentration(tiger, 10)
     assert "Concentrating" not in tiger["conditions"]
     assert "Tiger loses concentration (DC 10, rolled 8)" in _log(ui)
 
@@ -584,7 +583,7 @@ def test_an_exhausted_monsters_concentration_save_says_what_isnt_counted(
     _concentrating_monster(ui, tiger)
     tiger["conditions"].append("Exhaustion")
     _dice(monkeypatch, d20s=(12,))
-    ui._ask_concentration_save(tiger, 10)
+    ui._roll_concentration(tiger, 10)
     assert (
         "Tiger keeps concentration (DC 10, rolled 14,"
         " Exhaustion (not counted): -2 a level)" in _log(ui)

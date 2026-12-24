@@ -54,7 +54,6 @@ from combat.lasting_effects.firings import (
 )
 from combat.lasting_effects.outcomes import (
     AttackOutcome,
-    DropOutcome,
     FailedSaveOutcome,
     Outcome,
     TriggerOutcome,
@@ -374,9 +373,6 @@ class CombatWindowState:
 
     def _after_attack(self, outcome: Outcome):
         raise NotImplementedError("TurnPanelMixin._after_attack")
-
-    def _drop_firings(self, outcome: DropOutcome) -> tuple[list[HitFiring], list[str]]:
-        raise NotImplementedError("TurnPanelMixin._drop_firings")
 
     def _use_trigger(
         self, firing: HitFiring, notes: list[str], targets: list[dict] | None = None

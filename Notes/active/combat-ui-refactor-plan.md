@@ -70,7 +70,7 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 | 2 | A typed combatant (`Combatant` TypedDict) | M | **Done** 2026-11-22, revised (R8): the schema and a key test; annotating signatures moved to step 5 |
 | 3 | The Use / Cast dialog as a class, its form-to-effects logic Qt-free | L | 3a **done** 2026-11-22 (R9): `use_cast/form.py`, dialog 1,580 → 1,440 lines; 3b **done** 2026-11-22 (R10): `_UseCastDialog`, `run()` 616 lines + 44 methods; 3c's move **done** (R11): `use_cast/dialog.py`, `conditions_mixin.py` 3,500 → 1,674 lines; 3c's split **done**, revised (R12): `run()` is 14 lines calling 10 builder methods, the longest 126; 3d **done** (R13): `do_apply` 146 → 50 lines over Qt-free `read_amount`, `check_applicable` and `build_effect`; reviewed (R14): no behaviour change; **step 3 done** |
 | 4 | The window built from panels, shortcuts as a table | M | **Done** 2026-11-23 (R15, R16): `_build_window` 680 → 13 lines over 12 builders (the longest 111); the shortcuts a table (`shortcuts.py`) checked against KEYBOARD_SHORTCUTS.md |
-| 5 | The Qt-free fight core (`combat/fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `combat/fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `combat/fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `combat/fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `combat/fight/attacks.py` (R22); gaining and losing a condition is `combat/fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `combat/fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `combat/fight/summons.py` (R26); Wild Shape's uses and badge `combat/fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `combat/fight/rests.py` (R28); saving, loading and replaying the fight `combat/fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `combat/fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `combat/fight/player_knowledge.py` (R33); conditions and their cascades are `combat/fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `combat/fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `combat/fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `combat/fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); the Use / Cast apply path itself is `combat/fight/apply.py`'s `apply_effect`, with its costs in `paying.py` and its saves in `effect_saves.py`, and what still asks the window goes through `ApplyHooks` (R49); **5.4 continues with `_deal_damage`'s triggers and Concentration save into the core, then the triggers, whose pop-up joins the `Asker`** |
+| 5 | The Qt-free fight core (`combat/fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `combat/fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `combat/fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `combat/fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `combat/fight/attacks.py` (R22); gaining and losing a condition is `combat/fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `combat/fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `combat/fight/summons.py` (R26); Wild Shape's uses and badge `combat/fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `combat/fight/rests.py` (R28); saving, loading and replaying the fight `combat/fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `combat/fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `combat/fight/player_knowledge.py` (R33); conditions and their cascades are `combat/fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `combat/fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `combat/fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `combat/fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); the Use / Cast apply path itself is `combat/fight/apply.py`'s `apply_effect`, with its costs in `paying.py` and its saves in `effect_saves.py`, and what still asks the window goes through `ApplyHooks` (R49); one hit's damage with what it asks first, its Concentration save and its repeated saves is `damage.py`'s `deal_hit` (R50); **5.4 continues with the triggers, whose pop-up joins the `Asker`, then a spell's summon** |
 | 6 | One refresh path after every GM operation | M | Not started |
 | 7 | Mixins into composed views and one module per dialog; `CombatWindowState` gone | L | Not started |
 | 8 | Docs, agents and skills point at the new layout | S | Not started |
@@ -2480,6 +2480,93 @@ when" commands still run, plus the moved scraper and report script start.
     `_reroll_failed_save`), whose pop-up becomes an Asker question, and a
     trigger's row applies through `apply_effect`. Then `ApplyHooks` is
     down to the summon.
+
+- **R50 (step 5.4, damage out of the window, 2026-12-24).** The second
+  slice of [combat-simulation-plan.md](combat-simulation-plan.md)'s step 1
+  (its R4). `DamageMixin._deal_damage` (52 lines) and what it called that
+  holds fight logic are Qt-free:
+  - **`combat/fight/damage.py`:** `deal_hit(step, target, parts, source, *,
+    check_resistance, halved, critical, hooks, settings) -> int`, with
+    `answer_coming_damage` (`_before_damage`) and `drops_to_instead`
+    (`_drops_to_instead`, which now calls `drop_firings` itself, so
+    `TurnPanelMixin._drop_firings` went). `DamageSettings` holds the four
+    Settings that change a hit (`ask_triggers`, `ask_concentration_saves`,
+    `monsters_roll_concentration`, `monsters_roll_turn_dice`);
+    `window_apply_hooks.py`'s `damage_settings` makes one from the window's.
+  - **`combat/fight/concentration_saves.py` (new):**
+    `ask_concentration_save` (`_ask_concentration_save`),
+    `roll_concentration` and `settle_concentration`. The card's buttons
+    still call the window's `_roll_concentration` and
+    `_settle_concentration`, now `@undoable` `run_step` wrappers.
+  - **`combat/fight/repeat_saves.py`:** `repeat_saves_on_damage`
+    (`_damage_saves`).
+  - **`combat/fight/step.py`:** a status entry is a `StatusLine` (what
+    `say` said, a bare `str` before) or `StatusNotes`, notes added to the
+    end of the status line as it stands (the window's `_add_status_notes`,
+    which went), and `StepResult.prompts` takes a
+    `HitFiring`, a trigger offered as a turn-column button when
+    `ask_triggers` is off (it was added to `_hit_prompts` directly).
+    `show_step` draws both.
+  - **`ApplyHooks`:** `deal_damage` went, as `apply_effect` calls `deal_hit`
+    (it takes `settings` too). `use_trigger` and `answer_firings` came: the
+    window's `_use_trigger` (a row used by itself) and `_answer_firings`
+    (the pop-up), which apply rows through the window's `_apply_row`, so
+    they move with the triggers in slice 3.
+  - **Review follow-ups (R49):** `ConditionsMixin._roll_effect_save` and
+    `ArenaMixin._push_targets` went; `test_player_server` rolls the save
+    through `save_against_effect` and `test_pushes` runs `push_targets`.
+    `test_apply.py` covers the hook contract: `before_hit` answering a miss
+    (no damage, one miss with 0 dealt) or a reduction (Deflect Attacks' 3
+    off 7), `after_attack` once per attack with the damage dealt (7, and 3
+    for a creature with Resistance), and the Concentration save's DC (10 for
+    7 damage, 15 for 30).
+  - **Tests that reached into a moved method:** four called
+    `_ask_concentration_save` with the monster setting on; they call the
+    card's `_roll_concentration` now. `test_combat_damage_rules` patched the
+    window's `_ask_concentration_save`; it patches
+    `combat.fight.damage.ask_concentration_save`. `test_roll_sites`' entry
+    follows `roll_concentration`.
+  - **Checked against the code before it:** the recorded-behaviour check
+    over `tests/combat` (every `_log_event` and `_show_status` call,
+    `random` seeded per test) on HEAD 4428ddb5 and the change: the same
+    tests pass and fail (`test_more_info`'s two, DI-195), and 0 of 7,218
+    calls differ once `_log_event`'s defaults are bound (the core's Logger
+    passes `note_turn`, `public`, `action` and `value` out loud).
+  - **Lines:** `_deal_damage` 52 → 28, and with the seven methods it
+    called 245 → 45; `damage_mixin.py` 915 → 699, `conditions_mixin.py`
+    651 → 640, `arena_mixin.py` 1,617 → 1,608, `turn_panel_mixin.py` 1,136
+    → 1,126 (their `LONG_FILES` caps follow), `state.py` 961 → 957, stubs
+    203 → 202 (`_drop_firings`). `damage.py` 391 → 608, new
+    `concentration_saves.py` 88.
+  - **Drawing order:** a hit's result is drawn at the apply's next hook or
+    its end, not straight after the damage as `_deal_damage`'s own Step
+    was. So when a hit sets off no hook (no source, or no damage taken),
+    what it leaves (`leaving_on_own_turn`'s `_advance_turn`, `removed`,
+    `prompts`) is drawn after the later targets of the same apply. The
+    recorded-behaviour check reaches no such path; nothing found it
+    wrong.
+  - **Review (code-reviewer):** the moved code matches the old in its
+    order, its AUTO/ASK handling and its status line. Fixed here: the
+    status entries' two shapes (`StatusLine`), a "still" in `damage.py`'s
+    docstring, and two tests left setting `monsters_roll_concentration`
+    for a call that ignores it.
+  - **Not done here (follow-ups):**
+    - No Qt-free test drives `deal_hit`'s `use_trigger` /
+      `answer_firings` contract (a row used by itself, one asked, `elif
+      asks and not used`, `ask_triggers` off putting the `HitFiring` in
+      `prompts`): only the window's tests do (`test_before_damage_triggers`,
+      `test_hit_point_triggers`). Slice 3 should add them with scripted
+      hooks, e.g. Relentless Endurance's "drop to 1 Hit Point instead".
+    - The "notes added to the status line" join is still written out in
+      `conditions_mixin.py` and `turn_panel_mixin.py`'s trigger methods;
+      they become `add_to_status` as slice 3 moves them.
+    - `combat/lasting_effects/damage_firings.py`'s docstring still says
+      the window asks its firings (`DamageMixin._deal_damage`); that file
+      was outside this slice.
+  - **Next:** the triggers (slice 3): `_use_trigger`, `_answer_firings`,
+    `_before_hit`, `_before_attack_roll`, `_reroll_failed_save` and
+    `_resolve_attack_triggers` become core logic, the pop-up one Asker
+    question, and `ApplyHooks` is down to the summon (slice 4).
 
 ## Discovered issues
 

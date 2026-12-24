@@ -208,7 +208,8 @@ def save_requests(fight, monkeypatch):
     tiger["conditions"].append("Concentrating")
     asked: list[int] = []
     monkeypatch.setattr(
-        ui, "_ask_concentration_save", lambda char, dmg: asked.append(dmg)
+        "combat.fight.damage.ask_concentration_save",
+        lambda step, char, dmg, **settings: asked.append(dmg),
     )
     return asked
 

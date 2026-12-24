@@ -76,7 +76,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
         "dice from a player's badge, or with monsters_roll_turn_dice off: a"
         " turn-column button opening the dialog (8.6)"
     ),
-    ("damage_mixin.py", "_roll_concentration", "roll_save"): (
+    ("concentration_saves.py", "roll_concentration", "roll_save"): (
         "monsters_roll_concentration off (the default): on the card"
     ),
     # The main window

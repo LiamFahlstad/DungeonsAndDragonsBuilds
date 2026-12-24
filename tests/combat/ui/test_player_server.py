@@ -43,6 +43,8 @@ from combat.ui.player_server import (
     lan_addresses,
     rank_addresses,
 )
+from combat.ui.steps import show_step
+from combat.ui.window_apply_hooks import WindowApplyHooks
 from combat.ui.player_view import (
     PlayerViewHealth,
     PlayerViewRow,
@@ -51,7 +53,9 @@ from combat.ui.player_view import (
     player_view_rows,
 )
 from combat.fight.player_knowledge import may_read_log_line, note_health
+from combat.fight.effect_saves import save_against_effect
 from combat.fight.saves import CustomEffect
+from combat.fight.step import Step
 from combat.encounters.config import CombatantSpec
 from combat.fight.encounter_log import prepare_log, scenario_log_path
 from combat.fight.new_combatant import combatant_from_stat_block
@@ -1639,10 +1643,18 @@ def test_a_players_concentration_is_in_the_log(fight):
     assert _lines(ui) == ["Pirate | Pirate keeps concentration (DC 10, rolled 15)"]
 
 
+def _save_against(ui: CombatAppQt, target: dict, effect: CustomEffect):
+    """target's save against effect, rolled and logged as the window's Apply
+    rolls it (combat/fight/effect_saves.py), then drawn."""
+    step = Step(ui.fight, ui.logger, ui.asker)
+    save_against_effect(step, target, effect, None, WindowApplyHooks(ui, step))
+    show_step(ui, step.result)
+
+
 def test_a_save_against_a_private_effect_stays_out_of_the_log(fight):
     ui, _, tiger, _ = fight
     effect = CustomEffect("Secret pact", "Bound by pact", ability=Ability.WISDOM, dc=30)
-    ui._roll_effect_save(tiger, effect)
+    _save_against(ui, tiger, effect)
     QApplication.processEvents()
     assert "against Secret pact" in _gm_log(ui)
     assert _lines(ui) == []
@@ -1651,8 +1663,8 @@ def test_a_save_against_a_private_effect_stays_out_of_the_log(fight):
 @pytest.mark.parametrize("condition", ["", "Prone"])
 def test_a_save_against_a_visible_effect_is_in_the_log(fight, condition):
     ui, _, tiger, _ = fight
-    ui._roll_effect_save(
-        tiger, CustomEffect("Fireball", condition, ability=Ability.DEXTERITY, dc=30)
+    _save_against(
+        ui, tiger, CustomEffect("Fireball", condition, ability=Ability.DEXTERITY, dc=30)
     )
     QApplication.processEvents()
     assert "against Fireball" in _lines(ui)[0]

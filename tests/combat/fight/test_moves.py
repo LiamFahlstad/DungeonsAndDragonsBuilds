@@ -20,7 +20,7 @@ from combat.fight.asker import ScriptedAsker
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
 from combat.fight.moves import MoveKind, move_combatant, push_targets
-from combat.fight.step import AreaEntered, Step
+from combat.fight.step import AreaEntered, StatusLine, Step
 from rules.creatures import CreatureSize
 from combat_effects.area import AreaTiming, CombatAreaShape
 from combat_effects.combat_effect import CombatPush
@@ -118,8 +118,10 @@ def test_a_walk_drags_the_grappled_creature_at_double_cost():
         "Goblin is dragged from G6 to G9 (15 ft.; no movement spent).",
     ]
     assert step.result.status == [
-        "Goblin is dragged from G6 to G9 (15 ft.; no movement spent). Edmund"
-        " drags Goblin: each foot of the walk costs 1 extra foot."
+        StatusLine(
+            "Goblin is dragged from G6 to G9 (15 ft.; no movement spent). Edmund"
+            " drags Goblin: each foot of the walk costs 1 extra foot."
+        )
     ]
     assert step.result.views
 
@@ -144,7 +146,9 @@ def test_a_grapple_ends_once_its_two_are_past_its_range():
         ended,
     ]
     assert step.result.status == [
-        f"Edmund teleports from F6 to B6 (20 ft.; no movement spent). {ended}"
+        StatusLine(
+            f"Edmund teleports from F6 to B6 (20 ft.; no movement spent). {ended}"
+        )
     ]
     assert any(c is goblin for c in step.result.changed), "its card loses it"
 
@@ -175,4 +179,4 @@ def test_walking_into_a_kept_area_offers_its_button():
     assert step.result.prompts == [
         AreaEntered("Goblin", AreaName("Clover", "Moonbeam"), AreaTiming.ENTERS)
     ]
-    assert step.result.status == [entered]
+    assert step.result.status == [StatusLine(entered)]

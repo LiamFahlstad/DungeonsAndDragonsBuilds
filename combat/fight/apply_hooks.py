@@ -1,6 +1,7 @@
-"""What applying an effect (combat/fight/apply.py) hands back to its caller
-in the middle: what the creatures in the fight answer an attack, a hit, a
-failed save or damage with (their triggered rows), and a spell's summon.
+"""What applying an effect (combat/fight/apply.py) or dealing a hit
+(damage.py's deal_hit) hands back to its caller in the middle: what the
+creatures in the fight answer an attack, a hit, a failed save or damage
+with (their triggered rows), and a spell's summon.
 Those still ask with the combat window's pop-ups and menus, so the window
 answers them (combat/ui/window_apply_hooks.py); a caller with no window
 gives answers of its own."""
@@ -8,6 +9,7 @@ gives answers of its own."""
 from dataclasses import dataclass
 from typing import Protocol
 
+from combat.lasting_effects.firings import HitFiring
 from combat.lasting_effects.outcomes import AttackOutcome, FailedSaveOutcome, Outcome
 
 from .saves import CustomEffect
@@ -50,20 +52,17 @@ class ApplyHooks(Protocol):
         with a row of its own (Indomitable) and succeeds."""
         ...
 
-    def deal_damage(
-        self,
-        target: dict,
-        parts: list[tuple[int, str]],
-        source: dict | None,
-        *,
-        check_resistance: bool,
-        halved: bool,
-        critical: bool,
-    ) -> int:
-        """One hit on target of each (amount, damage type) in parts, with
-        what target answers it with and what it triggers: its Resistances
-        and the like counted if `check_resistance`, halved if `halved` (a
-        save made for half). `critical`: the hit is a Critical Hit, which
-        fails two Death Saving Throws of a target at 0 Hit Points. Returns
-        the damage target took."""
+    def use_trigger(self, firing: HitFiring, notes: list[str]) -> bool:
+        """Apply the row of a firing that's used without asking (its mode
+        AUTO) on its target, noting in `notes` why it couldn't be. Returns
+        whether it was."""
+        ...
+
+    def answer_firings(
+        self, asks: list[HitFiring], notes: list[str]
+    ) -> list[tuple[HitFiring, int | None]]:
+        """Ask about `asks` (Stone's Endurance, Relentless Endurance) and
+        apply the ones used, noting in `notes` why one couldn't be. Returns
+        the firings applied, each with what was rolled at the table for its
+        own roll, if anything."""
         ...
