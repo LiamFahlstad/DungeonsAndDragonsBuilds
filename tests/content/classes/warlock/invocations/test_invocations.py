@@ -5,6 +5,7 @@ invocation_names.py gives it."""
 import json
 import pytest
 import content.classes.warlock.invocations.invocation_names as InvocationDefs
+from content.classes.warlock.invocations.invocation_factory import InvocationFactory
 
 INVOCATIONS_JSON = "content/classes/warlock/invocations/invocations.json"
 
@@ -97,3 +98,29 @@ class TestInvocationDataIntegrity:
                 assert (
                     f"Level {level}+ Warlock" in prereq
                 ), f"{m.value} (tier {level}) prerequisite text is {prereq!r}"
+
+
+# ---------------------------------------------------------------------------
+# Invocation.description: named paragraphs on lines of their own
+# ---------------------------------------------------------------------------
+
+
+def test_every_named_paragraph_starts_its_own_line():
+    # Investment of the Chain Master, Player's Handbook 2024: five named
+    # benefits, each its own paragraph after the opening sentence.
+    lines = InvocationFactory.create("Investment of the Chain Master").description
+    assert lines.split("\n")[1::2] == [
+        "Aerial or Aquatic:",
+        "Quick Attack:",
+        "Necrotic or Radiant Damage:",
+        "Your Save DC:",
+        "Resistance:",
+    ]
+
+
+def test_a_full_stop_after_a_link_is_not_a_paragraph_name():
+    # Pact of the Chain, Player's Handbook 2024: one paragraph; its list of
+    # special forms ends "Sprite, or Venomous Snake." before "Additionally".
+    description = InvocationFactory.create("Pact of the Chain").description
+    assert "\n" not in description
+    assert "Sprite, or Venomous Snake. Additionally, when you" in description

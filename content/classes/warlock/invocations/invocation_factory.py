@@ -1,20 +1,26 @@
 import json
 
-
-def replace_last(text, old, new):
-    parts = text.rsplit(old, 1)  # split from the right, max 1 split
-    return new.join(parts)
+# The most words a paragraph's name has ("Necrotic or Radiant Damage").
+_HEADING_MAX_WORDS = 6
 
 
 def inject_newline(text: str) -> str:
-    while True:
-        try:
-            index = text.index(" . ")
-            text = replace_last(text[:index], ". ", ".\n") + text[index:]
-            text = text.replace(" . ", ":\n")
-        except ValueError:
-            break
-    return text
+    """The scraped text with each named paragraph on lines of its own: the
+    name, ending in a colon, then the paragraph. The scrape marks a name
+    with " . " after it ("...damage rolls. Repeatable . You can gain..."),
+    the name being the words since the sentence before. A " . " after more
+    words than a name has is a full stop after a link ("...or Venomous
+    Snake . Additionally"), as is the space before a comma ("Imp ,")."""
+    pieces = text.replace(" ,", ",").split(" . ")
+    result = pieces[0]
+    for piece in pieces[1:]:
+        before, full_stop, name = result.rpartition(". ")
+        if len(name.split()) > _HEADING_MAX_WORDS:
+            result = f"{result}. {piece}"
+            continue
+        start = f"{before}.\n" if full_stop else ""
+        result = f"{start}{name}:\n{piece}"
+    return result
 
 
 class Invocation:
