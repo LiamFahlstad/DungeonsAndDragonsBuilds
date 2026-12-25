@@ -74,6 +74,8 @@ LAYER_OF = {
     "combat.arena": "arena",
     "combat.encounters": "encounters",
     "combat.fight": "fight",
+    # The headless simulator: a second user of the fight core, beside the UI.
+    "combat.simulation": "simulation",
     # Each campaign's party and encounters, and the registry of them all
     # (campaigns/__init__.py). Only entry points and tools import a campaign.
     "campaigns": "campaigns",
@@ -138,6 +140,16 @@ MAY_IMPORT = {
         "encounters",
         "fight",
     },
+    "simulation": _BELOW_COMBAT
+    | {
+        "combat_names",
+        "combat_logs",
+        "lasting_effects",
+        "arena",
+        "encounters",
+        "fight",
+        "simulation",
+    },
     "combat": _BELOW_COMBAT
     | {
         "combat_names",
@@ -171,6 +183,7 @@ LAYER_ORDER = (
     "arena",
     "encounters",
     "fight",
+    "simulation",
     "combat",
     "campaigns",
     "apps",

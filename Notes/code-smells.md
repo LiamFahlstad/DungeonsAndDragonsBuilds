@@ -375,6 +375,58 @@ char.get('active_spells') or [] and e.get('concentration') read a list of plain 
 - 2026-12-23 main session (Claude Opus 5.5): found
 - 2026-12-23 main session (Claude Opus 5.5): effort small; criticality medium
 
+### CS-068 · The 'max HP 0 = Hit Points not set yet' rule is written out three times
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `combat/fight/health.py:27`, `combat/lasting_effects/triggers.py:149`, `combat/ui/turns_mixin.py:406`
+- **Effort:** small
+- **Criticality:** low
+
+A summon whose stat block leaves its HP to the spell (max HP 0) is tested as char.get('max_hp', 1) <= 0 in death_state, as char['max_hp'] <= 0 in triggers.py, and in TurnsMixin._hp_not_set. Change one (e.g. treat None as unset) and the others drift. Fix: one hit_points_unset(char) in combat/lasting_effects (below both), called by all three; the simulator's setup will need it too to refuse such a combatant.
+
+**History**
+- 2026-12-25 main-session: found
+
+### CS-069 · combatant_from_character hands out a non-caster's own slot table, so a fight could write into the Character
+- **Status:** open
+- **Kind:** other
+- **Area:** combat-simulator
+- **Where:** `combat/fight/new_combatant.py:182`
+- **Effort:** small
+- **Criticality:** low
+
+For a character without spellcasting, character.spell_slots returns the sheet's stored fixed_spell_slots dict itself, and combatant_from_character puts it in the dict as is. A write into char['spell_slots'] would change the Character and every later dict made from it (P16: readers don't change state). The window is safe only because log._join replaces the table with slots_by_level; the simulator copies it the same way (combat/simulation/setup.py). No core path writes into an empty table today. Fix: combatant_from_character copies both tables (dict(...)), or Spellcasting.spell_slots returns a copy.
+
+**History**
+- 2026-12-25 code-reviewer: found
+
+### CS-070 · Every combatant builder's caller sets char['stats'] = _default_stats(), a private name imported across modules
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `combat/fight/stats.py:49`, `combat/ui/app.py:199`, `combat/fight/rebuild.py:141`, `combat/simulation/setup.py`
+- **Effort:** small
+- **Criticality:** low
+
+combatant_from_character and combatant_from_stat_block leave 'stats' out, so the window, rebuild.py and the simulator each add it by importing the underscore-private _default_stats. A new caller that forgets gets a dict without stats. Fix: a public new_stats() in stats.py, or better the builders give a new combatant its stats, and the callers stop setting it.
+
+**History**
+- 2026-12-25 code-reviewer: found
+
+### CS-071 · Which party allies take part is filtered in two places; a monster line's name is written out three times
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `combat/encounters/scenario.py:95`, `combat/simulation/setup.py`, `combat/encounters/config.py`
+- **Effort:** small
+- **Criticality:** low
+
+CombatScenario.build_party_allies and the simulator's fresh_combatants both build each party ally spec and keep those whose name is taking part (zip(spec.build(), spec.names()) if name in ...). And line.name or line.monster.__name__ is in CombatantSpec.names, CombatantSpec.summary and setup.py's line_name. Fix: a public party_allies_named(specs, names) in combat/encounters/ that both call, and a CombatantSpec.line_name property.
+
+**History**
+- 2026-12-25 code-reviewer: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

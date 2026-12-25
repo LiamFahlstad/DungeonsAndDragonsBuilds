@@ -317,8 +317,14 @@ def test_inline_styles_do_not_grow():
 
 # The fight's Qt-free core (combat-ui-refactor-plan step 5): its folders
 # never import Qt or the window, so it runs and is tested without a
-# QApplication, and a second front end (the player link) can use it.
-QT_FREE = ("combat/fight", "combat/lasting_effects", "combat/arena")
+# QApplication, and a second front end (the player link) can use it. The
+# headless simulator, which plays fights on it, is Qt-free too.
+QT_FREE = (
+    "combat/fight",
+    "combat/lasting_effects",
+    "combat/arena",
+    "combat/simulation",
+)
 
 
 def test_the_fight_core_imports_no_qt():

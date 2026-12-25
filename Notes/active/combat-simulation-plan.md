@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | Not started |
+| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25 |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -403,3 +403,77 @@ with it, next to `balance-monster`, which scores one stat block.
   `start_fight` on its own Step with an Asker that answers `order_ties`
   (or `ask_ties=False`), then resolves `initiative_outcomes`. Step 2 is
   done.
+- **R15 (step 3 surveyed and sliced; slice 1, the setup, 2026-12-25).**
+  What each part needs from the core (lines at the survey):
+  - Setup: `new_combatant.py`'s `combatant_from_character` (147) and
+    `combatant_from_stat_block` (86); the sides' marks, `party_allies.py`'s
+    `mark` and `mark_encounter_ally` (56, 66), which `lasting_effects/
+    sides.py`'s `on_party_side` reads; who takes part, `config.py`'s
+    `split_taking_part` and `resolve_players`. All Qt-free: no gap. A new
+    dict per run from characters built once is cheap (about 2 ms for
+    Krampus's five players and three monsters), and safe but for one
+    table: a character without spellcasting hands out its sheet's own
+    slot table (CS-069), so each run's is copied with `replay.py`'s
+    `slots_by_level`, as the window's log does. A combatant at max HP 0 when the
+    fight starts (a summon its spell gives HP) is in no campaign today
+    (all three checked). The window asks the GM for its HP
+    (`TurnsMixin._start_combat`, `turns_mixin.py:437`), a number the
+    simulator has nowhere to read (D2). The rule "max HP 0 is not set
+    yet" is written out three times (CS-068).
+  - Starting the fight: `initiative.py`'s `rolling_turns`, `start_fight`
+    and `initiative_outcomes`, `fight.py`'s `roll_initiative`. No gap.
+  - A turn: the actions back, `fight.py`'s `start_turn` (103); passing
+    it, `turn_passing.py`'s `next_turn`; a row, through `effect_options`
+    (`picker/effect_options.py:56`), `picked.py`'s `picked_effect` (98)
+    and `apply.py`'s `apply_effect` (108) inside `collect_outcomes`.
+    **Gap: Death Saving Throws** are only the card's four buttons
+    (`DamageMixin._apply_failed_death_save` and its Nat 1, Nat 20 and
+    success siblings, `damage_mixin.py:584-666`). The counts are core
+    (`health.py`'s `fail_death_save`, `succeed_death_save`); the log
+    lines, a 20's 1 Hit Point, and what dying ends (Concentration,
+    `summons_die_with`) are the window's. They move into `combat/fight/`
+    first, as a function that takes the d20, and the four buttons call
+    it.
+  - Tactics: `rules/odds.py` has `probability_of_success(dc, die,
+    condition, bonus)` and `calculate_average_damage`; a row's numbers
+    are its `EffectOption` and `CustomEffect` fields. No gap expected.
+    Slice 3 checks `probability_of_success` for an attack roll: its
+    `<= 1` case gives 1.0, where a natural 1 always misses.
+  - The report: each combatant's `stats` (`stats.py`) and `death_state`.
+    No gap expected.
+
+  The slices, in order:
+  1. Setup: `combat/simulation/setup.py`. **Done.**
+  2. One turn through the core: the Death Saving Throws move above (its
+     own commit, with the recorded-calls probe and both sweeps), then a
+     turn: the actions back, a dying one's Death Saving Throw, a given
+     row applied with its targets, the Asker's answers,
+     `StepResult.leaving_on_own_turn`, and the `turn_prompts` dropped
+     and counted.
+  3. The first tactics, with expected damage from `rules/odds.py`: heal a
+     dying ally when a row can, else the most expected damage on the enemy
+     with the fewest Hit Points.
+  4. The runner and its report: `random` seeded once (D3), each fight to
+     its end (one side all down, or a round limit), and what wasn't
+     simulated. It refuses a combatant at max HP 0, once CS-068 gives
+     that rule one home it can call.
+  5. The command, `tools/simulate_encounter.py`.
+
+  Slice 1: a `Lineup` (who is left out, by part of a name as an
+  encounter's `players` names them; the monster lines' counts, by line
+  name, 0 leaving one out); `set_up(encounter, party, characters,
+  lineup)`, which raises `UnknownPlayer` or `ValueError` for a lineup
+  that names no one or no line; and `fresh_combatants(setup)`, a run's
+  new combatants in the window's order (players, the party's allies, the
+  encounter's allies, its monsters), marked for their side, their
+  `stats` new. `simulation` is a layer between `fight` and `combat`
+  (`test_layering.py`), and `combat/simulation` is in
+  `test_combat_ui_structure.py`'s Qt-free folders. Tests:
+  `tests/combat/simulation/test_setup.py`. Left of step 3: slices 2-5.
+
+  Checked: `tests/combat` + `tests/codebase` pass but for DI-195's two
+  `test_more_info` cases (4201 passed); pyright 0 errors on `combat` and
+  `tests/combat/simulation`; importing `combat.simulation` loads no
+  PyQt6; `code-reviewer` on the slice's diff: its leak (the slot table)
+  fixed and tested, its core-side findings logged (CS-069 to CS-071).
+  No window code moved, so no probe or sweep.
