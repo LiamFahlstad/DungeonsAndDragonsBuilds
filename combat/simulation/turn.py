@@ -33,12 +33,14 @@ from combat.turns import Phase
 
 # The window's Settings, as a simulated fight has them: every question the
 # core can ask is asked (and SimulationAsker answers it), and the dice the
-# window lets the table roll for a monster are rolled here.
+# window lets the table roll for a monster are rolled here, and so is a
+# player's Concentration save, which the window leaves on the card.
 SETTINGS = DamageSettings(
     ask_triggers=True,
     ask_concentration_saves=True,
     monsters_roll_concentration=True,
     monsters_roll_turn_dice=True,
+    players_roll_concentration=True,
 )
 # The window's setting skip_dead_turns: a dead creature's turn passes by.
 SKIP_DEAD_TURNS = True

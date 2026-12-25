@@ -166,6 +166,22 @@ def test_a_creature_gone_from_the_fight_mid_turn_does_not_act(monkeypatch):
     assert hanna["hp"] == 30
 
 
+def test_a_player_s_concentration_save_is_rolled_not_owed(monkeypatch):
+    # The Scimitar hits for 8: a Constitution save against DC 10, and with
+    # the d20 of 11 (+0) it's kept.
+    _fixed_dice(monkeypatch, 11)
+    goblin = _goblin("Goblin", dex=14)
+    hanna = _player("Hanna", hp=30)
+    hanna["conditions"] = ["Concentrating"]
+    hanna["Ability Scores"]["CON"] = 10
+    sim = new_fight([hanna, goblin])
+    start(sim)
+    take_turn(sim, _uses(goblin, _row(goblin, "Scimitar"), hanna))
+    assert hanna["hp"] == 30 - 8
+    assert "concentration_checks" not in hanna
+    assert "Concentrating" in hanna["conditions"]
+
+
 def test_a_miss_deals_nothing(monkeypatch):
     # A d20 of 5: 5 + 4 = 9 misses Armor Class 12.
     _fixed_dice(monkeypatch, 5)

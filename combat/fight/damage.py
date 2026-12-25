@@ -307,6 +307,9 @@ class DamageSettings:
     # A monster rolls here the saves it repeats as it takes damage; off,
     # each is a reminder, rolled at the table.
     monsters_roll_turn_dice: bool
+    # A player's Concentration save is rolled here too, not on its card: for
+    # a fight with no table to roll it (the window has no such setting).
+    players_roll_concentration: bool = False
 
 
 def deal_hit(
@@ -376,6 +379,7 @@ def deal_hit(
             target,
             dealt.taken,
             monsters_roll=settings.monsters_roll_concentration,
+            players_roll=settings.players_roll_concentration,
         )
     repeat_saves_on_damage(
         step, target, dealt.damage_saves, monsters_roll=settings.monsters_roll_turn_dice

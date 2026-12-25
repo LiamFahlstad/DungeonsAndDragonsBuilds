@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20), done 2026-12-25 |
+| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), done 2026-12-25 |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -666,3 +666,27 @@ with it, next to `balance-monster`, which scores one stat block.
   is the actor) fails its test when broken. `code-reviewer`: the last three
   rules were its findings, now fixed and tested; its Incapacitated-placement
   note kept as above.
+- **R21 (step 3, slice 4b: a player's Concentration save rolled in the core,
+  2026-12-25).** DI-203: `concentration_saves.py`'s
+  `ask_concentration_save` left every player's save owed on the card, so a
+  simulated player never lost Concentration. `DamageSettings` gains
+  `players_roll_concentration` (default off: the window doesn't pass it, so
+  its behaviour is unchanged), and `ask_concentration_save` rolls a
+  player's save (`roll_concentration`, as a monster's) when it's on.
+  `turn.py`'s `SETTINGS` turns it on, so nothing is owed in a simulated
+  fight. A party ally isn't a player and stays on
+  `monsters_roll_concentration`. Tests: `test_apply.py` (a 9 loses, a 10
+  keeps, against DC 10 for 7 damage; an ally's is still owed),
+  `test_turn.py` (a hit concentrating player owes nothing), and
+  `test_roll_sites.py`'s note on the roll site. The field's default, which
+  the window relies on, is CS-074: the window should pass it once
+  `combat/ui/` is in scope. Left of step 3: slice 4c (the runner) and
+  slice 5.
+
+  Checked: `tests/combat` + `tests/codebase`: 4234 passed, 12 failed (DI-195's
+  two, DI-209's ten, as before); pyright 0 errors on `combat` and the
+  changed tests; the player roll, the simulator's setting and the ally's
+  path each fail a test when broken. `code-reviewer`: no bugs; its test gap
+  (the ally) added, its default note logged (CS-074); its probe of a real
+  build (Clover, War Caster) rolled the save with Advantage and owed
+  nothing.

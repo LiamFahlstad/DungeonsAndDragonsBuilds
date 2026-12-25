@@ -12,6 +12,7 @@ economy's one Action a turn, Shield's and Deflect Attacks' answers to a
 hit, and Sneak Attack, the Topple and Vex masteries and Second Wind as the
 Rogue's, the weapons' and the Fighter's texts have them."""
 
+import random
 from dataclasses import dataclass, field, replace
 
 import pytest
@@ -121,10 +122,12 @@ def _apply(
     *targets: dict,
     saved_targets: list[dict] | None = None,
     hooks: _NothingAnswers | None = None,
+    settings: DamageSettings = _SETTINGS,
 ):
     """effect used by source (who pays for it) on targets, its outcomes
     collected (kept in hooks.outcomes) and what they trigger asked about
-    once it's done, as the window's Apply does."""
+    once it's done, as the window's Apply does (with `settings`, the
+    window's defaults unless given)."""
     hooks = hooks or _NothingAnswers(step)
     with collect_outcomes(step, hooks, ask=_SETTINGS.ask_triggers):
         before = len(step.collector.outcomes or ())
@@ -136,7 +139,7 @@ def _apply(
             caster=source,
             saved_targets=saved_targets or [],
             hooks=hooks,
-            settings=_SETTINGS,
+            settings=settings,
         )
         hooks.outcomes += (step.collector.outcomes or ())[before:]
     return applied
@@ -430,6 +433,62 @@ def test_damage_taken_while_concentrating_owes_a_save(damage, dc):
 
     assert cleric["concentration_checks"] == [dc]
     assert "Concentrating" in cleric["conditions"]
+
+
+@pytest.mark.parametrize("d20, kept", [(9, False), (10, True)])
+def test_a_player_s_concentration_save_is_rolled_when_players_roll(
+    monkeypatch, d20, kept
+):
+    """With players_roll_concentration on, a player's Concentration save is
+    rolled at once: a Constitution save (here +0) against DC 10 for 7
+    damage, kept on 10 or more, and on a failure Concentrating ends. None
+    is left owed on the card."""
+    monkeypatch.setattr(random, "randint", lambda low, high: d20)
+    fighter = _creature("Fighter")
+    cleric = _creature("Cleric", conditions=["Concentrating"], _is_player=True)
+    cleric["Ability Scores"] = {"CON": 10}
+    step = _step(fighter, cleric)
+    effect = CustomEffect(
+        name="Longsword",
+        damage=[(7, "Slashing")],
+        attack_bonus=5,
+        typed_attacks={id(cleric): AttackRoll(total=20)},
+    )
+
+    _apply(
+        step,
+        effect,
+        fighter,
+        cleric,
+        settings=replace(_SETTINGS, players_roll_concentration=True),
+    )
+
+    assert "concentration_checks" not in cleric
+    assert ("Concentrating" in cleric["conditions"]) == kept
+
+
+def test_a_non_player_s_concentration_save_stays_with_monsters_roll():
+    """players_roll_concentration is a player's alone: with
+    monsters_roll_concentration off, an ally's save is still owed."""
+    fighter = _creature("Fighter")
+    ally = _creature("Ally", conditions=["Concentrating"])
+    step = _step(fighter, ally)
+    effect = CustomEffect(
+        name="Longsword",
+        damage=[(7, "Slashing")],
+        attack_bonus=5,
+        typed_attacks={id(ally): AttackRoll(total=20)},
+    )
+
+    _apply(
+        step,
+        effect,
+        fighter,
+        ally,
+        settings=replace(_SETTINGS, players_roll_concentration=True),
+    )
+
+    assert ally["concentration_checks"] == [10]
 
 
 def test_with_no_window_the_status_line_is_what_the_step_said():

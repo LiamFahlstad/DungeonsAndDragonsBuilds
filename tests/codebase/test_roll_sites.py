@@ -78,7 +78,8 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
         " turn-column button opening the dialog (8.6)"
     ),
     ("concentration_saves.py", "roll_concentration", "roll_save"): (
-        "monsters_roll_concentration off (the default): on the card"
+        "monsters_roll_concentration off (the default), and a player's always"
+        " (players_roll_concentration is the simulator's alone): on the card"
     ),
     ("death_saves.py", "roll_death_save", "randint"): (
         "the card's Fail, Nat 1, Nat 20 and Save buttons (the window never rolls it)"

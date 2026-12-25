@@ -1,8 +1,8 @@
 """The Constitution saving throw a concentrating creature makes when it takes
 damage (the Rules Glossary's Concentration: DC 10 or half the damage taken,
 whichever is higher, rules/numbers.py's concentration_save_dc): owed on its
-card for the table to roll, or rolled here for a monster, and then settled,
-kept or lost."""
+card for the table to roll, or rolled here (a monster's, or in a fight with
+no table a player's too), and then settled, kept or lost."""
 
 from combat.lasting_effects.always_on import KEEPS_CONCENTRATION
 from combat.lasting_effects.roll_modes import NEUTRAL
@@ -15,13 +15,22 @@ from .saves import roll_save
 from .step import Step
 
 
-def ask_concentration_save(step: Step, char: dict, damage: int, *, monsters_roll: bool):
+def ask_concentration_save(
+    step: Step,
+    char: dict,
+    damage: int,
+    *,
+    monsters_roll: bool,
+    players_roll: bool,
+):
     """The Concentration save that `damage` taken forces on char: rolled
     here for a monster when `monsters_roll` (the setting
-    monsters_roll_concentration), otherwise owed on its card, and saved with
-    the fight so a continued fight still owes it."""
+    monsters_roll_concentration) and for a player when `players_roll` (the
+    setting players_roll_concentration), otherwise owed on its card, and
+    saved with the fight so a continued fight still owes it."""
     dc = concentration_save_dc(damage)
-    if monsters_roll and not char.get("_is_player"):
+    rolled_here = players_roll if char.get("_is_player") else monsters_roll
+    if rolled_here:
         roll_concentration(step, char, dc)
         return
     char.setdefault("concentration_checks", []).append(dc)
@@ -30,7 +39,7 @@ def ask_concentration_save(step: Step, char: dict, damage: int, *, monsters_roll
 
 
 def roll_concentration(step: Step, char: dict, dc: int):
-    """A monster's Concentration save against `dc`, rolled here: its
+    """char's Concentration save against `dc`, rolled here: its
     modifiers count as in any save rolled here (Bless's 1d4, Aura of
     Protection's bonus, a mode), and the log says how."""
     result = roll_save(

@@ -453,6 +453,19 @@ auras.py's private _allies, inline in roll_plans.py, and twice in the simulator'
 **History**
 - 2026-12-25 code-reviewer: found
 
+### CS-074 · DamageSettings.players_roll_concentration is its only defaulted field: the window's behaviour rests on leaving it out
+- **Status:** open
+- **Kind:** other
+- **Area:** combat-simulator
+- **Where:** `combat/fight/damage.py:312`, `combat/ui/window_apply_hooks.py:54`
+- **Effort:** small
+- **Criticality:** low
+
+Added with the simulator's player Concentration saves while combat/ui/ was out of scope. Every other DamageSettings field must be given; this one defaults to False, so a new headless caller that forgets it silently leaves a player's save owed on the card. Fix: have window_apply_hooks.damage_settings() pass players_roll_concentration=False and drop the default.
+
+**History**
+- 2026-12-25 main-session: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition
