@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), done 2026-12-25 |
+| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; left: slice 5, the command |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -690,3 +690,64 @@ with it, next to `balance-monster`, which scores one stat block.
   (the ally) added, its default note logged (CS-074); its probe of a real
   build (Clover, War Caster) rolled the save with Advantage and owed
   nothing.
+- **R22 (step 3, slice 4c: the runner and its report, 2026-12-25).**
+  `combat/simulation/runner.py`.
+  - `run_batch(setup, runs=, seed=, round_limit=ROUND_LIMIT)` seeds
+    `random` once, then plays each run: `play_fight(fresh_combatants(setup),
+    round_limit)`, which is `new_fight`, `start`, then `take_turn` with a
+    new `HealThenWeakest` until the fight ends. A tactic per run, so every
+    count is summed the same way. A run of 0 runs or 0 rounds is a
+    ValueError.
+  - The end (`Outcome`): checked after `start` and after every turn. A side
+    is down when none of its creatures (in `fight.characters`, by
+    `on_party_side`) is `ALIVE`; the party's side down is the monsters' win
+    even if both are. `ROUND_LIMIT` (20) played: `TIMED_OUT`, neither. A
+    fight's `rounds` is the round of its last turn (the pass after a
+    round's last turn already counts the next).
+  - `Report`, a value for slice 5 to print: `outcomes` (`party_wins`,
+    `monster_wins`, `timed_out`, `runs`), `wipe_outs` (every player
+    character dead; dying or stable isn't), `deaths` (the runs each player
+    character died in, every one a key, so its keys say who the player
+    characters are), `drops_to_0` (the core's `times_downed`, by
+    combatant, the run's own combatants only: a summon made mid-fight isn't
+    counted), `rounds` (`mean_rounds`, `rounds_spread`, the standard
+    deviation), `tactic` and `policies` (`turn.py`'s new `ASKER_POLICIES`,
+    then the tactic's).
+  - `NotSimulated`, summed over runs, each by name: `declined` (the
+    Asker's), `refused` (the Asker's), `skipped` (the tactic's), `prompts`
+    (the core's GM prompts, by type name), and once, from the setup,
+    `nothing_to_use`: the combatants with no damaging Action the tactic can
+    use (`tactics.py`'s new `has_damage_action`). Concentration is no
+    longer owed (R21), so there is nothing to count for it.
+  - Max HP 0 (a summon whose Hit Points the spell sets) isn't refused: the
+    rule has no single home to call yet (CS-068), and no campaign lists
+    such a combatant. Once it has one, `run_batch` refuses it at setup.
+  - Speed: 100 runs of slice 1's test setup (Thum, Ymira and a Priest
+    against two Pirates and a Tiger, with an allied Priest) took 77.5 s,
+    0.78 s a run, about 9 rounds a fight. Under a profiler, `effect_options`
+    is 97% of the time (52.3 of 53.9 s), mostly called from inside the
+    core, not from the tactic's `usable_actions` (9.9 s). That is the
+    thing to make faster before batches of thousands; not done here.
+  - Seen in that batch: the party won all 100 (the two Priests, two Pirates
+    and the Tiger have nothing the tactic can use, as R19 found), and the Asker
+    declined Sneak Attack 553 times, Topple and Frenzy 363 each:
+    TRIGGER_POLICY costs the Rogue and the Barbarian most of their damage,
+    the first thing step 4's tactics should answer.
+  Tests: `tests/combat/simulation/test_runner.py` (each outcome, rounds by
+  hand, the limit, both sides down, sums, wipe-outs, the seed, what a batch
+  reports) and `test_tactics.py`'s `has_damage_action`. Left of step 3:
+  slice 5, the command.
+
+  Checked: `tests/combat` + `tests/codebase`: 4245 passed, 12 failed (DI-195's
+  two, DI-209's ten, as before), then `tests/combat/simulation` again after
+  the review's fixes (53 passed); pyright 0 errors on `combat` and
+  `tests/combat/simulation`; importing `combat.simulation.runner` loads no
+  PyQt6; 12 mutants (dying as up, rounds after the pass, the limit, both
+  sides down, wipe-outs, deaths, drops, skipped and declined sums, the
+  seed, `nothing_to_use`, the policies) and `has_damage_action`'s each fail
+  a test. `code-reviewer`: no bugs; its three gaps fixed (both sides down
+  tested, `deaths` keyed by every player character, a `run_batch` test of
+  the policies, `nothing_to_use` and the declined sums). Its own probe: 144
+  builds against a Goblin give the same `nothing_to_use` at setup as after
+  `start`, names are unique in all 19 campaign encounters, and the same seed
+  gives byte-identical reports under two `PYTHONHASHSEED`s.

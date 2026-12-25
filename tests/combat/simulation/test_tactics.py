@@ -20,12 +20,14 @@ from combat.fight.new_combatant import combatant_from_stat_block
 from combat.simulation.tactics import (
     HealThenWeakest,
     expected_damage,
+    has_damage_action,
     usable_actions,
 )
 from combat.simulation.turn import SimulatedFight, new_fight, start
-from combat_effects.combat_effect import CombatDamage
+from combat_effects.combat_effect import CombatDamage, CombatEffect, CombatHitPoints
 from content.monsters.cr_0.monsters import GoblinWarrior
 from engine.creatures.monster_abilities.attacks import MeleeAttack
+from engine.creatures.monster_abilities.base import MonsterAbility
 from engine.creatures.monster_abilities.saving_throws import SavingThrowEffect
 from rules.abilities import Ability
 from rules.damage import DamageType
@@ -48,6 +50,14 @@ WILD_SWING = MeleeAttack(
     name="Wild Swing",
     attack_bonus=0,
     damage=(CombatDamage("2d6 + 2", DamageType.BLUDGEONING),),
+)
+
+
+# An Action that heals 2d4 and deals no damage.
+MEND = MonsterAbility(
+    name="Mend",
+    description="The creature heals a creature it touches.",
+    combat_effects=(CombatEffect(name="Mend", healing=CombatHitPoints("2d4")),),
 )
 
 
@@ -226,6 +236,15 @@ def test_nothing_usable_gives_none(monkeypatch):
     # No Action that rolls anything; and no enemy that's up to use one on.
     assert tactic(sim, unarmed) is None
     assert tactic(sim, armed) is None
+
+
+def test_has_damage_action_needs_a_damaging_action():
+    # A healing Action isn't one; an attack that deals damage is.
+    mender = _monster("Mender", MEND)
+    armed = _monster("Armed", SURE_STRIKE)
+    sim = new_fight([mender, armed])
+    assert not has_damage_action(sim, mender)
+    assert has_damage_action(sim, armed)
 
 
 def _only_row(monster: dict):

@@ -52,6 +52,8 @@ TIES_POLICY = (
     "a tie on Initiative goes to the higher Dexterity modifier, then to"
     " whoever is listed first"
 )
+# SimulationAsker's policies, as a report lists them.
+ASKER_POLICIES = (TRIGGER_POLICY, SUMMON_POLICY, OUT_OF_POLICY, TIES_POLICY)
 
 
 @dataclass

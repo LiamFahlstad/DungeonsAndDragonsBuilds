@@ -1,0 +1,233 @@
+"""Simulated fights played to their end and summed into a report
+(combat/simulation/runner.py).
+
+Expected values come from the 2024 rules and hand arithmetic: Initiative is
+a d20 plus the Dexterity modifier (a tie, with nobody to ask, to the higher
+Dexterity, then the one listed first); an attack roll hits when d20 + its
+bonus is at least the target's Armor Class, for its damage dice plus its
+modifier; a player character at 0 Hit Points is dying (Unconscious, so up no
+more), a monster at 0 Hit Points is dead. With every die fixed, every fight
+of a batch plays the same."""
+
+import random
+
+import pytest
+
+from builds.characters.y2024_fighter_champion_osric_ironheart import (
+    Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
+)
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
+    Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
+)
+from combat.encounters.basic_stat_blocks import Priest
+from combat.encounters.config import CombatantSpec, EncounterSpec
+from combat.encounters.party_allies import mark_encounter_ally
+from combat.fight.fight import Fight
+from combat.fight.new_combatant import combatant_from_stat_block
+from combat.simulation.runner import (
+    Outcome,
+    Report,
+    outcome_of,
+    play_fight,
+    run_batch,
+)
+from combat.simulation.setup import FightSetup
+from combat.simulation.tactics import HealThenWeakest
+from combat.simulation.turn import ASKER_POLICIES
+from combat_effects.combat_effect import CombatDamage
+from content.monsters.cr_0.monsters import GoblinWarrior
+from engine.creatures.monster_abilities.attacks import MeleeAttack
+from engine.creatures.monster_abilities.saving_throws import SavingThrowEffect
+from rules.abilities import Ability
+from rules.damage import DamageType
+
+# +10 to hit for 1d6 + 2: with a d20 of 11, 21 hits Armor Class 12 or 15,
+# for 6 + 2 = 8 at the highest face.
+SURE_STRIKE = MeleeAttack(
+    name="Sure Strike",
+    attack_bonus=10,
+    damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
+)
+# A save with no DC: the tactic can't judge it, and passes it over.
+NO_DC_BREATH = SavingThrowEffect(
+    name="Breath",
+    ability=Ability.CONSTITUTION,
+    dc=None,
+    damage=(CombatDamage("4d6", DamageType.FIRE),),
+)
+LIMIT = 20
+# A Rogue with Sneak Attack, which the Asker declines. Built once.
+THUM = Thum().build()
+
+
+def _fixed_dice(monkeypatch):
+    """Every d20 shows 11, every other die its highest face."""
+    monkeypatch.setattr(random, "randint", lambda low, high: 11 if high == 20 else high)
+
+
+def _monster(name: str, *actions, hp: int = 10) -> dict:
+    """A Goblin Warrior (Dexterity 14, AC 15) called `name`, with `actions`
+    for its Actions."""
+    monster = combatant_from_stat_block(GoblinWarrior())
+    monster["name"] = name
+    monster["hp"] = hp
+    monster["actions"] = list(actions)
+    return monster
+
+
+def _player(name: str, *, hp: int) -> dict:
+    """A player character with nothing to use (AC 12, Dexterity 10)."""
+    return {
+        "name": name,
+        "hp": hp,
+        "max_hp": hp,
+        "temp_hp": 0,
+        "ac": 12,
+        "_is_player": True,
+        "conditions": [],
+        "Ability Scores": {"DEX": 10},
+        "stats": {"times_downed": 0},
+    }
+
+
+def test_the_monsters_win_once_the_party_is_down(monkeypatch):
+    # The Goblin's 13 goes before Hanna's 11. Its hits take her 20 Hit
+    # Points to 12, 4, then 0 in round 3: dying, she is down.
+    _fixed_dice(monkeypatch)
+    hanna = _player("Hanna", hp=20)
+    played = play_fight([hanna, _monster("Goblin", SURE_STRIKE)], LIMIT)
+    assert played.outcome == Outcome.MONSTERS_WON
+    assert played.rounds == 3
+    assert hanna["hp"] == 0
+
+
+def test_the_party_wins_once_the_monsters_are_down(monkeypatch):
+    # A tie at 13, the ally listed first. Its hits take the Foe's 10 Hit
+    # Points to 2, then 0 in round 2: dead.
+    _fixed_dice(monkeypatch)
+    friend = mark_encounter_ally(_monster("Friend", SURE_STRIKE))
+    foe = _monster("Foe", hp=10)
+    played = play_fight([friend, foe], LIMIT)
+    assert played.outcome == Outcome.PARTY_WON
+    assert played.rounds == 2
+
+
+def test_a_fight_that_cannot_end_times_out_at_the_round_limit(monkeypatch):
+    _fixed_dice(monkeypatch)
+    played = play_fight([_player("Hanna", hp=20), _monster("Unarmed")], 3)
+    assert played.outcome == Outcome.TIMED_OUT
+    assert played.rounds == 3
+
+
+def test_the_report_sums_its_fights(monkeypatch):
+    # Each fight as in the first test, Hanna at 10 Hit Points: the Dragon
+    # passes its Breath over and hits for 8, twice, so she drops in round 2.
+    _fixed_dice(monkeypatch)
+    report = Report(HealThenWeakest.name, HealThenWeakest.policies)
+    for _ in range(2):
+        combatants = [
+            _player("Hanna", hp=10),
+            _monster("Dragon", NO_DC_BREATH, SURE_STRIKE),
+        ]
+        report.add(play_fight(combatants, LIMIT))
+    assert report.runs == 2
+    assert report.monster_wins == 2
+    assert report.rounds == [2, 2]
+    assert report.not_simulated.skipped == {"Breath": 2 + 2}
+    assert report.drops_to_0["Hanna"] == 2
+    # Dying, not dead: no death and no wipe-out.
+    assert report.deaths["Hanna"] == 0
+    assert report.wipe_outs == 0
+
+
+def test_every_player_dead_is_a_wipe_out(monkeypatch):
+    # Instant Death: Hanna, at 4 of 4 Hit Points, takes 8; the 4 left over
+    # once she is at 0 equal her Hit Point maximum, so she dies.
+    _fixed_dice(monkeypatch)
+    report = Report(HealThenWeakest.name, HealThenWeakest.policies)
+    combatants = [_player("Hanna", hp=4), _monster("Goblin", SURE_STRIKE)]
+    report.add(play_fight(combatants, LIMIT))
+    assert report.monster_wins == 1
+    assert report.deaths["Hanna"] == 1
+    assert report.wipe_outs == 1
+
+
+def test_a_player_left_dying_is_no_wipe_out(monkeypatch):
+    # The Goblin hits the weakest first: Hanna, who dies as above. Then
+    # Kivi's 20 Hit Points go to 12, 4 and 0, with 4 left over, under her
+    # maximum: she is dying, and the fight is over without a wipe-out.
+    _fixed_dice(monkeypatch)
+    report = Report(HealThenWeakest.name, HealThenWeakest.policies)
+    combatants = [
+        _player("Hanna", hp=4),
+        _player("Kivi", hp=20),
+        _monster("Goblin", SURE_STRIKE),
+    ]
+    report.add(play_fight(combatants, LIMIT))
+    assert report.monster_wins == 1
+    # Every player character is a key, so a report can say who they are.
+    assert dict(report.deaths) == {"Hanna": 1, "Kivi": 0}
+    assert report.wipe_outs == 0
+
+
+@pytest.mark.parametrize("player_hp", [0, 5])
+def test_both_sides_down_is_the_monsters_win(player_hp):
+    # A dying player (0 Hit Points) is down like a dead monster; with the
+    # player up, the party wins.
+    player = _player("Hanna", hp=player_hp)
+    player["max_hp"] = 20
+    if player_hp == 0:
+        player["conditions"] = ["Unconscious"]
+    monster = _monster("Goblin", hp=0)
+    expected = Outcome.MONSTERS_WON if player_hp == 0 else Outcome.PARTY_WON
+    assert outcome_of(Fight(characters=[player, monster])) == expected
+
+
+def _road() -> FightSetup:
+    return FightSetup(
+        characters=[Osric().build()],
+        party_allies=[],
+        ally_names=[],
+        encounter=EncounterSpec(
+            id="road",
+            title="The Road",
+            monsters=[CombatantSpec(GoblinWarrior, count=2)],
+        ),
+    )
+
+
+def test_the_same_seed_gives_the_same_report():
+    setup = _road()
+    one = run_batch(setup, runs=5, seed=7)
+    assert run_batch(setup, runs=5, seed=7) == one
+    assert run_batch(setup, runs=5, seed=8) != one
+
+
+def test_a_batch_reports_its_rules_and_sums_what_it_left(monkeypatch):
+    # Thum against a Priest, whose stat block has no damaging Action the
+    # tactic can use. With every die fixed both fights play the same, so
+    # two runs decline exactly twice the Sneak Attacks one does.
+    _fixed_dice(monkeypatch)
+    setup = FightSetup(
+        characters=[THUM],
+        party_allies=[],
+        ally_names=[],
+        encounter=EncounterSpec(
+            id="chapel", title="The Chapel", monsters=[CombatantSpec(Priest)]
+        ),
+    )
+    one = run_batch(setup, runs=1, seed=1)
+    two = run_batch(setup, runs=2, seed=1)
+    assert one.policies == ASKER_POLICIES + HealThenWeakest.policies
+    assert one.tactic == HealThenWeakest.name
+    assert one.not_simulated.nothing_to_use == ["Priest"]
+    sneak_attacks = one.not_simulated.declined["Sneak Attack"]
+    assert sneak_attacks > 0
+    assert two.not_simulated.declined["Sneak Attack"] == 2 * sneak_attacks
+    assert two.runs == 2
+
+
+@pytest.mark.parametrize("runs, round_limit", [(0, LIMIT), (1, 0)])
+def test_a_batch_needs_a_run_and_a_round(runs, round_limit):
+    with pytest.raises(ValueError):
+        run_batch(_road(), runs=runs, seed=1, round_limit=round_limit)

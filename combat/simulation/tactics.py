@@ -123,6 +123,15 @@ def usable_actions(sim: SimulatedFight, actor: dict) -> list[EffectOption]:
     return usable
 
 
+def has_damage_action(sim: SimulatedFight, actor: dict) -> bool:
+    """Whether actor has a damaging Action the tactic can use now: one of
+    its usable_actions that deals damage."""
+    for row in usable_actions(sim, actor):
+        if row.amount_kind == AmountKind.DAMAGE:
+            return True
+    return False
+
+
 def takes_an_action(char: dict, row: EffectOption) -> bool:
     """Whether using char's row takes its Action: a monster's row when it's
     one of its stat block's Actions (a monster's rows carry no action_cost),
