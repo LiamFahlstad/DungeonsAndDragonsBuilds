@@ -10,7 +10,6 @@ the Asker), and a summon leaving the fight, vanishing at 0 Hit Points or
 dropping with its owner are here too, logged. The combat window pays for a
 feature's summon and builds the summon menus (SummonsMixin)."""
 
-import random
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -62,7 +61,7 @@ from engine.spells.summons import (
 
 from .cascade import apply_bloodied, end_concentration_spells, remove_condition
 from .falling import land_fallers
-from .fight import Fight, initiative_modifier
+from .fight import Fight, roll_initiative
 from .rebuild import note_start
 from .stats import _default_stats
 from .step import Step
@@ -277,7 +276,7 @@ def _roll_into_turn_order(fight: Fight, char: dict) -> int:
     """Roll char's initiative (a summon with its own, summoned during the
     fight) and put it in the turn order by it (Fight.place_in_turn_order).
     Returns the roll."""
-    value = random.randint(1, 20) + initiative_modifier(char)
+    value = roll_initiative(char)
     fight.place_in_turn_order(char, value)
     return value
 

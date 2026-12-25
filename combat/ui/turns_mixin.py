@@ -1,17 +1,11 @@
 """Turns/initiative mixin for CombatAppQt."""
 
-import random
-
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QInputDialog,
     QApplication,
-    QDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QListWidget,
-    QListWidgetItem,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -20,18 +14,18 @@ from PyQt6.QtWidgets import (
 from combat.turns import Phase
 from combat.fight.fight import (
     INITIATIVE_KEY,
+    RolledTurn,
     initiative_modifier,
-    initiative_units,
+    roll_initiative,
     unit_label,
 )
+from combat.fight.initiative import initiative_outcomes, rolling_turns, start_fight
 from combat.fight.turn_passing import log_turn_start, next_turn
 from combat.logs.player_log import has_round_events
 
-from combat.lasting_effects.outcomes import InitiativeOutcome
-from combat.fight.summoning import follows_owner, numbered, place_after_owners
+from combat.fight.summoning import numbered
 
 from combat.fight.rebuild import ad_hoc_combatant, note_start
-from combat.lasting_effects.ability_scores import ability_modifier_of
 from .state import CombatWindowState
 from .steps import run_step
 from .undo import undoable
@@ -188,8 +182,8 @@ class TurnsMixin(CombatWindowState):
         roll_btn = QPushButton("Roll")
         roll_btn.setFixedWidth(50)
 
-        def _roll(checked=False, inp=init_input, m=mod):
-            result = random.randint(1, 20) + m
+        def _roll(checked=False, inp=init_input):
+            result = roll_initiative(char)
             inp.setText(str(result))
             inp.setStyleSheet("background-color: #1a3a1a; border: 1px solid #2ecc71;")
 
@@ -217,14 +211,8 @@ class TurnsMixin(CombatWindowState):
             self._initiative_inputs[id(member)] = init_input
 
     def _initiative_row_units(self) -> list[list[dict]]:
-        """The turns that roll initiative: all but players' summons that go
-        right after their owner (combat/fight/summoning.py). One that rolls its own
-        (SummonTurn.OWN_INITIATIVE) rolls with the monsters."""
-        return [
-            unit
-            for unit in initiative_units(self.characters)
-            if self._summon_owner(unit[0]) is None or not follows_owner(unit[0])
-        ]
+        """The Initiative screen's rows: initiative.py's rolling_turns."""
+        return rolling_turns(self.fight)
 
     def _remove_initiative_row(self, char: dict):
         """Take char's row off the initiative screen (a summon dismissed or
@@ -369,7 +357,7 @@ class TurnsMixin(CombatWindowState):
         return container
 
     def _roll_initiative(self, unit: list[dict]):
-        result = random.randint(1, 20) + initiative_modifier(unit[0])
+        result = roll_initiative(unit[0])
         inp = self._initiative_inputs[id(unit[0])]
         inp.setText(str(result))
         inp.setStyleSheet("background-color: #1a3a1a; border: 1px solid #2ecc71;")
@@ -440,7 +428,12 @@ class TurnsMixin(CombatWindowState):
         self._start_combat_btn.setEnabled(all_filled)
 
     def _start_combat(self):
-        """Parse initiatives, sort characters, and switch to combat phase."""
+        """Start Combat: the HP the GM entered for summons, then the fight
+        starts with the Initiative typed in each row (a row that isn't a
+        number has 0; initiative.py's start_fight), unless the GM went back
+        from the tie-break. Then the combat screen, and what rolling
+        Initiative gives (Uncanny Metabolism, Superior Inspiration), given
+        or asked about once for everyone in the fight."""
         for char in self.characters:
             hp_input = self._initiative_hp_inputs.get(id(char))
             if hp_input is None:
@@ -451,133 +444,19 @@ class TurnsMixin(CombatWindowState):
                 # Not its definition's: reopening the fight starts it here.
                 note_start(char, ("hp", "max_hp"))
 
-        # An initiative group is sorted (and tie-broken) as one, so its
-        # members stay together and take one turn.
-        order_with_initiative: list[tuple[int, list[dict]]] = []
+        rolled = []
         for unit in self._initiative_row_units():
-            inp = self._initiative_inputs[id(unit[0])]
             try:
-                value = int(inp.text())
+                total = int(self._initiative_inputs[id(unit[0])].text())
             except ValueError:
-                value = 0
-            order_with_initiative.append((value, unit))
-            for member in unit:
-                # For a summon rolling its own initiative during the fight.
-                member[INITIATIVE_KEY] = value
-
-        # Stable sort descending — ties preserve original order
-        order_with_initiative.sort(key=lambda x: x[0], reverse=True)
-
-        # Detect tie groups (contiguous runs with same initiative value)
-        tied_groups: list[tuple[int, int, int]] = []  # (init_val, start_idx, end_idx)
-        i = 0
-        while i < len(order_with_initiative):
-            j = i + 1
-            while (
-                j < len(order_with_initiative)
-                and order_with_initiative[j][0] == order_with_initiative[i][0]
-            ):
-                j += 1
-            if j - i > 1:
-                tied_groups.append((order_with_initiative[i][0], i, j))
-            i = j
-
-        if tied_groups and self.settings.ask_initiative_ties:
-            resolved = self._show_tie_break_dialog(order_with_initiative, tied_groups)
-            if resolved is None:
-                return  # user cancelled — stay on initiative screen
-            order_with_initiative = resolved
-        elif tied_groups:
-            order_with_initiative.sort(
-                key=lambda x: (x[0], ability_modifier_of(x[1][0], "DEX")), reverse=True
-            )
-
-        sorted_chars = [c for _, unit in order_with_initiative for c in unit]
-        # Players' summons take their turn right after their owner's (all
-        # but the ones that rolled their own).
-        summons = [
-            c for c in self.characters if self._summon_owner(c) and follows_owner(c)
-        ]
-        sorted_chars = place_after_owners(sorted_chars, summons)
-
-        # Re-order self.characters in-place to match initiative order
-        self.characters[:] = sorted_chars
-        self.initiative_order = list(sorted_chars)
-        self.current_turn_idx = 0
-        self.phase = Phase.COMBAT
-        run_step(self, log_turn_start)
+                total = 0
+            rolled.append(RolledTurn(unit, total))
+        ask_ties = self.settings.ask_initiative_ties
+        if not run_step(self, start_fight, rolled, ask_ties=ask_ties):
+            return  # back to the Initiative screen
 
         self._switch_to_combat()
-        # What rolling Initiative gives (Uncanny Metabolism, Superior
-        # Inspiration): given or asked about once, for everyone in the fight.
-        self._resolve_attack_triggers(
-            [InitiativeOutcome(char) for char in self.initiative_order]
-        )
-
-    def _show_tie_break_dialog(
-        self,
-        order_with_initiative: list[tuple[int, list[dict]]],
-        tied_groups: list[tuple[int, int, int]],
-    ) -> list[tuple[int, list[dict]]] | None:
-        """Show a dialog to resolve initiative ties via drag-and-drop.
-        Returns the updated order list, or None if the user went back."""
-        dlg = QDialog(self._window)
-        dlg.setWindowTitle("Resolve Initiative Ties")
-        dlg.setMinimumWidth(360)
-
-        layout = QVBoxLayout(dlg)
-        layout.setContentsMargins(14, 14, 14, 14)
-        layout.setSpacing(10)
-
-        info = QLabel(
-            "Some combatants tied on initiative.\nDrag rows to set the turn order within each tied group."
-        )
-        info.setWordWrap(True)
-        info.setObjectName("muted")
-        layout.addWidget(info)
-
-        list_widgets: list[tuple[int, int, QListWidget]] = []
-
-        for init_val, start, end in tied_groups:
-            grp_label = QLabel(f"Initiative {init_val}")
-            grp_label.setObjectName("goldHeading")
-            layout.addWidget(grp_label)
-
-            lw = QListWidget()
-            lw.setDragDropMode(QListWidget.DragDropMode.InternalMove)
-            lw.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
-            lw.setFixedHeight((end - start) * 32 + 4)
-            lw.setObjectName("tieList")
-            for _, unit in order_with_initiative[start:end]:
-                item = QListWidgetItem(unit_label(unit))
-                item.setData(Qt.ItemDataRole.UserRole, unit)
-                lw.addItem(item)
-
-            layout.addWidget(lw)
-            list_widgets.append((start, end, lw))
-
-        btn_row = QHBoxLayout()
-        back_btn = QPushButton("Go Back")
-        ok_btn = QPushButton("Start Combat")
-        back_btn.clicked.connect(dlg.reject)
-        ok_btn.clicked.connect(dlg.accept)
-        btn_row.addWidget(back_btn)
-        btn_row.addWidget(ok_btn)
-        layout.addLayout(btn_row)
-
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return None
-
-        result = list(order_with_initiative)
-        for start, _end, lw in list_widgets:
-            init_val = result[start][0]
-            for i in range(lw.count()):
-                item = lw.item(i)
-                assert item is not None, i
-                unit = item.data(Qt.ItemDataRole.UserRole)
-                result[start + i] = (init_val, unit)
-
-        return result
+        self._resolve_attack_triggers(initiative_outcomes(self.fight))
 
     def _switch_to_combat(self):
         """Replace the initiative widget with the card grid and update the panel."""

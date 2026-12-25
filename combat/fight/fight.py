@@ -9,6 +9,7 @@ code written against those attributes didn't change. The rules move here
 from the window's mixins one area at a time (step 5.3), as functions of a
 Fight; until then this is the state they share."""
 
+import random
 from dataclasses import dataclass, field, replace
 
 from combat.arena.movement import DASHES_KEY, MOVED_KEY
@@ -51,6 +52,11 @@ def initiative_modifier(char: dict) -> int:
     return ability_modifier_of(char, "DEX") + char.get(INITIATIVE_EXTRA_KEY, 0)
 
 
+def roll_initiative(char: dict) -> int:
+    """char's Initiative roll: a d20 plus its initiative_modifier."""
+    return random.randint(1, 20) + initiative_modifier(char)
+
+
 def initiative_units(chars: list[dict]) -> list[list[dict]]:
     """`chars` as the turns they take: each initiative group (the
     "initiative_group" its members share, at its first member's place) as
@@ -74,6 +80,24 @@ def unit_label(unit: list[dict]) -> str:
     group, the combatant's name otherwise."""
     group = unit[0].get("initiative_group")
     return f"{group} ({len(unit)})" if group else unit[0]["name"]
+
+
+@dataclass(frozen=True)
+class RolledTurn:
+    """One turn's Initiative as the fight starts: `unit` (one combatant, or
+    an initiative group, which rolls once) and the total it got."""
+
+    unit: list[dict]
+    total: int
+
+
+@dataclass(frozen=True)
+class InitiativeTie:
+    """Turns that got the same Initiative `total`, in the order the
+    Initiative screen lists them."""
+
+    total: int
+    units: list[list[dict]]
 
 
 def start_turn(char: dict):

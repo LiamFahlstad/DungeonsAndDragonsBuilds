@@ -70,7 +70,7 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 | 2 | A typed combatant (`Combatant` TypedDict) | M | **Done** 2026-11-22, revised (R8): the schema and a key test; annotating signatures moved to step 5 |
 | 3 | The Use / Cast dialog as a class, its form-to-effects logic Qt-free | L | 3a **done** 2026-11-22 (R9): `use_cast/form.py`, dialog 1,580 → 1,440 lines; 3b **done** 2026-11-22 (R10): `_UseCastDialog`, `run()` 616 lines + 44 methods; 3c's move **done** (R11): `use_cast/dialog.py`, `conditions_mixin.py` 3,500 → 1,674 lines; 3c's split **done**, revised (R12): `run()` is 14 lines calling 10 builder methods, the longest 126; 3d **done** (R13): `do_apply` 146 → 50 lines over Qt-free `read_amount`, `check_applicable` and `build_effect`; reviewed (R14): no behaviour change; **step 3 done** |
 | 4 | The window built from panels, shortcuts as a table | M | **Done** 2026-11-23 (R15, R16): `_build_window` 680 → 13 lines over 12 builders (the longest 111); the shortcuts a table (`shortcuts.py`) checked against KEYBOARD_SHORTCUTS.md |
-| 5 | The Qt-free fight core (`combat/fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `combat/fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `combat/fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `combat/fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `combat/fight/attacks.py` (R22); gaining and losing a condition is `combat/fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `combat/fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `combat/fight/summons.py` (R26); Wild Shape's uses and badge `combat/fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `combat/fight/rests.py` (R28); saving, loading and replaying the fight `combat/fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `combat/fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `combat/fight/player_knowledge.py` (R33); conditions and their cascades are `combat/fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `combat/fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `combat/fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `combat/fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); the Use / Cast apply path itself is `combat/fight/apply.py`'s `apply_effect`, with its costs in `paying.py` and its saves in `effect_saves.py`, and what still asks the window goes through `ApplyHooks` (R49); one hit's damage with what it asks first, its Concentration save and its repeated saves is `damage.py`'s `deal_hit` (R50); what the creatures answer an attack roll, a hit or a failed save with is `combat/fight/trigger_answers.py`'s, the pop-up the `Asker`'s `answer_triggers` (R51); what an Apply's outcomes trigger is `outcome_triggers.py`'s and using a row `apply.py`'s `apply_row` (R52); a spell's summon is `summons.py`'s `summon_from_spell`, its pick the `Asker`'s `pick_summon`, and bringing summons in `bring_in` (R53), so the Use / Cast apply path is Qt-free; using a triggered row is one body, `row_user.py`'s `RowUser`, for the window, the tests and a simulator (R54); **5.4 continues with turn passing** ([combat-simulation-plan.md](combat-simulation-plan.md)'s step 2, R8's 7 slices): its duration ticks are `combat/fight/durations.py`'s (R55), its end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R56), a monster's turn start `turn_start.py`'s `start_monster_turn` (R57), its turn triggers `turn_triggers.py`'s `turn_triggers` (R58), its kept areas' reminders `area_reminders.py`'s `remind_lasting_areas` (R59), passing the turn itself `turn_passing.py`'s `next_turn` (R60) |
+| 5 | The Qt-free fight core (`combat/fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `combat/fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `combat/fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `combat/fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `combat/fight/attacks.py` (R22); gaining and losing a condition is `combat/fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `combat/fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `combat/fight/summons.py` (R26); Wild Shape's uses and badge `combat/fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `combat/fight/rests.py` (R28); saving, loading and replaying the fight `combat/fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `combat/fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `combat/fight/player_knowledge.py` (R33); conditions and their cascades are `combat/fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `combat/fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `combat/fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `combat/fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); the Use / Cast apply path itself is `combat/fight/apply.py`'s `apply_effect`, with its costs in `paying.py` and its saves in `effect_saves.py`, and what still asks the window goes through `ApplyHooks` (R49); one hit's damage with what it asks first, its Concentration save and its repeated saves is `damage.py`'s `deal_hit` (R50); what the creatures answer an attack roll, a hit or a failed save with is `combat/fight/trigger_answers.py`'s, the pop-up the `Asker`'s `answer_triggers` (R51); what an Apply's outcomes trigger is `outcome_triggers.py`'s and using a row `apply.py`'s `apply_row` (R52); a spell's summon is `summons.py`'s `summon_from_spell`, its pick the `Asker`'s `pick_summon`, and bringing summons in `bring_in` (R53), so the Use / Cast apply path is Qt-free; using a triggered row is one body, `row_user.py`'s `RowUser`, for the window, the tests and a simulator (R54); **5.4 continues with turn passing** ([combat-simulation-plan.md](combat-simulation-plan.md)'s step 2, R8's 7 slices): its duration ticks are `combat/fight/durations.py`'s (R55), its end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R56), a monster's turn start `turn_start.py`'s `start_monster_turn` (R57), its turn triggers `turn_triggers.py`'s `turn_triggers` (R58), its kept areas' reminders `area_reminders.py`'s `remind_lasting_areas` (R59), passing the turn itself `turn_passing.py`'s `next_turn` (R60), rolling Initiative and starting the fight `combat/fight/initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R61): turn passing is Qt-free |
 | 6 | One refresh path after every GM operation | M | Not started |
 | 7 | Mixins into composed views and one module per dialog; `CombatWindowState` gone | L | Not started |
 | 8 | Docs, agents and skills point at the new layout | S | Not started |
@@ -3056,6 +3056,59 @@ when" commands still run, plus the moved scraper and report script start.
     Strike), which fails with the two swapped. The collection of `offered`
     across passes only matters in DI-202's case, so the probe holds it
     rather than a test that would pin that bug.
+- **R61 (step 5.4, rolling Initiative and starting the fight out of the
+  window, 2026-12-25).** The simulation plan's R8, slice 7, the last.
+  - `TurnsMixin._start_combat` (74 lines → 30) keeps reading the Initiative
+    screen (the HP entered for summons, each row's total, 0 for one that
+    isn't a number), then runs `combat/fight/initiative.py`'s
+    `start_fight(step, rolled, *, ask_ties)` (26) with `run_step`, then
+    `_switch_to_combat()`, then the Initiative triggers. `start_fight`
+    keeps each total (`INITIATIVE_KEY`), orders the turns
+    (`turn_order`, 31), puts players' summons after their owners, sets
+    the turn order, turn 0 and `Phase.COMBAT`, and logs the first turn's
+    line; it returns False when the GM goes back from the tie-break, and
+    the window stays on the Initiative screen. `_initiative_row_units`
+    (9 → 3) calls `rolling_turns` (11), which the tests and
+    `explore.py` keep reaching through the window.
+  - The tie-break is a new `Asker` question, `order_ties(ties)`:
+    `fight.py`'s `InitiativeTie` (a total and its units, in the screen's
+    order) in, the same ties reordered out, or None to go back. The values
+    sit in `fight.py`, beside `initiative_units` and `unit_label`, because
+    `asker.py` needs them and `initiative.py` imports `step.py`, which
+    imports `asker.py`. `_show_tie_break_dialog` (64) is
+    `WindowAsker.order_ties` (59); `ScriptedAsker` answers from
+    `tie_order` (labels first, in that order) or `ties_go_back`, and keeps
+    `asked_ties`. Nothing is shown before the question: nothing is pending
+    then.
+  - Decided: rolling belongs in the core, since a simulator rolls
+    everyone's Initiative itself. `fight.py`'s `roll_initiative(char)`
+    (a d20 plus `initiative_modifier`) is the one roll: the row's Roll,
+    `_roll_initiative` (5 → 5) and `summons.py`'s `_roll_into_turn_order`
+    call it. `test_roll_sites.py` lists it as a helper and its callers by
+    it; `test_initiative_groups.py`'s patch of
+    `combat.ui.turns_mixin.random.randint` names `combat.fight.fight`'s
+    `random` now, as `turns_mixin.py` no longer imports it.
+  - What rolling Initiative triggers stays after the screen switch:
+    `initiative_outcomes(fight)` (5) gives the outcomes, and the window
+    hands them to `_resolve_attack_triggers` as before. `start_fight`
+    doesn't take them on, since the pop-up must come over the combat
+    screen, which only the window can switch to.
+  - Undo: `_start_combat` isn't `@undoable` and records nothing; unchanged.
+  - `turns_mixin.py` 663 → 542 lines, `window_asker.py` 49 → 121. No
+    `CombatWindowState` stubs went (`MAX_WINDOW_STATE_STUBS` stays 189),
+    and no changed file has a `LONG_FILES` cap.
+  - New Qt-free tests: `tests/combat/fight/test_starting_the_fight.py`.
+  - Checked: recorded calls over `tests/combat` against HEAD: 4,131 /
+    4,143 tests, 14,101 calls, 0 differ; only the new tests on one side.
+    `tests/combat` and `tests/codebase` (only the two DI-195 failures),
+    pyright on `combat` and the changed tests, and both `combat-ui-explore`
+    sweeps (0 problems) pass. The `code-reviewer` found the move right and
+    no bugs. From its points: the Dexterity test has a higher total with a
+    lower Dexterity, and `ScriptedAsker.asked_ties` keeps one list per
+    question, so the tests fail with the sort key's parts swapped or with
+    each tie asked on its own (checked on mutants); the Go Back test pins
+    the kept totals; `turn_order` and `ScriptedAsker` read as plain loops
+    and a sort.
 
 ## Discovered issues
 

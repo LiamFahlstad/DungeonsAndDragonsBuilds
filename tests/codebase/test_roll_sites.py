@@ -28,6 +28,7 @@ ROLLERS = {
     "rolled_modifiers",
     "_recharge_roll",
     "_roll_into_turn_order",
+    "roll_initiative",
     "roll",  # Dice.roll
 }
 
@@ -99,9 +100,12 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
         "the trigger pop-up's box (triggerRolled, 6.7): the new total"
     ),
     # Initiative
-    ("turns_mixin.py", "_add_initiative_row._roll", "randint"): "the row's box",
-    ("turns_mixin.py", "_roll_initiative", "randint"): "the row's box",
-    ("summons.py", "_roll_into_turn_order", "randint"): "helper",
+    ("fight.py", "roll_initiative", "randint"): "helper",
+    ("turns_mixin.py", "_add_initiative_row._roll", "roll_initiative"): (
+        "the row's box"
+    ),
+    ("turns_mixin.py", "_roll_initiative", "roll_initiative"): "the row's box",
+    ("summons.py", "_roll_into_turn_order", "roll_initiative"): "helper",
     ("summons.py", "_join_fight", "_roll_into_turn_order"): (
         "the card's Set initiative... (8.4)"
     ),

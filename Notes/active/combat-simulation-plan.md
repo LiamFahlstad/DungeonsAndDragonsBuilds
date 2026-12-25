@@ -23,7 +23,7 @@ Decisions. It's a living document, like the other combat plans.
 | Step | What | State |
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
-| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Started** 2026-12-24 (R8): sliced in 7; slices 1-6 done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13); slice 7 (Initiative) left |
+| 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | Not started |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
@@ -386,3 +386,20 @@ with it, next to `balance-monster`, which scores one stat block.
   `next_turn(step, monsters_roll=True, skip_dead=True)` on its own Step
   and reads or drops the StepResult's `turn_notes` and `turn_prompts`.
   Left of step 2: slice 7.
+- **R14 (step 2, slice 7: rolling Initiative and starting the fight,
+  2026-12-25).** The refactor plan's R61 has the details.
+  `combat/fight/initiative.py`'s `start_fight(step, rolled, *, ask_ties)`
+  is the Start Combat button's work: each turn's total kept, the turn
+  order (`turn_order`: highest first, a tie ordered by the GM through the
+  new `Asker.order_ties`, or by Dexterity modifier with the setting off),
+  players' summons after their owners, the first turn and its line. It
+  returns False when the GM goes back from the tie-break. Who rolls is
+  `rolling_turns`, the roll `fight.py`'s `roll_initiative`, and what
+  rolling triggers `initiative_outcomes`, which the caller hands to
+  `resolve_outcome_triggers` once its screen is up. The window keeps the
+  input fields, the HP entered for summons, the screen switch and the
+  dialog (now `WindowAsker.order_ties`). A simulator rolls
+  `roll_initiative(unit[0])` for each of `rolling_turns(fight)`, calls
+  `start_fight` on its own Step with an Asker that answers `order_ties`
+  (or `ask_ties=False`), then resolves `initiative_outcomes`. Step 2 is
+  done.
