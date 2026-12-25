@@ -1,0 +1,230 @@
+"""One simulated fight, turn by turn, through the fight core
+(combat/simulation/turn.py), with the dice fixed.
+
+Expected values come from the 2024 rules: Initiative is a d20 plus the
+Dexterity modifier, the turns going from the highest total down (a tie,
+with nobody to ask, by the simulator's TIES_POLICY: the higher Dexterity
+modifier); an attack roll hits when its total is at least the target's
+Armor Class, and the hit deals its damage dice plus its modifier (Goblin
+Warrior's Scimitar: +4 to hit, 1d6 + 2 Slashing); Second Wind (a Bonus
+Action) heals its Fighter alone, 1d10 plus its Fighter level; a player
+character who starts its turn at 0 Hit Points makes a Death Saving Throw,
+10 or higher a success, three successes making it Stable, and a 20 makes it
+regain 1 Hit Point, so it's up and takes its turn."""
+
+import random
+from collections.abc import Iterator
+
+from builds.characters.y2024_fighter_champion_osric_ironheart import (
+    Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
+)
+from combat.encounters.config import CombatantSpec, EncounterSpec
+from combat.fight.health import STABLE, death_state
+from combat.fight.new_combatant import combatant_from_character
+from combat.fight.new_combatant import combatant_from_stat_block
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.saves import EffectOption
+from combat.fight.summons import remove_from_fight
+from combat.lasting_effects.sides import on_party_side
+from combat.simulation.setup import FightSetup, fresh_combatants
+from combat.simulation.turn import (
+    RowUse,
+    SimulatedFight,
+    new_fight,
+    start,
+    take_turn,
+)
+from content.monsters.cr_0.monsters import GoblinWarrior
+
+# A level 4 Fighter: Second Wind heals 1d10 + 4. Built once, as the runs
+# build the party once.
+OSRIC = Osric().build()
+
+
+def _fixed_dice(monkeypatch, d20: int):
+    """Every d20 shows `d20`, every other die its highest face."""
+    monkeypatch.setattr(
+        random, "randint", lambda low, high: d20 if high == 20 else high
+    )
+
+
+def _goblin(name: str, dex: int = 14) -> dict:
+    goblin = combatant_from_stat_block(GoblinWarrior())
+    goblin["name"] = name
+    goblin["Ability Scores"]["DEX"] = dex
+    return goblin
+
+
+def _player(name: str, *, hp: int, dex: int = 10) -> dict:
+    """A player character with nothing to use: only the dict keys the turns
+    read."""
+    return {
+        "name": name,
+        "hp": hp,
+        "max_hp": 30,
+        "temp_hp": 0,
+        "ac": 12,
+        "_is_player": True,
+        "conditions": ["Unconscious"] if hp == 0 else [],
+        "Ability Scores": {"DEX": dex},
+    }
+
+
+def _row(char: dict, name: str) -> EffectOption:
+    """char's picker row called `name`."""
+    for _, options in effect_options(char):
+        for option in options:
+            if option.name == name:
+                return option
+    raise LookupError(f"{char['name']} has no row {name!r}")
+
+
+def _nothing(sim: SimulatedFight) -> None:
+    return None
+
+
+def _uses(user: dict, option: EffectOption, *targets: dict):
+    """The Choice that always uses `option` of user's on targets."""
+    return lambda sim: RowUse(user, option, targets)
+
+
+def _turn_name(sim: SimulatedFight) -> str | None:
+    return sim.fight.current_turn_name()
+
+
+def test_a_tie_on_initiative_goes_to_the_higher_dexterity(monkeypatch):
+    # Slow (listed first) rolls 13 + 0, Quick 10 + 3: 13 each.
+    d20s: Iterator[int] = iter([13, 10])
+    monkeypatch.setattr(random, "randint", lambda low, high: next(d20s))
+    slow, quick = _goblin("Slow", dex=10), _goblin("Quick", dex=16)
+    sim = new_fight([slow, quick])
+    start(sim)
+    assert [c["name"] for c in sim.fight.initiative_order] == ["Quick", "Slow"]
+    assert _turn_name(sim) == "Quick"
+
+
+def test_a_given_row_lands_on_its_target(monkeypatch):
+    # A d20 of 11: 11 + 4 = 15 hits Armor Class 12; the Scimitar's 1d6 + 2
+    # at its highest face is 8.
+    _fixed_dice(monkeypatch, 11)
+    goblin = _goblin("Goblin", dex=14)
+    hanna = _player("Hanna", hp=30)
+    sim = new_fight([hanna, goblin])
+    start(sim)
+    assert _turn_name(sim) == "Goblin"
+    take_turn(sim, _uses(goblin, _row(goblin, "Scimitar"), hanna))
+    assert hanna["hp"] == 30 - 8
+    assert _turn_name(sim) == "Hanna"
+
+
+def test_a_miss_deals_nothing(monkeypatch):
+    # A d20 of 5: 5 + 4 = 9 misses Armor Class 12.
+    _fixed_dice(monkeypatch, 5)
+    goblin = _goblin("Goblin")
+    hanna = _player("Hanna", hp=30)
+    sim = new_fight([hanna, goblin])
+    start(sim)
+    take_turn(sim, _uses(goblin, _row(goblin, "Scimitar"), hanna))
+    assert hanna["hp"] == 30
+
+
+def test_a_row_that_goes_on_its_user_ignores_the_targets(monkeypatch):
+    _fixed_dice(monkeypatch, 10)
+    osric = combatant_from_character(OSRIC)
+    osric["hp"] = 10
+    goblin = _goblin("Goblin", dex=10)
+    goblin["hp"] = 3
+    sim = new_fight([osric, goblin])
+    start(sim)
+    take_turn(sim, _uses(osric, _row(osric, "Second Wind"), goblin))
+    assert osric["hp"] == 10 + 10 + 4
+    assert goblin["hp"] == 3
+
+
+def test_a_dying_character_makes_death_saving_throws_on_its_turns(monkeypatch):
+    # Every d20 a 10: each Death Saving Throw succeeds.
+    _fixed_dice(monkeypatch, 10)
+    goblin = _goblin("Goblin", dex=14)
+    kivi = _player("Kivi", hp=0, dex=10)
+    sim = new_fight([kivi, goblin])
+    start(sim)
+    for expected in (1, 2, 3):
+        take_turn(sim, _nothing)  # the Goblin's
+        assert _turn_name(sim) == "Kivi"
+        take_turn(sim, _nothing)
+        assert kivi["death_saves_success"] == expected
+    assert death_state(kivi) == STABLE
+
+
+def test_a_20_on_a_death_save_lets_the_character_act(monkeypatch):
+    _fixed_dice(monkeypatch, 20)
+    osric = combatant_from_character(OSRIC)
+    osric["hp"] = 0
+    osric["conditions"].append("Unconscious")
+    sim = new_fight([osric, _goblin("Goblin", dex=10)])
+    start(sim)
+    assert _turn_name(sim) == osric["name"]
+    take_turn(sim, _uses(osric, _row(osric, "Second Wind")))
+    assert osric["hp"] == 1 + 10 + 4
+
+
+def test_a_creature_leaving_on_its_own_turn_is_removed(monkeypatch):
+    # Initiative 13 (First), 11 (Hanna), 10 (Second).
+    _fixed_dice(monkeypatch, 10)
+    first, second = _goblin("First", dex=16), _goblin("Second", dex=10)
+    hanna = _player("Hanna", hp=30, dex=12)
+    sim = new_fight([hanna, first, second])
+    start(sim)
+    assert _turn_name(sim) == "First"
+    remove_from_fight(sim.step, first)
+    take_turn(sim, _nothing)
+    assert all(c is not first for c in sim.fight.characters)
+    assert all(c is not first for c in sim.fight.initiative_order)
+    assert _turn_name(sim) == "Hanna"
+
+
+def _containers(value: object, found: dict[int, object]):
+    """Every list, dict and set inside value (itself included), by id."""
+    if isinstance(value, (list, dict, set)):
+        if id(value) in found:
+            return
+        found[id(value)] = value
+        items = value.values() if isinstance(value, dict) else value
+        for item in items:
+            _containers(item, found)
+
+
+def _attack_first_enemy(sim: SimulatedFight) -> RowUse | None:
+    actor = sim.fight.current_turn_group()[0]
+    rows = [o for _, options in effect_options(actor) for o in options]
+    attack = next((o for o in rows if o.name in ("Scimitar", "Longsword")), None)
+    enemies = [
+        c for c in sim.fight.characters if on_party_side(c) != on_party_side(actor)
+    ]
+    if attack is None or not enemies:
+        return None
+    return RowUse(actor, attack, (enemies[0],))
+
+
+def test_two_fights_played_share_no_container(monkeypatch):
+    _fixed_dice(monkeypatch, 15)
+    setup = FightSetup(
+        characters=[OSRIC],
+        party_allies=[],
+        ally_names=[],
+        encounter=EncounterSpec(
+            id="road",
+            title="The Road",
+            monsters=[CombatantSpec(GoblinWarrior, count=2)],
+        ),
+    )
+    fights = [new_fight(fresh_combatants(setup)) for _ in range(2)]
+    for sim in fights:
+        start(sim)
+        for _ in range(4):
+            take_turn(sim, _attack_first_enemy)
+    one: dict[int, object] = {}
+    two: dict[int, object] = {}
+    _containers(fights[0].fight.characters, one)
+    _containers(fights[1].fight.characters, two)
+    assert [one[i] for i in one.keys() & two.keys()] == []

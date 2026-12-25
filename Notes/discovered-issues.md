@@ -748,6 +748,18 @@ remind_lasting_areas checks 'only once per turn' by area and creature across the
 **History**
 - 2026-12-24 combat-simulator: found
 
+### DI-203 · A headless fight never rolls a player's Concentration save: the core only owes it on the card
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/concentration_saves.py:18`
+- **Effort:** small
+- **Criticality:** medium
+
+ask_concentration_save rolls only for a monster (monsters_roll and not _is_player); a player's DC goes to concentration_checks for the table. The headless simulator has no table, so a concentrating player who takes damage keeps Concentration for the whole fight. Fix: a DamageSettings field (players roll here) or a core roll_owed_concentration the simulator calls; until then the runner should count owed checks as not simulated.
+
+**History**
+- 2026-12-25 combat-simulator: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

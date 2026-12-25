@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2a, Death Saving Throws in the core (`combat/fight/death_saves.py`), done 2026-12-25 (R16) |
+| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25 |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -496,3 +496,58 @@ with it, next to `balance-monster`, which scores one stat block.
   DI-195's two (4218 passed); pyright 0 errors on `combat` and the new
   tests; `code-reviewer`: no bugs, two wording fixes made, one risk logged
   (CS-072: Instant Death ends summons and Concentration by hand).
+- **R17 (step 3, slice 2b: one turn through the core, 2026-12-25).**
+  `combat/simulation/turn.py`. A `SimulatedFight` is a Step (a new
+  `Fight` of the run's combatants, a `RecordingLogger`, a
+  `SimulationAsker`), its `SimulationHooks` and `not_simulated`.
+  - The Asker's named policies, as texts for the report: `OUT_OF_POLICY`
+    (`go_ahead_anyway` always no, each refusal counted by what it was),
+    `TRIGGER_POLICY` (`answer_triggers` declines every firing, counted by
+    row: Frenzy, Shield, Uncanny Dodge stay unused until slice 3 says
+    when to use them), `SUMMON_POLICY` (`pick_summon` takes the first),
+    `TIES_POLICY` (`start_fight(..., ask_ties=False)`: the core's
+    Dexterity order, then the listed one; `order_ties` is never asked).
+  - `SimulationHooks` is a `RowUser` with the simulator's
+    `DamageSettings` (`SETTINGS`: every question asked, the monsters'
+    dice rolled here); its `edit_trigger` raises, as nothing opens the
+    dialog.
+  - `start`: `roll_initiative(unit[0])` for each of `rolling_turns`,
+    `start_fight`, then `initiative_outcomes` to `resolve_outcome_triggers`.
+  - `take_turn(sim, choose)`: each dying creature in the turn makes its
+    Death Saving Throw (`roll_death_save`), then `choose` (a `Choice`, what
+    slice 3's tactics are) gives a `RowUse` (user, picker row, targets) or
+    None, used if its user is up (so a 20 lets it act), then `pass_turn`
+    (`next_turn(step, monsters_roll=True, skip_dead=True)`), unless the
+    turn passed already: its creature left on it.
+    No `start_turn` call of its own: `next_turn` gives each new turn's
+    actions back, and the first turn's are a new combatant's.
+  - `use_row`: `picked_effect`, then `apply_effect` inside
+    `collect_outcomes`, as the window's Apply, on its user alone for a row
+    that goes on its user (`goes_on_its_user`: Second Wind).
+  - `settle`, after each of those: `leaving_on_own_turn` passes that turn,
+    then `Fight.remove`, as `show_step`, and says so; `prompts` and
+    `turn_prompts` are dropped and counted by their type. The rest of
+    `show_step` only shows, but for `views` (`_refresh_views` lands
+    fallers), which changes nothing without the map's altitudes (Q1).
+    `removed` is for slice 3's tactics too, not to target who's gone.
+  - Found: the core never rolls a player's Concentration save (only a
+    monster's, `concentration_saves.py`); it's owed on the card (DI-203).
+    Slice 4 counts the owed ones as not simulated, or the core gains a
+    setting for it first.
+  - A smoke run of the slice-1 test setup showed the basic stat blocks
+    (`Pirate`, `Tiger`, `Priest`) have no attack rows, only Standard
+    Actions and spells: slice 3's tactics have nothing to choose for them
+    (D2).
+  Tests: `tests/combat/simulation/test_turn.py`. Left of step 3: slices
+  3-5.
+
+  Checked: `tests/combat` + `tests/codebase` pass but for DI-195's two;
+  pyright 0 errors on `combat/simulation` and `tests/combat/simulation`;
+  importing `combat.simulation` loads no PyQt6; a smoke run of the slice-1
+  setup (3 fights, 60 turns) ran clean. `code-reviewer` found two bugs,
+  both fixed and each pinned by a test that fails with it put back: a
+  creature leaving on its own turn had the next one's turn passed too
+  (`settle` passed it, then `take_turn` again), and a row that goes on its
+  user went on the targets. Its test points too: the tie test now ties
+  (it failed with the Dexterity tie-break taken out), and the sharing
+  test walks two played fights' dicts for shared containers.
