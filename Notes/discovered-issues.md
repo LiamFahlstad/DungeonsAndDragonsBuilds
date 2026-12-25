@@ -760,6 +760,36 @@ ask_concentration_save rolls only for a monster (monsters_roll and not _is_playe
 **History**
 - 2026-12-25 combat-simulator: found
 
+### DI-204 · A monster's picker rows carry no action_cost, so using one never spends its Action, Bonus Action or Reaction
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/picker/effect_options.py:78 (monster_action_options); combat/fight/resources.py:242`
+
+effect_options lists a stat block's Actions, Bonus Actions and Reactions with action_cost=None (only its section title tells them apart), so effect_lacks/counted_action_lack never checks the monster's action and paying for the row counts only a recharge, per-day use or legendary cost. The window and the core alike let a monster use two Actions in a turn. The simulator's first tactic (combat/simulation/tactics.py's takes_an_action) reads the stat block's 'actions' list to tell an Action; once monster rows carry their section's ActionCost, that check becomes row.action_cost and the action is spent by the core.
+
+**History**
+- 2026-12-25 main-session: found
+
+### DI-205 · The sheets' weapon table and the combat window's to-hit table ignore a natural 1 and 20 (+10 against AC 10 shows 100%)
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `engine/items/weapon.py:42`, `combat/ui/dialogs_mixin.py:184`
+
+Both build their chance to hit from rules/odds.py's probability_of_success, which has no rule for a 1 on the d20 always missing or a 20 always hitting (2024 PHB 'Rolling a 1'; Rules Glossary, Critical Hit). They should call rules/odds.py's attack_hit_chance (clamped to 1/20..19/20). Fixing it changes the weapon tables on the sheets: its own commit, with the golden snapshots regenerated after reading their diff.
+
+**History**
+- 2026-12-25 code-reviewer: found
+
+### DI-206 · Flameskull's Spellcasting: Magic Missile picker row is a save with no ability or DC, but Magic Missile has no save
+- **Status:** open
+- **Area:** spell-combat-effects
+- **Where:** `content/monsters (Flameskull)`
+
+Its EffectOption has roll=SAVE, ability None, dc None. Magic Missile's darts hit automatically. The simulator's tactic skips the row as one it can't judge (no DC), so a simulated Flameskull never casts it; the window's dialog keeps its last DC. Probe: effect_options of Flameskull's combatant, the row named like 'Magic Missile'.
+
+**History**
+- 2026-12-25 code-reviewer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

@@ -440,6 +440,19 @@ die_outright calls summons_die_with itself, and the knockout branch (damage.py:2
 **History**
 - 2026-12-25 code-reviewer: found
 
+### CS-073 · The same-side test on_party_side(a) == on_party_side(b) is written in four places
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `combat/fight/auras.py:50`, `combat/fight/roll_plans.py:365`, `combat/simulation/tactics.py`
+- **Effort:** small
+- **Criticality:** low
+
+auras.py's private _allies, inline in roll_plans.py, and twice in the simulator's tactics (heal_dying_ally, weakest_enemy). A public same_side(a, b) in combat/lasting_effects/sides.py, used by all of them, keeps the rule in one place (its own commit).
+
+**History**
+- 2026-12-25 code-reviewer: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

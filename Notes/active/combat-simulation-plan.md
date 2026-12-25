@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25 |
+| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25 |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -551,3 +551,92 @@ with it, next to `balance-monster`, which scores one stat block.
   user went on the targets. Its test points too: the tie test now ties
   (it failed with the Dexterity tie-break taken out), and the sharing
   test walks two played fights' dicts for shared containers.
+- **R18 (step 3, slice 3a: an attack roll's chance to hit, 2026-12-25).**
+  `rules/odds.py`'s `probability_of_success` has no natural 1 or 20 (it
+  gives 1.0 when only a 1 would miss), which is right for a saving throw
+  (the 2024 rules give a save none) but not an attack roll. Beside it:
+  `attack_hit_chance(armor_class, bonus, condition)`, clamped to 1/20-19/20
+  (a 1 always misses, the Player's Handbook's "Rolling a 1"; a 20 always
+  hits, the Rules Glossary's Critical Hit), and
+  `critical_hit_chance(condition)`, a 20's chance (39/400 with Advantage).
+  The Advantage and Disadvantage formula is one private `_with_condition`
+  that `probability_of_success` now calls too, its results unchanged.
+  `probability_of_success` itself is left: the sheets' weapon table and the
+  window's to-hit table use it, and should move to `attack_hit_chance`
+  (DI-205, its own commit with the snapshots). Tests:
+  `tests/rules/test_odds.py`.
+
+  Checked: `tests/rules` pass (617, then with slice 3's run); pyright 0
+  errors on both files; the golden snapshots unchanged (`test_build_snapshots`,
+  319 passed; `snapshot_diff.py`: all 159 builds match); the hit tests fail
+  with the clamp taken out (4 of them); `code-reviewer`: no findings in the
+  diff, the old tables' missing rule logged (DI-205).
+- **R19 (step 3, slice 3b: the first tactic, 2026-12-25).**
+  `combat/simulation/tactics.py`'s `HealThenWeakest`, a `Choice` with a
+  `name`, its `policies` (`ACTIONS_ONLY_POLICY`, `HEAL_DYING_POLICY`,
+  `DAMAGE_POLICY`, `AREA_POLICY`) and `skipped`, a `Counter` of the rows it
+  couldn't judge.
+  - The creature acting is the first of the turn's group that is up and not
+    Incapacitated (`conditions.py`'s `incapacitated_by`) with something to
+    do.
+  - Its rows (`usable_actions`): its picker rows (`effect_options(actor,
+    all_spells=())`, so the All spells list isn't built) that take an Action
+    and roll damage or healing, not `is_unavailable`, not going on their
+    user, and lacking nothing they spend, as `resources.py`'s `effect_lacks`
+    says, asked with a `CustomEffect` of the row's costs alone (slot level,
+    action, pick; `picked_effect` would roll the damage). A spell's row
+    takes its lowest open slot, so a spent one lacks.
+  - A dying ally on the actor's side, the one with the most failed Death
+    Saving Throws, gets the row that heals the most on average.
+  - Otherwise the enemy with the fewest Hit Points (up, on the other side,
+    in `fight.characters`) gets the row with the most expected damage:
+    `rolls_at(slot_level)`'s `Dice` averages times `instances_at`; an attack
+    by `attack_hit_chance` against `attack_rolls.py`'s `armor_in_use` (no AC:
+    a hit, as the core deals it) plus a 20's extra dice
+    (`Dice.critical`); a save by `probability_of_success` against
+    `saves.py`'s `save_modifier`, half on a success for `half_on_save`. Ties
+    go to the first listed. Nothing above 0: None.
+  - A damage row with no attack bonus or DC, or a damage type left to choose
+    (Divine Spark's harm), is skipped and counted in `skipped` by name: the
+    dialog would keep its last numbers or ask, and `picked_effect` refuses
+    the second. A spent row (`is_unavailable`) isn't counted: it's out, like
+    a spent slot.
+  - One target, the chosen creature (Q1); an area catches only it
+    (`AREA_POLICY`).
+  - Not foreseen, as `DAMAGE_POLICY` says: Advantage and Disadvantage,
+    Resistance, Immunity and Vulnerability (the core counts them as it
+    applies). Half damage is taken as half the average, not rounded down.
+    Toll the Dead's "(hurt target)" row is judged as any other, so a
+    Cleric picks it on an unhurt target too.
+  - Found:
+    - A monster's picker rows carry no `action_cost`, and neither the core
+      nor the window spends a monster's Action, Bonus Action or Reaction
+      (DI-204). `takes_an_action` reads the stat block's `actions` list to
+      tell an Action; once the rows carry their section's cost, it is
+      `action_cost` alone and the core spends it.
+    - The basic stat blocks (`Pirate`, `Tiger`, `Priest` in
+      `combat/encounters/basic_stat_blocks.py`) have no attack rows: this
+      tactic has nothing to choose for them (D2). Turning them into data is
+      outside the simulator. Over all 569 stat blocks, 23 have no damage
+      Action the tactic can use.
+    - Flameskull's Magic Missile row is a save with no DC (DI-206), so it's
+      skipped.
+    - `take_turn` gives a turn one `RowUse`: an initiative group of three
+      Goblins makes one attack a turn. Slice 4 asks `choose` once for each
+      member (a `Choice` that takes the actor).
+    - The same-side test is written in four places (CS-073).
+  Tests: `tests/combat/simulation/test_tactics.py`. Left of step 3: slices
+  4 and 5.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/rules` pass but for
+  DI-195's two (4854 passed); pyright 0 errors on `combat` and
+  `tests/combat/simulation`; importing `combat.simulation.tactics` loads no
+  PyQt6; each of the tactic's rules (hit chance, half on a save, fewest Hit
+  Points, only the living, heal first, most failures, what a row lacks, the
+  skip count, Incapacitated, no AC) fails a test when broken.
+  `code-reviewer` found two bugs, both fixed and each pinned by a test that
+  fails with it put back: an Incapacitated creature still acted, and an
+  attack on a target with no AC was scored as dealing nothing where the
+  core deals it. Its other findings: the costs-only `CustomEffect` now
+  names `picked_effect` as what it must match, `death_saves_fail` is read
+  without a default, and DI-205, DI-206 and CS-073 logged.
