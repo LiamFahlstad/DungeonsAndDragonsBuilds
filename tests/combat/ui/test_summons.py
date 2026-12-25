@@ -23,9 +23,11 @@ from content.classes.artificer.subclasses.artificer_reanimator import (
     ReanimatedCompanion,
 )
 from combat.ui import CombatAppQt
+from combat.ui.steps import run_step
 from combat.logs.combatant_origin import FROM_KEY
 from combat.fight.player_knowledge import _can_be_seen
 from combat.fight.saves import CustomEffect
+from combat.fight.turn_passing import pass_turn
 from combat.logged_actions import Action
 from combat.lasting_effects.active_effects import KEY as ACTIVE_EFFECTS, new_effect
 from combat.fight.encounter_log import prepare_log, scenario_log_path
@@ -130,6 +132,12 @@ def _char(ui, name: str) -> dict:
 
 def _names(ui) -> list[str]:
     return [c["name"] for c in ui.characters]
+
+
+def _pass_turn(ui):
+    """Move on one turn, as Next does, without passing over the dead, the
+    turn's line or an undo step."""
+    run_step(ui, pass_turn, monsters_roll=ui.settings.monsters_roll_turn_dice)
 
 
 def _turn(ui) -> str:
@@ -250,7 +258,7 @@ def test_place_after_owners_keeps_order_and_appends_an_ownerless_one():
 def test_summoning_mid_fight_creates_the_drake_and_keeps_the_turn(tmp_path):
     ui = _in_fight(tmp_path)
     assert _order(ui) == ["Hanna", "Tiger", "Dessie"]
-    ui._pass_turn()
+    _pass_turn(ui)
     assert _turn(ui) == "Tiger"
     _summon(ui, "Hanna", "Cold")
     assert _order(ui) == ["Hanna", DRAKE, "Tiger", "Dessie"]
@@ -450,7 +458,7 @@ def test_a_slot_paid_summon_isnt_replayed_as_a_use(tmp_path, monkeypatch):
 
 def test_dismissing_a_summon_takes_it_out_and_undo_brings_it_back(tmp_path):
     ui = _in_fight(tmp_path)
-    ui._pass_turn()  # the Tiger's turn
+    _pass_turn(ui)  # the Tiger's turn
     _summon(ui, "Hanna", "Cold")
     _hit(ui, _char(ui, "Tiger"), _char(ui, DRAKE), 4)
     assert "Dismiss" in _menu_texts(ui, _char(ui, DRAKE))
@@ -472,7 +480,7 @@ def test_dismissing_a_summon_takes_it_out_and_undo_brings_it_back(tmp_path):
 def test_dismissing_the_summon_whose_turn_it_is_passes_it_on(tmp_path):
     ui = _in_fight(tmp_path)
     _summon(ui, "Hanna", "Cold")
-    ui._pass_turn()
+    _pass_turn(ui)
     assert _turn(ui) == DRAKE
     ui._dismiss_summon(_char(ui, DRAKE))
     assert _turn(ui) == "Tiger"
@@ -676,7 +684,7 @@ def test_already_summoned_adds_one_at_full_hp_spending_nothing(tmp_path):
         f"{DRAKE} (Poison)",
         REANIMATED,
     ]
-    ui._pass_turn()
+    _pass_turn(ui)
     slots = dict(hanna["spell_slots"])
     ui._add_already_summoned(_option(ui, f"{DRAKE} (Lightning)"))
     assert _order(ui) == ["Hanna", DRAKE, "Tiger", "Dessie"]
@@ -1082,7 +1090,7 @@ def test_an_own_initiative_summon_rolls_when_summoned_in_the_fight(
 ):
     alert, spec = owl
     ui = _in_fight(tmp_path)
-    ui._pass_turn()
+    _pass_turn(ui)
     assert _turn(ui) == "Tiger"
     _d20(monkeypatch, d20)
     ui._summon(_char(ui, "Hanna"), alert, spec, None)
@@ -1144,7 +1152,7 @@ def test_a_drake_at_0_hp_vanishes_and_thats_logged_on_its_owner(tmp_path):
 
 def test_undo_brings_a_vanished_summon_back(tmp_path):
     ui = _in_fight(tmp_path)
-    ui._pass_turn()  # the Tiger's turn
+    _pass_turn(ui)  # the Tiger's turn
     _summon(ui, "Hanna", "Cold")
     _hit(ui, _char(ui, "Tiger"), _char(ui, DRAKE), 30)
     assert DRAKE not in _names(ui)
@@ -1160,7 +1168,7 @@ def test_a_summon_vanishing_on_its_own_turn_passes_the_turn_on(tmp_path):
     # combatant's Action, Bonus Action and Reaction back.
     ui = _in_fight(tmp_path)
     _summon(ui, "Hanna", "Cold")
-    ui._pass_turn()
+    _pass_turn(ui)
     assert _order(ui) == ["Hanna", DRAKE, "Tiger", "Dessie"]
     assert _turn(ui) == DRAKE
     tiger = _char(ui, "Tiger")
@@ -1180,7 +1188,7 @@ def test_a_summon_vanishing_last_on_its_own_turn_starts_the_next_round(tmp_path)
     _summon(ui, "Hanna", "Cold")
     assert _order(ui) == ["Tiger", "Dessie", "Hanna", DRAKE]
     for _ in range(3):
-        ui._pass_turn()
+        _pass_turn(ui)
     assert _turn(ui) == DRAKE
     tiger = _char(ui, "Tiger")
     tiger["action_uses"] = {"Action": 1}
@@ -1203,7 +1211,7 @@ def test_undo_of_a_vanishing_on_its_own_turn_brings_back_the_turn(tmp_path):
     _start(ui, Hanna=1, Dessie=5)
     _summon(ui, "Hanna", "Cold")
     for _ in range(3):
-        ui._pass_turn()
+        _pass_turn(ui)
     _hit(ui, _char(ui, "Dessie"), _char(ui, DRAKE), 30)
     ui._undo_last()
     assert _turn(ui) == DRAKE

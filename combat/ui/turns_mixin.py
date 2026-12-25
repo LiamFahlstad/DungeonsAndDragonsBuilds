@@ -22,20 +22,10 @@ from combat.fight.fight import (
     INITIATIVE_KEY,
     initiative_modifier,
     initiative_units,
-    start_turn,
     unit_label,
 )
-from combat.fight.durations import (
-    tick_effect_durations,
-    tick_feature_timers,
-    tick_spell_timers,
-)
-from combat.fight.area_reminders import remind_lasting_areas
-from combat.fight.repeat_saves import end_of_turn_saves
-from combat.fight.turn_start import start_monster_turn
-from combat.fight.turn_triggers import turn_triggers
+from combat.fight.turn_passing import log_turn_start, next_turn
 from combat.logs.player_log import has_round_events
-from combat_effects.modifiers import AtTurnEnd, AtTurnStart
 
 from combat.lasting_effects.outcomes import InitiativeOutcome
 from combat.fight.summoning import follows_owner, numbered, place_after_owners
@@ -62,21 +52,19 @@ class TurnsMixin(CombatWindowState):
 
     @undoable
     def _advance_turn(self):
-        """Combined Next Combatant / Next Round button handler. With the "skip
-        dead" setting on, it passes over turns where everyone is dead (at most
-        once round the order, in case the whole fight is)."""
+        """Combined Next Combatant / Next Round button handler: the fight's
+        next_turn (combat/fight/turn_passing.py), with the settings "skip
+        dead" and monsters_roll_turn_dice, then the round label, the turn
+        column and the log saved."""
         self._turn_start_notes = []
         self._turn_start_prompts = []
-        for _ in initiative_units(self.initiative_order):
-            self._pass_turn()
-            if not (self.settings.skip_dead_turns and self._turn_is_dead()):
-                break
-            self._log_event(
-                f"{self._current_turn_name()}'s turn is skipped: "
-                "everyone in it is dead",
-                public=False,
-            )
-        self._log_turn_start()
+        run_step(
+            self,
+            next_turn,
+            monsters_roll=self.settings.monsters_roll_turn_dice,
+            skip_dead=self.settings.skip_dead_turns,
+        )
+        self.round_label.setText(f"Round {self.round_number}")
         self._refresh_turn()
         self._on_turn_changed()
         # Save whose turn it is, so continuing the fight starts there. A log
@@ -85,72 +73,9 @@ class TurnsMixin(CombatWindowState):
         if has_round_events(data):
             self._write_log(data)
 
-    def _log_turn_start(self, back: bool = False):
-        """Log whose turn it is now, once it's theirs ("It's Hanna's turn"),
-        or, `back`, that Previous made it theirs again: every turn has a line,
-        one in which nothing happened too, so the log shows whose turn it was
-        and saves it (_write_log), and the log feed shows the turn's heading.
-        It's the GM's: the players' screen and link show whose turn it is in
-        their own rows, which keep a hidden monster's turn from them."""
-        name = self._current_turn_name()
-        if name is not None:
-            text = f"Back to {name}'s turn" if back else f"It's {name}'s turn"
-            self._log_event(text, public=False)
-
-    def _turn_is_dead(self) -> bool:
-        """Fight.turn_is_dead (combat/fight/fight.py)."""
-        return self.fight.turn_is_dead()
-
     def _upcoming_turns(self) -> list[list[dict]]:
         """Fight.upcoming_turns (combat/fight/fight.py)."""
         return self.fight.upcoming_turns(self.settings.skip_dead_turns)
-
-    def _pass_turn(self):
-        """Move on one turn: its round, and what the turn passing ticks. A
-        skipped turn passes like any other, so durations stay right."""
-        ended = self._current_turn_group()
-        new_round = self.fight.pass_turn()
-        if new_round:
-            self._log_event(f"--- Round {self.round_number} ---", note_turn=False)
-            self.round_label.setText(f"Round {self.round_number}")
-            run_step(self, tick_feature_timers)
-        # The action economy (Action/Bonus Action/Reaction) resets for whoever's
-        # turn is now starting — other combatants keep their tallies until theirs does.
-        monsters_roll = self.settings.monsters_roll_turn_dice
-        for new_active in self._current_turn_group():
-            start_turn(new_active)  # its actions back, its movement anew
-            run_step(self, start_monster_turn, new_active, monsters_roll=monsters_roll)
-            self._rebuild_card(new_active)
-        for char in ended:
-            # Sleep's second save, before its Incapacitated runs out.
-            run_step(
-                self,
-                end_of_turn_saves,
-                char,
-                monsters_roll=monsters_roll,
-                escalating=True,
-            )
-        run_step(
-            self, tick_effect_durations, ended, self._current_turn_group(), new_round
-        )
-        run_step(self, tick_spell_timers, self._current_turn_group(), new_round)
-        for char in ended:
-            run_step(self, end_of_turn_saves, char, monsters_roll=monsters_roll)
-        run_step(self, turn_triggers, ended, AtTurnEnd, monsters_roll=monsters_roll)
-        run_step(
-            self,
-            turn_triggers,
-            self._current_turn_group(),
-            AtTurnStart,
-            monsters_roll=monsters_roll,
-        )
-        run_step(
-            self,
-            remind_lasting_areas,
-            self._current_turn_group(),
-            ended,
-            offered=self._turn_start_prompts,
-        )
 
     def _is_first_turn(self) -> bool:
         """Fight.is_first_turn (combat/fight/fight.py)."""
@@ -175,7 +100,7 @@ class TurnsMixin(CombatWindowState):
         setting on, that's the last turn Next wouldn't have passed over."""
         if self.fight.step_back(self.settings.skip_dead_turns):
             self.round_label.setText(f"Round {self.round_number}")
-        self._log_turn_start(back=True)
+        run_step(self, log_turn_start, back=True)
         self._refresh_turn()
         self._on_turn_changed()
         data = self._read_log()
@@ -580,7 +505,7 @@ class TurnsMixin(CombatWindowState):
         self.initiative_order = list(sorted_chars)
         self.current_turn_idx = 0
         self.phase = Phase.COMBAT
-        self._log_turn_start()
+        run_step(self, log_turn_start)
 
         self._switch_to_combat()
         # What rolling Initiative gives (Uncanny Metabolism, Superior

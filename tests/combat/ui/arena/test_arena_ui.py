@@ -28,9 +28,11 @@ from combat.arena.arena import POSITION_KEY, ArenaSettings, footprint
 from combat.arena.geometry import Cell
 from combat.ui.arena_mixin import ARENA_PAGE, CARDS_PAGE
 from combat.ui.arena_view import TokenRow, token_label, token_rows
+from combat.ui.steps import run_step
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.ui.undo import UndoPoint
 from combat.fight.encounter_log import ARENA_KEY
+from combat.fight.turn_passing import pass_turn
 from combat.logs.files import read_json, write_json
 from combat.logs.player_log import is_round_key
 from content.monsters.cr_1.monsters import Tiger
@@ -126,7 +128,7 @@ def test_the_feet_moved_reset_as_its_turn_starts(tmp_path):
     pirate, tiger = _named(ui, "Pirate"), _named(ui, "Tiger")
     pirate[MOVED_KEY] = 30
     tiger[MOVED_KEY] = 10
-    ui._pass_turn()  # the Pirate's turn
+    run_step(ui, pass_turn, monsters_roll=False)  # the Pirate's turn
     assert MOVED_KEY not in pirate
     assert tiger[MOVED_KEY] == 10, "the Tiger's turn hasn't started"
 

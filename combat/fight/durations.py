@@ -2,7 +2,7 @@
 round, an effect's duration (combat/lasting_effects/active_effects.py), and
 a spell's timer on the turn it was cast on (spells.py's ticks_now). Each
 ends what ran out, logged, with what that ending sets off (cascade.py).
-Passing a turn (the combat window's TurnsMixin._pass_turn) calls them."""
+Passing a turn (turn_passing.py's pass_turn) calls them."""
 
 from combat.lasting_effects.active_effects import active_effects, tick
 from rules.numbers import SECONDS_PER_ROUND

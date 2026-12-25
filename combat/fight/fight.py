@@ -258,6 +258,14 @@ class Fight:
         start, end = self.turn_span(self.current_turn_idx)
         return self.initiative_order[start:end]
 
+    def current_turn_name(self) -> str | None:
+        """Whose turn it is, by name: the active combatant's initiative
+        group, or the combatant's own; None outside combat."""
+        if self.phase != Phase.COMBAT or not self.initiative_order:
+            return None
+        char = self.initiative_order[self.current_turn_idx]
+        return char.get("initiative_group") or char["name"]
+
     def is_own_turn(self, char: dict) -> bool:
         """Whether it's char's turn and no one else's (not a group's)."""
         group = self.current_turn_group()

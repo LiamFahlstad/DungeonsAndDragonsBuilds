@@ -100,11 +100,8 @@ class LoggingMixin(CombatWindowState):
         return self.initiative_order[self.current_turn_idx]
 
     def _current_turn_name(self) -> str | None:
-        """Whose turn it is: the combatant, or their initiative group."""
-        char = self._current_turn_character()
-        if char is None:
-            return None
-        return char.get("initiative_group") or char["name"]
+        """Fight.current_turn_name (combat/fight/fight.py)."""
+        return self.fight.current_turn_name()
 
     def _find_character_by_name(self, name: str) -> dict | None:
         for char in self.characters:

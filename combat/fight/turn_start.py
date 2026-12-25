@@ -1,7 +1,7 @@
 """What the rules do by themselves as a monster's turn starts, Qt-free: it
 regains its Legendary Action uses, and rolls to recharge each Recharge
-action it has spent. Passing a turn (the combat window's
-TurnsMixin._pass_turn) calls start_monster_turn for each member of the
+action it has spent. Passing a turn (turn_passing.py's
+pass_turn) calls start_monster_turn for each member of the
 turn starting."""
 
 import random

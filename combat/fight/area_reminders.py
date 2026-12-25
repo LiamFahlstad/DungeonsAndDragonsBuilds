@@ -3,8 +3,8 @@ Qt-free: whoever starts its turn in an area that stays (Web) or in a
 hazard, and whoever just ended its turn in an area (Moonbeam) or by a
 wall's damaging side (Wall of Fire). Each gets a GM-only log line, and an
 area whose rules act then gets its button in the turn column (an
-AreaPrompt). Passing a turn (the combat window's TurnsMixin._pass_turn)
-calls remind_lasting_areas last; area_prompt is also how the window
+AreaPrompt). Passing a turn (turn_passing.py's pass_turn) calls
+remind_lasting_areas last; area_prompt is also how the window
 offers an area's button to who walks into it."""
 
 from collections.abc import Iterable, Sequence
@@ -34,7 +34,7 @@ def remind_lasting_areas(
     ended: list[dict],
     *,
     offered: Sequence[Firing | AreaPrompt],
-):
+) -> list[AreaPrompt]:
     """Whoever of `turn` starts its turn in a kept area or a hazard, and
     whoever of `ended` just ended its turn in a kept area or by a wall's
     damaging side: a GM-only log line each ("Goblin starts its turn in
@@ -43,13 +43,14 @@ def remind_lasting_areas(
     turn_prompts). A hazard is a line for the turn column
     (StepResult.turn_notes), as what starting the turn did. `offered` are
     the turn-column buttons this Next has offered already, so an area acts
-    on a creature only once per turn. The dead get nothing."""
+    on a creature only once per turn. The dead get nothing. Returns the
+    buttons it offered, in turn_prompts' order."""
     fight = step.fight
     if fight.phase != Phase.COMBAT:
-        return
+        return []
     settings = fight.map_settings()
     areas = lasting_areas(fight.characters, settings)
-    prompts = step.result.turn_prompts
+    prompts: list[AreaPrompt] = []
     for when, chars, verb in (
         (AreaTiming.ENDS, ended, "ends"),
         (AreaTiming.STARTS, turn, "starts"),
@@ -86,6 +87,8 @@ def remind_lasting_areas(
                 step.result.turn_notes.append(
                     f"{char['name']} starts its turn in {', '.join(hazards)}."
                 )
+    step.result.turn_prompts.extend(prompts)
+    return prompts
 
 
 def area_prompt(

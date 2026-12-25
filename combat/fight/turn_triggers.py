@@ -3,7 +3,7 @@ Qt-free: the AtTurnStart and AtTurnEnd triggers their modifiers hold
 (combat/lasting_effects/triggers.py's turn_firings). Hit Points one gives
 with nothing to decide are given here (Heroism's Temporary Hit Points);
 anything else is a button in the turn column for the GM. Passing a turn
-(the combat window's TurnsMixin._pass_turn) calls turn_triggers for the
+(turn_passing.py's pass_turn) calls turn_triggers for the
 turn that ended and the turn that starts."""
 
 from combat.arena.arena import position
