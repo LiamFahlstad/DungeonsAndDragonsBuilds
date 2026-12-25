@@ -28,10 +28,9 @@ from combat.fight.health import (
     DEAD,
     DYING,
     death_state,
-    fail_death_save,
     revive,
-    succeed_death_save,
 )
+from combat.fight.death_saves import DeathSaveResult, apply_death_save
 from combat.fight.concentration_saves import roll_concentration, settle_concentration
 from combat.fight.damage import damage_type_modifier, deal_hit
 from combat.fight.effects_given import grant_temp_hp
@@ -583,95 +582,33 @@ class DamageMixin(CombatWindowState):
     @undoable
     def _apply_failed_death_save(self, char: dict):
         """char fails a Death Saving Throw (the card's Fail button)."""
-        if death_state(char) != DYING:
-            return
-        self._select_character(char)
-        newly_dead = fail_death_save(char)
-        if newly_dead:
-            self._log_event(
-                f"{char['name']} has died (3 failed death saves)",
-                character=char["name"],
-                action=Action.DEATH_SAVE_FAIL,
-                value=newly_dead,
-            )
-        else:
-            self._log_event(
-                f"{char['name']} fails a death save "
-                f"({char['death_saves_fail']}/3 fails)",
-                character=char["name"],
-                action=Action.DEATH_SAVE_FAIL,
-                value=newly_dead,
-            )
-        self._after_failed_death_save(char, newly_dead)
+        self._death_save(char, DeathSaveResult.FAILURE)
 
     @undoable
     def _apply_natural_1_death_save(self, char: dict):
         """char rolls a 1 on a Death Saving Throw: two failures (the card's
         Nat 1 button)."""
-        if death_state(char) != DYING:
-            return
-        self._select_character(char)
-        newly_dead = fail_death_save(char, failures=2)
-        died = " and dies" if newly_dead else ""
-        self._log_event(
-            f"{char['name']} rolls a 1 on a death save: two failures"
-            f" ({char['death_saves_fail']}/3 fails){died}",
-            character=char["name"],
-            action=Action.DEATH_SAVE_FAIL,
-            # The replay (combat/fight/replay.py) reads the failures from it.
-            value={
-                "newly_dead": newly_dead,
-                "failures": 2,
-                "ends_stable": False,
-                "massive": False,
-                "target_name": char["name"],
-            },
-        )
-        self._after_failed_death_save(char, newly_dead)
+        self._death_save(char, DeathSaveResult.TWO_FAILURES)
 
     @undoable
     def _apply_natural_20_death_save(self, char: dict):
         """char rolls a 20 on a Death Saving Throw and regains 1 Hit Point
         (the card's Nat 20 button)."""
-        if death_state(char) != DYING:
-            return
-        self._select_character(char)
-        self._log_event(
-            f"{char['name']} rolls a 20 on a death save", character=char["name"]
-        )
-        self._heal_target(char, 1, source=None)
-        self._rebuild_card(char)
-
-    def _after_failed_death_save(self, char: dict, newly_dead: bool):
-        """What a failed Death Saving Throw that kills char ends with it:
-        its Concentration and the summons that drop with it."""
-        if newly_dead and "Concentrating" in char.get("conditions", []):
-            self._remove_condition_from(char, "Concentrating", source=char)
-        if newly_dead:
-            self._summons_die_with(char)
-        self._refresh_selected_card()
+        self._death_save(char, DeathSaveResult.REGAIN_HIT_POINT)
 
     @undoable
     def _apply_success_death_save(self, char: dict):
+        """char succeeds on a Death Saving Throw (the card's Save button)."""
+        self._death_save(char, DeathSaveResult.SUCCESS)
+
+    def _death_save(self, char: dict, result: DeathSaveResult):
+        """char, dying, is selected and its Death Saving Throw comes out as
+        `result`, the one the GM rolled: death_saves.py's
+        apply_death_save. Nothing happens to a creature that isn't dying."""
         if death_state(char) != DYING:
             return
         self._select_character(char)
-        if succeed_death_save(char):
-            self._log_event(
-                f"{char['name']} stabilizes (3 successful death saves)",
-                character=char["name"],
-                action=Action.DEATH_SAVE_SUCCESS,
-                value=None,
-            )
-        else:
-            self._log_event(
-                f"{char['name']} succeeds a death save "
-                f"({char['death_saves_success']}/3 successes)",
-                character=char["name"],
-                action=Action.DEATH_SAVE_SUCCESS,
-                value=None,
-            )
-        self._refresh_selected_card()
+        run_step(self, apply_death_save, char, result)
 
     @undoable
     def _apply_temp_hp(self):

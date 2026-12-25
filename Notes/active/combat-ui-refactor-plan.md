@@ -3109,6 +3109,40 @@ when" commands still run, plus the moved scraper and report script start.
     each tie asked on its own (checked on mutants); the Go Back test pins
     the kept totals; `turn_order` and `ScriptedAsker` read as plain loops
     and a sort.
+- **R62 (step 5.4, Death Saving Throws out of the window, 2026-12-25).** The
+  simulation plan's R16 (its step 3, slice 2a).
+  - The card's four buttons (`_apply_failed_death_save`, its Nat 1, Nat 20
+    and Save siblings, and `_after_failed_death_save`: 84 lines) are now
+    four one-line `@undoable` methods and `_death_save(char, result)` (7),
+    which selects the card and runs `combat/fight/death_saves.py`'s
+    `apply_death_save(step, char, result)` with `run_step`.
+    `apply_death_save` counts the result (`health.py`), logs the same lines
+    with the same `Action` values the replay reads, gives a 20's 1 Hit
+    Point (`cascade.py`'s `heal_target`), and on the third failure calls
+    `end_with_death`: Concentration (`remove_condition`) and
+    `summons_die_with`. `take_damage_at_zero_hp` (`damage.py`) calls
+    `end_with_death` too, for the same two steps it wrote out. Instant
+    Death still ends them its own way (CS-072).
+  - New in the core: `DeathSaveResult` (two failures, failure, success,
+    regain 1 Hit Point), `death_save_result(d20)` (the 2024 bands; DC 10
+    as `DEATH_SAVE_DC`, since `rules/` wasn't in scope) and
+    `roll_death_save(step, char)`, which rolls the d20 for a fight with no
+    GM. `test_roll_sites.py` lists it, its way to the table the four
+    buttons.
+  - The redraw is `step.result.change(char)`, shown by `show_step`: the same
+    card the old `_refresh_selected_card` and `_rebuild_card` redrew.
+  - Undo: unchanged, the four buttons stay `@undoable`.
+  - `SummonsMixin._summons_die_with` lost its last caller and went, with
+    its `CombatWindowState` stub (`MAX_WINDOW_STATE_STUBS` 189 → 188).
+    `damage_mixin.py` 698 → 635 lines.
+  - New Qt-free tests: `tests/combat/fight/test_death_saves.py`.
+  - Checked: recorded calls over `tests/combat` against HEAD: 4,159 /
+    4,174 tests, 14,157 calls, 0 differ; only the 15 new tests on one side.
+    `tests/combat` and `tests/codebase` (only the two DI-195 failures),
+    pyright on `combat` and the new tests, and both `combat-ui-explore`
+    sweeps (0 problems) pass. The `code-reviewer` found the move right and
+    no bugs; its two wording points were fixed, and its one risk (Instant
+    Death) logged as CS-072.
 
 ## Discovered issues
 

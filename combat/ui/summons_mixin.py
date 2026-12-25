@@ -67,7 +67,6 @@ from combat.fight.summons import (
     same_summons,
     summon_owner,
     summon_source,
-    summons_die_with,
 )
 from .state import CombatWindowState
 from .steps import run_step
@@ -328,11 +327,6 @@ class SummonsMixin(CombatWindowState):
         if self.phase == Phase.COMBAT:
             self._refresh_turn()
         self._refresh_views()
-
-    def _summons_die_with(self, owner: dict):
-        """owner died: their summons that drop with them drop to 0 Hit
-        Points: combat/fight/summons.py's summons_die_with."""
-        run_step(self, summons_die_with, owner)
 
     def _carry_summons_over(self, log_path: Path, definitions: Definitions):
         """Start the encounter log at `log_path` (one not started yet) with

@@ -493,9 +493,6 @@ class CombatWindowState:
     def _pick_summon(self, owner: dict, feature: Feature):
         raise NotImplementedError("SummonsMixin._pick_summon")
 
-    def _summons_die_with(self, owner: dict):
-        raise NotImplementedError("SummonsMixin._summons_die_with")
-
     def _carry_summons_over(self, log_path: Path, definitions: Definitions):
         raise NotImplementedError("SummonsMixin._carry_summons_over")
 

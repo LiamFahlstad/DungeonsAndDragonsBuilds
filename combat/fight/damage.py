@@ -53,6 +53,7 @@ from .repeat_saves import repeat_saves_on_damage
 from .stats import _default_stats, damage_dealt_key, damage_taken_key
 from .trigger_answers import answer_firings, use_trigger
 from .step import Step
+from .death_saves import end_with_death
 from .summons import summons_die_with, vanish_at_zero_hp
 
 
@@ -603,7 +604,5 @@ def take_damage_at_zero_hp(step: Step, char: dict, damage: int, critical: bool):
             "target_name": name,
         },
     )
-    if newly_dead and "Concentrating" in char.get("conditions", []):
-        remove_condition(step, char, "Concentrating", source=char)
     if newly_dead:
-        summons_die_with(step, char)
+        end_with_death(step, char)

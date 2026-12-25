@@ -80,6 +80,9 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("concentration_saves.py", "roll_concentration", "roll_save"): (
         "monsters_roll_concentration off (the default): on the card"
     ),
+    ("death_saves.py", "roll_death_save", "randint"): (
+        "the card's Fail, Nat 1, Nat 20 and Save buttons (the window never rolls it)"
+    ),
     # The main window
     ("turn_panel_mixin.py", "_roll_action", "_roll_d20"): (
         "the Attack roll field, typed instead of pressing the button"

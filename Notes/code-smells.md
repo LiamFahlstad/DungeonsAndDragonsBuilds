@@ -427,6 +427,19 @@ CombatScenario.build_party_allies and the simulator's fresh_combatants both buil
 **History**
 - 2026-12-25 code-reviewer: found
 
+### CS-072 · Instant Death ends summons and Concentration by hand, not through end_with_death
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `combat/fight/damage.py:565`
+- **Effort:** small
+- **Criticality:** low
+
+die_outright calls summons_die_with itself, and the knockout branch (damage.py:256-258) ends Concentration, while death_saves.py's end_with_death is what death ends everywhere else. A change to end_with_death (another effect ending on death) would miss Instant Death. Switching changes the log order (summons first today), so it's its own commit, with the recorded-calls probe.
+
+**History**
+- 2026-12-25 code-reviewer: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

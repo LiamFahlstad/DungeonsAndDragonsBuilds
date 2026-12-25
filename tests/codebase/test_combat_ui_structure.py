@@ -72,7 +72,9 @@ LONG_FUNCTIONS = {
 # turn_triggers.py's).
 # -1 at its kept areas' reminders slice (_remind_lasting_areas is
 # area_reminders.py's remind_lasting_areas).
-MAX_WINDOW_STATE_STUBS = 189
+# -1 at the Death Saving Throws' move (_summons_die_with: death_saves.py's
+# end_with_death calls summons.py's summons_die_with).
+MAX_WINDOW_STATE_STUBS = 188
 MAX_INLINE_STYLES = 23
 
 

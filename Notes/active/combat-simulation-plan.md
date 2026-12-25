@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25 |
+| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2a, Death Saving Throws in the core (`combat/fight/death_saves.py`), done 2026-12-25 (R16) |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -477,3 +477,22 @@ with it, next to `balance-monster`, which scores one stat block.
   PyQt6; `code-reviewer` on the slice's diff: its leak (the slot table)
   fixed and tested, its core-side findings logged (CS-069 to CS-071).
   No window code moved, so no probe or sweep.
+- **R16 (step 3, slice 2a: Death Saving Throws into the core,
+  2026-12-25).** The refactor plan's R62 has the details.
+  `combat/fight/death_saves.py`: `death_save_result(d20)` maps the d20 by
+  the 2024 rule (1 two failures, 2-9 a failure, 10-19 a success, 20 one Hit
+  Point regained: the Player's Handbook's "Damage and Healing", which the
+  Rules Glossary's Death Saving Throw entry points to; the glossary itself
+  has no bands); `apply_death_save(step, char, result)` does what the
+  card's four buttons did (counted, logged as before, a 20's Hit Point,
+  and on the third failure `end_with_death`: Concentration and the
+  summons); `roll_death_save(step, char)` rolls the d20 for the simulator,
+  which then rolls nothing itself. The buttons call `apply_death_save`.
+  Tests: `tests/combat/fight/test_death_saves.py`. Left of step 3: slice
+  2b, then 3-5.
+
+  Checked: recorded calls over `tests/combat` against HEAD, 0 differ;
+  both sweeps 0 problems; `tests/combat` + `tests/codebase` pass but for
+  DI-195's two (4218 passed); pyright 0 errors on `combat` and the new
+  tests; `code-reviewer`: no bugs, two wording fixes made, one risk logged
+  (CS-072: Instant Death ends summons and Concentration by hand).
