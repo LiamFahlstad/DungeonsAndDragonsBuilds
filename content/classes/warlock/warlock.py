@@ -19,7 +19,6 @@ from content.classes.warlock.invocations.invocation_names import (
     InvocationsLevel12,
     InvocationsLevel15,
 )
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -48,10 +47,10 @@ class WarlockLevel1(class_builder.BaseClassLevel1):
         data.add_feature(warlock_features.ReplacingEldritchInvocations())
         data.add_feature(warlock_features.ReplacingCantripsAndSpells())
         data.add_feature(warlock_features.RegainingSpellSlots())
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
         data.add_invocation(self.eldritch_invocation)
 
 
@@ -66,7 +65,7 @@ class WarlockLevel2(class_builder.BaseClassLevel2):
         data: Grants,
     ) -> None:
         data.add_feature(warlock_features.MagicalCunning())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_invocation(self.eldritch_invocation_1)
         data.add_invocation(self.eldritch_invocation_2)
 
@@ -79,7 +78,7 @@ class WarlockLevel3(class_builder.BaseClassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -93,8 +92,8 @@ class WarlockLevel4(class_builder.BaseClassLevel4):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -107,7 +106,7 @@ class WarlockLevel5(class_builder.BaseClassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_invocation(self.eldritch_invocation_1)
         data.add_invocation(self.eldritch_invocation_2)
 
@@ -120,7 +119,7 @@ class WarlockLevel6(class_builder.BaseClassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -132,7 +131,7 @@ class WarlockLevel7(class_builder.BaseClassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_invocation(self.eldritch_invocation)
 
 
@@ -146,7 +145,7 @@ class WarlockLevel8(class_builder.BaseClassLevel8):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -160,7 +159,7 @@ class WarlockLevel9(class_builder.BaseClassLevel9):
     ) -> None:
         data.add_feature(warlock_features.ContactPatron())
         data.add_spell(Spells.ContactOtherPlane)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_invocation(self.eldritch_invocation)
 
 
@@ -172,7 +171,7 @@ class WarlockLevel10(class_builder.BaseClassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
 
 
 @attr.dataclass
@@ -184,7 +183,7 @@ class WarlockLevel11(class_builder.BaseClassLevel11):
         data: Grants,
     ) -> None:
         data.add_feature(warlock_features.MysticArcanum())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -211,7 +210,7 @@ class WarlockLevel13(class_builder.BaseClassLevel13):
         data.add_feature(
             warlock_features.MysticArcanum(), extends=warlock_features.MysticArcanum
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -236,7 +235,7 @@ class WarlockLevel15(class_builder.BaseClassLevel15):
         data.add_feature(
             warlock_features.MysticArcanum(), extends=warlock_features.MysticArcanum
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_invocation(self.eldritch_invocation)
 
 
@@ -259,7 +258,7 @@ class WarlockLevel17(class_builder.BaseClassLevel17):
         data.add_feature(
             warlock_features.MysticArcanum(), extends=warlock_features.MysticArcanum
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -283,7 +282,7 @@ class WarlockLevel19(class_builder.BaseClassLevel19):
         data: Grants,
     ) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass

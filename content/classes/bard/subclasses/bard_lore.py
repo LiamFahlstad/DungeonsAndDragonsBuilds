@@ -18,7 +18,6 @@ from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterCl
 from engine.character.grants import Grants
 from rules.classes import BardSubclass, CharacterClass
 from content.classes.bard import bard_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -182,8 +181,8 @@ class BardLoreLevel6(class_builder.SubclassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
         data.add_feature(MagicalDiscoveries())
 
 

@@ -85,16 +85,17 @@ character.get_proficiency_bonus()
 
 # Spells - in a level or species builder, `data` is a Grants scope (engine/character/grants.py)
 # that stamps each spell with its grant level and who grants it ("Wizard").
-data.add_spell(spell)        # optional source="Chosen spell" label for the sheet
-# The same spell from two grants (class + species) is listed for each; twice from
-# one grant fails validate(). replace_spells={old: new} is declared, resolved on read.
+data.add_spell(spell, chosen=True)   # chosen=True for a player's pick (sheet shows "Chosen spell")
+# The same spell from two fixed grants is listed for each; a pick (chosen=True on
+# data.add_spell / FeatureSpell) of a spell another grant gives fails validate(), and
+# so does twice from one grant. replace_spells={old: new} is declared, resolved on read.
 
 # A spell that comes WITH a feature (a feat's or boon's spells, a subclass feature's
 # ritual, a chosen cantrip a feature hands out) is declared by the feature itself -
 # never added next to it in the builder, and no feat/boon-specific grant_to override:
 def granted_spells(self) -> list[FeatureSpell]:   # from engine.character.known_spells import FeatureSpell
     return [FeatureSpell(Spells.BeastSense, Ability.WISDOM, "Ritual only"),
-            FeatureSpell(self.cantrip, source=SpellSource.CHOSEN)]
+            FeatureSpell(self.cantrip, chosen=True)]
 # A spell is its class: `from content.spells import spell_classes as Spells`,
 # then Spells.BeastSense (never its name as text: grants and picks raise TypeError).
 # A player's pick is `Annotated[SpellPick, Lists.DRUID[1]]` on a builder field (checked

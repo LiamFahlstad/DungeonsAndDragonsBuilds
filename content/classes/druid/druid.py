@@ -4,7 +4,6 @@ import attr
 
 from rules.armor import ArmorType
 from content.classes import class_builder
-from engine.character.character_sources import SpellSource
 from rules.classes import CharacterClass
 from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
@@ -45,12 +44,12 @@ class DruidLevel1(class_builder.BaseClassLevel1):
         data.add_feature(druid_features.Spellcasting())
         data.add_feature(druid_features.Druidic())
         data.add_feature(druid_features.PrimalOrder(order=self.primal_order))
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_3, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_4, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
+        data.add_spell(self.spell_3, chosen=True)
+        data.add_spell(self.spell_4, chosen=True)
 
 
 @attr.dataclass
@@ -66,7 +65,7 @@ class DruidLevel2(class_builder.BaseClassLevel2):
         data.add_feature(
             druid_features.WildCompanion(), extends=druid_features.WildShape
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -77,7 +76,7 @@ class DruidLevel3(class_builder.BaseClassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -91,8 +90,8 @@ class DruidLevel4(class_builder.BaseClassLevel4):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -107,8 +106,8 @@ class DruidLevel5(class_builder.BaseClassLevel5):
         data.add_feature(
             druid_features.WildResurgence(), extends=druid_features.WildShape
         )
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -119,7 +118,7 @@ class DruidLevel6(class_builder.BaseClassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -135,7 +134,7 @@ class DruidLevel7(class_builder.BaseClassLevel7):
             data.add_feature(druid_features.PrimalStrike())
         else:
             data.add_feature(druid_features.PotentSpellcasting())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -148,7 +147,7 @@ class DruidLevel8(class_builder.BaseClassLevel8):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -160,8 +159,8 @@ class DruidLevel9(class_builder.BaseClassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -173,8 +172,8 @@ class DruidLevel10(class_builder.BaseClassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -185,7 +184,7 @@ class DruidLevel11(class_builder.BaseClassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -207,7 +206,7 @@ class DruidLevel13(class_builder.BaseClassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -239,7 +238,7 @@ class DruidLevel15(class_builder.BaseClassLevel15):
             extends=druid_features.PrimalStrike,
             if_missing=IfParentMissing.DROP,
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -258,7 +257,7 @@ class DruidLevel17(class_builder.BaseClassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -270,7 +269,7 @@ class DruidLevel18(class_builder.BaseClassLevel18):
         data: Grants,
     ) -> None:
         data.add_feature(druid_features.BeastSpells(), extends=druid_features.WildShape)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -283,7 +282,7 @@ class DruidLevel19(class_builder.BaseClassLevel19):
         data: Grants,
     ) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -292,7 +291,7 @@ class DruidLevel20(class_builder.BaseClassLevel20):
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(druid_features.Archdruid(), extends=druid_features.WildShape)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class DruidCustomStarterClassArgs(class_builder.CustomStarterClassArgs):

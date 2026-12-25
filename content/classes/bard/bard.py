@@ -10,7 +10,6 @@ from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
 from content.items import armor, weapons, packs
 from content.classes.bard import bard_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -30,12 +29,12 @@ class BardLevel1(class_builder.BaseClassLevel1):
     ) -> None:
         data.add_feature(bard_features.Spellcasting())
         data.add_feature(bard_features.BardicInspiration())
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_3, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_4, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
+        data.add_spell(self.spell_3, chosen=True)
+        data.add_spell(self.spell_4, chosen=True)
 
 
 @attr.dataclass
@@ -49,7 +48,7 @@ class BardLevel2(class_builder.BaseClassLevel2):
         data: Grants,
     ) -> None:
         data.add_feature(bard_features.JackOfAllTrades())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_feature(
             bard_features.ExpertiseLevel1(
                 skill_1=self.skill_expertise_1, skill_2=self.skill_expertise_2
@@ -65,7 +64,7 @@ class BardLevel3(class_builder.BaseClassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -79,8 +78,8 @@ class BardLevel4(class_builder.BaseClassLevel4):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -95,8 +94,8 @@ class BardLevel5(class_builder.BaseClassLevel5):
         data.add_feature(
             bard_features.FontOfInspiration(), extends=bard_features.BardicInspiration
         )
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -107,7 +106,7 @@ class BardLevel6(class_builder.BaseClassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -119,7 +118,7 @@ class BardLevel7(class_builder.BaseClassLevel7):
         data: Grants,
     ) -> None:
         data.add_feature(bard_features.Countercharm())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -132,7 +131,7 @@ class BardLevel8(class_builder.BaseClassLevel8):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -146,8 +145,8 @@ class BardLevel9(class_builder.BaseClassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
         data.add_feature(
             bard_features.ExpertiseLevel1(
                 skill_1=self.skill_expertise_1, skill_2=self.skill_expertise_2
@@ -164,8 +163,8 @@ class BardLevel10(class_builder.BaseClassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
         data.add_feature(bard_features.MagicalSecrets())
 
 
@@ -177,7 +176,7 @@ class BardLevel11(class_builder.BaseClassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -199,7 +198,7 @@ class BardLevel13(class_builder.BaseClassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -220,7 +219,7 @@ class BardLevel15(class_builder.BaseClassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -239,7 +238,7 @@ class BardLevel17(class_builder.BaseClassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -254,7 +253,7 @@ class BardLevel18(class_builder.BaseClassLevel18):
             bard_features.SuperiorInspiration(), extends=bard_features.BardicInspiration
         )
 
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -267,7 +266,7 @@ class BardLevel19(class_builder.BaseClassLevel19):
         data: Grants,
     ) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -276,7 +275,7 @@ class BardLevel20(class_builder.BaseClassLevel20):
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(bard_features.WordsOfCreation())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
         data.add_spell(Spells.PowerWordHeal)
         data.add_spell(Spells.PowerWordKill)
 

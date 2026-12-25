@@ -20,7 +20,6 @@ from combat_effects.combat_effect import CombatEffect, CombatRegain
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 from engine.features.improvements import SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
-from engine.character.character_sources import SpellSource
 from engine.character.known_spells import FeatureSpell
 from engine.character.view import CharacterView
 from engine.spells.spell_list import SpellList, SpellPick
@@ -91,9 +90,7 @@ class ArcaneArcherLore(Feature):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(self._cantrip, Ability.INTELLIGENCE, source=SpellSource.CHOSEN)
-        ]
+        return [FeatureSpell(self._cantrip, Ability.INTELLIGENCE, chosen=True)]
 
     def apply(self, ledger_writer: LedgerWriter):
         self._proficiency_choice.apply(ledger_writer)

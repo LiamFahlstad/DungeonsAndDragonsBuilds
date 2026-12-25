@@ -11,7 +11,6 @@ from content.feats import epic_boons, general_feats
 from content.feats import fighting_styles
 from content.items import armor, weapons, packs
 from content.classes.ranger import ranger_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -36,8 +35,8 @@ class RangerLevel1(class_builder.BaseClassLevel1):
 
         # Add/Change prepared spells:
         data.add_spell(Spells.HuntersMark)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -50,7 +49,7 @@ class RangerLevel2(class_builder.BaseClassLevel2):
         data.add_feature(ranger_features.DeftExplorerLanguages())
         data.add_feature(ranger_features.DeftExplorerExpertise(self.skill_expertise))
         data.add_fighting_style(self.fighting_style)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -58,7 +57,7 @@ class RangerLevel3(class_builder.BaseClassLevel3):
     spell: Annotated[SpellPick, lists.RANGER[1]]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -69,7 +68,7 @@ class RangerLevel4(class_builder.BaseClassLevel4):
     def add_features(self, data: Grants) -> None:
 
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -78,7 +77,7 @@ class RangerLevel5(class_builder.BaseClassLevel5):
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(ranger_features.ExtraAttack())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -93,7 +92,7 @@ class RangerLevel7(class_builder.BaseClassLevel7):
     spell: Annotated[SpellPick, lists.RANGER.up_to(2)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -115,8 +114,8 @@ class RangerLevel9(class_builder.BaseClassLevel9):
         data.add_feature(
             ranger_features.Expertise(self.skill_expertise_1, self.skill_expertise_2)
         )
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -137,7 +136,7 @@ class RangerLevel11(class_builder.BaseClassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -156,7 +155,7 @@ class RangerLevel13(class_builder.BaseClassLevel13):
         data.add_feature(
             ranger_features.RelentlessHunter(), extends=ranger_features.FavoredEnemy
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -174,7 +173,7 @@ class RangerLevel15(class_builder.BaseClassLevel15):
     spell: Annotated[SpellPick, lists.RANGER.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -191,8 +190,8 @@ class RangerLevel17(class_builder.BaseClassLevel17):
     spell_2: Annotated[SpellPick, lists.RANGER.up_to(5)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
         data.add_feature(
             ranger_features.PreciseHunter(), extends=ranger_features.FavoredEnemy
         )
@@ -215,7 +214,7 @@ class RangerLevel19(class_builder.BaseClassLevel19):
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass

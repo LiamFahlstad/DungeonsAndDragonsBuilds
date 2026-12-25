@@ -57,7 +57,6 @@ CLERIC_PREPARED_SPELLS = (
     21,
     22,
 )
-from engine.character.character_sources import SpellSource
 from engine.character.known_spells import FeatureSpell
 from engine.character.view import CharacterView
 from engine.ledger.ledger_writer import LedgerWriter
@@ -154,7 +153,7 @@ class DivineOrderThaumaturge(Feature):
         self.extra_cantrip = extra_cantrip
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(self.extra_cantrip, source=SpellSource.CHOSEN)]
+        return [FeatureSpell(self.extra_cantrip, chosen=True)]
 
     def apply(self, ledger_writer: LedgerWriter):
         def bonus(cs: CharacterView) -> int:

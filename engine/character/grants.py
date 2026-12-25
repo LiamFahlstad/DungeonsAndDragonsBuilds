@@ -80,13 +80,18 @@ class Grants:
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
+        *,
+        chosen: bool = False,
     ) -> None:
+        """`chosen`: the player picked this spell (a class level's spell
+        pick), so validate() rejects it if another grant gives it too."""
         self.sources.add_spell(
             spell,
             spell_casting_ability,
             additional_ruling,
             source,
             stamp=GrantStamp(self.level, self.kind, self.granted_by),
+            chosen=chosen,
         )
 
     def add_cantrip(
@@ -95,8 +100,12 @@ class Grants:
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
+        *,
+        chosen: bool = False,
     ) -> None:
-        self.add_spell(cantrip, spell_casting_ability, additional_ruling, source)
+        self.add_spell(
+            cantrip, spell_casting_ability, additional_ruling, source, chosen=chosen
+        )
 
     # -- What a species sets -----------------------------------------------------
 

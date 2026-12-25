@@ -10,7 +10,6 @@ from engine.features.feature import (
 )
 from engine.features.improvements import SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
-from engine.character.character_sources import SpellSource
 from engine.character.known_spells import FeatureSpell
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Option, Paragraph
@@ -186,9 +185,7 @@ class MagicalMastery(Feature):
         self._spells = list(spells)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(spell, source=SpellSource.CHOSEN) for spell in self._spells
-        ]
+        return [FeatureSpell(spell, chosen=True) for spell in self._spells]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -230,8 +227,8 @@ class ClericArcanaLevel3(class_builder.SubclassLevel3):
             extends=cleric_features.ChannelDivinity,
         )
         data.add_feature(StudentOfArcana(self.skill, self.cantrip_1, self.cantrip_2))
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
 
 
 @attr.dataclass

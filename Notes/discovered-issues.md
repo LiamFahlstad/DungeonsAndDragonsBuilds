@@ -790,6 +790,29 @@ Its EffectOption has roll=SAVE, ability None, dc None. Magic Missile's darts hit
 **History**
 - 2026-12-25 code-reviewer: found
 
+### DI-207 · Invocation text: inject_newline glues a subheading onto the end of the sentence before it
+- **Status:** in-progress
+- **Area:** character-engine-dev
+- **Where:** `content/classes/warlock/invocations/invocation_factory.py:9`
+
+inject_newline turns ' . ' into a line break, but the subheading (e.g. 'Your Save DC', 'Quick Attack', 'Spellcasting Focus') stays on the previous line: Investment of the Chain Master renders '...instead. Your Save DC:' and Gift of the Protectors/Book of Shadows similar. Both sheets show invocation text split on these newlines, so the headings read as part of the previous paragraph. Fix: split before the heading (the text after the last '. ' preceding ' . ') so it starts its own line, and check every invocation's description.
+
+**History**
+- 2026-12-25 main-session: found
+- 2026-12-25 main-session: marked in-progress
+
+### DI-208 · Arcane Warrior fighting style's two chosen Wizard cantrips are never granted as spells
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `content/feats/fighting_styles.py:308`
+- **Effort:** small
+- **Criticality:** medium
+
+ArcaneWarrior(cantrip_1, cantrip_2, ability) only names the cantrips in its description; FightingStyle has no granted_spells, so the cantrips get no spell cards and validate() cannot check them (e.g. the wasted-pick check). Fix: grant them as chosen spells (FeatureSpell(..., chosen=True)) when the style is granted, the way a Feature's granted_spells() does.
+
+**History**
+- 2026-12-25 character-engine-dev: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

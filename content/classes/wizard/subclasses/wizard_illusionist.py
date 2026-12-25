@@ -20,7 +20,6 @@ from content.classes.wizard.wizard import (
 from engine.character.grants import Grants
 from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -200,8 +199,8 @@ class IllusionistWizardLevel3(class_builder.SubclassLevel3):
     ) -> None:
         data.add_feature(IllusionSavant())
         data.add_feature(ImprovedIllusions())
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
         data.add_cantrip(Spells.MinorIllusion)
 
 
@@ -213,7 +212,7 @@ class IllusionistWizardLevel5(class_builder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -236,7 +235,7 @@ class IllusionistWizardLevel7(class_builder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -247,7 +246,7 @@ class IllusionistWizardLevel9(class_builder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -268,7 +267,7 @@ class IllusionistWizardLevel11(class_builder.SubclassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -279,7 +278,7 @@ class IllusionistWizardLevel13(class_builder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -300,7 +299,7 @@ class IllusionistWizardLevel15(class_builder.SubclassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -311,7 +310,7 @@ class IllusionistWizardLevel17(class_builder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class IllusionistWizardCustomStarterClassArgs(WizardCustomStarterClassArgs):

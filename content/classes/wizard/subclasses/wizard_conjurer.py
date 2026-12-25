@@ -19,7 +19,6 @@ from content.classes.wizard.wizard import (
 from engine.character.grants import Grants
 from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
-from engine.character.character_sources import SpellSource
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -242,8 +241,8 @@ class WizardConjurerLevel3(class_builder.SubclassLevel3):
     ) -> None:
         data.add_feature(BenignTransposition())
         data.add_feature(ConjurationSavant())
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -254,7 +253,7 @@ class WizardConjurerLevel5(class_builder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -279,7 +278,7 @@ class WizardConjurerLevel7(class_builder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -290,7 +289,7 @@ class WizardConjurerLevel9(class_builder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -311,7 +310,7 @@ class WizardConjurerLevel11(class_builder.SubclassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -322,7 +321,7 @@ class WizardConjurerLevel13(class_builder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -343,7 +342,7 @@ class WizardConjurerLevel15(class_builder.SubclassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -354,7 +353,7 @@ class WizardConjurerLevel17(class_builder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class WizardConjurerCustomStarterClassArgs(WizardCustomStarterClassArgs):

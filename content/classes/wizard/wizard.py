@@ -9,7 +9,6 @@ from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
 from content.items import weapons, packs
 from content.classes.wizard import wizard_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -30,13 +29,13 @@ class WizardLevel1(class_builder.BaseClassLevel1):
     ) -> None:
         data.add_feature(wizard_features.RitualAdept())
         data.add_feature(wizard_features.ArcaneRecovery())
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_3, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_3, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_4, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_cantrip(self.cantrip_3, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
+        data.add_spell(self.spell_3, chosen=True)
+        data.add_spell(self.spell_4, chosen=True)
 
 
 @attr.dataclass
@@ -49,7 +48,7 @@ class WizardLevel2(class_builder.BaseClassLevel2):
         data: Grants,
     ) -> None:
         data.add_feature(wizard_features.Scholar(self.skill_expertise))
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -60,7 +59,7 @@ class WizardLevel3(class_builder.BaseClassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -74,8 +73,8 @@ class WizardLevel4(class_builder.BaseClassLevel4):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -88,8 +87,8 @@ class WizardLevel5(class_builder.BaseClassLevel5):
         data: Grants,
     ) -> None:
         data.add_feature(wizard_features.MemorizeSpell())
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -100,7 +99,7 @@ class WizardLevel6(class_builder.BaseClassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -111,7 +110,7 @@ class WizardLevel7(class_builder.BaseClassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -124,7 +123,7 @@ class WizardLevel8(class_builder.BaseClassLevel8):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -136,8 +135,8 @@ class WizardLevel9(class_builder.BaseClassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -149,8 +148,8 @@ class WizardLevel10(class_builder.BaseClassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -161,7 +160,7 @@ class WizardLevel11(class_builder.BaseClassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -183,7 +182,7 @@ class WizardLevel13(class_builder.BaseClassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -194,7 +193,7 @@ class WizardLevel14(class_builder.BaseClassLevel14):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -205,7 +204,7 @@ class WizardLevel15(class_builder.BaseClassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -216,8 +215,8 @@ class WizardLevel16(class_builder.BaseClassLevel16):
 
     def add_features(self, data: Grants) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -228,7 +227,7 @@ class WizardLevel17(class_builder.BaseClassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -240,7 +239,7 @@ class WizardLevel18(class_builder.BaseClassLevel18):
         data: Grants,
     ) -> None:
         data.add_feature(wizard_features.SpellMastery())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -253,7 +252,7 @@ class WizardLevel19(class_builder.BaseClassLevel19):
         data: Grants,
     ) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -262,7 +261,7 @@ class WizardLevel20(class_builder.BaseClassLevel20):
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(wizard_features.SignatureSpells())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class WizardCustomStarterClassArgs(class_builder.CustomStarterClassArgs):

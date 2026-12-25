@@ -24,7 +24,6 @@ from rules.classes import RogueSubclass, CharacterClass
 from rules.abilities import Skill
 from content.classes import spell_slots
 from content.classes.rogue import rogue_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -248,11 +247,11 @@ class RogueArcaneTricksterLevel3(class_builder.SubclassLevel3):
         data.add_feature(Spellcasting())
         data.add_feature(MageHandLegerdemain())
         data.add_cantrip(Spells.MageHand)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_3, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_3, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_cantrip(self.cantrip_3, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
+        data.add_spell(self.spell_3, chosen=True)
 
 
 @attr.dataclass
@@ -263,7 +262,7 @@ class RogueArcaneTricksterLevel4(class_builder.SubclassLevel4):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -274,7 +273,7 @@ class RogueArcaneTricksterLevel7(class_builder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -285,7 +284,7 @@ class RogueArcaneTricksterLevel8(class_builder.SubclassLevel8):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -307,8 +306,8 @@ class RogueArcaneTricksterLevel10(class_builder.SubclassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -319,7 +318,7 @@ class RogueArcaneTricksterLevel11(class_builder.SubclassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -334,7 +333,7 @@ class RogueArcaneTricksterLevel13(class_builder.SubclassLevel13):
             VersatileTrickster(),
             extends=rogue_features.SneakAttack,
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -345,7 +344,7 @@ class RogueArcaneTricksterLevel14(class_builder.SubclassLevel14):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -356,7 +355,7 @@ class RogueArcaneTricksterLevel16(class_builder.SubclassLevel16):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -377,7 +376,7 @@ class RogueArcaneTricksterLevel19(class_builder.SubclassLevel19):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -388,7 +387,7 @@ class RogueArcaneTricksterLevel20(class_builder.SubclassLevel20):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class RogueArcaneTricksterCustomStarterClassArgs(RogueCustomStarterClassArgs):

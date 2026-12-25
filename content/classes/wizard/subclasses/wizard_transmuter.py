@@ -21,7 +21,6 @@ from content.classes.wizard.wizard import (
 from engine.character.grants import Grants
 from rules.classes import WizardSubclass, CharacterClass
 from rules.abilities import Skill
-from engine.character.character_sources import SpellSource
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -390,8 +389,8 @@ class WizardTransmuterLevel3(class_builder.SubclassLevel3):
         data.add_feature(TransmutationSavant())
         data.add_feature(TransmutersStone())
         data.add_feature(WondrousAlteration())
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -402,7 +401,7 @@ class WizardTransmuterLevel5(class_builder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -423,7 +422,7 @@ class WizardTransmuterLevel7(class_builder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -434,7 +433,7 @@ class WizardTransmuterLevel9(class_builder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -459,7 +458,7 @@ class WizardTransmuterLevel11(class_builder.SubclassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -470,7 +469,7 @@ class WizardTransmuterLevel13(class_builder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -494,7 +493,7 @@ class WizardTransmuterLevel15(class_builder.SubclassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -505,7 +504,7 @@ class WizardTransmuterLevel17(class_builder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class WizardTransmuterCustomStarterClassArgs(WizardCustomStarterClassArgs):

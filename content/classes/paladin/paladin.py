@@ -11,7 +11,6 @@ from content.feats import epic_boons, general_feats
 from content.feats import fighting_styles
 from content.items import armor, weapons, packs
 from content.classes.paladin import paladin_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -35,8 +34,8 @@ class PaladinLevel1(class_builder.BaseClassLevel1):
         data.add_feature(paladin_features.LayOnHands())
 
         # Add/Change prepared spells:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -53,7 +52,7 @@ class PaladinLevel2(class_builder.BaseClassLevel2):
         data.add_feature(paladin_features.PaladinsSmite())
 
         # Add prepared spells:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -64,7 +63,7 @@ class PaladinLevel3(class_builder.BaseClassLevel3):
         channel_divinity_feature = paladin_features.ChannelDivinity()
         channel_divinity_feature.add_spell("Divine Sense")
         data.add_feature(channel_divinity_feature)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -74,7 +73,7 @@ class PaladinLevel4(class_builder.BaseClassLevel4):
 
     def add_features(self, data: Grants) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -88,7 +87,7 @@ class PaladinLevel5(class_builder.BaseClassLevel5):
         data.add_spell(Spells.FindSteed)
 
         # Add/Change prepared spells:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -103,7 +102,7 @@ class PaladinLevel7(class_builder.BaseClassLevel7):
     spell: Annotated[SpellPick, lists.PALADIN.up_to(2)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -125,8 +124,8 @@ class PaladinLevel9(class_builder.BaseClassLevel9):
     ) -> None:
         # Abjure Foes joins Channel Divinity's options here; ChannelDivinity
         # works that out from the Paladin level when it's read.
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -150,7 +149,7 @@ class PaladinLevel11(class_builder.BaseClassLevel11):
         data: Grants,
     ) -> None:
         data.add_feature(paladin_features.RadiantStrikes())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -166,7 +165,7 @@ class PaladinLevel13(class_builder.BaseClassLevel13):
     spell: Annotated[SpellPick, lists.PALADIN.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -186,7 +185,7 @@ class PaladinLevel15(class_builder.BaseClassLevel15):
     spell: Annotated[SpellPick, lists.PALADIN.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -203,8 +202,8 @@ class PaladinLevel17(class_builder.BaseClassLevel17):
     spell_2: Annotated[SpellPick, lists.PALADIN.up_to(5)]
 
     def add_features(self, data: Grants) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -226,7 +225,7 @@ class PaladinLevel19(class_builder.BaseClassLevel19):
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass

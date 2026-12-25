@@ -409,11 +409,13 @@ class BoonOfMagicSchoolMastery(_AbilityScoreEpicBoon):
                 self.rote_spell,
                 ruling="Always prepared. Cast it without a spell slot or spell components, or with your spell slots.",
                 source=self.name,
+                chosen=True,
             ),
             FeatureSpell(
                 self.signature_spell,
                 ruling="Always prepared. Cast it once without a spell slot (regained on a Long Rest), or with your spell slots.",
                 source=self.name,
+                chosen=True,
             ),
         ]
 
@@ -1320,6 +1322,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
                 self.spellcasting_ability,
                 "Always prepared. Cast it once without a spell slot or spell components (regained on a Short or Long Rest), or with your spell slots.",
                 source=self.name,
+                chosen=True,
             )
         ]
 

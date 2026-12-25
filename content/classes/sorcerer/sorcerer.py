@@ -9,7 +9,6 @@ from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
 from content.items import weapons, packs
 from content.classes.sorcerer import sorcerer_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -29,12 +28,12 @@ class SorcererLevel1(class_builder.BaseClassLevel1):
     ) -> None:
         data.add_feature(sorcerer_features.Spellcasting())
         data.add_feature(sorcerer_features.InnateSorcery())
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_3, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_4, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_cantrip(self.cantrip_3, chosen=True)
+        data.add_cantrip(self.cantrip_4, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -48,8 +47,8 @@ class SorcererLevel2(class_builder.BaseClassLevel2):
     ) -> None:
         data.add_feature(sorcerer_features.FontOfMagic())
         data.add_feature(sorcerer_features.Metamagic())
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -61,8 +60,8 @@ class SorcererLevel3(class_builder.BaseClassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -76,8 +75,8 @@ class SorcererLevel4(class_builder.BaseClassLevel4):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -93,8 +92,8 @@ class SorcererLevel5(class_builder.BaseClassLevel5):
             sorcerer_features.SorcerousRestoration(),
             extends=sorcerer_features.FontOfMagic,
         )
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -105,7 +104,7 @@ class SorcererLevel6(class_builder.BaseClassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -120,7 +119,7 @@ class SorcererLevel7(class_builder.BaseClassLevel7):
             sorcerer_features.SorceryIncarnate(),
             extends=sorcerer_features.InnateSorcery,
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -133,7 +132,7 @@ class SorcererLevel8(class_builder.BaseClassLevel8):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -145,8 +144,8 @@ class SorcererLevel9(class_builder.BaseClassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -158,8 +157,8 @@ class SorcererLevel10(class_builder.BaseClassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -170,7 +169,7 @@ class SorcererLevel11(class_builder.BaseClassLevel11):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -192,7 +191,7 @@ class SorcererLevel13(class_builder.BaseClassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -213,7 +212,7 @@ class SorcererLevel15(class_builder.BaseClassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -232,7 +231,7 @@ class SorcererLevel17(class_builder.BaseClassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -243,7 +242,7 @@ class SorcererLevel18(class_builder.BaseClassLevel18):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -256,7 +255,7 @@ class SorcererLevel19(class_builder.BaseClassLevel19):
         data: Grants,
     ) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -268,7 +267,7 @@ class SorcererLevel20(class_builder.BaseClassLevel20):
             sorcerer_features.ArcaneApotheosis(),
             extends=sorcerer_features.InnateSorcery,
         )
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 class SorcererCustomStarterClassArgs(class_builder.CustomStarterClassArgs):

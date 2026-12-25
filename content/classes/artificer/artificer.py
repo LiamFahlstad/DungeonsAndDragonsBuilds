@@ -10,7 +10,6 @@ from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
 from content.classes.artificer import artificer_features
 from content.items import armor, weapons, packs
-from engine.character.character_sources import SpellSource
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -30,10 +29,10 @@ class ArtificerLevel1(class_builder.BaseClassLevel1):
     ) -> None:
         data.add_feature(artificer_features.Spellcasting())
         data.add_feature(artificer_features.TinkersMagic())
-        data.add_cantrip(self.cantrip_1, source=SpellSource.CHOSEN)
-        data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip_1, chosen=True)
+        data.add_cantrip(self.cantrip_2, chosen=True)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -45,7 +44,7 @@ class ArtificerLevel2(class_builder.BaseClassLevel2):
         data: Grants,
     ) -> None:
         data.add_feature(artificer_features.ReplicateMagicItem())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -56,7 +55,7 @@ class ArtificerLevel3(class_builder.BaseClassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -69,7 +68,7 @@ class ArtificerLevel4(class_builder.BaseClassLevel4):
         data: Grants,
     ) -> None:
         self.general_feat.grant_to(data)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -80,7 +79,7 @@ class ArtificerLevel5(class_builder.BaseClassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -105,7 +104,7 @@ class ArtificerLevel7(class_builder.BaseClassLevel7):
         data: Grants,
     ) -> None:
         data.add_feature(artificer_features.FlashofGenius())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -128,8 +127,8 @@ class ArtificerLevel9(class_builder.BaseClassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -141,7 +140,7 @@ class ArtificerLevel10(class_builder.BaseClassLevel10):
         data: Grants,
     ) -> None:
         data.add_feature(artificer_features.MagicItemAdept())
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
 
 
 @attr.dataclass
@@ -153,7 +152,7 @@ class ArtificerLevel11(class_builder.BaseClassLevel11):
         data: Grants,
     ) -> None:
         data.add_feature(artificer_features.SpellStoringItem())
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -175,7 +174,7 @@ class ArtificerLevel13(class_builder.BaseClassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -190,7 +189,7 @@ class ArtificerLevel14(class_builder.BaseClassLevel14):
             artificer_features.AdvancedArtifice(),
             extends=artificer_features.FlashofGenius,
         )
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
 
 
 @attr.dataclass
@@ -201,7 +200,7 @@ class ArtificerLevel15(class_builder.BaseClassLevel15):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass
@@ -221,8 +220,8 @@ class ArtificerLevel17(class_builder.BaseClassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
-        data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell_1, chosen=True)
+        data.add_spell(self.spell_2, chosen=True)
 
 
 @attr.dataclass
@@ -245,7 +244,7 @@ class ArtificerLevel19(class_builder.BaseClassLevel19):
         data: Grants,
     ) -> None:
         data.add_feature(self.epic_boon)
-        data.add_spell(self.spell, source=SpellSource.CHOSEN)
+        data.add_spell(self.spell, chosen=True)
 
 
 @attr.dataclass

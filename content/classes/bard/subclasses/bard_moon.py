@@ -18,7 +18,6 @@ from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterCl
 from engine.character.grants import Grants
 from rules.classes import BardSubclass, CharacterClass
 from content.classes.bard import bard_features
-from engine.character.character_sources import SpellSource
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_list import SpellPick
 
@@ -195,7 +194,7 @@ class BardMoonLevel3(class_builder.SubclassLevel3):
             extends=bard_features.BardicInspiration,
         )
         data.add_feature(PrimalLore(skill=self.skill_proficiency))
-        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
+        data.add_cantrip(self.cantrip, chosen=True)
 
 
 @attr.dataclass

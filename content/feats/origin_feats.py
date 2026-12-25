@@ -36,7 +36,6 @@ from engine.character.grants import Grants
 from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
 from engine.character.view import CharacterView
-from engine.character.character_sources import SpellSource
 from engine.character.known_spells import FeatureSpell
 from content.spells import lists, spell_classes as Spells
 from engine.spells.spell_enums import School
@@ -351,7 +350,7 @@ class MagicInitiate(OriginFeat):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(spell, self.spell_casting_ability, source=SpellSource.CHOSEN)
+            FeatureSpell(spell, self.spell_casting_ability, chosen=True)
             for spell in (self.cantrip_1, self.cantrip_2, self.spell)
         ]
 
@@ -1378,7 +1377,7 @@ class ArcaneUndertaker(_SpellcastingOriginFeat):
             FeatureSpell(
                 self.necromancy_cantrip,
                 self.spell_casting_ability,
-                source=SpellSource.CHOSEN,
+                chosen=True,
             )
         ]
 
@@ -1879,12 +1878,12 @@ class AberrantDragonmark(OriginFeat):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(self.cantrip, Ability.CONSTITUTION, source=SpellSource.CHOSEN),
+            FeatureSpell(self.cantrip, Ability.CONSTITUTION, chosen=True),
             FeatureSpell(
                 self.spell,
                 Ability.CONSTITUTION,
                 "Always prepared. Cast it once without a spell slot (regained on a Short or Long Rest), or with your spell slots.",
-                source=SpellSource.CHOSEN,
+                chosen=True,
             ),
         ]
 
@@ -2411,9 +2410,7 @@ class FeyPact(OriginFeat):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(Spells.Druidcraft, self.spell_casting_ability),
-            FeatureSpell(
-                self.cantrip, self.spell_casting_ability, source=SpellSource.CHOSEN
-            ),
+            FeatureSpell(self.cantrip, self.spell_casting_ability, chosen=True),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

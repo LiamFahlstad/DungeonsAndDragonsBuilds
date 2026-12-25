@@ -23,16 +23,12 @@ from engine.items.weapon import AbstractWeapon
 from engine.character.feature_grants import FeatureGrant, IfParentMissing
 from engine.character.inventory import Inventory
 from engine.records.grant_stamp import GrantStamp
-from engine.character.known_spells import SpellGrant, SpellReplacement
+from engine.character.known_spells import (
+    SpellGrant,
+    SpellReplacement,
+    SpellSource as SpellSource,
+)
 from engine.spells.spell_list import SpellClass, SpellPick
-
-
-class SpellSource:
-    """Shared `source=` labels for add_spell/add_cantrip (any free text works)."""
-
-    # A spell the player picked (from a spell list, or a feat's/feature's
-    # options). Spells without a label are shown as granted by their source.
-    CHOSEN = "Chosen spell"
 
 
 @attr.s(auto_attribs=True)
@@ -156,11 +152,14 @@ class CharacterSources:
         source: Optional[str] = None,
         *,
         stamp: GrantStamp,
+        chosen: bool = False,
     ) -> None:
-        """Grant a spell. `source` is a free-text label for the sheet ("Chosen
-        spell"); `stamp` says where it's granted from (builders grant through
-        a Grants scope, engine/character/grants.py). The same spell from two different
-        grants is listed for each; twice from one grant fails validate()."""
+        """Grant a spell. `source` is a free-text label for the sheet ("Star
+        Map"); `stamp` says where it's granted from (builders grant through
+        a Grants scope, engine/character/grants.py); `chosen` says the player
+        picked it (see SpellGrant.chosen). The same spell from two different
+        grants is listed for each, unless one of them is a pick; twice from
+        one grant fails validate()."""
         self.spell_grants.append(
             SpellGrant(
                 spell=spell,
@@ -168,8 +167,9 @@ class CharacterSources:
                 ruling=additional_ruling,
                 grant_level=stamp.level,
                 granted_by=stamp.granted_by,
-                source=source,
+                label=source,
                 kind=stamp.kind,
+                chosen=chosen,
             )
         )
 
@@ -181,9 +181,15 @@ class CharacterSources:
         source: Optional[str] = None,
         *,
         stamp: GrantStamp,
+        chosen: bool = False,
     ) -> None:
         self.add_spell(
-            cantrip, spell_casting_ability, additional_ruling, source, stamp=stamp
+            cantrip,
+            spell_casting_ability,
+            additional_ruling,
+            source,
+            stamp=stamp,
+            chosen=chosen,
         )
 
     def replace_spells(self, replace_spells: Mapping[SpellPick, SpellPick]) -> None:

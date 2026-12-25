@@ -3,7 +3,6 @@ from typing import Annotated
 import attr
 
 from content.spells import lists, spell_classes as Spells
-from engine.character.character_sources import SpellSource
 from engine.spells.spell_list import SpellClass, SpellPick
 from engine.character.known_spells import FeatureSpell
 from engine.character.grants import Grants
@@ -553,9 +552,7 @@ class FeyTouched(_AbilityScoreFeat):
     def granted_spells(self) -> list[FeatureSpell]:
         spells = [FeatureSpell(Spells.MistyStep, self.ability)]
         if self.spell is not None:
-            spells.append(
-                FeatureSpell(self.spell, self.ability, source=SpellSource.CHOSEN)
-            )
+            spells.append(FeatureSpell(self.spell, self.ability, chosen=True))
         return spells
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1246,10 +1243,7 @@ class RitualCaster(_AbilityScoreFeat):
         self._bonus.apply(ledger_writer)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(spell, self.ability, source=SpellSource.CHOSEN)
-            for spell in self.spells
-        ]
+        return [FeatureSpell(spell, self.ability, chosen=True) for spell in self.spells]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1354,9 +1348,7 @@ class ShadowTouched(_AbilityScoreFeat):
     def granted_spells(self) -> list[FeatureSpell]:
         spells = [FeatureSpell(Spells.Invisibility, self.ability)]
         if self.spell is not None:
-            spells.append(
-                FeatureSpell(self.spell, self.ability, source=SpellSource.CHOSEN)
-            )
+            spells.append(FeatureSpell(self.spell, self.ability, chosen=True))
         return spells
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -3461,7 +3453,7 @@ class MagicConnoisseur(_AbilityScoreFeat):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(spell, self.spell_casting_ability, source=SpellSource.CHOSEN)
+            FeatureSpell(spell, self.spell_casting_ability, chosen=True)
             for spell in (self.level_1_spell, self.level_2_spell)
         ]
 

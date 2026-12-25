@@ -58,7 +58,12 @@ from engine.records.grant_stamp import GrantStamp
 from engine.records.sourced_value import SourcedValue
 from engine.records.tool_proficiency import ToolProficiency
 from engine.ledger.senses import SenseGrant
-from engine.character.known_spells import SpellGrant, SpellReplacement, resolve_spells
+from engine.character.known_spells import (
+    SpellGrant,
+    SpellReplacement,
+    check_no_wasted_picks,
+    resolve_spells,
+)
 
 T = TypeVar("T")
 ApplyOrder = Callable[[list[Effect]], list[Effect]]
@@ -162,8 +167,9 @@ class Character:
                         ruling=spell.ruling,
                         grant_level=grant.stamp.level,
                         granted_by=grant.stamp.granted_by,
-                        source=spell.source,
+                        label=spell.source,
                         kind=grant.stamp.kind,
+                        chosen=spell.chosen,
                     )
                 )
         return grants
@@ -457,9 +463,10 @@ class Character:
 
     def _validate_spells(self) -> None:
         """Raises on a spell granted twice by one grant, or a replacement of
-        a spell that isn't granted, replaced twice or chained: resolve_spells
-        checks it while resolving `spells`, which is then kept (cached)."""
-        _ = self.spells
+        a spell that isn't granted, replaced twice or chained (resolve_spells
+        checks it while resolving `spells`, which is then kept, cached), and
+        on a player's spell pick that another grant already gives."""
+        check_no_wasted_picks(self.spells)
 
     def _validate_feats_taken_once(self) -> None:
         """A feat that isn't Repeatable can be taken only once - from the
