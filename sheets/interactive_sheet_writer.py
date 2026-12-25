@@ -19,15 +19,21 @@ from itertools import groupby
 from typing import NamedTuple, Optional, TextIO
 
 from combat_effects.rules_conditions import conditions_with
+from content.classes.warlock.invocations.invocation_factory import (
+    Invocation,
+    InvocationFactory,
+)
 from engine.character.character import Character
 from engine.character.inventory import EquipmentEntry
 from engine.character.known_spells import SpellGrant
 from engine.features.feature import Feature, FeatureTrigger
+from engine.features.fighting_style import FightingStyle
 from engine.features.feature_labels import feature_label
 from engine.features.feature_tags import UsageTag
 from engine.items.armor import AbstractArmor
 from engine.items.item import Item, ItemCategory
 from engine.items.weapon import AbstractWeapon
+from engine.records.tool_proficiency import ToolProficiency
 from engine.spells.spell import Spell
 from rules.abilities import Ability, Skill, SkillConfig
 from rules.conditions import Condition
@@ -41,8 +47,16 @@ from rules.numbers import (
 )
 from sheets import html
 from sheets.armor_cards import write_armors_to_file
-from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
-from sheets.feature_cards import current_uses_html, render_feature_description
+from sheets.character_sheet_writers import (
+    HtmlCharacterSheetWriter,
+    get_output_folder,
+    tool_check_formula,
+)
+from sheets.feature_cards import (
+    current_uses_html,
+    improved_description_to_html,
+    render_feature_description,
+)
 from sheets.feature_order import ordered_descendants
 from sheets.spell_cards import (
     USAGE_TAG_LABELS,
@@ -104,6 +118,11 @@ class _OwnedItem(NamedTuple):
         """The slots all of them take together."""
         return self.item.slots * self.quantity
 
+    def carried_counter(self, number: int, saved_as: str = "") -> "_Counter":
+        """How many of a stack are carried, 0 to all of them (all at first).
+        number is the item's place in the Items section."""
+        return _Counter(f"carry-{number}", self.quantity, self.quantity, saved_as)
+
 
 class _Counter(NamedTuple):
     """A number from 0 to `maximum` changed with step buttons, which works
@@ -113,9 +132,12 @@ class _Counter(NamedTuple):
     of the value it leads to, clamped to 0..maximum. Where scripts run, the
     radios save like every other input (data-key)."""
 
+    # Names the radios and their ids, so it must be a plain CSS name.
     key: str
     maximum: int
     start: int
+    # The key the value is saved under; empty means `key`.
+    saved_as: str = ""
 
     def _id(self, value: int) -> str:
         return f"{self.key}-{value}"
@@ -124,14 +146,21 @@ class _Counter(NamedTuple):
         return range(self.maximum + 1)
 
     def radios(self) -> str:
-        """The hidden radios; put them next to the buttons, so the page
-        doesn't scroll to them when a button checks one."""
+        """The hidden radios, siblings in value order; put them next to the
+        buttons, so the page doesn't scroll to them when a button checks one."""
+        saved_as = escape(self.saved_as or self.key)
         return "".join(
             f"<input type='radio' class='counter-radio' name='{self.key}' "
-            f"id='{self._id(value)}' value='{value}' data-key='{self.key}'"
+            f"id='{self._id(value)}' value='{value}' data-key='{saved_as}'"
             f"{' checked' if value == self.start else ''}>"
             for value in self._values()
         )
+
+    def below_selector(self, value: int) -> str:
+        """A selector for the page while the counter is below `value`: a
+        radio before that value's is the checked one (the radios are
+        siblings in value order)."""
+        return f"body:has([name={self.key}]:checked ~ #{self._id(value)})"
 
     def number(self) -> str:
         """The current value."""
@@ -427,16 +456,26 @@ summary.row-head::-webkit-details-marker { display: none; }
 .switch input:checked + span::before { transform: translateX(14px); }
 .pips { display: inline-flex; gap: 2px; }
 .pip { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
-.item-row:has(.carry-toggle:not(:checked)) .row-name { color: #a59a8d; }
-.item-row:has(.carry-toggle:not(:checked)) .row-name::after { content: " · stored";
-  font-weight: 400; font-size: 12px; }
-.item-row:has(.carry-toggle:not(:checked)) .pips { opacity: .3; }
+/* A stack's Carried count in place of the switch: its -1, carried / owned, +1. */
+.carry-count { flex: none; gap: 4px; }
+.carry-count .counter-button { min-width: 26px; padding: 0 6px; font-size: 13px; }
+.carry-of { font-size: 13px; color: #8a7f72; font-variant-numeric: tabular-nums; }
+.carry-of .counter-number { min-width: 0; color: #26221d; }
+.item-row:has(.carry-toggle:not(:checked), .carry-count [value='0']:checked) .row-name {
+  color: #a59a8d; }
+.item-row:has(.carry-toggle:not(:checked), .carry-count [value='0']:checked)
+  .row-name::after { content: " · stored"; font-weight: 400; font-size: 12px; }
+.item-row:has(.carry-toggle:not(:checked), .carry-count [value='0']:checked) .pips {
+  opacity: .3; }
 .row-meta .wtag { border: none; background: none; padding: 0; margin: 0 0 0 6px;
   font-size: 11px; color: #a59a8d; }
 .attune-chip { border: 1px solid #ddd6cc; border-radius: 12px; padding: 1px 8px; cursor: pointer;
   font-size: 11px; color: #6b6156; }
 .attune-chip input { display: none; }
 .attune-chip:has(input:checked) { background: #7a43b0; color: #fff; border-color: #7a43b0; }
+/* A tool proficiency's check bonus, lined up down the list. */
+.tool-bonus { min-width: 2em; text-align: right; font-variant-numeric: tabular-nums; }
+a.row-meta { color: #2f6fb3; text-decoration: none; }
 .row-body .gear-header, .row-body h3 { display: none; }
 /* The printable sheet flows its item list in two columns; a row holds one
    item, which would then be split across them. */
@@ -487,6 +526,7 @@ summary.row-head::-webkit-details-marker { display: none; }
   .conc-button { padding: 6px 10px; font-size: 13px; }
   .items-top { grid-template-columns: 1fr; gap: 0; }
   .carry-meter { --cell: 26px; }
+  .carry-count .counter-button { min-width: 36px; padding: 6px; }
   .switch { width: 42px; height: 26px; }
   .switch span::before { width: 22px; height: 22px; }
   .switch input:checked + span::before { transform: translateX(16px); }
@@ -1154,8 +1194,62 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             for feature in group:
                 self._write_feature_row(character, file, feature)
             file.write("</div></div>\n")
-        self._write_fighting_styles(character, file, character.fighting_styles)
-        self._write_invocations(character, file, character.invocations)
+        if character.fighting_styles:
+            file.write(
+                "<div class='group'><h2>Fighting Styles</h2><div class='rows'>\n"
+            )
+            for style in character.fighting_styles:
+                self._write_fighting_style_row(file, style)
+            file.write("</div></div>\n")
+        if character.invocations:
+            invocations = sorted(
+                (InvocationFactory.create(name) for name in character.invocations),
+                key=lambda invocation: (invocation.level, invocation.name),
+            )
+            file.write("<div class='group'><h2>Invocations</h2><div class='rows'>\n")
+            for invocation in invocations:
+                self._write_invocation_row(file, invocation)
+            file.write("</div></div>\n")
+
+    @staticmethod
+    def _write_plain_row(file: TextIO, name: str, meta: str, body_html: str) -> None:
+        """A row with only a name and a label at its end, that opens to
+        `body_html`."""
+        file.write(
+            "<details class='row'><summary class='row-head row-aligned'>"
+            "<span class='caret'>▶</span>"
+            f"<span class='row-name'>{escape(name)}</span>"
+            "<span class='row-chips'></span>"
+            f"<span class='row-end'><span class='row-meta'>{escape(meta)}</span>"
+            f"</span></summary><div class='row-body'>{body_html}</div></details>\n"
+        )
+
+    def _write_fighting_style_row(self, file: TextIO, style: FightingStyle) -> None:
+        """One line with the style's name that opens to what it does: its
+        improved description, or its text as written with --source-text."""
+        improved = None if self.source_text else style.get_improved_description()
+        if improved is not None:
+            body_html = improved_description_to_html(improved)
+        else:
+            text = style.description().strip().removeprefix(f"{style.name}: ")
+            body_html = f"<p>{escape(text)}</p>"
+        self._write_plain_row(file, style.name, "", body_html)
+
+    def _write_invocation_row(self, file: TextIO, invocation: Invocation) -> None:
+        """One line - the invocation's name and the Warlock level it needs -
+        that opens to its prerequisite and text."""
+        level = f"Warlock Level {invocation.level}+" if invocation.level else ""
+        paragraphs = []
+        if invocation.prerequisite:
+            paragraphs.append(
+                f"<p class='row-meta'>Prerequisite: {escape(invocation.prerequisite)}</p>"
+            )
+        paragraphs += [
+            f"<p>{escape(paragraph.strip())}</p>"
+            for paragraph in invocation.description.split("\n")
+            if paragraph.strip()
+        ]
+        self._write_plain_row(file, invocation.name, level, "".join(paragraphs))
 
     def _write_feature_row(
         self,
@@ -1246,16 +1340,8 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         entries = self._non_empty_equipment_entries(character)
         armors, weapons, items = self._collect_gear(entries)
         tool_proficiencies = character.tool_proficiencies()
-        tools_html = io.StringIO()
-        tool_ids: set[int] = set()
-        if tool_proficiencies:
-            tool_ids = self._write_tools(
-                character,
-                tools_html,
-                tool_proficiencies,
-                items,
-                character.starting_equipment_entry,
-            )
+        tools = self._match_owned_tools(tool_proficiencies, items)
+        tool_ids = {id(match[0]) for _, match in tools if match is not None}
         owned = [_OwnedItem("armor", armor, 1, entry) for armor, entry in armors]
         owned += [_OwnedItem("weapon", weapon, 1, entry) for weapon, entry in weapons]
         for item, quantity, entry in items:
@@ -1302,11 +1388,51 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
                     character, file, thing, index, number, include_probability_tables
                 )
             file.write("</div></div>\n")
-        if tool_proficiencies:
+        if tools:
+            row_numbers = {
+                id(thing.item): number for number, thing in enumerate(listed)
+            }
             file.write(
-                "<div class='group'><h2>Tool Proficiencies</h2>"
-                f"<div class='card'>{tools_html.getvalue()}</div></div>\n"
+                "<div class='group'><h2>Tool Proficiencies</h2><div class='rows'>\n"
             )
+            for tool, match in tools:
+                item_number = None if match is None else row_numbers[id(match[0])]
+                self._write_tool_row(character, file, tool, item_number)
+            file.write("</div></div>\n")
+
+    @staticmethod
+    def _write_tool_row(
+        character: Character,
+        file: TextIO,
+        tool: ToolProficiency,
+        item_number: Optional[int],
+    ) -> None:
+        """One line - name, ability, a link to the tool's item row (or "Not
+        owned") and the check bonus - that opens to how the check is made
+        and what the tool lets you Utilize and Craft. item_number is the
+        owned tool's row in the Items section, None when it isn't owned."""
+        bonus = character.get_ability_modifier(tool.ability)
+        bonus += character.get_proficiency_bonus()
+        chips = f"<span class='chip'>{tool.ability.short_name}</span>"
+        if item_number is None:
+            chips += "<span class='chip'>Not owned</span>"
+            item_link = ""
+        else:
+            item_link = f"<a class='row-meta' href='#item-{item_number}'>In Tools</a>"
+        body = io.StringIO()
+        html.write_gear_line(body, ("Check", tool_check_formula(tool)))
+        html.write_gear_line(body, ("Utilize", tool.utilize_text()))
+        if tool.craftables:
+            html.write_gear_line(body, ("Craft", tool.craft_text()))
+        file.write(
+            "<details class='row'><summary class='row-head row-aligned'>"
+            "<span class='caret'>▶</span>"
+            f"<span class='row-name'>{escape(tool.name)}</span>"
+            f"<span class='row-chips'>{chips}</span>"
+            f"<span class='row-end'>{item_link}"
+            f"<b class='tool-bonus'>{bonus:+}</b></span>"
+            f"</summary><div class='row-body'>{body.getvalue()}</div></details>\n"
+        )
 
     @staticmethod
     def _write_carrying_card(
@@ -1318,11 +1444,15 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         `listed` is the items in row order: an item's index in it is the
         number of its row and switch. Works without scripts (see the CSS)."""
         capacity = character.get_carrying_capacity()
+        # A cell per slot of each one of a stack (copy), so the copies not
+        # carried can hide on their own.
         cells = "".join(
-            f"<a class='carry-cell g-{thing.group} carry-i{number}' "
+            f"<a class='carry-cell g-{thing.group} carry-i{number} "
+            f"carry-i{number}-c{copy}' "
             f"href='#item-{number}' title='{escape(thing.item.name)}'></a>"
             for number, thing in enumerate(listed)
-            for _ in range(thing.slots)
+            for copy in range(thing.quantity)
+            for _ in range(thing.item.slots)
         )
         slots = "<span class='carry-slot'></span>" * capacity
         sources = " · ".join(
@@ -1337,14 +1467,25 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             f"<b class='carry-used'></b> / {capacity} slots</span>"
             f"<span class='carry-sources'>{sources}</span></div>\n"
         )
-        # A stored item's cells hide, and the cells after them close up.
-        rules = "".join(
-            f"body:has(#carry-{number}:not(:checked)) .carry-i{number} "
-            "{ display: none; }\n"
-            for number, thing in enumerate(listed)
-            if thing.slots
-        )
-        file.write(f"<style>\n{rules}</style>\n")
+        # A stored item's cells hide, and the cells after them close up. Of
+        # a stack, copy n hides while fewer than n + 1 are carried.
+        rules = []
+        for number, thing in enumerate(listed):
+            if not thing.slots:
+                continue
+            if thing.quantity == 1:
+                rules.append(
+                    f"body:has(#carry-{number}:not(:checked)) .carry-i{number} "
+                    "{ display: none; }\n"
+                )
+                continue
+            counter = thing.carried_counter(number)
+            rules += [
+                f"{counter.below_selector(copy + 1)} .carry-i{number}-c{copy} "
+                "{ display: none; }\n"
+                for copy in range(thing.quantity)
+            ]
+        file.write(f"<style>\n{''.join(rules)}</style>\n")
         groups_present = {thing.group for thing in listed}
         legend = "".join(
             f"<span><i class='g-{group}'></i>{title}</span>"
@@ -1386,16 +1527,29 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
         number: int,
         include_probability_tables: bool,
     ) -> None:
-        """One line - the Carried switch, name, quantity, rarity, an Attuned
-        toggle, where it came from and its slots as pips - that opens to the
-        item's card. index tells two of the same item apart in the saved
-        state; number is its place in the Items section, which ties its
-        switch to its cells in the carrying meter."""
+        """One line - the Carried switch (for a stack, how many of it are
+        carried), name, rarity, an Attuned toggle, where it came from and its
+        slots as pips - that opens to the item's card. index tells two of the
+        same item apart in the saved state; number is its place in the Items
+        section, which ties its switch to its cells in the carrying meter."""
         item = thing.item
         key = f"{item.name}:{index}"
+        if thing.quantity == 1:
+            carried = (
+                "<label class='switch' title='Carried'>"
+                f"<input type='checkbox' class='carry-toggle' id='carry-{number}' "
+                f"data-key='carry:{escape(key)}' checked><span></span></label>"
+            )
+        else:
+            counter = thing.carried_counter(number, saved_as=f"carry:{key}")
+            carried = (
+                "<span class='counter-row carry-count' title='Carried'>"
+                f"{counter.radios()}{counter.buttons([-1])}"
+                f"<span class='carry-of'>{counter.number()}/{thing.quantity}</span>"
+                f"{counter.buttons([1])}</span>"
+            )
+            file.write(counter.css())
         chips = []
-        if thing.quantity > 1:
-            chips.append(f"<span class='chip'>×{thing.quantity}</span>")
         _, rarity, _ = html.item_type_rarity_price(item)
         if rarity != "Common":
             chips.append(f"<span class='chip'>{rarity}</span>")
@@ -1416,9 +1570,7 @@ class InteractiveCharacterSheetWriter(HtmlCharacterSheetWriter):
             )
         file.write(
             f"<details class='row item-row' id='item-{number}'>"
-            "<summary class='row-head'><label class='switch' title='Carried'>"
-            f"<input type='checkbox' class='carry-toggle' id='carry-{number}' "
-            f"data-key='carry:{escape(key)}' checked><span></span></label>"
+            f"<summary class='row-head'>{carried}"
             f"<span class='row-name'>{escape(item.name)}</span>{''.join(chips)}"
             f"<span class='row-end'><span class='row-meta'>{ownership}</span>"
             f"<span class='pips' title='{thing.slots} slot(s)'>{pips}</span></span>"

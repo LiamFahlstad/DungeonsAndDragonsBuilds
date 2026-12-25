@@ -73,6 +73,12 @@ def slugify_name(name: str) -> str:
     return "_".join(cleaned.split())
 
 
+def tool_check_formula(tool: ToolProficiency) -> str:
+    """How a check with the tool is made up, worded like weapon attack rolls
+    ("1d20 + Dex Mod + Proficiency Bonus")."""
+    return f"1d20 + {tool.ability.short_name.title()} Mod + Proficiency Bonus"
+
+
 class HtmlCharacterSheetWriter:
     def __init__(self, show_feature_tags: bool = False, source_text: bool = False):
         # Feature cards' header tag chips (duration, range, save DC,
@@ -1279,19 +1285,8 @@ class HtmlCharacterSheetWriter:
         file.write("<div class='gear-list'>\n")
 
         used_item_ids: set[int] = set()
-        for tool in sorted(tool_proficiencies, key=lambda t: t.name):
+        for tool, owned in self._match_owned_tools(tool_proficiencies, owned_items):
             item = tool_item(tool)
-            owned = next(
-                (
-                    (owned_item, entry)
-                    for owned_item, _, entry in owned_items
-                    if item is not None
-                    and type(owned_item) is type(item)
-                    and id(owned_item) not in used_item_ids
-                ),
-                None,
-            )
-
             name_html = (
                 f"<span class='gear-name'>{tool.name}"
                 f"<span class='skill-ability-tag'>{tool.ability.short_name}</span>"
@@ -1317,12 +1312,7 @@ class HtmlCharacterSheetWriter:
             if item is not None:
                 html.write_gear_meta_line(file, *html.item_type_rarity_price(item))
 
-            # How the check bonus is made up, worded like weapon attack rolls
-            # ("1d20 + Dex Mod + Proficiency Bonus").
-            check_formula = (
-                f"1d20 + {tool.ability.short_name.title()} Mod + Proficiency Bonus"
-            )
-            html.write_gear_line(file, ("Check", check_formula))
+            html.write_gear_line(file, ("Check", tool_check_formula(tool)))
             html.write_gear_line(file, ("Utilize", tool.utilize_text()))
             if tool.craftables:
                 html.write_gear_line(file, ("Craft", tool.craft_text()))
@@ -1332,6 +1322,33 @@ class HtmlCharacterSheetWriter:
 
         file.write("</div>\n")
         return used_item_ids
+
+    @staticmethod
+    def _match_owned_tools(
+        tool_proficiencies: Sequence[ToolProficiency],
+        owned_items: list[tuple[item_types.Item, int, EquipmentEntry]],
+    ) -> list[tuple[ToolProficiency, Optional[tuple[item_types.Item, EquipmentEntry]]]]:
+        """Each tool proficiency, by name, with the owned item that is that
+        tool and the entry it came from, or None when none is owned. Two
+        proficiencies never share one item."""
+        matched = []
+        used_item_ids: set[int] = set()
+        for tool in sorted(tool_proficiencies, key=lambda t: t.name):
+            item = tool_item(tool)
+            owned = next(
+                (
+                    (owned_item, entry)
+                    for owned_item, _, entry in owned_items
+                    if item is not None
+                    and type(owned_item) is type(item)
+                    and id(owned_item) not in used_item_ids
+                ),
+                None,
+            )
+            if owned is not None:
+                used_item_ids.add(id(owned[0]))
+            matched.append((tool, owned))
+        return matched
 
     def _get_css_style(self) -> str:
         return html.render_style_block(

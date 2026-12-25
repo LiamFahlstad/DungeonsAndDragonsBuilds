@@ -27,8 +27,8 @@ class Invocation:
         self._data = invocation_data
 
     @property
-    def name(self):
-        return self._data.get("name")
+    def name(self) -> str:
+        return self._data["name"]
 
     @property
     def level(self):
