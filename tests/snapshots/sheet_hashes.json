@@ -1106,7 +1106,7 @@
  "Y2014WizardChronurgyAurelioTimewardCharacterBuilder": {
   "full": {
    "character.html": "803a9f2d751e1f1fbb77860578cc57baea89a74e6afe61e7add89a273181b204",
-   "features/level_01.html": "300cac507e5b37c37c3b9f30ea3f57af127a59104cc4e609abc032a97cc69065",
+   "features/level_01.html": "50a46ccfcfb861bd70ed6e094041cc2dc8877918c2519308e0f77226cf71e8d5",
    "features/level_02.html": "d1be0ef2a4a9da6d0e6a4f11d1c45e62467c8453e5a0d01e7480c49cccd5e12d",
    "features/level_03.html": "70dad30447ce3f0df61aebbe44cc3ba6dfcfed2c9fa298c1b4a5ef2e198aae3b",
    "features/level_04.html": "0b5348231632aed74ee703210fb970b58860a144e498e657eb8ddae803ea5b21",
@@ -1120,14 +1120,14 @@
    "features/level_12.html": "2ea24c68c0db93f4b15cf81578a185429f37fcd3075f34383bf7938deaefccce",
    "features/level_13.html": "596223bfc8442b1e8b6e1bef99ae1d160afe98dacb9fa5872101e4f40a81d9ae",
    "features/level_14.html": "da63cdd399ed2669b6d4bbf3df7a35a5a04941391713687e3a3a7d487cfd6180",
-   "full_character_sheet.html": "5948b1f9b2cb43de7ff002fb0bbc70f10584f109f309bc6168a35f86f1451aea",
+   "full_character_sheet.html": "1cd69f3176ac148b570b8c73a839fe23380fd62d2e4b1ee08a16e746ea280d7b",
    "items.html": "564f8b0ff0f328cf48232c97eefd0be5cf20eb992fb0cfddf8e0797173d7f265"
   }
  },
  "Y2014WizardGraviturgyOrbeckGravewellCharacterBuilder": {
   "full": {
    "character.html": "5a8366dbe27ac4822ca5ff35245bcff24fd7e46b72934708e1c0b6c5dc37469e",
-   "features/level_01.html": "039a9cf0ac44c9445213c2504665f1e61802c46c6a0e6b8cc6b7ebba1e084e24",
+   "features/level_01.html": "b02182a02507e178470ba3140ec107e4a0b1df8bb1ba63c3660a3ddc2d24fc44",
    "features/level_02.html": "d91a3c52464a678f352830721e5ee7e1c4d7179bae1e96a7b239eb797371aba3",
    "features/level_03.html": "70bf200abca24b293e80d08fecba137220ec302f57ecc346802a626eac9b189a",
    "features/level_04.html": "4f195975a93ed42f2a61fae594c6d5b2c3d900f2c157477e16e612aedbc5fc9e",
@@ -1141,14 +1141,14 @@
    "features/level_12.html": "1bb10f43751c4113970bb11d53f1fc38f795ef9f1d23828fcce5874f8a61609e",
    "features/level_13.html": "e3d5c8750ccb7a02986d555ee72c94254d0581fc8d9e9c18714c0b9be4df4f3f",
    "features/level_14.html": "a4e1d5f274e87ada4afa40edc8c9035f69806428690d4b4f42654c99f13467a4",
-   "full_character_sheet.html": "48e18bfc2ea52b8284cab8e4649092279920e258368b1edc5d361002b1f4028c",
+   "full_character_sheet.html": "c0bf0b0591af3a5a4115d9a64e3167112273d2e5d284b61dbdf85e1e7318dd63",
    "items.html": "c7b815d04ebb25956a958410023c4c3c2e7119d9aa7c7d6027217b9f792179db"
   }
  },
  "Y2014WizardOrderOfScribesQuillonInkboundCharacterBuilder": {
   "full": {
    "character.html": "4774df591e2fe82210ba447665666b12124c631c746caa11733f10b2d9847b97",
-   "features/level_01.html": "36c90dbf1aed073590f9d225ecabbe9cffc3f4729fe1219a40e059bb557a19d8",
+   "features/level_01.html": "6f799b5e5a644368d7fc7b89f0ddaf8cddf11f6f3f5b9617a2d3c7f3c4b8b1c5",
    "features/level_02.html": "b05edbff9c69d508ee837dc03fd8435b62026bf80afc6c4fd8993e16a1cf0c58",
    "features/level_03.html": "292b712d0932e166afa76d76a2b27ae7e633dcc95f8359be5c3bb8e229c8af8e",
    "features/level_04.html": "debb5b87f683f88a40eabebda8281734020fa3b3248e0bd5ab00e63bed1f4777",
@@ -1162,7 +1162,7 @@
    "features/level_12.html": "ecf833c6ca2231fd85fffb15550a15bc3a20b04a10d60f428a2bc8950b0d6604",
    "features/level_13.html": "28d9b49e82d4c48ae54a0103643f61eddfba9e7fb21f2584631ca8032bf8b244",
    "features/level_14.html": "309ef858af335bf644842e87ff3244e3321b54fe7fcb47f6664a884a50a9f922",
-   "full_character_sheet.html": "c447d59120c371199d80d3ab64bc7dee6daf6f2ced552c56eb1f71ac2bc5fd69",
+   "full_character_sheet.html": "137b34b5558e34e318f06c6af23a6bdeffb5fc4f6713ce8c4177ce94a013cf0d",
    "items.html": "4b24c252a012f0c99054d7c924adda7553b60bb5062d42d01755fc0f16638640"
   }
  },
@@ -2212,7 +2212,7 @@
  "Y2024WizardConjurationCorvinFarsummonCharacterBuilder": {
   "full": {
    "character.html": "427e80d3d6724091e6811e6c5a37fa81437e1732a2bfec8590041a61ea88a2e8",
-   "features/level_01.html": "76a82ebf5c4e6345d19067182f55f4ba8a59ea127cfbdf6dc541b4723029dc66",
+   "features/level_01.html": "519ec012e5735251e496e9cacb0f9ecab32bcd251ce51f370b61529bee5fc8f5",
    "features/level_02.html": "052f99a8ded16eeef055f61513415a05669892460f853b7f9c6e0a32ba9e2ce5",
    "features/level_03.html": "b9c506c46ac09c07da733be28ed869d54101826928e4b86848aaf1f2ebe5a26c",
    "features/level_04.html": "1f4a898a2848cf01d692c3f96367a303230ba68e24b10f67b7f73b0fcfbc16a6",
@@ -2232,27 +2232,27 @@
    "features/level_18.html": "611715df09b9e9574b8ee74672e851044c77be800704aad19cd48d4ad4f12de2",
    "features/level_19.html": "97c723a7fb889597cb1358dce3e9acbcebae1909dd98468039e6fdb565b793c7",
    "features/level_20.html": "2e471484e2eb2483cf35aeca57cdda7ac8134ff219b14605919e697c54983f10",
-   "full_character_sheet.html": "830f5bba5f16cb54b1099e04418ed63d15e203a5f9794406c7382f943dac6849",
+   "full_character_sheet.html": "b8de0322af7adf43427ce0a17dac1f57de76893752afed37a6016fb0ca4343b4",
    "items.html": "342a120385d7bf4b75b8c8591477a55726b789562322355437c6cbe78474976a"
   }
  },
  "Y2024WizardDivinationElowenFatereaderCharacterBuilder": {
   "full": {
    "character.html": "3692637dff148729cf237f25ecdf091ac20bbfae83d7424e8a4be12e7c1f5951",
-   "features/level_01.html": "2180ee704dd8595fb63f155dd777852892b21b6de8fe4c069e220f27fcf2318b",
+   "features/level_01.html": "44ed76adcaac0538c384dd562e7e2a78b4719734b72d2ac6c1f84984684a671f",
    "features/level_02.html": "acf2519ef9554454079b7316bf33d2201fe7803944e970c0dc24786d3489e511",
    "features/level_03.html": "eb9f2f867baa0288e3bf0dbc3fab30d1e6e35fa0de402b0a4013304eda0527cf",
-   "full_character_sheet.html": "6ef47bb82de9a1a46ac3b59ec3f0f5a907916d5495816bd888017acf719b65aa",
+   "full_character_sheet.html": "c54ab2fea667a6d7b9b2b88a7ff489a6bae21976804ae7147008e7645676a6da",
    "items.html": "360d90ea6b6b5e2ca524851450922dee06dbdfca495ab16fbe0d695b84971615"
   }
  },
  "Y2024WizardEnchantmentSeraphineSilvertongueCharacterBuilder": {
   "full": {
    "character.html": "959a73fda2ffac3c521ed32d1f19216e1764496b844c88ed76ad466f67345b02",
-   "features/level_01.html": "a07613697a98fa09ada8f083f1909e89d34d5d6da0d23da76ec5f789c67f29a7",
+   "features/level_01.html": "c4bc4199d06ad923b9a4e31b513f0097fa365364321fb2b5208fdac3e92ce80a",
    "features/level_02.html": "9e70decd57fa84cfbf76575dfe43bb6c9fc5fc6667863ce5e80ffd61fabe1810",
    "features/level_03.html": "abb42bf9d85723e5b7a4ca3cf0ef7f85a5df3955372024e2bbcc12113ededbe1",
-   "features/level_04.html": "583b0002e939e82b4fca36feba03b2847eec52bebd93b67140b08af02d405dcc",
+   "features/level_04.html": "81cc4beb37cd386c99aee1dff2a8750513f331788be372d78d2b37f15cf44849",
    "features/level_05.html": "09cd93b9d98a935b7bdf554d4152103234a997b884a75211b72f48288d14c3d2",
    "features/level_06.html": "b8d556f4ad4bf70d3d40e755f834d484c852c334e4214f2bfc9aadef7720bf87",
    "features/level_07.html": "8bc6d39c5192929bea97bdb95df24fca820bd4fbe87724d4f1ecf2803addf526",
@@ -2269,7 +2269,7 @@
    "features/level_18.html": "17a4d4e10c8aec6954bb750b8b96a274d2515bcf2586492c7fe23e2775865c10",
    "features/level_19.html": "ebaa47f708c9de197065b2af7f514a6bb9018f2519a7f71bc858a8a9338a7535",
    "features/level_20.html": "8570c5726192fd4059dac2ac7ffdce18394caefab5a66b2ba6e008cbefa2b55e",
-   "full_character_sheet.html": "29acf1ee44c313bd170504eee32c06ca020764a313a909227040ac5b023945e1",
+   "full_character_sheet.html": "a2b91b763cc480da7b758efec77ac12a3fa06add03d2aaa8a7b6702288c2dd06",
    "items.html": "a8f08126e6fcec3a3177073ec817fe20464003dbd76dbc5a053b996fa92b8093"
   }
  },
@@ -2303,7 +2303,7 @@
  "Y2024WizardTransmutationAlistairFormbendCharacterBuilder": {
   "full": {
    "character.html": "cb6c719e3f880f4fef0a02d13fca2fb07d03789f74a1d1f9b5c8e285fbecc96b",
-   "features/level_01.html": "90a1a1ce98faf9a34722977719ca5b1dd88dcdf5ced52aa6e95cb9303fba7db4",
+   "features/level_01.html": "5321c64f49a6f3b53e15ae1f6aa6de965342bda6aec6017556aee73ccb37f56d",
    "features/level_02.html": "3059a65c2089e4eb176bbe1c982b5706085c37787e2d0198e1c979e43d4eb7d8",
    "features/level_03.html": "3541517b4f8b40a388270c7e599ce4e55040f4a59ff4fb2750624bf622342f83",
    "features/level_04.html": "6fb565a72bc247f49ab6897c4c7d67347b1e17feab85a359bbf884d2fbf9c27f",
@@ -2323,7 +2323,7 @@
    "features/level_18.html": "50dfbfda8d6b571660e738988e5ae0a42bbc25b20cf85713fef709fc9484f180",
    "features/level_19.html": "d8c910906ced0ccebd60dec9bd8311d784cf91f44f4a059272a5a16786e00058",
    "features/level_20.html": "1bc4b050d6b17d4946e5b02688b49d4e17d7ee7ff1dff650aaf2e08154933280",
-   "full_character_sheet.html": "662a24c34a495efc45559475995ddbc41b7e07e723da82103907e0e239670028",
+   "full_character_sheet.html": "ce643d2e79e92dde58b5c587ef492d93bc7ed66ffacbcb3ad457152c356c9e49",
    "items.html": "098cfea437e6c4082ec99dfdef19fc7ef663bc1b3ae5d8f28bec2bfa171e5386"
   }
  },
@@ -2729,9 +2729,9 @@
    "character.html": "96abb71c004d16e5699cde43f4559b72a44056f565c17ce3f8be3d38d582b1cd",
    "features/level_01.html": "570c384c97037104d51648571996fa34828464b7e987b159c9850d6a4da748bd",
    "features/level_02.html": "871a5073f624f9661e1dcb9e2f1e5f002e532cc3d7af89290c997d61bd4200f3",
-   "features/level_03.html": "d25b778cf4901fe5dca10190d0b6d813cf47de5376a3f87a6e258195c0a99e3c",
+   "features/level_03.html": "e8e2382a2f4cd473fb1a1721d578f40568050cc601040c80dffde94b55b38e94",
    "fighting_styles.html": "9fa61660d91bdae12f2ce82270bc31322102456b137ab1664d9784bb5b795a3d",
-   "full_character_sheet.html": "69c5fbd3ca1ae0f03969d051021b526f029157de2acca115eca9aa528eab1924",
+   "full_character_sheet.html": "2d795f882b26d4f08cae371ea55c33c4faa4d08c9efa67d06d268511fa67e6dd",
    "items.html": "7f56c4cfacbc10a6dbc4030cd910920ac1271ce35e8db092e14854db24d52b37"
   }
  },
@@ -2851,10 +2851,10 @@
  "Y2024_Wizard_Divination_PercivalFarsight": {
   "full": {
    "character.html": "7cb363166dc98849dbf55fe1bd176d190a935ead69d2b382ef6bf8e46e4fed61",
-   "features/level_01.html": "960f02a20d7609e7de9a0775b09c3783d95f55e0addfc4c026d2e25ebccb1801",
+   "features/level_01.html": "72d3d2e899ae3b7209702fb33a9d0046f93828b8009af081c2a0998bd1ba190f",
    "features/level_02.html": "da915d344e0242e66920709f4c6f2787fe28659b3b03af06c16167a00d0ab2bc",
    "features/level_03.html": "0ebeeb620ce44af2898cdab1944b3e6353bc1d71fca74501b48c02b12cdde8f7",
-   "full_character_sheet.html": "7927e3763d0de4f2f62c42bfe8047eaaf811bd78f0af435639e0d4f19c505800",
+   "full_character_sheet.html": "918d7f7c579cc6adce9c2c75a697651e3c47e09b9426cc6b444929a586f7d8b4",
    "items.html": "357d05af2374a7a57c682a156b40a0651e577865e16ecb21bbdf91ca18645623"
   }
  }

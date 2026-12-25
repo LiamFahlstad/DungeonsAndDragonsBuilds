@@ -10,9 +10,10 @@ inside with the family. At every Christmas she is the one standing alone.
 
 Role: the archer and tracker. Expertise in Survival to follow the wet
 footprints through the storm, and Hunter's Mark with Colossus Slayer for
-steady damage. Faerie Fire (Magic Initiate) outlines Krampus in the dark,
-Goodberry feeds and heals the family, and Speak with Animals lets her ask
-the barn animals what they saw (they say animals talk on Christmas Eve).
+steady damage. Fog Cloud covers the family's escape through the storm,
+Goodberry feeds and heals the family, and Speak with Animals (Magic
+Initiate) lets her ask the barn animals what they saw (they say animals
+talk on Christmas Eve).
 Her spells are simple: no summons, no reactions.
 
 Items: her theme is the hunter's kit: a Spyglass, a Climber's Kit for the
@@ -106,7 +107,7 @@ def get_starter_class_builder():
                     spell=Spells.Goodberry,
                 ),
                 3: RangerLevel3(
-                    spell=Spells.SpeakWithAnimals,
+                    spell=Spells.FogCloud,
                 ),
             },
             subclass_features_by_level={

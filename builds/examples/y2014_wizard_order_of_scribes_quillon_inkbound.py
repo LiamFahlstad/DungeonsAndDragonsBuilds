@@ -73,7 +73,7 @@ def get_starter_class_builder():
                 1: WizardLevel1(
                     cantrip_1=Spells.FireBolt,
                     cantrip_2=Spells.MageHand,
-                    cantrip_3=Spells.Prestidigitation,
+                    cantrip_3=Spells.MinorIllusion,
                     spell_1=Spells.Shield,
                     spell_2=Spells.MageArmor,
                     spell_3=Spells.Identify,
