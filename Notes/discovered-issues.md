@@ -790,17 +790,6 @@ Its EffectOption has roll=SAVE, ability None, dc None. Magic Missile's darts hit
 **History**
 - 2026-12-25 code-reviewer: found
 
-### DI-207 · Invocation text: inject_newline glues a subheading onto the end of the sentence before it
-- **Status:** in-progress
-- **Area:** character-engine-dev
-- **Where:** `content/classes/warlock/invocations/invocation_factory.py:9`
-
-inject_newline turns ' . ' into a line break, but the subheading (e.g. 'Your Save DC', 'Quick Attack', 'Spellcasting Focus') stays on the previous line: Investment of the Chain Master renders '...instead. Your Save DC:' and Gift of the Protectors/Book of Shadows similar. Both sheets show invocation text split on these newlines, so the headings read as part of the previous paragraph. Fix: split before the heading (the text after the last '. ' preceding ' . ') so it starts its own line, and check every invocation's description.
-
-**History**
-- 2026-12-25 main-session: found
-- 2026-12-25 main-session: marked in-progress
-
 ### DI-208 · Arcane Warrior fighting style's two chosen Wizard cantrips are never granted as spells
 - **Status:** open
 - **Area:** character-engine-dev
@@ -812,6 +801,18 @@ ArcaneWarrior(cantrip_1, cantrip_2, ability) only names the cantrips in its desc
 
 **History**
 - 2026-12-25 character-engine-dev: found
+
+### DI-209 · Combat snapshots stale after the builds' spell swap: 9 test_combatant_unchanged and 1 test_a_party_members_rows fail
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/combat/fight/test_combatant_snapshots.py`, `tests/combat/fight/picker/test_picker_rows.py`
+- **Effort:** small
+- **Criticality:** low
+
+Commit d6e46ba8 (Swap the builds' wasted spell picks) changed the spells of Ranger Hunter PC4 and seven Wizards and regenerated the sheet hashes, but not the combat golden files. Failing at HEAD: test_combatant_unchanged for Y2024_Ranger_Hunter_PC4, Y2024_Wizard_Divination_PercivalFarsight, Aurelio Timeward, Orbeck Gravewell, Quillon Inkbound, Corvin Farsummon, Alistair Formbend, Elowen Fatereader, Seraphine Silvertongue (spells_with_level differs, e.g. Speak with Animals -> Fog Cloud); test_a_party_members_rows[a_christmas_guest-Y2024RangerHunterPC4CharacterBuilder]. Fix: check the diffs are only the swapped spells, then regenerate those goldens with UPDATE_SNAPSHOTS=1 (without xdist, DI-015).
+
+**History**
+- 2026-12-25 main-session: found
 
 ## Fixed
 
@@ -2562,6 +2563,18 @@ character.current_gold is negative after their gear (likely priced purchases bey
 **History**
 - 2026-12-23 main-session: found
 - 2026-12-24 main-session: marked fixed; Party items moved to a free 'Grabbed from home' gear entry; full class starting gold
+
+### DI-207 · Invocation text: inject_newline glues a subheading onto the end of the sentence before it
+- **Status:** fixed · 2026-12-25 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `content/classes/warlock/invocations/invocation_factory.py:9`
+
+inject_newline turns ' . ' into a line break, but the subheading (e.g. 'Your Save DC', 'Quick Attack', 'Spellcasting Focus') stays on the previous line: Investment of the Chain Master renders '...instead. Your Save DC:' and Gift of the Protectors/Book of Shadows similar. Both sheets show invocation text split on these newlines, so the headings read as part of the previous paragraph. Fix: split before the heading (the text after the last '. ' preceding ' . ') so it starts its own line, and check every invocation's description.
+
+**History**
+- 2026-12-25 main-session: found
+- 2026-12-25 main-session: marked in-progress
+- 2026-12-25 main-session: marked fixed; inject_newline rewritten: every named paragraph gets its own line; a ' . ' after more than 6 words is a full stop after a link; ' ,' link spaces dropped. Tests in tests/content/classes/warlock/invocations/test_invocations.py
 
 ## Won't fix
 

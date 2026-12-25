@@ -131,7 +131,7 @@ def test_the_row_with_more_expected_damage_is_chosen(monkeypatch):
     attacker = _monster("Attacker", WILD_SWING, SURE_STRIKE)
     hero = _player("Hero", hp=20)
     sim = _fight(monkeypatch, hero, attacker)
-    use = HealThenWeakest().choose_for(sim, attacker)
+    use = HealThenWeakest()(sim, attacker)
     assert use is not None
     assert use.option.name == "Sure Strike"
     assert use.targets == (hero,)
@@ -146,7 +146,7 @@ def test_the_enemy_with_the_fewest_hit_points_is_targeted(monkeypatch):
     weak = _player("Weak", hp=3)
     also_weak = _player("Also Weak", hp=3)
     sim = _fight(monkeypatch, strong, dying, weak, also_weak, weak_friend, attacker)
-    use = HealThenWeakest().choose_for(sim, attacker)
+    use = HealThenWeakest()(sim, attacker)
     assert use is not None
     assert use.targets == (weak,)
 
@@ -157,7 +157,7 @@ def test_a_dying_ally_is_healed(monkeypatch):
     two_failures = _player("Two Failures", hp=0, failed_death_saves=2)
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, cleric, one_failure, two_failures, goblin)
-    use = HealThenWeakest().choose_for(sim, cleric)
+    use = HealThenWeakest()(sim, cleric)
     assert use is not None
     # Cure Wounds heals 13 on average, Divine Spark 8.5.
     assert use.option.name == "Cure Wounds"
@@ -168,7 +168,7 @@ def test_with_no_dying_ally_the_healer_attacks(monkeypatch):
     cleric = _cleric()
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, cleric, _player("Hurt", hp=1), goblin)
-    use = HealThenWeakest().choose_for(sim, cleric)
+    use = HealThenWeakest()(sim, cleric)
     assert use is not None
     assert use.targets == (goblin,)
 
@@ -181,7 +181,7 @@ def test_a_spent_slot_is_not_chosen(monkeypatch):
     assert slotted <= {row.name for row in usable_actions(sim, cleric)}
     cleric["spell_slots"] = {level: 0 for level in cleric["spell_slots"]}
     assert not slotted & {row.name for row in usable_actions(sim, cleric)}
-    use = HealThenWeakest().choose_for(sim, cleric)
+    use = HealThenWeakest()(sim, cleric)
     assert use is not None
     assert use.option.name not in slotted
 
@@ -192,7 +192,7 @@ def test_a_damage_type_left_to_choose_is_skipped_and_counted(monkeypatch):
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, cleric, goblin)
     tactic = HealThenWeakest()
-    use = tactic.choose_for(sim, cleric)
+    use = tactic(sim, cleric)
     assert use is not None
     assert use.option.name != "Divine Spark: harm"
     assert tactic.skipped["Divine Spark: harm"] == 1
@@ -212,9 +212,9 @@ def test_an_incapacitated_creature_uses_nothing(monkeypatch):
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, _player("Hero", hp=20), goblin)
     assert sim.fight.current_turn_group() == [goblin]
-    assert HealThenWeakest()(sim) is not None
+    assert HealThenWeakest()(sim, goblin) is not None
     goblin["conditions"] = ["Stunned"]
-    assert HealThenWeakest()(sim) is None
+    assert HealThenWeakest()(sim, goblin) is None
 
 
 def test_nothing_usable_gives_none(monkeypatch):
@@ -224,8 +224,8 @@ def test_nothing_usable_gives_none(monkeypatch):
     sim = _fight(monkeypatch, dying, unarmed, armed)
     tactic = HealThenWeakest()
     # No Action that rolls anything; and no enemy that's up to use one on.
-    assert tactic.choose_for(sim, unarmed) is None
-    assert tactic.choose_for(sim, armed) is None
+    assert tactic(sim, unarmed) is None
+    assert tactic(sim, armed) is None
 
 
 def _only_row(monster: dict):

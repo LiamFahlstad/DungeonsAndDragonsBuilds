@@ -123,9 +123,10 @@ class SimulatedFight:
         return self.step.fight
 
 
-# What a creature uses on its turn, chosen once its Death Saving Throw (if
-# any) is made: a RowUse, or None to use nothing. Tactics are Choices.
-Choice = Callable[[SimulatedFight], RowUse | None]
+# What the creature given (one whose turn it is, and up) uses, chosen once
+# the turn's Death Saving Throws are made: a RowUse with it as the user, or
+# None to use nothing. Tactics are Choices.
+Choice = Callable[[SimulatedFight, dict], RowUse | None]
 
 
 def new_fight(combatants: list[dict]) -> SimulatedFight:
@@ -158,22 +159,43 @@ def start(sim: SimulatedFight):
 
 def take_turn(sim: SimulatedFight, choose: Choice):
     """The turn that's now is played, then passes: each dying creature in it
-    makes its Death Saving Throw (death_saves.py's roll_death_save), then
-    `choose` says what's used (a dying creature that rolled a 20 is up and
-    acts), which is used when its user is up (use_row). Then the turn
-    passes, as the GM's Next passes it, unless it passed already: its
-    creature left the fight on it (settle)."""
-    for char in sim.fight.current_turn_group():
+    (its initiative group, or the one creature) makes its Death Saving Throw
+    (death_saves.py's roll_death_save); then, in turn order, `choose` says
+    what each one that is up and still in the turn order uses (a dying
+    creature that rolled a 20 is up and acts), which is used (use_row) and
+    settled before the next is asked; a ValueError when its answer has
+    another creature as the user.
+    Then the turn passes, as the GM's Next passes it, unless it passed
+    already: one of its creatures left the fight on it (settle)."""
+    group = list(sim.fight.current_turn_group())
+    for char in group:
         if death_state(char) == DYING:
             roll_death_save(sim.step, char)
     if settle(sim):
         return
-    use = choose(sim)
-    if use is not None and death_state(use.user) == ALIVE:
+    for actor in group:
+        if death_state(actor) != ALIVE or not _in_turn_order(sim, actor):
+            continue
+        use = choose(sim, actor)
+        if use is None:
+            continue
+        if use.user is not actor:
+            raise ValueError(
+                f"{actor['name']}'s choice has {use.user['name']} as its user"
+            )
         use_row(sim, use)
         if settle(sim):
             return
     pass_turn(sim)
+
+
+def _in_turn_order(sim: SimulatedFight, char: dict) -> bool:
+    """Whether char still has a turn: it hasn't left the fight partway
+    through its group's."""
+    for other in sim.fight.initiative_order:
+        if other is char:
+            return True
+    return False
 
 
 def use_row(sim: SimulatedFight, use: RowUse) -> EffectApplied | None:

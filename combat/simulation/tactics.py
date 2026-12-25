@@ -50,9 +50,8 @@ _NEUTRAL = DiceRollCondition.NEUTRAL
 @dataclass
 class HealThenWeakest:
     """The first tactic: HEAL_DYING_POLICY, else DAMAGE_POLICY, by
-    ACTIONS_ONLY_POLICY and AREA_POLICY. The creature acting is the first in
-    the turn (its initiative group) that is up, can take actions (isn't
-    Incapacitated) and has something to do.
+    ACTIONS_ONLY_POLICY and AREA_POLICY. A creature that can't take actions
+    (is Incapacitated) uses nothing.
 
     A damage row it can't judge is passed over, and counted in `skipped` by
     row name each time it is: one whose roll has no DC or attack bonus (the
@@ -69,18 +68,12 @@ class HealThenWeakest:
 
     skipped: Counter[str] = field(default_factory=Counter)
 
-    def __call__(self, sim: SimulatedFight) -> RowUse | None:
-        for actor in sim.fight.current_turn_group():
-            if death_state(actor) != ALIVE or incapacitated_by(actor) is not None:
-                continue
-            use = self.choose_for(sim, actor)
-            if use is not None:
-                return use
-        return None
-
-    def choose_for(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
+    def __call__(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
         """What actor uses: a healing Action on the dying ally, else the
-        damaging Action on the weakest enemy, else None."""
+        damaging Action on the weakest enemy, else None (and None when it is
+        Incapacitated)."""
+        if incapacitated_by(actor) is not None:
+            return None
         rows = usable_actions(sim, actor)
         use = heal_dying_ally(sim, actor, rows)
         if use is None:

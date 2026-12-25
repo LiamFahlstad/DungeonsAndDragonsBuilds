@@ -15,6 +15,8 @@ regain 1 Hit Point, so it's up and takes its turn."""
 import random
 from collections.abc import Iterator
 
+import pytest
+
 from builds.characters.y2024_fighter_champion_osric_ironheart import (
     Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
 )
@@ -79,13 +81,20 @@ def _row(char: dict, name: str) -> EffectOption:
     raise LookupError(f"{char['name']} has no row {name!r}")
 
 
-def _nothing(sim: SimulatedFight) -> None:
+def _nothing(sim: SimulatedFight, actor: dict) -> None:
     return None
 
 
 def _uses(user: dict, option: EffectOption, *targets: dict):
-    """The Choice that always uses `option` of user's on targets."""
-    return lambda sim: RowUse(user, option, targets)
+    """The Choice that has user use `option` on targets when it's asked
+    about user, and nothing else."""
+
+    def choose(sim: SimulatedFight, actor: dict) -> RowUse | None:
+        if actor is not user:
+            return None
+        return RowUse(user, option, targets)
+
+    return choose
 
 
 def _turn_name(sim: SimulatedFight) -> str | None:
@@ -115,6 +124,46 @@ def test_a_given_row_lands_on_its_target(monkeypatch):
     take_turn(sim, _uses(goblin, _row(goblin, "Scimitar"), hanna))
     assert hanna["hp"] == 30 - 8
     assert _turn_name(sim) == "Hanna"
+
+
+def test_each_creature_of_a_group_takes_its_turn(monkeypatch):
+    # The Goblins share one initiative turn, and each makes its attack on
+    # it: a d20 of 11 (11 + 4 = 15) hits Armor Class 12, for the
+    # Scimitar's 1d6 + 2 at its highest face, 8 each.
+    _fixed_dice(monkeypatch, 11)
+    goblins = [_goblin("Goblin 1"), _goblin("Goblin 2")]
+    for goblin in goblins:
+        goblin["initiative_group"] = "Goblins"
+    hanna = _player("Hanna", hp=30)
+    sim = new_fight([hanna, *goblins])
+    start(sim)
+    assert sim.fight.current_turn_group() == goblins
+
+    def scimitar_on_hanna(sim: SimulatedFight, actor: dict) -> RowUse:
+        return RowUse(actor, _row(actor, "Scimitar"), (hanna,))
+
+    take_turn(sim, scimitar_on_hanna)
+    assert hanna["hp"] == 30 - 8 - 8
+    assert _turn_name(sim) == "Hanna"
+
+
+def test_a_creature_gone_from_the_fight_mid_turn_does_not_act(monkeypatch):
+    _fixed_dice(monkeypatch, 11)
+    first, second = _goblin("Goblin 1"), _goblin("Goblin 2")
+    for goblin in (first, second):
+        goblin["initiative_group"] = "Goblins"
+    hanna = _player("Hanna", hp=30)
+    sim = new_fight([hanna, first, second])
+    start(sim)
+
+    def first_sends_second_away(sim: SimulatedFight, actor: dict) -> RowUse | None:
+        if actor is first:
+            sim.fight.remove(second)
+            return None
+        return RowUse(actor, _row(actor, "Scimitar"), (hanna,))
+
+    take_turn(sim, first_sends_second_away)
+    assert hanna["hp"] == 30
 
 
 def test_a_miss_deals_nothing(monkeypatch):
@@ -168,6 +217,36 @@ def test_a_20_on_a_death_save_lets_the_character_act(monkeypatch):
     assert osric["hp"] == 1 + 10 + 4
 
 
+def test_a_dying_character_that_stays_dying_does_not_act(monkeypatch):
+    # A d20 of 10 is a success, but no 20: still at 0 Hit Points, so
+    # Unconscious, and the Choice isn't asked.
+    _fixed_dice(monkeypatch, 10)
+    osric = combatant_from_character(OSRIC)
+    osric["hp"] = 0
+    osric["conditions"].append("Unconscious")
+    sim = new_fight([osric, _goblin("Goblin", dex=10)])
+    start(sim)
+    assert _turn_name(sim) == osric["name"]
+    take_turn(sim, _uses(osric, _row(osric, "Second Wind")))
+    assert osric["death_saves_success"] == 1
+    assert osric["hp"] == 0
+
+
+def test_a_choice_for_another_creature_is_refused(monkeypatch):
+    _fixed_dice(monkeypatch, 11)
+    goblin = _goblin("Goblin", dex=14)
+    hanna = _player("Hanna", hp=30)
+    sim = new_fight([hanna, goblin])
+    start(sim)
+    assert _turn_name(sim) == "Goblin"
+
+    def hanna_acts(sim: SimulatedFight, actor: dict) -> RowUse:
+        return RowUse(hanna, _row(goblin, "Scimitar"), (goblin,))
+
+    with pytest.raises(ValueError, match="Goblin's choice has Hanna"):
+        take_turn(sim, hanna_acts)
+
+
 def test_a_creature_leaving_on_its_own_turn_is_removed(monkeypatch):
     # Initiative 13 (First), 11 (Hanna), 10 (Second).
     _fixed_dice(monkeypatch, 10)
@@ -194,8 +273,7 @@ def _containers(value: object, found: dict[int, object]):
             _containers(item, found)
 
 
-def _attack_first_enemy(sim: SimulatedFight) -> RowUse | None:
-    actor = sim.fight.current_turn_group()[0]
+def _attack_first_enemy(sim: SimulatedFight, actor: dict) -> RowUse | None:
     rows = [o for _, options in effect_options(actor) for o in options]
     attack = next((o for o in rows if o.name in ("Scimitar", "Longsword")), None)
     enemies = [
