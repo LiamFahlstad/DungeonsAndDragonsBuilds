@@ -13,7 +13,34 @@ def probability_of_success(
         return 0.0
 
     probability = (die.value + bonus - difficulty_class + 1) / die.value
+    return _with_condition(probability, condition)
 
+
+def attack_hit_chance(
+    armor_class: int, bonus: int, condition: DiceRollCondition
+) -> float:
+    """The chance an attack roll of d20 + bonus hits armor_class: a total of
+    at least the Armor Class hits, but a 1 on the d20 always misses and a 20
+    always hits (2024 Player's Handbook, "Rolling a 1" and Critical Hit). +4
+    against AC 15 is 10/20, +10 against AC 5 is 19/20. With Advantage or
+    Disadvantage, the higher or lower of two d20s is used."""
+    faces = Die.D20.value
+    lowest_hitting_face = armor_class - bonus
+    hitting_faces = faces - lowest_hitting_face + 1
+    hitting_faces = min(max(hitting_faces, 1), faces - 1)
+    return _with_condition(hitting_faces / faces, condition)
+
+
+def critical_hit_chance(condition: DiceRollCondition) -> float:
+    """The chance an attack roll is a Critical Hit: a 20 on the d20, 1/20
+    (with Advantage, on either of two d20s)."""
+    return _with_condition(1 / Die.D20.value, condition)
+
+
+def _with_condition(probability: float, condition: DiceRollCondition) -> float:
+    """The chance of a d20 roll that succeeds with `probability` on one die,
+    rolled with Advantage (either of two dice), Disadvantage (both) or
+    neither."""
     if condition == DiceRollCondition.NEUTRAL:
         return probability
 
