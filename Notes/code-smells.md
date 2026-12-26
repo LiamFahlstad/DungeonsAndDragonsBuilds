@@ -400,6 +400,7 @@ For a character without spellcasting, character.spell_slots returns the sheet's 
 
 **History**
 - 2026-12-25 code-reviewer: found
+- 2026-12-26 main-session: The monster path has it too: combatant_from_stat_block puts combatant.spell_slots (the stat block's own dict) in char['spell_slots'] (combat/fight/new_combatant.py:102), so spend_slot writes into the stat block. Copy it with dict(...) there as well.
 
 ### CS-070 · Every combatant builder's caller sets char['stats'] = _default_stats(), a private name imported across modules
 - **Status:** open

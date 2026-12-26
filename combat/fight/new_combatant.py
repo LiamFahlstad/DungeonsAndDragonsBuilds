@@ -216,6 +216,13 @@ def max_pact_slots(char: dict) -> dict[int, int]:
     return character.pact_magic_slots if isinstance(character, Character) else {}
 
 
+def max_spell_slots(char: dict) -> dict[int, int]:
+    """How many spell slots of each level a player has when rested, from
+    their Character (none for a monster, whose stat block isn't kept)."""
+    character = char.get("_stat_block")
+    return character.spell_slots if isinstance(character, Character) else {}
+
+
 def _damage_entries(damage_types) -> list[DamageTypeEntry]:
     """A character's resistances or immunities as a monster's stat block
     has them, so the combat UI treats them alike."""

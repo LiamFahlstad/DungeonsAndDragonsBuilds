@@ -814,6 +814,16 @@ With --count LINE=0 on every monster line (or --leave-out for every member and a
 **History**
 - 2026-12-26 code-reviewer: found
 
+### DI-211 · Divine Smite's trigger asks for a melee attack, not a Melee weapon or an Unarmed Strike
+- **Status:** open
+- **Area:** spells
+- **Where:** `content/spells/spell_classes/level1.py:917`
+
+DivineSmite's combat effect has CombatTrigger(TriggerEvent.HIT, attacks=AttackKind.MELEE). The 2024 spell says 'immediately after hitting a target with a Melee weapon or an Unarmed Strike'. So a thrown Handaxe or Javelin (a ranged attack made with a Melee weapon) should allow it, and a melee spell attack should not. AttackKind has no 'melee weapon' value, so the gate can't say this yet.
+
+**History**
+- 2026-12-26 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

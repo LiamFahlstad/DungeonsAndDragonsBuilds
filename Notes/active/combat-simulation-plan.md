@@ -911,3 +911,38 @@ with it, next to `balance-monster`, which scores one stat block.
   comments reworded; then `test_turn.py`, `test_runner.py` and
   `test_simulate_encounter.py` 60 passed, pyright 0 errors on
   `combat/simulation`.
+
+- **R25 (step 4, before slice 2: a spell row's slots, in the core, 2026-12-26).**
+  The first of R24's two core changes, approved by the user as its own
+  commit. `TriggerRow.slots` (`combat/lasting_effects/firings.py`): for a
+  spell's triggered row, the spell slots and Pact Magic slots of its level
+  or higher, left and when rested (`Uses`), from
+  `combat/fight/picker/trigger_rows.py`'s `spell_row_slots`; the rested
+  count is `combat/fight/new_combatant.py`'s new `max_spell_slots`, beside
+  `max_pact_slots`. None for a cantrip, a part of a cast already counted,
+  a feature's free casting, a caster whose slots aren't tracked, one with
+  no slot of that level or higher, and a monster (its dict keeps no stat
+  block, so its rested slots aren't known; 2024 stat blocks cast X/Day
+  anyway). `uses` stays None for a spell on purpose: the gates that skip a
+  row at `uses.left <= 0` would stop offering a spell with no slot left,
+  which the GM can still cast (a ritual, an item). Nothing reads `slots`
+  yet; the window is unchanged.
+  - Found on the way: a monster's `char["spell_slots"]` is its stat block's
+    own dict, so spending a slot writes into it (noted on CS-069); Divine
+    Smite's gate asks for a melee attack, not a Melee weapon or an Unarmed
+    Strike (DI-211).
+  Tests: `tests/combat/fight/picker/test_trigger_rows.py` (the 2024 class
+  tables: Ranger 3's three level 1 slots, spent ones, none of level 2, a
+  Warlock 5's two level 3 Pact slots for a level 1 and a level 4 spell, a
+  cantrip, a counted cast, untracked slots, a monster, and Ensnaring
+  Strike's real row with `slots` and no `uses`).
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4291 passed,
+  12 failed (DI-195's two, DI-209's ten); pyright 0 errors on `combat` and
+  the test; 9 mutants (`>` for `>=`, no "none of the level" check, no Pact
+  slots in `most` or in `left`, no cantrip check, no tracking check, no
+  counted-cast check, the field not set, `max_spell_slots` empty) each
+  fail a test. `code-reviewer`: no bugs; its probe over every build gave
+  49 spell rows, a Wizard 3 / Warlock 3's Shield `Uses(8, 8)` (4 + 2 spell
+  slots and 2 Pact slots); its nit taken (the slot keys read directly),
+  then the slot tests and `tests/combat/lasting_effects` 742 passed.

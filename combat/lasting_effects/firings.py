@@ -84,7 +84,8 @@ class TriggerRow:
     """A row a combatant has with a trigger, as the picker builds it for
     them now (picker/trigger_rows.py's triggered_rows): its name, what it gives (the
     conditions by name, and a line saying what it does: "Prone"), its uses
-    (left, at most) if it spends counted ones, whether using it costs
+    (left, at most) if it spends counted ones, for a spell's row the slots
+    that can pay for it (left, and when rested), whether using it costs
     anything (a use, a cast, a Reaction), and the picker's row itself, which
     the window applies. For a row that answers a hit (HIT_BY): the action it
     takes ("Reaction": not offered once that's used this round), what its
@@ -96,6 +97,9 @@ class TriggerRow:
     conditions: tuple[str, ...] = ()
     what: str = ""
     uses: Uses | None = None
+    # Not offering a row with none left is `uses`'s alone: a spell can still
+    # be cast with no slot (a ritual, an item).
+    slots: Uses | None = None
     costs: bool = False
     option: object = field(default=None, compare=False)
     action: ActionCost | None = None

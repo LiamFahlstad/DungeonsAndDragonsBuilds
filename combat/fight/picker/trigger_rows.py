@@ -12,8 +12,10 @@ from combat_effects.triggers import CombatTrigger, TriggerEvent
 from engine.features.feature import Feature
 
 from ..monster_actions import is_spent
+from ..new_combatant import max_pact_slots, max_spell_slots
 from ..saves import EffectOption, condition_names, AmountKind, OptionKind
 from .effect_options import effect_options
+from .costs import has_slots
 from .feature_rows import counted_uses, feature_options, feature_uses, row_uses_most
 from .row_notes import plus, regain_text
 from .spell_rows import spell_named, spell_options
@@ -100,6 +102,7 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
                     conditions=tuple(condition_names(option.condition)),
                     what=trigger_row_what(option),
                     uses=uses,
+                    slots=spell_row_slots(char, option),
                     costs=option.counts_uses or uses is not None,
                     option=option,
                     action=option.action_cost,
@@ -171,6 +174,34 @@ def _trigger_row_uses(char: dict, option: EffectOption) -> Uses | None:
     if action is not None and action.is_limited:
         return Uses(0, 1) if is_spent(char, action) else Uses(1, 1)
     return None
+
+
+def spell_row_slots(char: dict, option: EffectOption) -> Uses | None:
+    """The spell slots and Pact Magic slots of a spell's level or higher
+    that can pay for a triggered spell row: how many char has left, and how
+    many when rested. None for a row that isn't a cast with a slot (a
+    cantrip, part of a cast already counted, a feature's free casting), and
+    for a caster with no slots of that level or higher when rested, or whose
+    slots aren't tracked (a monster)."""
+    if option.kind != OptionKind.SPELL or not option.counts_uses:
+        return None
+    if option.spell_level == 0 or not has_slots(char):
+        return None
+    level = option.spell_level
+    most = _slots_from(max_spell_slots(char), level) + _slots_from(
+        max_pact_slots(char), level
+    )
+    if most == 0:
+        return None
+    left = _slots_from(char["spell_slots"], level) + _slots_from(
+        char["pact_slots"], level
+    )
+    return Uses(left, most)
+
+
+def _slots_from(slots: dict[int, int], level: int) -> int:
+    """How many of `slots` (a count by slot level) are of `level` or higher."""
+    return sum(count for at, count in slots.items() if at >= level)
 
 
 def free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
