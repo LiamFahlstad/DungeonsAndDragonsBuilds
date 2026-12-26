@@ -9,6 +9,7 @@ same fights. Nothing here rolls a die; the core does, as each row is used."""
 import random
 import statistics
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -138,10 +139,17 @@ class Report:
 
 
 def run_batch(
-    setup: FightSetup, *, runs: int, seed: int, round_limit: int = ROUND_LIMIT
+    setup: FightSetup,
+    *,
+    runs: int,
+    seed: int,
+    round_limit: int = ROUND_LIMIT,
+    on_run: Callable[[int], None] | None = None,
 ) -> Report:
     """`runs` fights of setup, random seeded with `seed` before the first,
-    each stopped as timed out once `round_limit` rounds are played."""
+    each stopped as timed out once `round_limit` rounds are played.
+    `on_run`, if given, is called after each fight with the number of
+    fights played so far, so a caller can show progress."""
     if runs < 1:
         raise ValueError(f"a batch needs at least 1 run, not {runs}")
     if round_limit < 1:
@@ -152,8 +160,10 @@ def run_batch(
         policies=ASKER_POLICIES + HealThenWeakest.policies,
         not_simulated=NotSimulated(nothing_to_use=without_damage_actions(setup)),
     )
-    for _ in range(runs):
+    for played_so_far in range(1, runs + 1):
         report.add(play_fight(fresh_combatants(setup), round_limit))
+        if on_run is not None:
+            on_run(played_so_far)
     return report
 
 

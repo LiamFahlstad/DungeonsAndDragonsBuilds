@@ -203,6 +203,12 @@ def test_the_same_seed_gives_the_same_report():
     assert run_batch(setup, runs=5, seed=8) != one
 
 
+def test_on_run_is_told_after_each_fight_how_many_are_played():
+    played: list[int] = []
+    run_batch(_road(), runs=3, seed=7, on_run=played.append)
+    assert played == [1, 2, 3]
+
+
 def test_a_batch_reports_its_rules_and_sums_what_it_left(monkeypatch):
     # Thum against a Priest, whose stat block has no damaging Action the
     # tactic can use. With every die fixed both fights play the same, so

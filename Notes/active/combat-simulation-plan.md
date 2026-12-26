@@ -24,7 +24,7 @@ Decisions. It's a living document, like the other combat plans.
 |---|---|---|
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
-| 3 | The simulator's skeleton and its command | **In progress** (R15): sliced in 5; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; left: slice 5, the command |
+| 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
@@ -751,3 +751,56 @@ with it, next to `balance-monster`, which scores one stat block.
   builds against a Goblin give the same `nothing_to_use` at setup as after
   `start`, names are unique in all 19 campaign encounters, and the same seed
   gives byte-identical reports under two `PYTHONHASHSEED`s.
+
+- **R23 (step 3, slice 5: the command, 2026-12-26).**
+  `tools/simulate_encounter.py`, run as `python -m tools.simulate_encounter`.
+  - Arguments: the encounter's id (positional), `--leave-out NAME` and
+    `--count LINE=N` (both repeatable, making the `Lineup`), `--runs`
+    (100), `--seed` (1, so a bare run repeats) and `--round-limit`
+    (`ROUND_LIMIT`). No `--party`: an encounter id belongs to one campaign
+    (`campaigns.SCENARIO_CAMPAIGNS`), and a campaign has one party. A
+    malformed `--count` (no `=`, no name, no whole number) or a `--runs` /
+    `--round-limit` below 1 is refused by argparse, a line counted twice by
+    `lineup_from` (`parser.error`);
+    `set_up`'s `UnknownPlayer` and `ValueError` become `parser.error`,
+    exit 2 with no traceback. Only `set_up` is wrapped, so a ValueError
+    from inside a fight still shows as the bug it is.
+  - `report_lines(report, encounter=, seed=)`, pure, prints in order: the
+    header (encounter, runs, seed, tactic, each policy), the outcomes as
+    counts and percentages of the runs (wipe-outs too), the rounds' mean
+    and standard deviation, each player character (deaths, their
+    percentage, drops to 0) then the other combatants' drops in fight
+    order, each `NotSimulated` counter highest first (a tie by name), and
+    `nothing_to_use`. Words instead of `±`: a Windows pipe writes cp1252.
+  - `run_batch` takes `on_run`, called after each fight with the number
+    played; the command prints a progress line to stderr every 10.
+  - `HOWTO.md` lists it beside `prepare_encounters`.
+  - Speed: 100 runs of `time_loop_pr_drunk_oxe` (four players, Mira and the
+    Cat against Bo, Crock and a Tiger) took 133 s, 1.3 s a fight at about
+    4.4 rounds, partly beside a pyright run. `effect_options` (R22) stays
+    the thing to make faster before batches of thousands.
+  - Seen in that batch: the party won all 100; Ensnaring Strike and
+    Longbow: Slow declined 223 times each (TRIGGER_POLICY again); Mira
+    (Child) has nothing the tactic can use and dropped to 0 123 times in 100
+    fights (healed while dying, then dropped again), and the Cat dropped in
+    every fight. A party ally's death isn't reported, only its drops:
+    `deaths` holds the player characters alone (R22).
+  Tests: `tests/tools/test_simulate_encounter.py` (the report's lines from a
+  hand-built `Report`, worked out by hand; the arguments as a `Lineup`; the
+  refusals; one run of the command) and `test_runner.py`'s `on_run`.
+  - Not refused yet: a lineup that leaves one side empty (every line counted
+    0, or everyone left out) plays as a 100% win in 0 rounds. That is
+    `set_up`'s to refuse (DI-210).
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4267 passed, 12
+  failed (DI-195's two, DI-209's ten, as before), then `tests/tools` and
+  `test_runner.py` again after the review's fixes; pyright 0 errors on
+  `combat`, the script and `tests/tools`; importing the script loads no
+  PyQt6; `test_layering`, `test_test_layout` and `test_discovery_sites`
+  pass; 16 mutants (the sort, the percentage, PCs at 0 dropped, PCs listed
+  as others, the spread, the count, a double count, a count with no name, 0
+  runs, set_up's ValueError and UnknownPlayer uncaught, str() for args[0],
+  `nothing_to_use`, the policies, `on_run` never called or off by one) each
+  fail a test. `code-reviewer`: no bugs; its gaps fixed (the UnknownPlayer
+  path tested, `on_run` tested in the runner's own tests) or logged
+  (DI-210, the empty side), its nits taken.

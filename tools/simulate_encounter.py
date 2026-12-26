@@ -1,0 +1,219 @@
+"""Play one of a campaign's encounters many times through the fight core
+(combat/simulation/) and print what happened: who won, how many rounds the
+fights took, who died or dropped to 0 Hit Points, and what the simulation
+didn't do. Use it to balance an encounter before the table plays it.
+
+Run from the repo root:
+    python -m tools.simulate_encounter wrath_of_durmor
+    python -m tools.simulate_encounter wrath_of_durmor --runs 500 --seed 7
+    python -m tools.simulate_encounter cursed_harald --leave-out Kivi
+    python -m tools.simulate_encounter goblin_scouting_party --count "Goblin Boss=1"
+
+The party is the encounter's campaign's party, those of it the encounter's
+`players` names. --leave-out (repeatable) leaves a party member or ally out,
+by part of a name. --count LINE=N (repeatable) sets how many there are of a
+monster line, by its name in encounters.py; 0 leaves the line out. The same
+seed plays the same fights. A fight takes a second or so, so 100 runs of a
+party of three take over a minute: progress is printed as it goes.
+"""
+
+import argparse
+import sys
+import time
+
+import campaigns as Scenarios
+from combat.encounters.config import UnknownPlayer
+from combat.simulation.runner import ROUND_LIMIT, Report, run_batch
+from combat.simulation.setup import Lineup, set_up
+
+DEFAULT_RUNS = 100
+# A fixed seed, so a bare run gives the same report every time.
+DEFAULT_SEED = 1
+# A progress line is printed after every this many fights.
+PROGRESS_EVERY = 10
+
+
+def positive_int(text: str) -> int:
+    """An argparse type: a whole number of at least 1."""
+    try:
+        number = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} isn't a whole number")
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, not {number}")
+    return number
+
+
+def line_count(text: str) -> tuple[str, int]:
+    """An argparse type: a --count, "LINE=N", as the monster line's name and
+    its count. The name may hold spaces ("Goblin Boss=1"); the count is a
+    whole number of 0 or more (a count below 0 is set_up's to refuse)."""
+    name, equals, number = text.rpartition("=")
+    name = name.strip()
+    if not equals or not name:
+        raise argparse.ArgumentTypeError(f"{text!r} isn't LINE=N")
+    try:
+        return name, int(number)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r}: {number!r} isn't a whole number")
+
+
+def make_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("encounter", help="the encounter's id, from encounters.py")
+    parser.add_argument(
+        "--leave-out",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="a party member or ally who stays out, by part of a name (repeatable)",
+    )
+    parser.add_argument(
+        "--count",
+        action="append",
+        default=[],
+        type=line_count,
+        metavar="LINE=N",
+        help="how many there are of a monster line; 0 leaves it out (repeatable)",
+    )
+    parser.add_argument("--runs", type=positive_int, default=DEFAULT_RUNS)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument(
+        "--round-limit",
+        type=positive_int,
+        default=ROUND_LIMIT,
+        help="a fight still going after this many rounds stops, timed out",
+    )
+    return parser
+
+
+def lineup_from(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Lineup:
+    """The Lineup --leave-out and --count give. A line counted twice is a
+    usage error: which of the two was meant isn't for the command to guess."""
+    counts: dict[str, int] = {}
+    for name, count in args.count:
+        if name in counts:
+            parser.error(f"--count: {name!r} is counted twice")
+        counts[name] = count
+    return Lineup(left_out=tuple(args.leave_out), counts=counts)
+
+
+def percent(count: int, runs: int) -> str:
+    """`count` of `runs` as a percentage, "12.5%"."""
+    return f"{count / runs:.1%}"
+
+
+def sorted_by_count(counts: dict[str, int]) -> list[tuple[str, int]]:
+    """`counts` highest first, a tie in name order."""
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+
+
+def counter_lines(title: str, counts: dict[str, int]) -> list[str]:
+    """A titled list of `counts`, one line per name, highest first."""
+    lines = [f"  {title}:"]
+    if not counts:
+        lines.append("    none")
+    for name, count in sorted_by_count(counts):
+        lines.append(f"    {count:>6}  {name}")
+    return lines
+
+
+def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
+    """The lines the command prints for `report`, a batch of `encounter`'s
+    fights played with `seed`: the header, the outcomes, the rounds, each
+    player character and then each other combatant, and what wasn't
+    simulated."""
+    runs = report.runs
+    lines = [f"Encounter: {encounter}, {runs} runs, seed {seed}"]
+    lines.append(f"Tactic: {report.tactic}")
+    lines.append("Policies:")
+    for policy in report.policies:
+        lines.append(f"  - {policy}")
+
+    lines.append("")
+    lines.append("Outcomes:")
+    outcomes = [
+        ("the party won", report.party_wins),
+        ("the monsters won", report.monster_wins),
+        ("timed out", report.timed_out),
+        ("every player character died", report.wipe_outs),
+    ]
+    for label, count in outcomes:
+        lines.append(f"  {label:<28} {count:>6}  {percent(count, runs):>6}")
+    lines.append(
+        f"Rounds: mean {report.mean_rounds:.1f},"
+        f" standard deviation {report.rounds_spread:.1f}"
+    )
+
+    names = [*report.deaths, *report.drops_to_0]
+    width = max(len(name) for name in names) if names else 0
+    lines.append("")
+    lines.append("Player characters (fights died in, times dropped to 0 Hit Points):")
+    for name, died in report.deaths.items():
+        drops = report.drops_to_0[name]
+        lines.append(
+            f"  {name:<{width}}  died {died:>6}  {percent(died, runs):>6}"
+            f"   dropped to 0 {drops:>6}"
+        )
+    lines.append("Other combatants (times dropped to 0 Hit Points):")
+    others = [name for name in report.drops_to_0 if name not in report.deaths]
+    if not others:
+        lines.append("  none")
+    for name in others:
+        lines.append(f"  {name:<{width}}  {report.drops_to_0[name]:>6}")
+
+    not_simulated = report.not_simulated
+    lines.append("")
+    lines.append("Not simulated:")
+    lines += counter_lines("Triggers declined", not_simulated.declined)
+    lines += counter_lines("Not used, out of what it spends", not_simulated.refused)
+    lines += counter_lines("Damage the tactic couldn't judge", not_simulated.skipped)
+    lines += counter_lines("Prompts left for the GM", not_simulated.prompts)
+    lines.append("Nothing the tactic can use:")
+    if not not_simulated.nothing_to_use:
+        lines.append("  none")
+    for name in not_simulated.nothing_to_use:
+        lines.append(f"  {name}")
+    return lines
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = make_parser()
+    args = parser.parse_args(argv)
+    lineup = lineup_from(parser, args)
+    campaign = Scenarios.SCENARIO_CAMPAIGNS.get(args.encounter)
+    if campaign is None:
+        parser.error(
+            f"no encounter {args.encounter!r}; the encounters are:"
+            f" {', '.join(sorted(Scenarios.SCENARIO_CAMPAIGNS))}"
+        )
+    config = campaign.config
+    [encounter] = [e for e in config.encounters if e.id == args.encounter]
+    try:
+        setup = set_up(encounter, config.party, campaign.players(), lineup)
+    except (UnknownPlayer, ValueError) as error:
+        # args[0], not str(error): str() of a KeyError (UnknownPlayer) quotes it.
+        parser.error(error.args[0])
+
+    started = time.monotonic()
+
+    def show_progress(played: int) -> None:
+        if played % PROGRESS_EVERY == 0 or played == args.runs:
+            seconds = time.monotonic() - started
+            print(f"  {played}/{args.runs} fights, {seconds:.0f} s", file=sys.stderr)
+
+    report = run_batch(
+        setup,
+        runs=args.runs,
+        seed=args.seed,
+        round_limit=args.round_limit,
+        on_run=show_progress,
+    )
+    print("\n".join(report_lines(report, encounter=args.encounter, seed=args.seed)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

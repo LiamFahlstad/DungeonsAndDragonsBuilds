@@ -89,6 +89,15 @@ python -m tools.prepare_encounters --all            # check every config, empty 
 python -m tools.prepare_encounters --check          # check only
 ```
 
+**Simulate an encounter** to balance it: `tools/simulate_encounter.py` plays it many times through the fight core, with no window, and prints how often the party won, the rounds, each player character's deaths and drops to 0 Hit Points, and what the simulation couldn't do (triggers it declined, prompts left for the GM, combatants with nothing it can use). The party is the encounter's campaign's. A fight takes a second or so; progress is printed as it goes.
+
+```bash
+python -m tools.simulate_encounter wrath_of_durmor                              # 100 runs, seed 1
+python -m tools.simulate_encounter wrath_of_durmor --runs 500 --seed 7
+python -m tools.simulate_encounter cursed_harald --leave-out Kivi               # repeatable, part of a name
+python -m tools.simulate_encounter goblin_scouting_party --count "Goblin Boss=1"  # repeatable; 0 leaves a line out
+```
+
 **Common recipes** (`PL=campaigns/curse_of_the_lich/player_logs/main_party.json`)
 
 ```bash

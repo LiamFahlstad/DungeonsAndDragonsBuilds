@@ -802,6 +802,18 @@ Commit d6e46ba8 (Swap the builds' wasted spell picks) changed the spells of Rang
 **History**
 - 2026-12-25 main-session: found
 
+### DI-210 · set_up accepts a lineup that leaves one side empty; the simulator then reports a 100% win in 0 rounds
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/simulation/setup.py:64`
+- **Effort:** small
+- **Criticality:** medium
+
+With --count LINE=0 on every monster line (or --leave-out for every member and ally), set_up returns a FightSetup with nobody on one side, and run_batch reports 'the party won 100%' (or the monsters) in 0 rounds with exit 0, which reads as a real balance result. Probe: python -m tools.simulate_encounter black_tongues_skirmish --runs 1 --count 'Common Cultist=0' --count Accursed=0. Fix: set_up raises ValueError when the counted encounter has no monsters, or when no member or ally takes part; tools/simulate_encounter.py already turns that into a one-line usage error. Test each case in tests/combat/simulation/test_setup.py.
+
+**History**
+- 2026-12-26 code-reviewer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
