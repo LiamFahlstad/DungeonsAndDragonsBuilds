@@ -15,6 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from combat.fight.apply import EffectApplied, apply_effect, goes_on_its_user
+from combat.fight.cascade import is_concentrating
 from combat.fight.damage import DamageSettings
 from combat.fight.death_saves import roll_death_save
 from combat.fight.fight import Fight, InitiativeTie, RolledTurn, roll_initiative
@@ -29,7 +30,7 @@ from combat.fight.step import Step
 from combat.fight.summoning import SummonPick
 from combat.fight.trigger_answers import applies_nothing
 from combat.fight.turn_passing import next_turn
-from combat.lasting_effects.firings import HitFiring, TriggerChoice
+from combat.lasting_effects.firings import HitFiring, TriggerChoice, TriggerRow, Uses
 from combat.lasting_effects.sides import on_party_side
 from combat.turns import Phase
 from combat_effects.triggers import TriggerAim, TriggerEvent
@@ -51,20 +52,22 @@ SKIP_DEAD_TURNS = True
 FREE_TRIGGER_POLICY = (
     "a trigger on its owner's own attack roll that spends nothing is used on"
     " the enemy attacked, if it puts something on a creature, takes no"
-    " Reaction and has no condition the core couldn't check; a Bonus Action"
-    " it takes is spent with it"
+    " Reaction, has no condition the core couldn't check and needs no"
+    " concentration while its owner is concentrating (casting it would end"
+    " the spell held); a Bonus Action it takes is spent with it"
 )
 SPENDING_TRIGGER_POLICY = (
     "such a trigger that spends a counted use (a feature's, a monster's"
-    " limited action) is used the same way while at least half its uses are"
-    " left"
+    " limited action) or a spell slot (of its level or higher, Pact Magic"
+    " too) is used the same way while at least half of them are left"
 )
 DECLINED_TRIGGER_POLICY = (
-    "every other trigger offered is declined: one that spends a spell slot,"
-    " answers what another creature did (Reactions), goes on its owner"
-    " itself, on another creature or on its owner's side, puts nothing on a"
-    " creature, or has a condition the core couldn't check (an ally within"
-    " 5 feet, Rage active, a melee attack)"
+    "every other trigger offered is declined: one that spends what isn't"
+    " counted (a monster's spell slot), answers what another creature did"
+    " (Reactions), goes on its owner itself, on another creature or on its"
+    " owner's side, puts nothing on a creature, needs concentration its"
+    " owner is already giving, or has a condition the core couldn't check"
+    " (an ally within 5 feet, Rage active)"
 )
 SUMMON_POLICY = "a summon spell makes the first creature it offers"
 OUT_OF_POLICY = "nothing is used that its user is out of"
@@ -90,13 +93,14 @@ ASKER_POLICIES = (
 def accepts_trigger(firing: HitFiring) -> bool:
     """Whether a fight with no GM uses `firing` when the core offers it:
     by FREE_TRIGGER_POLICY, a row that spends nothing; by
-    SPENDING_TRIGGER_POLICY, a row whose counted uses are at least half
-    left. Either only when it comes with its owner's own attack roll
-    (OWN_ATTACK_EVENTS), goes on the enemy attacked, puts something on a
-    creature, takes no Reaction and has no condition the core couldn't
-    check (`firing.why` is empty; what it says isn't read). Anything else
-    is declined (DECLINED_TRIGGER_POLICY), among them a spell's row, whose
-    slots the row doesn't count (its `uses` is None)."""
+    SPENDING_TRIGGER_POLICY, a row with at least half of what it spends
+    left (counted_resource). Either only when it comes with its owner's own
+    attack roll (OWN_ATTACK_EVENTS), goes on the enemy attacked, puts
+    something on a creature, takes no Reaction, has no condition the core
+    couldn't check (`firing.why` is empty; what it says isn't read), and
+    doesn't need concentration while its owner is concentrating. Anything
+    else is declined (DECLINED_TRIGGER_POLICY), among them a row that
+    spends something with no count, or none at most."""
     row = firing.row
     option = row.option
     if not isinstance(option, EffectOption) or applies_nothing(option):
@@ -107,10 +111,23 @@ def accepts_trigger(firing: HitFiring) -> bool:
         return False
     if on_party_side(firing.target) == on_party_side(firing.owner):
         return False
+    if option.concentration and is_concentrating(firing.owner):
+        return False
     if not row.costs:
         return True
-    uses = row.uses
-    return uses is not None and uses.left >= uses.most / 2
+    counted = counted_resource(row)
+    if counted is None or counted.most == 0:
+        return False
+    return counted.left >= counted.most / 2
+
+
+def counted_resource(row: TriggerRow) -> Uses | None:
+    """What a row that costs something spends, counted: its own uses (a
+    feature's, a monster's limited action), or for a spell's row the slots
+    that can pay for it. None when it has neither (a monster's spell)."""
+    if row.uses is not None:
+        return row.uses
+    return row.slots
 
 
 @dataclass

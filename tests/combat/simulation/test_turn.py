@@ -357,6 +357,7 @@ def _firing(
     target: dict = AN_ENEMY,
     costs: bool = False,
     uses: Uses | None = None,
+    slots: Uses | None = None,
     action: ActionCost | None = None,
     owner: dict = THUM_ROWS_OWNER,
     why: str = "",
@@ -367,6 +368,7 @@ def _firing(
         option=option,
         costs=costs,
         uses=uses,
+        slots=slots,
         action=action,
     )
     outcome = AttackOutcome(owner, target, True)
@@ -415,10 +417,62 @@ def test_a_trigger_with_less_than_half_its_uses_left_is_declined():
     assert _answer(firing).declined == {"Topple": 1}
 
 
-def test_a_trigger_that_spends_a_spell_slot_is_declined():
-    # A spell's row costs a slot, which it doesn't count: no uses to judge.
-    firing = _firing(costs=True, uses=None)
+def test_a_trigger_with_a_feature_s_uses_counts_them_not_slots():
+    # Uses 1 of 3 is under half, whatever slots the owner has left.
+    firing = _firing(costs=True, uses=Uses(left=1, most=3), slots=Uses(2, 2))
     assert _answer(firing).declined == {"Topple": 1}
+
+
+ENSNARING_STRIKE = EffectOption(
+    name="Ensnaring Strike",
+    kind=OptionKind.SPELL,
+    condition="Restrained",
+    concentration=True,
+)
+# Thum holding a concentration spell already.
+CONCENTRATING_THUM = {**THUM_ROWS_OWNER, "conditions": ["Concentrating"]}
+
+
+def test_a_spell_with_half_its_slots_left_is_used():
+    firing = _firing(option=ENSNARING_STRIKE, costs=True, slots=Uses(2, 4))
+    assert _answer(firing).accepted == {"Ensnaring Strike": 1}
+
+
+def test_a_spell_with_less_than_half_its_slots_left_is_declined():
+    firing = _firing(option=ENSNARING_STRIKE, costs=True, slots=Uses(1, 3))
+    assert _answer(firing).declined == {"Ensnaring Strike": 1}
+
+
+def test_a_spell_with_no_slots_counted_is_declined():
+    # A monster's spell: its slots aren't tracked, so nothing to judge by.
+    firing = _firing(option=ENSNARING_STRIKE, costs=True, slots=None)
+    assert _answer(firing).declined == {"Ensnaring Strike": 1}
+
+
+def test_a_spell_with_no_slots_at_most_is_declined():
+    firing = _firing(option=ENSNARING_STRIKE, costs=True, slots=Uses(0, 0))
+    assert _answer(firing).declined == {"Ensnaring Strike": 1}
+
+
+def test_a_concentration_spell_is_declined_while_its_owner_concentrates():
+    # Casting it would end the spell Thum holds, for a slot.
+    firing = _firing(
+        option=ENSNARING_STRIKE,
+        costs=True,
+        slots=Uses(4, 4),
+        owner=CONCENTRATING_THUM,
+    )
+    assert _answer(firing).declined == {"Ensnaring Strike": 1}
+
+
+def test_a_concentration_spell_is_used_while_its_owner_does_not_concentrate():
+    firing = _firing(option=ENSNARING_STRIKE, costs=True, slots=Uses(4, 4))
+    assert _answer(firing).accepted == {"Ensnaring Strike": 1}
+
+
+def test_a_trigger_needing_no_concentration_is_used_while_its_owner_concentrates():
+    firing = _firing(owner=CONCENTRATING_THUM)
+    assert _answer(firing).accepted == {"Topple": 1}
 
 
 def test_a_trigger_that_takes_a_reaction_is_declined():

@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27) |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28) |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -1027,3 +1027,61 @@ with it, next to `balance-monster`, which scores one stat block.
   survivor. `code-reviewer`: ready; the four direct checks left (CS-076),
   and the leaving test's log line is the code's wording (its spell ending is
   the rule).
+- **R28 (step 4, slice 1 finished: the spending rule counts a spell's slots, 2026-12-26).**
+  `combat/simulation/turn.py`'s `accepts_trigger` judges "at least half
+  left" by what a row spends, counted: `counted_resource(row)` is
+  `row.uses`, or for a spell's row `row.slots` (R25). A row with no count
+  (a monster's spell, whose slots aren't tracked), or none at most, is
+  declined. And a row that needs concentration (`EffectOption.concentration`)
+  is declined while its owner is concentrating (`cascade.is_concentrating`,
+  R27), free or spending. Without it, Ensnaring Strike is recast on every
+  hit while half the slots are left: each cast ends the one before, so the
+  slot buys nothing. The three `*_TRIGGER_POLICY` texts say both;
+  DECLINED now names "what isn't counted" and the concentration already
+  given, no longer "a spell slot".
+  - Every row the new rule accepts, over every build (`BUILD_PARAMS`) and
+    catalog stat block, at full resources with `why` empty: the same as
+    before plus one, Ensnaring Strike (`when` empty, a weapon attack,
+    concentration; 15 builds, 3 to 15 slots of level 1 or higher). Each
+    row with a `when` is still declined by its unchecked condition, as in
+    R24. Two surprises:
+    - The smite spells (Searing, Thunderous, Wrathful, Blinding, Branding,
+      Staggering, Banishing, Shining Smite) have no `CombatTrigger`, so the
+      core never offers them on a hit, in the window or here: DI-212.
+    - A listing at full resources misses the rows the core offers only
+      once a free casting of the same spell is spent
+      (`free_castings_first`): Divine Smite with a slot after Paladin's
+      Smite, Shield after Magic Initiate's. The goblin batch shows them.
+  - Speed and effect, 100 runs each, seed 1, against R24:
+    - `time_loop_pr_drunk_oxe`: 108 s (108 s). Party wins 100 (100);
+      rounds 4.3, standard deviation 0.9 (4.4, 0.8); Thomas dropped to 0
+      10 times (16), Mira 117 (123). Ensnaring Strike accepted 98, about
+      once a fight, since its concentration holds; declined 131
+      (concentrating, or under half its slots), where R24 declined all 223.
+      Longbow: Slow 230 (223). Shield (Magic Initiate) declined 2
+      (a Reaction). 27 "Firing" prompts are left for the GM.
+    - `goblin_warband_ambush`: 883 s (933 s). Party wins 100 (98), monster
+      wins 0 (1), timed out 0 (1); rounds 10.1, standard deviation 1.9
+      (11.1, 2.2); PC deaths Thum 3 (3), Clover 1 (4), Kivi 6 (3), Obmar 0
+      (2), Gabriel and Edmund 0 (0); Kivi dropped to 0 654 times (693).
+      Divine Smite (Paladin's Smite) accepted 98 (declined 305 in R24: the
+      melee gate R26 made a field), and Divine Smite with a slot accepted
+      34, declined 135 (under half its slots, or a ranged hit). Hill's
+      Tumble 156 (160). Still declined: Warding Flare 5105 and Deflect
+      Attacks 1430 (Reactions; fewer rounds), Sneak Attack 382, the Pushes
+      325 and 228, Punch and Grab 228, Shield 198. Fewer rounds and no
+      lost fight are the smites' doing; the deaths move by a few in 100,
+      which is noise.
+  Tests: `test_turn.py`'s trigger tests, one per case: half the slots
+  left used, under half declined, slots None declined, none at most
+  declined, a concentration spell while its owner concentrates declined,
+  the same when it doesn't used, a row needing no concentration used while
+  its owner concentrates, and a feature's uses counted before slots
+  (replacing "a spell slot declined"); the uses cases stand as before.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4322 passed,
+  12 failed (DI-195's two, DI-209's ten); pyright 0 errors on `combat`,
+  the script and the changed test; no PyQt6 imported by the command; 8
+  single-change mutants (each concentration check, the None and the 0
+  checks, `>=`, uses before slots, the slots fallback) each fail a test.
+  `code-reviewer`: ready; DI-212's other seven classes noted.

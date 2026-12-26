@@ -824,6 +824,19 @@ DivineSmite's combat effect has CombatTrigger(TriggerEvent.HIT, attacks=AttackKi
 **History**
 - 2026-12-26 main-session: found
 
+### DI-212 · The smite spells (Searing, Thunderous, Wrathful, Blinding, Branding, Staggering, Banishing, Shining Smite) have no CombatTrigger, so the fight core never offers them on a hit
+- **Status:** open
+- **Area:** spell-combat-effects
+- **Where:** `content/spells/spell_classes/level1.py:4647`
+- **Effort:** medium
+- **Criticality:** medium
+
+Each is cast 'immediately after hitting a target with a Melee weapon or an Unarmed Strike' (Bonus Action), but its class has no combat_effects with CombatTrigger(TriggerEvent.HIT, ...), unlike Ensnaring Strike (level1.py:989). effect_options lists them with trigger None, so triggered_rows never builds a row: neither the window's trigger pop-up nor the simulator (SPENDING_TRIGGER_POLICY, which now judges a spell's row by its slots) meets them. Found listing every row accepts_trigger would accept over all builds: across Paladin and Ranger builds only Ensnaring Strike and Divine Smite (Paladin's Smite) are triggered spells. Fix: give each a combat_effects with its HIT trigger (melee weapon or Unarmed Strike), concentration where the spell has it.
+
+**History**
+- 2026-12-26 combat-simulation-R28: found
+- 2026-12-26 combat-simulation-R28: The other seven smite classes are in content/spells/spell_classes/level1.py to level5.py (one file per spell level).
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
