@@ -480,6 +480,19 @@ The window's monster action button builds AttackOutcome(kind=action.attack_kind)
 **History**
 - 2026-12-26 main-session: found
 
+### CS-076 · Four fight-core checks spell out "Concentrating" in a conditions list instead of asking is_concentrating
+- **Status:** open
+- **Kind:** string-for-name
+- **Area:** combat-simulator
+- **Where:** `combat/fight/cascade.py:108`, `combat/fight/damage.py:256`, `combat/fight/death_saves.py:93`, `combat/fight/concentration_saves.py:86`
+- **Effort:** small
+- **Criticality:** low
+
+cascade.py has is_concentrating(char) (CombatStatus.CONCENTRATING.value in its conditions), which clear_concentration_if_unused, hold_concentration and remove_from_fight use. These four still test the literal "Concentrating" against char.get("conditions", []) themselves, so renaming the status or changing how it is stored leaves them behind silently. Fix: ask is_concentrating(char) in each (concentration_saves.py keeps its .remove).
+
+**History**
+- 2026-12-26 code-reviewer: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

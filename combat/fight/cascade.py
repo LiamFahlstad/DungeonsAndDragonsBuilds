@@ -418,16 +418,21 @@ def leave_wild_shape(
 # ---- Concentration ----
 
 
+def is_concentrating(char: dict) -> bool:
+    """Whether char is concentrating: it holds Concentrating, which
+    start_concentration gives and clear_concentration_if_unused takes off."""
+    return CombatStatus.CONCENTRATING.value in char.get("conditions", [])
+
+
 def clear_concentration_if_unused(logger: Logger, char: dict):
     """Remove Concentrating if no remaining active spell on char still needs
     it, logged so replaying the log takes it off too."""
     if any(e.get("concentration") for e in char.get("active_spells") or []):
         return
     char.pop("concentration_checks", None)
-    conditions = char.get("conditions", [])
     concentrating = CombatStatus.CONCENTRATING.value
-    if concentrating in conditions:
-        conditions.remove(concentrating)
+    if is_concentrating(char):
+        char["conditions"].remove(concentrating)
         logger.log(
             f"{char['name']} is no longer concentrating",
             note_turn=False,

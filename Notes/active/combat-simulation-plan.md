@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26 |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27) |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -997,3 +997,33 @@ with it, next to `balance-monster`, which scores one stat block.
   `CombatEffect.attack_kind` (dropped), a melee-only effect with a weapon
   that could be thrown (fixed), melee or ranged in two fields (CS-075),
   its nits taken.
+- **R27 (step 4, before slice 2: whether a creature concentrates, in the core, 2026-12-26).**
+  The third core change before slice 2, approved by the user as its own
+  commit. The spending rule (R28) declines a row that needs concentration
+  while its owner is concentrating: Ensnaring Strike, accepted on every
+  hit while half the slots are left, would otherwise end the one it cast
+  before and spend a slot for nothing. The core had no reader for it:
+  three places checked `CombatStatus.CONCENTRATING.value` in a creature's
+  conditions themselves. Now:
+  - `combat/fight/cascade.py`'s `is_concentrating(char)`, beside
+    `start_concentration` (which gives Concentrating) and
+    `clear_concentration_if_unused` (which takes it off, and now asks it).
+  - `effects_given.py`'s `hold_concentration` and `summons.py`'s
+    `remove_from_fight` ask it too. `hold_concentration` read
+    `caster["conditions"]` without a default; a caster with no conditions
+    listed is now not concentrating, where it raised `KeyError` before.
+  - Four more checks still test the literal "Concentrating" themselves
+    (`cascade.py`, `damage.py`, `death_saves.py`, `concentration_saves.py`):
+    CS-076, left for a follow-up.
+  Tests: `tests/combat/fight/test_conditions_cascade.py` (casting starts
+  it, no spell left ends it, no conditions listed, and leaving the fight
+  ends a concentration spell that holds nothing on anyone, which nothing
+  tested before).
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4314 passed,
+  12 failed (DI-195's two, DI-209's ten); pyright 0 errors on `combat` and
+  the changed test; 4 mutants (the reader's answer, its default, both
+  callers' use) each fail a test, after the leaving test killed the one
+  survivor. `code-reviewer`: ready; the four direct checks left (CS-076),
+  and the leaving test's log line is the code's wording (its spell ending is
+  the rule).

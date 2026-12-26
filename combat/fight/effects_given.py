@@ -20,7 +20,7 @@ from html import escape
 from combat.arena.geometry import Cell
 from combat.arena.lasting import AREA_KEY, AreaRecord, find_area, record_end
 from combat.logged_actions import Action
-from combat.statuses import CombatStatus, ConditionRule
+from combat.statuses import ConditionRule
 from combat.lasting_effects.active_effects import (
     CUSTOM,
     DurationRequest,
@@ -61,6 +61,7 @@ from .cascade import (
     end_spell_effects,
     heal_target,
     holder_of,
+    is_concentrating,
     keep_hit_points_in_maximum,
 )
 from .picker.trigger_rows import regained_uses
@@ -558,7 +559,7 @@ def hold_concentration(
     }
     if effect.area is not None:
         entry[AREA_KEY] = effect.area
-    if CombatStatus.CONCENTRATING.value not in caster["conditions"]:
+    if not is_concentrating(caster):
         end_spell_effects(step, entry)
         return
     caster.setdefault("active_spells", []).append(entry)

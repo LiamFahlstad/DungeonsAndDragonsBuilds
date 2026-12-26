@@ -17,14 +17,18 @@ from combat.lasting_effects.active_effects import link_concentration
 from combat.fight.asker import ScriptedAsker
 from combat.fight.cascade import (
     add_condition,
+    clear_concentration_if_unused,
     heal_target,
+    is_concentrating,
     leave_wild_shape,
     remove_condition,
+    start_concentration,
 )
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
 from combat.fight.spells import active_spell_record
 from combat.fight.step import StatusLine, Step
+from combat.fight.summons import remove_from_fight
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.wild_shape import assume_form, current_form, form_badge
 from tests._builds import build
@@ -95,6 +99,36 @@ def test_a_condition_that_doesnt_incapacitate_leaves_concentration():
     step = _step(wizard)
     add_condition(step, wizard, "Poisoned")
     assert "Concentrating" in wizard["conditions"]
+
+
+def test_casting_a_concentration_spell_makes_its_caster_concentrating():
+    wizard = _creature("Wizard")
+    assert not is_concentrating(wizard)
+    start_concentration(_step(wizard), wizard, "Bless")
+    assert is_concentrating(wizard)
+
+
+def test_with_no_concentration_spell_left_the_caster_stops_concentrating():
+    wizard = _creature("Wizard", "Concentrating")
+    step = _step(wizard)
+    clear_concentration_if_unused(step.logger, wizard)
+    assert not is_concentrating(wizard)
+
+
+def test_leaving_the_fight_ends_a_concentration_spell_that_holds_nothing_else():
+    goblin = _creature("Goblin")
+    wizard = _creature("Wizard", "Concentrating")
+    wizard["active_spells"] = [
+        active_spell_record("Detect Magic", 10, True, [], ticks_on="Wizard")
+    ]
+    step = _step(goblin, wizard)
+    remove_from_fight(step, wizard)
+    assert wizard["active_spells"] == []
+    assert "Wizard's Detect Magic ends (Wizard leaves the fight)" in _texts(step)
+
+
+def test_a_creature_with_no_conditions_listed_isnt_concentrating():
+    assert not is_concentrating({"name": "Goblin"})
 
 
 # ---------------------------------------------------------------------------

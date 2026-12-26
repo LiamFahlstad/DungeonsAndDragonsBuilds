@@ -18,7 +18,6 @@ import combat.logs.player_log as PlayerLog
 from combat.arena.grapples import grappled_by
 from combat.arena.placement import place_summons
 from combat.logged_actions import Action
-from combat.statuses import CombatStatus
 from combat.turns import Phase
 from combat.lasting_effects.active_effects import held_by_concentration
 from combat.logs.files import read_json
@@ -59,7 +58,12 @@ from engine.spells.summons import (
     SummonSpec,
 )
 
-from .cascade import apply_bloodied, end_concentration_spells, remove_condition
+from .cascade import (
+    apply_bloodied,
+    end_concentration_spells,
+    is_concentrating,
+    remove_condition,
+)
 from .falling import land_fallers
 from .fight import Fight, roll_initiative
 from .rebuild import note_start
@@ -412,7 +416,7 @@ def remove_from_fight(step: Step, char: dict):
     the window takes it out instead, once it has passed that turn as Next
     does (StepResult.leaving_on_own_turn): the round and what the turn
     passing ticks go on."""
-    if CombatStatus.CONCENTRATING.value in char.get("conditions", []) or (
+    if is_concentrating(char) or (
         held_by_concentration(step.fight.characters, char["name"])
     ):
         end_concentration_spells(step, char, reason=f"{char['name']} leaves the fight")
