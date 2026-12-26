@@ -33,6 +33,7 @@ from combat.simulation.runner import (
 )
 from combat.simulation.setup import FightSetup
 from combat.simulation.tactics import HealThenWeakest
+from combat.simulation import turn
 from combat.simulation.turn import ASKER_POLICIES
 from combat_effects.combat_effect import CombatDamage
 from content.monsters.cr_0.monsters import GoblinWarrior
@@ -212,16 +213,10 @@ def test_on_run_is_told_after_each_fight_how_many_are_played():
 def test_a_batch_reports_its_rules_and_sums_what_it_left(monkeypatch):
     # Thum against a Priest, whose stat block has no damaging Action the
     # tactic can use. With every die fixed both fights play the same, so
-    # two runs decline exactly twice the Sneak Attacks one does.
+    # two runs decline exactly twice the Sneak Attacks one does (offered
+    # with a condition the core couldn't check).
     _fixed_dice(monkeypatch)
-    setup = FightSetup(
-        characters=[THUM],
-        party_allies=[],
-        ally_names=[],
-        encounter=EncounterSpec(
-            id="chapel", title="The Chapel", monsters=[CombatantSpec(Priest)]
-        ),
-    )
+    setup = _chapel()
     one = run_batch(setup, runs=1, seed=1)
     two = run_batch(setup, runs=2, seed=1)
     assert one.policies == ASKER_POLICIES + HealThenWeakest.policies
@@ -231,6 +226,31 @@ def test_a_batch_reports_its_rules_and_sums_what_it_left(monkeypatch):
     assert sneak_attacks > 0
     assert two.not_simulated.declined["Sneak Attack"] == 2 * sneak_attacks
     assert two.runs == 2
+
+
+def test_a_batch_sums_the_triggers_accepted(monkeypatch):
+    # The same fights with every trigger accepted (the policy is
+    # test_turn.py's): two runs accept twice the Sneak Attacks one does.
+    _fixed_dice(monkeypatch)
+    monkeypatch.setattr(turn, "accepts_trigger", lambda firing: True)
+    one = run_batch(_chapel(), runs=1, seed=1)
+    two = run_batch(_chapel(), runs=2, seed=1)
+    sneak_attacks = one.triggers_accepted["Sneak Attack"]
+    assert sneak_attacks > 0
+    assert two.triggers_accepted["Sneak Attack"] == 2 * sneak_attacks
+    assert two.not_simulated.declined["Sneak Attack"] == 0
+
+
+def _chapel() -> FightSetup:
+    """Thum against a Priest."""
+    return FightSetup(
+        characters=[THUM],
+        party_allies=[],
+        ally_names=[],
+        encounter=EncounterSpec(
+            id="chapel", title="The Chapel", monsters=[CombatantSpec(Priest)]
+        ),
+    )
 
 
 @pytest.mark.parametrize("runs, round_limit", [(0, LIMIT), (1, 0)])

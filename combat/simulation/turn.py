@@ -27,9 +27,12 @@ from combat.fight.row_user import RowUser
 from combat.fight.saves import EffectOption
 from combat.fight.step import Step
 from combat.fight.summoning import SummonPick
+from combat.fight.trigger_answers import applies_nothing
 from combat.fight.turn_passing import next_turn
 from combat.lasting_effects.firings import HitFiring, TriggerChoice
+from combat.lasting_effects.sides import on_party_side
 from combat.turns import Phase
+from combat_effects.triggers import TriggerAim, TriggerEvent
 
 # The window's Settings, as a simulated fight has them: every question the
 # core can ask is asked (and SimulationAsker answers it), and the dice the
@@ -45,15 +48,69 @@ SETTINGS = DamageSettings(
 # The window's setting skip_dead_turns: a dead creature's turn passes by.
 SKIP_DEAD_TURNS = True
 
-TRIGGER_POLICY = "every trigger offered is declined"
+FREE_TRIGGER_POLICY = (
+    "a trigger on its owner's own attack roll that spends nothing is used on"
+    " the enemy attacked, if it puts something on a creature, takes no"
+    " Reaction and has no condition the core couldn't check; a Bonus Action"
+    " it takes is spent with it"
+)
+SPENDING_TRIGGER_POLICY = (
+    "such a trigger that spends a counted use (a feature's, a monster's"
+    " limited action) is used the same way while at least half its uses are"
+    " left"
+)
+DECLINED_TRIGGER_POLICY = (
+    "every other trigger offered is declined: one that spends a spell slot,"
+    " answers what another creature did (Reactions), goes on its owner"
+    " itself, on another creature or on its owner's side, puts nothing on a"
+    " creature, or has a condition the core couldn't check (an ally within"
+    " 5 feet, Rage active, a melee attack)"
+)
 SUMMON_POLICY = "a summon spell makes the first creature it offers"
 OUT_OF_POLICY = "nothing is used that its user is out of"
 TIES_POLICY = (
     "a tie on Initiative goes to the higher Dexterity modifier, then to"
     " whoever is listed first"
 )
+# What a trigger the simulation uses comes with: its owner's own attack
+# roll (a weapon's mastery, Sneak Attack), never what another creature did,
+# which a monster's row doesn't say takes its Reaction.
+OWN_ATTACK_EVENTS = (TriggerEvent.HIT, TriggerEvent.MISS, TriggerEvent.HIT_OR_MISS)
 # SimulationAsker's policies, as a report lists them.
-ASKER_POLICIES = (TRIGGER_POLICY, SUMMON_POLICY, OUT_OF_POLICY, TIES_POLICY)
+ASKER_POLICIES = (
+    FREE_TRIGGER_POLICY,
+    SPENDING_TRIGGER_POLICY,
+    DECLINED_TRIGGER_POLICY,
+    SUMMON_POLICY,
+    OUT_OF_POLICY,
+    TIES_POLICY,
+)
+
+
+def accepts_trigger(firing: HitFiring) -> bool:
+    """Whether a fight with no GM uses `firing` when the core offers it:
+    by FREE_TRIGGER_POLICY, a row that spends nothing; by
+    SPENDING_TRIGGER_POLICY, a row whose counted uses are at least half
+    left. Either only when it comes with its owner's own attack roll
+    (OWN_ATTACK_EVENTS), goes on the enemy attacked, puts something on a
+    creature, takes no Reaction and has no condition the core couldn't
+    check (`firing.why` is empty; what it says isn't read). Anything else
+    is declined (DECLINED_TRIGGER_POLICY), among them a spell's row, whose
+    slots the row doesn't count (its `uses` is None)."""
+    row = firing.row
+    option = row.option
+    if not isinstance(option, EffectOption) or applies_nothing(option):
+        return False
+    if row.trigger.event not in OWN_ATTACK_EVENTS or firing.why:
+        return False
+    if row.takes_reaction or row.trigger.aim is not TriggerAim.TARGET:
+        return False
+    if on_party_side(firing.target) == on_party_side(firing.owner):
+        return False
+    if not row.costs:
+        return True
+    uses = row.uses
+    return uses is not None and uses.left >= uses.most / 2
 
 
 @dataclass
@@ -61,22 +118,31 @@ class SimulationAsker:
     """The Asker of a fight with no GM, answering by the *_POLICY rules:
     go_ahead_anyway always says no (OUT_OF_POLICY), and keeps what was
     refused in `refused`, by what it was ("Cast Fireball"); answer_triggers
-    declines every firing (TRIGGER_POLICY), kept in `declined` by row name;
+    uses the firings accepts_trigger accepts (the *_TRIGGER_POLICY rules)
+    and declines the rest, kept in `accepted` and `declined` by row name
+    (an accepted one the core then can't pay for, a Bonus Action already
+    spent, is in `refused` too);
     pick_summon takes the first pick (SUMMON_POLICY); order_ties keeps
     each tie in the order asked, which never happens with ask_ties off
     (TIES_POLICY: the core orders it by Dexterity)."""
 
     refused: Counter[str] = field(default_factory=Counter)
     declined: Counter[str] = field(default_factory=Counter)
+    accepted: Counter[str] = field(default_factory=Counter)
 
     def go_ahead_anyway(self, char: dict, doing: str, missing: list[str]) -> bool:
         self.refused[doing] += 1
         return False
 
     def answer_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
+        used = []
         for firing in firings:
-            self.declined[firing.row.name] += 1
-        return TriggerChoice()
+            if accepts_trigger(firing):
+                used.append(firing)
+                self.accepted[firing.row.name] += 1
+            else:
+                self.declined[firing.row.name] += 1
+        return TriggerChoice(apply=tuple(used))
 
     def pick_summon(self, picks: list[SummonPick]) -> SummonPick | None:
         return picks[0]

@@ -10,10 +10,12 @@ Warrior's Scimitar: +4 to hit, 1d6 + 2 Slashing); Second Wind (a Bonus
 Action) heals its Fighter alone, 1d10 plus its Fighter level; a player
 character who starts its turn at 0 Hit Points makes a Death Saving Throw,
 10 or higher a success, three successes making it Stable, and a 20 makes it
-regain 1 Hit Point, so it's up and takes its turn."""
+regain 1 Hit Point, so it's up and takes its turn. Which offered
+trigger the simulation uses is its own *_TRIGGER_POLICY rules."""
 
 import random
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pytest
 
@@ -25,17 +27,27 @@ from combat.fight.health import STABLE, death_state
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.fight.picker.effect_options import effect_options
-from combat.fight.saves import EffectOption
+from combat.fight.saves import EffectOption, OptionKind
 from combat.fight.summons import remove_from_fight
+from combat.lasting_effects.firings import (
+    HitFiring,
+    TriggerMode,
+    TriggerRow,
+    Uses,
+)
+from combat.lasting_effects.outcomes import AttackOutcome
 from combat.lasting_effects.sides import on_party_side
 from combat.simulation.setup import FightSetup, fresh_combatants
 from combat.simulation.turn import (
     RowUse,
     SimulatedFight,
+    SimulationAsker,
     new_fight,
     start,
     take_turn,
 )
+from combat.turns import ActionCost
+from combat_effects.triggers import CombatTrigger, TriggerAim, TriggerEvent
 from content.monsters.cr_0.monsters import GoblinWarrior
 
 # A level 4 Fighter: Second Wind heals 1d10 + 4. Built once, as the runs
@@ -322,3 +334,117 @@ def test_two_fights_played_share_no_container(monkeypatch):
     _containers(fights[0].fight.characters, one)
     _containers(fights[1].fight.characters, two)
     assert [one[i] for i in one.keys() & two.keys()] == []
+
+
+# The trigger policies, on hand-built firings: Thum's row on a hit against
+# an enemy Goblin, unless a test says otherwise. A row on its owner's own
+# attack that only puts Prone on the creature hit, with no condition the
+# core couldn't check, and spends nothing is used (FREE_TRIGGER_POLICY);
+# one with counted uses is used while at least half of them are left, so 1
+# of 2 is, 1 of 3 isn't (SPENDING_TRIGGER_POLICY); everything else is
+# declined and counted.
+THUM_ROWS_OWNER = {"name": "Thum", "_is_player": True}
+AN_ENEMY = {"name": "Goblin"}
+AN_ALLY = {"name": "Ymira", "_is_player": True}
+PRONE = EffectOption(name="Topple", kind=OptionKind.WEAPON, condition="Prone")
+ON_A_HIT = CombatTrigger(event=TriggerEvent.HIT)
+
+
+def _firing(
+    *,
+    option: EffectOption = PRONE,
+    trigger: CombatTrigger = ON_A_HIT,
+    target: dict = AN_ENEMY,
+    costs: bool = False,
+    uses: Uses | None = None,
+    action: ActionCost | None = None,
+    owner: dict = THUM_ROWS_OWNER,
+    why: str = "",
+) -> HitFiring:
+    row = TriggerRow(
+        name=option.name,
+        trigger=trigger,
+        option=option,
+        costs=costs,
+        uses=uses,
+        action=action,
+    )
+    outcome = AttackOutcome(owner, target, True)
+    return HitFiring(owner, target, row, TriggerMode.ASK, outcome, why=why)
+
+
+def _answer(firing: HitFiring) -> SimulationAsker:
+    """An Asker that has answered `firing` alone, which it used if its
+    TriggerChoice applies it, and counted as used or declined."""
+    asker = SimulationAsker()
+    choice = asker.answer_triggers([firing])
+    used = any(f is firing for f in choice.apply)
+    assert used == (asker.accepted[firing.row.name] == 1)
+    assert used != (asker.declined[firing.row.name] == 1)
+    return asker
+
+
+def test_a_trigger_that_spends_nothing_is_used_on_the_enemy_hit():
+    assert _answer(_firing()).accepted == {"Topple": 1}
+
+
+def test_a_monster_s_trigger_is_used_on_a_player_it_hit():
+    firing = _firing(owner=AN_ENEMY, target=THUM_ROWS_OWNER)
+    assert _answer(firing).accepted == {"Topple": 1}
+
+
+def test_a_condition_the_core_could_not_check_is_declined():
+    # Frenzy's "your Rage is active": the simulator never rages.
+    unchecked = _firing(why="if your Rage is active")
+    assert _answer(unchecked).declined == {"Topple": 1}
+
+
+def test_a_trigger_that_answers_another_creature_is_declined():
+    # A monster's Shield (2/Day) as it's hit: its row says no Reaction.
+    hit_by = CombatTrigger(event=TriggerEvent.HIT_BY)
+    assert _answer(_firing(trigger=hit_by)).declined == {"Topple": 1}
+
+
+def test_a_trigger_with_half_its_uses_left_is_used():
+    firing = _firing(costs=True, uses=Uses(left=1, most=2))
+    assert _answer(firing).accepted == {"Topple": 1}
+
+
+def test_a_trigger_with_less_than_half_its_uses_left_is_declined():
+    firing = _firing(costs=True, uses=Uses(left=1, most=3))
+    assert _answer(firing).declined == {"Topple": 1}
+
+
+def test_a_trigger_that_spends_a_spell_slot_is_declined():
+    # A spell's row costs a slot, which it doesn't count: no uses to judge.
+    firing = _firing(costs=True, uses=None)
+    assert _answer(firing).declined == {"Topple": 1}
+
+
+def test_a_trigger_that_takes_a_reaction_is_declined():
+    firing = _firing(action=ActionCost.REACTION)
+    assert _answer(firing).declined == {"Topple": 1}
+
+
+def test_a_trigger_aimed_at_another_creature_is_declined():
+    leaps = CombatTrigger(event=TriggerEvent.HIT, aim=TriggerAim.ANOTHER)
+    assert _answer(_firing(trigger=leaps)).declined == {"Topple": 1}
+
+
+def test_a_trigger_on_an_ally_is_declined():
+    assert _answer(_firing(target=AN_ALLY)).declined == {"Topple": 1}
+
+
+def test_a_trigger_that_puts_nothing_on_a_creature_is_declined():
+    push = EffectOption(name="Push", kind=OptionKind.WEAPON)
+    assert _answer(_firing(option=push)).declined == {"Push": 1}
+
+
+def test_each_firing_of_one_question_is_answered_by_itself():
+    used = _firing()
+    slot = _firing(option=replace(PRONE, name="Ensnaring Strike"), costs=True)
+    asker = SimulationAsker()
+    choice = asker.answer_triggers([used, slot])
+    assert choice.apply == (used,)
+    assert asker.accepted == {"Topple": 1}
+    assert asker.declined == {"Ensnaring Strike": 1}

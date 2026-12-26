@@ -123,8 +123,8 @@ def counter_lines(title: str, counts: dict[str, int]) -> list[str]:
 def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
     """The lines the command prints for `report`, a batch of `encounter`'s
     fights played with `seed`: the header, the outcomes, the rounds, each
-    player character and then each other combatant, and what wasn't
-    simulated."""
+    player character and then each other combatant, the triggers accepted,
+    and what wasn't simulated."""
     runs = report.runs
     lines = [f"Encounter: {encounter}, {runs} runs, seed {seed}"]
     lines.append(f"Tactic: {report.tactic}")
@@ -164,8 +164,11 @@ def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
     for name in others:
         lines.append(f"  {name:<{width}}  {report.drops_to_0[name]:>6}")
 
-    not_simulated = report.not_simulated
     lines.append("")
+    lines.append("Used:")
+    lines += counter_lines("Triggers accepted", report.triggers_accepted)
+    lines.append("")
+    not_simulated = report.not_simulated
     lines.append("Not simulated:")
     lines += counter_lines("Triggers declined", not_simulated.declined)
     lines += counter_lines("Not used, out of what it spends", not_simulated.refused)

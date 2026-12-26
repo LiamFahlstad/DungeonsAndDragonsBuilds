@@ -21,6 +21,7 @@ def _report() -> Report:
         deaths=Counter({"Ann": 1, "Bo": 0}),
         drops_to_0=Counter({"Ann": 2, "Bo": 0, "Goblin 1": 4}),
         rounds=[2, 4, 4, 6],
+        triggers_accepted=Counter({"Slow": 2, "Sneak Attack": 6}),
         not_simulated=NotSimulated(
             declined=Counter({"Topple": 3, "Sneak Attack": 5, "Frenzy": 3}),
             prompts=Counter({"OpportunityAttackPrompt": 2}),
@@ -100,6 +101,10 @@ def test_each_not_simulated_counter_is_sorted_highest_first_then_by_name():
     assert _section(lines, "Nothing the tactic can use:") == ["Priest"]
 
 
+def test_the_triggers_accepted_are_sorted_highest_first():
+    assert _section(_lines(), "Triggers accepted:") == ["6  Sneak Attack", "2  Slow"]
+
+
 def _lineup(*args: str) -> Lineup:
     parser = make_parser()
     return lineup_from(parser, parser.parse_args(["test_fight", *args]))
@@ -176,6 +181,8 @@ def test_one_run_of_an_encounter_prints_every_section(capsys):
         "Rounds: mean",
         "Player characters (fights died in, times dropped to 0 Hit Points):",
         "Other combatants (times dropped to 0 Hit Points):",
+        "Used:",
+        "Triggers accepted:",
         "Not simulated:",
         "Nothing the tactic can use:",
     ]:

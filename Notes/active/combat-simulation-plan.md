@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | Not started |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26 |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -804,3 +804,110 @@ with it, next to `balance-monster`, which scores one stat block.
   fail a test. `code-reviewer`: no bugs; its gaps fixed (the UnknownPlayer
   path tested, `on_run` tested in the runner's own tests) or logged
   (DI-210, the empty side), its nits taken.
+
+- **R24 (step 4, slice 1: which offered trigger is used, 2026-12-26).**
+  Step 4 sliced, as R15 sliced step 3:
+  1. Triggers: which one the core offers is used (this slice).
+  2. Bonus Actions: one a turn beside the Action (Healing Word, Rage,
+     Hunter's Mark, Hex), and how it shares the Bonus Action with a
+     trigger that takes one.
+  3. Riders that need what the tactic did: Rage active, Reckless Attack,
+     Flurry of Blows (Frenzy, Open Hand Technique), each a field the core
+     can check.
+  4. Healing beyond the dying, and the triggers that keep their owner up
+     (Relentless Endurance, Uncanny Metabolism).
+  5. Targets: a choice of target policy (the weakest, at random, the
+     biggest threat).
+
+  `combat/simulation/turn.py`'s `accepts_trigger(firing)`, from the
+  firing's fields alone (D2), behind three policy texts in
+  `ASKER_POLICIES` (TRIGGER_POLICY is gone):
+  - FREE_TRIGGER_POLICY: a row on its owner's own attack roll
+    (`OWN_ATTACK_EVENTS`: HIT, MISS, HIT_OR_MISS) that spends nothing
+    (`row.costs` False) is used on the enemy attacked (`on_party_side`
+    differs), if it puts something on a creature (the core's
+    `applies_nothing` is False), takes no Reaction, is aimed at that
+    target (`TriggerAim.TARGET`), and the core had no condition it
+    couldn't check (`firing.why` empty; its text isn't read).
+  - SPENDING_TRIGGER_POLICY: the same for a row with counted uses
+    (`row.uses`) while at least half are left (1 of 2 yes, 1 of 3 no).
+    Under either, a Bonus Action the row takes is spent with it (nothing
+    else uses one yet; slice 2 decides between them).
+  - DECLINED_TRIGGER_POLICY: everything else, counted in `declined` as
+    before. Among them a spell's row (Ensnaring Strike): it spends a slot,
+    but `TriggerRow.uses` is None for a spell, so there is nothing to judge
+    "half left" by. And every row that answers another creature's action
+    (HIT_BY, TAKES_DAMAGE, ATTACKS...): a monster's row has no
+    `action_cost` (DI-204), so its Shield (2/Day) would be taken with no
+    Reaction spent.
+  - `SimulationAsker.accepted` counts what was accepted, by row;
+    `Report.triggers_accepted` sums it; the command prints it as
+    "Used: Triggers accepted". Accepted, not used: the core can still
+    refuse one (OUT_OF_POLICY, a Bonus Action already spent), which lands
+    in `refused` too.
+  - The first version took a condition the core couldn't check as met
+    (Sneak Attack's ally within 5 feet). `code-reviewer` found what that
+    does: it also takes Frenzy with no Rage, all three Open Hand
+    Technique options on one hit with no Flurry of Blows, a Gore's Prone
+    with no charge, Colossus Slayer on an unhurt target. Those gates are
+    declined now; slice 3 gives the ones the simulator can meet fields.
+    Open Hand Technique's three rows are alternatives the core doesn't
+    mark as such: once its gate can pass, the policy needs "one of them".
+
+  Speed and effect, 100 runs each, seed 1:
+  - `time_loop_pr_drunk_oxe`: 108 s (R23: 133 s, beside pyright). The
+    same as R23 in every count: 100 party wins, 4.4 rounds (standard
+    deviation 0.8), Thomas dropped to 0 16 times, Mira 123. Longbow: Slow
+    is used 223 times (declined 223 in R23) and changes nothing: there's
+    no map, so Speed doesn't count yet (step 6). Ensnaring Strike is
+    still declined 223 times (a spell slot).
+  - `goblin_warband_ambush` (Obmar, Edmund, Clover, Gabriel, Thum, Kivi
+    and Greypaw against 3 Goblin Bosses, 2 Hexers, 6 Warriors, 2 Worgs),
+    before (TRIGGER_POLICY) and after: 956 s and 933 s, about 9.5 s a
+    fight (13 monsters, 11 rounds: `effect_options` again, R22); party
+    wins 98 / 98, monster wins 2 / 1, timed out 0 / 1; rounds 11.5 (2.5) /
+    11.1 (2.2); PC deaths Thum 8 / 3, Clover 5 / 4, Kivi 4 / 3, Gabriel
+    1 / 0, Obmar 0 / 2, Edmund 0 / 0; Kivi dropped to 0 702 / 693 times.
+    Hill's Tumble (Prone) used 160 times (declined 233 before). Still
+    declined: Warding Flare 5587 and Deflect
+    Attacks 1531 (Reactions), Sneak Attack 384 and Divine Smite (Paladin's
+    Smite) 305 (a condition the core couldn't check), Shield 239, the
+    Pushes 349 and 220 (nothing to put on a creature without a map),
+    Punch and Grab 220 (its gate). The deaths differ by a few fights in
+    100: noise, not an effect.
+  - What's left needs the core (each its own commit, approved first):
+    a spell row's slots as `TriggerRow.uses` (left, and at most when
+    rested: there's `max_pact_slots` but no rested spell slots), so
+    SPENDING_TRIGGER_POLICY covers Ensnaring Strike and the smite spells;
+    AttackOutcome saying melee or ranged (Divine Smite's "melee attack"
+    asks, since `attack_made_with` gives only `weapon_attack`); and
+    monster rows' Reaction cost (DI-204). Sneak Attack's ally within 5
+    feet needs where creatures stand (step 6), or a named assumption.
+  Tests: `test_turn.py`'s trigger tests (one per case: free used, half
+  uses used, under half declined, a spell slot declined, a Reaction, a
+  row on another creature, on an ally, putting nothing, an unchecked
+  condition, answering another creature, a monster's row on a player,
+  one question answered row by row), `test_runner.py`'s sums (Sneak
+  Attack declined under the policy; accepted with `accepts_trigger`
+  patched to take all), `test_simulate_encounter.py`'s new section.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4281 passed,
+  13 failed (DI-195's two, DI-209's ten, and the runner's sum test, which
+  still expected Sneak Attack accepted after the review's fix; split, then
+  `tests/combat/simulation` + `tests/tools` 88 passed); pyright 0 errors on
+  `combat`, the script and the changed tests; importing the script loads
+  no PyQt6; 15 mutants (applies nothing, the Reaction, the aim, the side
+  check and its comparison, the cost, half as `>` and as always, own
+  attack events, the condition the core couldn't check, no uses, nothing
+  applied, nothing counted, the runner's sum, the report's section) each
+  fail a test; one survivor (`uses.left > 0`, redundant: a row at 0 of 0
+  is refused by the core) was removed. `code-reviewer`: three bugs in the
+  first version (unchecked gates taken as met, Open Hand's alternatives,
+  monster Reactions, above) fixed; its gaps (accepted is not used, what
+  goes on its owner) said here and in the policy texts; its nits taken (a
+  monster-owner test, the section's layout). Its re-review of the fixes:
+  no bugs; the Bonus Action clause moved to cover both policies, the
+  Asker's docstring says an accepted row can also be refused, two test
+  comments reworded; then `test_turn.py`, `test_runner.py` and
+  `test_simulate_encounter.py` 60 passed, pyright 0 errors on
+  `combat/simulation`.

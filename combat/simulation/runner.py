@@ -79,7 +79,8 @@ class Report:
     a key, 0 for one who never died: its keys are who the player characters
     are), the times each of the run's
     combatants dropped to 0 Hit Points (drops_to_0, by name), each fight's
-    rounds, what wasn't simulated, and the rules that played the fights:
+    rounds, the triggers the Asker used (triggers_accepted, by row), what
+    wasn't simulated, and the rules that played the fights:
     the tactic's name, and the Asker's and the tactic's policies."""
 
     tactic: str
@@ -89,6 +90,7 @@ class Report:
     deaths: Counter[str] = field(default_factory=Counter)
     drops_to_0: Counter[str] = field(default_factory=Counter)
     rounds: list[int] = field(default_factory=list)
+    triggers_accepted: Counter[str] = field(default_factory=Counter)
     not_simulated: NotSimulated = field(default_factory=NotSimulated)
 
     @property
@@ -130,6 +132,7 @@ class Report:
             self.wipe_outs += 1
         for char in played.combatants:
             self.drops_to_0[char["name"]] += char["stats"]["times_downed"]
+        self.triggers_accepted.update(played.sim.asker.accepted)
         not_simulated = self.not_simulated
         not_simulated.declined.update(played.sim.asker.declined)
         not_simulated.refused.update(played.sim.asker.refused)
