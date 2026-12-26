@@ -216,6 +216,48 @@ def test_an_attacks_kind_fits_what_a_trigger_asks_for(wanted, kind, fits):
     assert kind_fits(wanted, kind) is fits
 
 
+@pytest.mark.parametrize(
+    "wanted, kind, delivery, fits",
+    [
+        (AttackKind.MELEE, AttackKind.WEAPON, AttackKind.MELEE, True),
+        (AttackKind.MELEE, AttackKind.WEAPON, AttackKind.RANGED, False),
+        (AttackKind.RANGED, AttackKind.WEAPON, AttackKind.RANGED, True),
+        (AttackKind.RANGED, AttackKind.SPELL, AttackKind.MELEE, False),
+        (AttackKind.WEAPON, AttackKind.WEAPON, AttackKind.RANGED, True),
+        (AttackKind.MELEE, AttackKind.WEAPON, None, None),  # a thrown Handaxe
+    ],
+)
+def test_how_an_attack_is_made_settles_melee_or_ranged(wanted, kind, delivery, fits):
+    assert kind_fits(wanted, kind, delivery) is fits
+
+
+# A row on a melee attack's hit (Divine Smite's gate), with nothing else to
+# check: a weapon attack made in melee answers it, one made at range doesn't,
+# and one that can't be told is asked about.
+ON_A_MELEE_HIT = CombatTrigger(TriggerEvent.HIT, attacks=AttackKind.MELEE)
+
+
+def _melee_rider(delivery: AttackKind | None):
+    row = _row(uses=None, trigger=ON_A_MELEE_HIT, costs=False)
+    hit = _hit(_ogre(), kind=AttackKind.WEAPON, delivery=delivery)
+    firings, _ = _fire(hit, row=row)
+    return firings
+
+
+def test_a_melee_rider_needs_no_question_for_a_melee_weapon_attack():
+    (firing,) = _melee_rider(AttackKind.MELEE)
+    assert firing.why == ""
+
+
+def test_a_melee_rider_does_not_come_with_a_ranged_attack():
+    assert _melee_rider(AttackKind.RANGED) == []
+
+
+def test_a_melee_rider_asks_when_the_attack_could_be_either():
+    (firing,) = _melee_rider(None)
+    assert firing.why == "if it was a melee attack"
+
+
 # ---------------------------------------------------------------------------
 # The interpreter (6.2), on plain dicts
 

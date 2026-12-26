@@ -136,6 +136,11 @@ def test_a_melee_hit_is_answered_by_itself_a_ranged_one_not_at_all():
     assert firing.row.what == "5 Cold"
     assert fired(hit=True, kind=AttackKind.RANGED) == []
     assert fired(hit=False, kind=AttackKind.MELEE) == []
+    # A weapon attack says melee or ranged by how it was made.
+    (in_melee,) = fired(hit=True, kind=AttackKind.WEAPON, delivery=AttackKind.MELEE)
+    assert in_melee.mode is TriggerMode.AUTO
+    weapon_at_range = {"kind": AttackKind.WEAPON, "delivery": AttackKind.RANGED}
+    assert fired(hit=True, **weapon_at_range) == []
     # A hit typed in that doesn't say its kind: the GM is asked.
     (unknown,) = fired(hit=True)
     assert unknown.mode is TriggerMode.ASK

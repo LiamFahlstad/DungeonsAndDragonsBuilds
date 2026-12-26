@@ -467,6 +467,19 @@ Added with the simulator's player Concentration saves while combat/ui/ was out o
 **History**
 - 2026-12-25 main-session: found
 
+### CS-075 · Melee or ranged sits in two AttackOutcome fields: kind (the window's monster button) and delivery (the core)
+- **Status:** open
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `combat/ui/turn_panel_mixin.py:423`, `combat/fight/picked.py:47`
+- **Effort:** small
+- **Criticality:** low
+
+The window's monster action button builds AttackOutcome(kind=action.attack_kind), putting MELEE or RANGED in kind. The core's attack_made_with leaves kind None for a monster row and puts MELEE or RANGED in delivery. kind_fits gives the same answer either way today, but one fact has two homes, so a new reader of kind or delivery will miss half the cases. Fix: have the button pass delivery=action.attack_kind and leave kind None, like the core.
+
+**History**
+- 2026-12-26 main-session: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

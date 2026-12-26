@@ -43,7 +43,7 @@ from combat_effects.combat_effect import (
     RepeatSave,
 )
 from combat_effects.gates import CombatGates
-from combat_effects.modifiers import Evasion, Modifier
+from combat_effects.modifiers import AttackKind, Evasion, Modifier
 from combat_effects.triggers import CombatTrigger
 from engine.creatures.monster_abilities import AttackDistances
 
@@ -309,6 +309,11 @@ class EffectOption:
     # Strike's isn't, and None when it can't be told (a spell can grant a
     # weapon attack, a monster's attack doesn't say).
     weapon_attack: bool | None = None
+    # Whether the attack is a melee or a ranged one (AttackKind.MELEE or
+    # RANGED), None when that can't be told (a Melee weapon with Thrown, a
+    # monster's melee or ranged attack): what a trigger's "melee attack"
+    # is checked by, from the hit's pick (attack_made_with).
+    delivery: AttackKind | None = None
     # The weapon its attack is made with, by name: a weapon's own row, or a
     # spell's with the weapon used in the casting (True Strike, 9.11), for
     # what comes after that weapon's attack (its mastery, Sneak Attack's type).

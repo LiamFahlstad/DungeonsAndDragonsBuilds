@@ -946,3 +946,54 @@ with it, next to `balance-monster`, which scores one stat block.
   49 spell rows, a Wizard 3 / Warlock 3's Shield `Uses(8, 8)` (4 + 2 spell
   slots and 2 Pact slots); its nit taken (the slot keys read directly),
   then the slot tests and `tests/combat/lasting_effects` 742 passed.
+
+- **R26 (step 4, before slice 2: melee or ranged on an attack, in the core, 2026-12-26).**
+  The second of R24's core changes, approved by the user as its own
+  commit. An attack's `AttackKind` says weapon, unarmed or spell, so a
+  trigger gated on "melee attack" (Divine Smite, Armor of Agathys) couldn't
+  be checked for a weapon attack and asked. Now:
+  - `delivery: AttackKind | None` (MELEE, RANGED or None) on `EffectOption`
+    (`combat/fight/saves.py`) and `AttackOutcome`
+    (`combat/lasting_effects/outcomes.py`); `picked.py`'s
+    `attack_made_with` takes it from the hit's pick, as it takes `row` and
+    `weapon`, so the window's Use / Cast dialog, which builds its own
+    `CustomEffect`, gets it too. `triggers.py`'s `kind_fits(wanted,
+    kind, delivery)` settles MELEE or RANGED by it when it's known; both
+    callers (a row's trigger, a badge's WhenHit) pass it.
+  - Set by `weapon_rows.py`'s `weapon_delivery` for a player's weapon rows
+    (a Ranged weapon RANGED, a Melee weapon with Thrown None, any other
+    Melee weapon MELEE, an Unarmed Strike being Simple Melee), MELEE for a
+    weapon effect that says "a melee attack with it" (Booming Blade, with
+    a Dagger too), and by `described.py` for monster, spell and feature
+    rows from the effect's own `CombatEffect.attack_kind` (only a reach
+    MELEE, only a range RANGED, both or neither None).
+  - The window's own hit paths that build `AttackOutcome` without
+    `attack_made_with` (`combat/ui`) leave it None, as before; the Use /
+    Cast path asks fewer melee-or-ranged questions, and doesn't offer a
+    melee-only row on a ranged hit (Divine Smite on a Longbow hit). The
+    window's monster button still puts melee or ranged in `kind` (CS-075).
+    A thrown Javelin still asks Divine Smite's question: DI-211.
+  Tests: `tests/combat/fight/picker/test_attack_delivery.py` (new: the
+  weapons by the 2024 rules, the real rows of Hanna,
+  Clover's Green-Flame Blade and Booming Blade with a Dagger, a Goblin
+  Warrior, a picked row's hit),
+  `test_hit_triggers.py` (`kind_fits` with a delivery; a melee rider
+  unasked, absent at range, asked for a thrown weapon),
+  `test_badge_hit_triggers.py` (Armor of Agathys by delivery);
+  `tests/combat/ui/test_effect_options.py`'s stand-in weapon gains
+  `traits`, which the weapon row now reads.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4311 passed,
+  12 failed (DI-195's two, DI-209's ten; the first run's seven more were
+  `test_effect_options.py`'s stand-in weapon, which had no `traits`);
+  pyright 0 errors on `combat` and the changed tests; 11 mutants (the
+  delivery check and its answer, both callers, a Ranged weapon, Thrown, the
+  weapon row's and the cantrip row's field, a melee-only effect, the
+  described row's field, the pick's delivery) each fail a test, one
+  survivor (an Unarmed Strike clause, redundant: it's Simple Melee)
+  removed. `code-reviewer` (570 stat blocks' attacks agree with their
+  text, every build's weapon rows probed): the window's dialog left out
+  (fixed in `attack_made_with`), `stated_delivery` repeating
+  `CombatEffect.attack_kind` (dropped), a melee-only effect with a weapon
+  that could be thrown (fixed), melee or ranged in two fields (CS-075),
+  its nits taken.

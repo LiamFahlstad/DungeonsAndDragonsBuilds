@@ -46,12 +46,13 @@ _ATTACK_KINDS: dict[bool | None, AttackKind | None] = {
 
 def attack_made_with(effect: CustomEffect) -> dict:
     """What a hit of `effect`'s tells its triggers about the attack
-    (AttackOutcome's kind, row and weapon): a weapon's or an Unarmed
+    (AttackOutcome's kind, delivery, row and weapon): a weapon's or an Unarmed
     Strike's, the picker row it was made with (kept on a Times copy, which
     drops the pick), and the weapon (a spell's too: True Strike's)."""
     pick = effect.pick
     return {
         "kind": _ATTACK_KINDS.get(effect.weapon_attack),
+        "delivery": pick.delivery if pick is not None else None,
         "row": pick.name if pick is not None else effect.row,
         "weapon": pick.weapon if pick is not None else "",
     }

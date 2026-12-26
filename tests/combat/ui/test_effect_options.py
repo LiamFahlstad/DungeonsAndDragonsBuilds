@@ -42,7 +42,12 @@ from combat.fight.new_combatant import (
     combatant_from_stat_block,
 )
 from rules.dice import Dice
-from rules.weapons import WeaponDamageRolls, WeaponDamageTypes
+from rules.weapons import (
+    WeaponDamageRolls,
+    WeaponDamageTypes,
+    WeaponTraits,
+    WeaponType,
+)
 from engine.features.extra_damage import ExtraDamage
 from tests._combat_ui import described
 from combat.lasting_effects.active_effects import UntilTurn
@@ -375,6 +380,7 @@ def _weapon(die: str, bonus: int, extra=()):
         extra_damage=list(extra),
         mastery=None,
         is_unarmed_strike=False,
+        traits=WeaponTraits(WeaponType.MARTIAL_MELEE, frozenset()),
         calculate_total_attack_roll_bonus_int=lambda sheet: 5,
         get_damage_roll=lambda sheet: WeaponDamageRolls(Dice.parse(die)),
         calculate_damage_bonus_int=lambda sheet: bonus,

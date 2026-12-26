@@ -77,7 +77,8 @@ class AttackOutcome(TriggerOutcome):
     """One attack roll's outcome against one target, as a hit path saw it:
     `hit` (None: it couldn't be checked, so the GM applied it as a hit),
     a Critical Hit, the attack's `kind` (None: not known, as for a typed
-    roll or a monster's attack), the `row` and the `weapon` it was made
+    roll or a monster's attack), whether it was a melee or a ranged one
+    (`delivery`, None: not known), the `row` and the `weapon` it was made
     with ("" if not known; True Strike's row is made with a Longsword), and
     the damage the target took after Resistance and Immunity (None).
 
@@ -89,6 +90,7 @@ class AttackOutcome(TriggerOutcome):
     hit: bool | None
     critical: bool = False
     kind: AttackKind | None = None
+    delivery: AttackKind | None = None
     row: str = ""
     weapon: str = ""
     damage_dealt: int | None = None

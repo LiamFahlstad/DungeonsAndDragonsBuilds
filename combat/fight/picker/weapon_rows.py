@@ -20,8 +20,9 @@ import attr
 
 from combat.turns import ActionCost
 from rules.dice import Dice
-from rules.weapons import WeaponDamageRolls
+from rules.weapons import WeaponDamageRolls, WeaponProperty
 from combat_effects.combat_effect import EffectRoll, WeaponAttack
+from combat_effects.modifiers import AttackKind
 from combat_effects.triggers import TriggerAim, TriggerEvent
 from engine.items.unarmed_strike_effects import (
     UNARMED_STRIKE_RULES,
@@ -190,8 +191,24 @@ def weapon_option(char: dict, weapon: AbstractWeapon, sheet: Character) -> Effec
         # "A weapon attack is an attack roll made with a weapon" (Rules
         # Glossary); an Unarmed Strike isn't one.
         weapon_attack=not weapon.is_unarmed_strike,
+        delivery=weapon_delivery(weapon),
         weapon=weapon.name,
     )
+
+
+def weapon_delivery(weapon: AbstractWeapon) -> AttackKind | None:
+    """How an attack with the weapon is made: RANGED with a Ranged weapon,
+    MELEE with a Melee weapon (an Unarmed Strike is one), and None with a Melee
+    weapon that has Thrown, which can make either (the Thrown property: it
+    can be thrown to make a ranged attack)."""
+    traits = weapon.traits
+    if traits.is_ranged:
+        return AttackKind.RANGED
+    if WeaponProperty.THROWN in traits.properties:
+        return None
+    if traits.is_melee:
+        return AttackKind.MELEE
+    return None
 
 
 def fits(weapon: AbstractWeapon, attack: WeaponAttack, sheet: Character) -> bool:
@@ -301,6 +318,9 @@ def _with_weapon(
         # "A weapon attack is an attack roll made with a weapon" (Rules
         # Glossary); an Unarmed Strike isn't one.
         weapon_attack=not weapon.is_unarmed_strike,
+        # "Make a melee attack with it" (Booming Blade) is one even with a
+        # weapon that could be thrown.
+        delivery=AttackKind.MELEE if attack.melee else weapon_delivery(weapon),
     )
 
 

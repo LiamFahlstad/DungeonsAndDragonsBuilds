@@ -171,6 +171,7 @@ def described_option(
         ignores_cover=effect.ignores_cover,
         gates=effect.gates,
         distances=AttackDistances.stated_by(effect),
+        delivery=effect.attack_kind,
         row_name=row_name,
         slot_level=slot_level,
         spell_level=spell_level,

@@ -127,12 +127,21 @@ _KINDS: dict[AttackKind, tuple[set[AttackKind], set[AttackKind]]] = {
 }
 
 
-def kind_fits(wanted: AttackKind, kind: AttackKind | None) -> bool | None:
-    """Whether an attack of `kind` is one of the `wanted` kind; None when
-    that can't be told (the kind isn't known, or doesn't say: a weapon
-    attack asked about being melee)."""
+# The kinds that say how an attack is made rather than with what.
+DELIVERIES = (AttackKind.MELEE, AttackKind.RANGED)
+
+
+def kind_fits(
+    wanted: AttackKind, kind: AttackKind | None, delivery: AttackKind | None = None
+) -> bool | None:
+    """Whether an attack of `kind`, made as `delivery` (MELEE, RANGED or
+    None), is one of the `wanted` kind; None when that can't be told (the
+    kind isn't known, or doesn't say: a weapon attack whose delivery isn't
+    known asked about being melee)."""
     if wanted is AttackKind.ANY or wanted is kind:
         return True
+    if wanted in DELIVERIES and delivery is not None:
+        return wanted is delivery
     if kind is None or kind is AttackKind.ANY:
         return None
     surely, never = _KINDS[kind]
@@ -365,7 +374,7 @@ def badge_hit_firings(
         return []
     found: list[HitFiring] = []
     for record, modifier in when_hit_badges(bearer, outcome.badges_at_hit):
-        fits = kind_fits(modifier.attacks, outcome.kind)
+        fits = kind_fits(modifier.attacks, outcome.kind, outcome.delivery)
         if fits is False:
             continue
         row = row_of(bearer, record, modifier)
@@ -474,7 +483,7 @@ def _firing(
         if not attack.row:
             why.append(f"if it was {trigger.after}")
     if attack is not None:
-        fits = kind_fits(trigger.attacks, attack.kind)
+        fits = kind_fits(trigger.attacks, attack.kind, attack.delivery)
         if fits is False:
             return None
         if fits is None:
