@@ -90,7 +90,7 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
         for option in options:
             if option.trigger is None:
                 continue
-            uses = _trigger_row_uses(char, option)
+            uses = row_uses(char, option)
             # A feature's row per weapon is asked as itself (Retaliation's
             # Greataxe or Handaxe), counted once a turn as its feature.
             own = option.weapon and option.kind != OptionKind.WEAPON and option.row_name
@@ -153,10 +153,10 @@ def regained_uses(char: dict, regain: CombatRegain) -> int:
     return back if regain.count is None else min(back, regain.count)
 
 
-def _trigger_row_uses(char: dict, option: EffectOption) -> Uses | None:
-    """The uses left and at most of what a triggered row spends: a feature's
-    uses, or a monster's limited action (none left once it's spent). None
-    when it spends nothing counted."""
+def row_uses(char: dict, option: EffectOption) -> Uses | None:
+    """The uses left and at most of what char's picker row spends: a
+    feature's uses, or a monster's limited action (none left once it's
+    spent). None when it spends nothing counted."""
     if option.kind == OptionKind.FEATURE and option.counts_uses:
         name = option.feature_name or option.name
         feature = owned_feature(char, name)
