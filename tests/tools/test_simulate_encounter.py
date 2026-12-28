@@ -21,6 +21,7 @@ def _report() -> Report:
         deaths=Counter({"Ann": 1, "Bo": 0}),
         drops_to_0=Counter({"Ann": 2, "Bo": 0, "Goblin 1": 4}),
         rounds=[2, 4, 4, 6],
+        bonus_actions_used=Counter({"Rage": 3, "Divine Favor": 5}),
         triggers_accepted=Counter({"Slow": 2, "Sneak Attack": 6}),
         not_simulated=NotSimulated(
             declined=Counter({"Topple": 3, "Sneak Attack": 5, "Frenzy": 3}),
@@ -99,6 +100,10 @@ def test_each_not_simulated_counter_is_sorted_highest_first_then_by_name():
     assert _section(lines, "Prompts left for the GM:") == ["2  OpportunityAttackPrompt"]
     assert _section(lines, "Not used, out of what it spends:") == ["none"]
     assert _section(lines, "Nothing the tactic can use:") == ["Priest"]
+
+
+def test_the_bonus_actions_used_are_sorted_highest_first():
+    assert _section(_lines(), "Bonus Actions:") == ["5  Divine Favor", "3  Rage"]
 
 
 def test_the_triggers_accepted_are_sorted_highest_first():
@@ -182,6 +187,7 @@ def test_one_run_of_an_encounter_prints_every_section(capsys):
         "Player characters (fights died in, times dropped to 0 Hit Points):",
         "Other combatants (times dropped to 0 Hit Points):",
         "Used:",
+        "Bonus Actions:",
         "Triggers accepted:",
         "Not simulated:",
         "Nothing the tactic can use:",

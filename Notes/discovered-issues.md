@@ -837,6 +837,43 @@ Each is cast 'immediately after hitting a target with a Melee weapon or an Unarm
 - 2026-12-26 combat-simulation-R28: found
 - 2026-12-26 combat-simulation-R28: The other seven smite classes are in content/spells/spell_classes/level1.py to level5.py (one file per spell level).
 
+### DI-213 · Self-range Bonus Action rows (Expeditious Retreat, Swift Quiver, Bladesong) have no targets_self, so they go on the selected target
+- **Status:** open
+- **Area:** spell-combat-effects
+- **Where:** `content/spells/spell_classes`
+- **Effort:** small
+- **Criticality:** low
+
+A Bonus Action listing over every build (effect_options) shows Expeditious Retreat and Swift Quiver (Range: Self) and Bladesong (it affects you) with EffectOption.targets_self False, while Rage, Divine Favor and Armor of Agathys have it True. Picked with an enemy selected, the effect lands on the enemy. Fix: targets_self=True in their CombatEffects (spell classes; Bladesong's feature).
+
+**History**
+- 2026-12-26 main-session: found
+
+### DI-214 · A potion's picker row spends nothing (counts_uses False): drinking it never uses it up
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/picker`
+- **Effort:** medium
+- **Criticality:** medium
+
+Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_self) have counts_uses False and no counted uses, so the core lets them be used again and again; the window leaves taking the potion out of the inventory to the GM. A simulated fight with no GM can't count them. Fix: count a carried potion as the row's uses (how many the inventory holds), spent by using it.
+
+**History**
+- 2026-12-26 main-session: found
+- 2026-12-28 main-session: criticality medium; Worse than first written: Potion of Invisibility ends when its drinker attacks, so a simulated Kivi drinks it again on later turns (8 drinks in a 16-turn probe); the simulator's Bonus Action rule takes it, since it spends nothing counted. Batches with a potion carrier are inflated until it's counted.
+
+### DI-215 · The fight core lets a creature expend two spell slots on one turn (a Bonus Action spell, then an Action spell)
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/resources.py`
+- **Effort:** medium
+- **Criticality:** low
+
+2024 Player's Handbook, Casting Spells: 'One Spell with a Spell Slot per Turn: On a turn, you can expend only one spell slot to cast a spell.' Nothing in combat/fight checks it: effect_lacks (resources.py) checks the action and the slot level only. Now that the simulator casts a Bonus Action spell (Divine Favor, Armor of Agathys) before its Action, a caster whose best Action is a levelled spell casts both on one turn. Fix: count the slots expended this turn (beside action_uses, reset as the turn starts) and add a lack for a second, which the window would ask about and the simulator would refuse (OUT_OF_POLICY).
+
+**History**
+- 2026-12-28 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

@@ -15,17 +15,36 @@ from combat.fight.conditions import incapacitated_by
 from combat.fight.health import ALIVE, DYING, death_state
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.resources import effect_lacks
-from combat.fight.saves import AmountKind, CustomEffect, EffectOption, save_modifier
+from combat.fight.saves import (
+    AmountKind,
+    CustomEffect,
+    EffectOption,
+    condition_names,
+    save_modifier,
+)
 from combat.lasting_effects.sides import on_party_side
-from combat.simulation.turn import RowUse, SimulatedFight
+from combat.simulation.turn import (
+    RowUse,
+    SimulatedFight,
+    can_spend_on,
+    needs_concentration_held,
+)
 from combat.turns import ActionCost
 from combat_effects.combat_effect import EffectRoll
 from rules.dice import DiceRollCondition, Die
 from rules.odds import attack_hit_chance, critical_hit_chance, probability_of_success
 
-ACTIONS_ONLY_POLICY = (
-    "only a row that takes an Action is used, and only one a turn: no Bonus"
-    " Action, Reaction or rider"
+BONUS_ACTION_POLICY = (
+    "first, one Bonus Action a turn: the first row that takes one, goes on"
+    " its user and gives it a condition that outlasts the turn (Rage, Divine"
+    " Favor, Armor of Agathys), while it has none of those already, needs no"
+    " concentration while it is concentrating, and spends nothing or has at"
+    " least half of its counted uses or spell slots left; never one that only"
+    " heals or harms (Healing Word, Flurry of Blows), lasts the turn alone"
+    " (Dash, Dodge) or goes on another creature (Hunter's Mark, Bless)"
+)
+ONE_ACTION_POLICY = (
+    "then one row that takes an Action is used a turn: no Reaction or rider"
 )
 HEAL_DYING_POLICY = (
     "a dying ally is healed first, the one with the most failed Death Saving"
@@ -49,9 +68,10 @@ _NEUTRAL = DiceRollCondition.NEUTRAL
 
 @dataclass
 class HealThenWeakest:
-    """The first tactic: HEAL_DYING_POLICY, else DAMAGE_POLICY, by
-    ACTIONS_ONLY_POLICY and AREA_POLICY. A creature that can't take actions
-    (is Incapacitated) uses nothing.
+    """The first tactic: a Bonus Action by BONUS_ACTION_POLICY
+    (bonus_action), then HEAL_DYING_POLICY, else DAMAGE_POLICY, by
+    ONE_ACTION_POLICY and AREA_POLICY (called as the turn's Choice). A
+    creature that can't take actions (is Incapacitated) uses nothing.
 
     A damage row it can't judge is passed over, and counted in `skipped` by
     row name each time it is: one whose roll has no DC or attack bonus (the
@@ -60,7 +80,8 @@ class HealThenWeakest:
 
     name: ClassVar[str] = "heal the dying, then hit the weakest"
     policies: ClassVar[tuple[str, ...]] = (
-        ACTIONS_ONLY_POLICY,
+        BONUS_ACTION_POLICY,
+        ONE_ACTION_POLICY,
         HEAL_DYING_POLICY,
         DAMAGE_POLICY,
         AREA_POLICY,
@@ -79,6 +100,18 @@ class HealThenWeakest:
         if use is None:
             use = self.hit_weakest_enemy(sim, actor, rows)
         return use
+
+    def bonus_action(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
+        """What actor uses as its Bonus Action, before the rest of its turn:
+        its first row that is_lasting_bonus_action, on itself; None when it
+        has none, or is Incapacitated."""
+        if incapacitated_by(actor) is not None:
+            return None
+        for _, rows in effect_options(actor, all_spells=()):
+            for row in rows:
+                if is_lasting_bonus_action(actor, row):
+                    return RowUse(actor, row, (actor,))
+        return None
 
     def hit_weakest_enemy(
         self, sim: SimulatedFight, actor: dict, rows: list[EffectOption]
@@ -132,16 +165,52 @@ def has_damage_action(sim: SimulatedFight, actor: dict) -> bool:
     return False
 
 
+def is_lasting_bonus_action(actor: dict, row: EffectOption) -> bool:
+    """Whether actor's row is one BONUS_ACTION_POLICY uses: it takes a Bonus
+    Action, goes on actor itself, gives it at least one condition, for a
+    duration (not until a turn), none of which it has already; it doesn't
+    need concentration while actor is concentrating, and the spending rule
+    allows it (turn.py's can_spend_on)."""
+    if not takes_a_bonus_action(actor, row) or not row.targets_self:
+        return False
+    given = condition_names(row.condition)
+    if not given or row.duration_seconds is None or row.until is not None:
+        return False
+    for condition in given:
+        if condition in actor["conditions"]:
+            return False
+    if needs_concentration_held(row, actor):
+        return False
+    return can_spend_on(actor, row)
+
+
 def takes_an_action(char: dict, row: EffectOption) -> bool:
-    """Whether using char's row takes its Action: a monster's row when it's
-    one of its stat block's Actions (a monster's rows carry no action_cost),
-    any other row by its action_cost."""
+    """Whether using char's row takes its Action (takes_action_of)."""
+    return takes_action_of(char, row, ActionCost.ACTION)
+
+
+def takes_a_bonus_action(char: dict, row: EffectOption) -> bool:
+    """Whether using char's row takes its Bonus Action (takes_action_of)."""
+    return takes_action_of(char, row, ActionCost.BONUS_ACTION)
+
+
+# Where a monster's stat block lists the abilities that take each action.
+_STAT_BLOCK_LISTS = {
+    ActionCost.ACTION: "actions",
+    ActionCost.BONUS_ACTION: "bonus_actions",
+}
+
+
+def takes_action_of(char: dict, row: EffectOption, cost: ActionCost) -> bool:
+    """Whether using char's row takes `cost` (an Action or a Bonus Action):
+    a monster's row when its stat block lists it with those (a monster's rows
+    carry no action_cost), any other row by its action_cost."""
     if row.monster_action is not None:
-        for ability in char.get("actions") or []:
+        for ability in char.get(_STAT_BLOCK_LISTS[cost]) or []:
             if ability.name == row.monster_action.name:
                 return True
         return False
-    return row.action_cost == ActionCost.ACTION
+    return row.action_cost == cost
 
 
 def lacks_what_it_spends(sim: SimulatedFight, user: dict, row: EffectOption) -> bool:

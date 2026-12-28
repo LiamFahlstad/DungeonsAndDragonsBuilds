@@ -166,6 +166,7 @@ def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
 
     lines.append("")
     lines.append("Used:")
+    lines += counter_lines("Bonus Actions", report.bonus_actions_used)
     lines += counter_lines("Triggers accepted", report.triggers_accepted)
     lines.append("")
     not_simulated = report.not_simulated

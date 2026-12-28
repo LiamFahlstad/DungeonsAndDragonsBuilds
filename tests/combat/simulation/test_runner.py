@@ -13,6 +13,9 @@ import random
 
 import pytest
 
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
+    Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
+)
 from builds.characters.y2024_fighter_champion_osric_ironheart import (
     Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
 )
@@ -37,6 +40,7 @@ from combat.simulation import turn
 from combat.simulation.turn import ASKER_POLICIES
 from combat_effects.combat_effect import CombatDamage
 from content.monsters.cr_0.monsters import GoblinWarrior
+from engine.character.character import Character
 from engine.creatures.monster_abilities.attacks import MeleeAttack
 from engine.creatures.monster_abilities.saving_throws import SavingThrowEffect
 from rules.abilities import Ability
@@ -59,6 +63,8 @@ NO_DC_BREATH = SavingThrowEffect(
 LIMIT = 20
 # A Rogue with Sneak Attack, which the Asker declines. Built once.
 THUM = Thum().build()
+# A Barbarian: Rage, a Bonus Action, lasts 10 minutes (100 rounds). Built once.
+YMIRA = Ymira().build()
 
 
 def _fixed_dice(monkeypatch):
@@ -241,10 +247,21 @@ def test_a_batch_sums_the_triggers_accepted(monkeypatch):
     assert two.not_simulated.declined["Sneak Attack"] == 0
 
 
-def _chapel() -> FightSetup:
-    """Thum against a Priest."""
+def test_a_batch_counts_the_bonus_actions_used(monkeypatch):
+    # Ymira against a Priest, which has no damaging Action: she Rages on
+    # her first turn, and her Rage outlasts a fight of at most 20 rounds,
+    # so once a fight.
+    _fixed_dice(monkeypatch)
+    one = run_batch(_chapel(YMIRA), runs=1, seed=1)
+    two = run_batch(_chapel(YMIRA), runs=2, seed=1)
+    assert one.bonus_actions_used == {"Rage": 1}
+    assert two.bonus_actions_used == {"Rage": 2}
+
+
+def _chapel(character: Character = THUM) -> FightSetup:
+    """A player character, Thum unless given, against a Priest."""
     return FightSetup(
-        characters=[THUM],
+        characters=[character],
         party_allies=[],
         ally_names=[],
         encounter=EncounterSpec(

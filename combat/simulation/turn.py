@@ -24,8 +24,10 @@ from combat.fight.initiative import initiative_outcomes, rolling_turns, start_fi
 from combat.fight.logger import RecordingLogger
 from combat.fight.outcome_triggers import collect_outcomes, resolve_outcome_triggers
 from combat.fight.picked import picked_effect
+from combat.fight.picker.trigger_rows import row_uses, spell_row_slots
+from combat.fight.resources import action_lack
 from combat.fight.row_user import RowUser
-from combat.fight.saves import EffectOption
+from combat.fight.saves import EffectOption, OptionKind
 from combat.fight.step import Step
 from combat.fight.summoning import SummonPick
 from combat.fight.trigger_answers import applies_nothing
@@ -54,7 +56,10 @@ FREE_TRIGGER_POLICY = (
     " the enemy attacked, if it puts something on a creature, takes no"
     " Reaction, has no condition the core couldn't check and needs no"
     " concentration while its owner is concentrating (casting it would end"
-    " the spell held); a Bonus Action it takes is spent with it"
+    " the spell held); a Bonus Action it takes is spent with it, so it is"
+    " declined on a turn whose Bonus Action is spent already (Ensnaring"
+    " Strike, Paladin's Smite after Rage or Divine Favor), and so is a"
+    " second one offered with the same attack"
 )
 SPENDING_TRIGGER_POLICY = (
     "such a trigger that spends a counted use (a feature's, a monster's"
@@ -66,7 +71,8 @@ DECLINED_TRIGGER_POLICY = (
     " counted (a monster's spell slot), answers what another creature did"
     " (Reactions), goes on its owner itself, on another creature or on its"
     " owner's side, puts nothing on a creature, needs concentration its"
-    " owner is already giving, or has a condition the core couldn't check"
+    " owner is already giving or an action it has spent this turn, or has a"
+    " condition the core couldn't check"
     " (an ally within 5 feet, Rage active)"
 )
 SUMMON_POLICY = "a summon spell makes the first creature it offers"
@@ -97,8 +103,10 @@ def accepts_trigger(firing: HitFiring) -> bool:
     left (counted_resource). Either only when it comes with its owner's own
     attack roll (OWN_ATTACK_EVENTS), goes on the enemy attacked, puts
     something on a creature, takes no Reaction, has no condition the core
-    couldn't check (`firing.why` is empty; what it says isn't read), and
-    doesn't need concentration while its owner is concentrating. Anything
+    couldn't check (`firing.why` is empty; what it says isn't read),
+    doesn't need concentration while its owner is concentrating, and takes
+    no action its owner has spent this turn (resources.py's action_lack: a
+    Bonus Action the turn used already). Anything
     else is declined (DECLINED_TRIGGER_POLICY), among them a row that
     spends something with no count, or none at most."""
     row = firing.row
@@ -111,14 +119,13 @@ def accepts_trigger(firing: HitFiring) -> bool:
         return False
     if on_party_side(firing.target) == on_party_side(firing.owner):
         return False
-    if option.concentration and is_concentrating(firing.owner):
+    if needs_concentration_held(option, firing.owner):
+        return False
+    if action_lack(firing.owner, row.action) is not None:
         return False
     if not row.costs:
         return True
-    counted = counted_resource(row)
-    if counted is None or counted.most == 0:
-        return False
-    return counted.left >= counted.most / 2
+    return has_half_left(counted_resource(row))
 
 
 def counted_resource(row: TriggerRow) -> Uses | None:
@@ -130,15 +137,49 @@ def counted_resource(row: TriggerRow) -> Uses | None:
     return row.slots
 
 
+def can_spend_on(char: dict, option: EffectOption) -> bool:
+    """Whether the spending rule lets char use its picker row `option`, as
+    accepts_trigger judges a triggered row: one that spends nothing (a
+    cantrip too) always; one that spends its own counted uses (a feature's,
+    a monster's limited action), or else a spell slot, while at least half
+    of them are left (has_half_left)."""
+    uses = row_uses(char, option)
+    if uses is not None:
+        return has_half_left(uses)
+    if not option.counts_uses or _is_cantrip(option):
+        return True
+    return has_half_left(spell_row_slots(char, option))
+
+
+def _is_cantrip(option: EffectOption) -> bool:
+    """Whether `option` casts a cantrip, which spends no spell slot."""
+    return option.kind == OptionKind.SPELL and option.spell_level == 0
+
+
+def has_half_left(counted: Uses | None) -> bool:
+    """Whether at least half of what a row spends is left: never with no
+    count (None) or none at most."""
+    if counted is None or counted.most == 0:
+        return False
+    return counted.left >= counted.most / 2
+
+
+def needs_concentration_held(option: EffectOption, owner: dict) -> bool:
+    """Whether using `option` would end a spell its owner is concentrating
+    on: it needs concentration, and its owner is concentrating already."""
+    return option.concentration and is_concentrating(owner)
+
+
 @dataclass
 class SimulationAsker:
     """The Asker of a fight with no GM, answering by the *_POLICY rules:
     go_ahead_anyway always says no (OUT_OF_POLICY), and keeps what was
     refused in `refused`, by what it was ("Cast Fireball"); answer_triggers
-    uses the firings accepts_trigger accepts (the *_TRIGGER_POLICY rules)
-    and declines the rest, kept in `accepted` and `declined` by row name
-    (an accepted one the core then can't pay for, a Bonus Action already
-    spent, is in `refused` too);
+    uses the firings accepts_trigger accepts (the *_TRIGGER_POLICY rules),
+    but for one taking an action another it uses takes already, and
+    declines the rest, kept in `accepted` and `declined` by row name
+    (one accepted that the core then can't pay for is dropped by the core
+    without asking, so it isn't in `refused`);
     pick_summon takes the first pick (SUMMON_POLICY); order_ties keeps
     each tie in the order asked, which never happens with ask_ties off
     (TIES_POLICY: the core orders it by Dexterity)."""
@@ -152,9 +193,9 @@ class SimulationAsker:
         return False
 
     def answer_triggers(self, firings: list[HitFiring]) -> TriggerChoice:
-        used = []
+        used: list[HitFiring] = []
         for firing in firings:
-            if accepts_trigger(firing):
+            if accepts_trigger(firing) and not _action_taken(firing, used):
                 used.append(firing)
                 self.accepted[firing.row.name] += 1
             else:
@@ -166,6 +207,18 @@ class SimulationAsker:
 
     def order_ties(self, ties: list[InitiativeTie]) -> list[InitiativeTie] | None:
         return ties
+
+
+def _action_taken(firing: HitFiring, used: list[HitFiring]) -> bool:
+    """Whether one of the firings `used` already takes the action `firing`
+    takes from the same owner (two Bonus Action triggers on one hit): the
+    core would apply the first and drop the second."""
+    if firing.row.action is None:
+        return False
+    for other in used:
+        if other.owner is firing.owner and other.row.action == firing.row.action:
+            return True
+    return False
 
 
 @dataclass
@@ -196,14 +249,16 @@ class RowUse:
 @dataclass
 class SimulatedFight:
     """One fight being simulated: its Step (the fight, a RecordingLogger,
-    a SimulationAsker), its hooks, and what the core left for the GM that
+    a SimulationAsker), its hooks, what the core left for the GM that
     nobody did, counted by the kind of prompt it was (an Opportunity
-    Attack, a kept area's button, a trigger with a turn)."""
+    Attack, a kept area's button, a trigger with a turn), and the rows used
+    as a turn's Bonus Action (take_turn's bonus_action), by name."""
 
     step: Step
     asker: SimulationAsker
     hooks: SimulationHooks
     not_simulated: Counter[type] = field(default_factory=Counter)
+    bonus_actions_used: Counter[str] = field(default_factory=Counter)
 
     @property
     def fight(self) -> Fight:
@@ -244,14 +299,18 @@ def start(sim: SimulatedFight):
     settle(sim)
 
 
-def take_turn(sim: SimulatedFight, choose: Choice):
+def take_turn(
+    sim: SimulatedFight, choose: Choice, *, bonus_action: Choice | None = None
+):
     """The turn that's now is played, then passes: each dying creature in it
     (its initiative group, or the one creature) makes its Death Saving Throw
-    (death_saves.py's roll_death_save); then, in turn order, `choose` says
-    what each one that is up and still in the turn order uses (a dying
-    creature that rolled a 20 is up and acts), which is used (use_row) and
-    settled before the next is asked; a ValueError when its answer has
-    another creature as the user.
+    (death_saves.py's roll_death_save); then, in turn order, each one that
+    is up and still in the turn order (a dying creature that rolled a 20 is
+    up and acts) is asked by `bonus_action`, if given, what it uses as its
+    Bonus Action, then by `choose` what it uses with the rest of its turn.
+    Each answer is used (use_row) and settled before the next is asked, and
+    a Bonus Action used is counted in sim.bonus_actions_used; a ValueError
+    when an answer has another creature as the user.
     Then the turn passes, as the GM's Next passes it, unless it passed
     already: one of its creatures left the fight on it (settle)."""
     group = list(sim.fight.current_turn_group())
@@ -261,19 +320,30 @@ def take_turn(sim: SimulatedFight, choose: Choice):
     if settle(sim):
         return
     for actor in group:
-        if death_state(actor) != ALIVE or not _in_turn_order(sim, actor):
-            continue
-        use = choose(sim, actor)
-        if use is None:
-            continue
-        if use.user is not actor:
-            raise ValueError(
-                f"{actor['name']}'s choice has {use.user['name']} as its user"
-            )
-        use_row(sim, use)
-        if settle(sim):
-            return
+        if bonus_action is not None:
+            bonus = _chosen(sim, bonus_action, actor)
+            if bonus is not None and use_row(sim, bonus) is not None:
+                sim.bonus_actions_used[bonus.option.name] += 1
+            if settle(sim):
+                return
+        use = _chosen(sim, choose, actor)
+        if use is not None:
+            use_row(sim, use)
+            if settle(sim):
+                return
     pass_turn(sim)
+
+
+def _chosen(sim: SimulatedFight, choose: Choice, actor: dict) -> RowUse | None:
+    """What `choose` has actor use: None, without asking, when actor isn't
+    up or has left the turn order; a ValueError when the answer has another
+    creature as the user."""
+    if death_state(actor) != ALIVE or not _in_turn_order(sim, actor):
+        return None
+    use = choose(sim, actor)
+    if use is not None and use.user is not actor:
+        raise ValueError(f"{actor['name']}'s choice has {use.user['name']} as its user")
+    return use
 
 
 def _in_turn_order(sim: SimulatedFight, char: dict) -> bool:

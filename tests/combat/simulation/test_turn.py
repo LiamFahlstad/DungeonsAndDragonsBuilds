@@ -11,7 +11,11 @@ Action) heals its Fighter alone, 1d10 plus its Fighter level; a player
 character who starts its turn at 0 Hit Points makes a Death Saving Throw,
 10 or higher a success, three successes making it Stable, and a 20 makes it
 regain 1 Hit Point, so it's up and takes its turn. Which offered
-trigger the simulation uses is its own *_TRIGGER_POLICY rules."""
+trigger the simulation uses is its own *_TRIGGER_POLICY rules. A creature
+has one Bonus Action a turn: Rage is one (on its Barbarian, for 10 minutes),
+so is Divine Favor (on its Paladin, for 1 minute: its weapon hits deal 1d4
+Radiant more), and so is Paladin's Smite's free Divine Smite after a melee
+hit (2d8 Radiant); a Longsword in a Strength 18 hand deals 1d8 + 4."""
 
 import random
 from collections.abc import Iterator
@@ -19,8 +23,14 @@ from dataclasses import replace
 
 import pytest
 
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
+    Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
+)
 from builds.characters.y2024_fighter_champion_osric_ironheart import (
     Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
+)
+from builds.characters.y2024_paladin_devotion_edmund import (
+    Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from combat.encounters.config import CombatantSpec, EncounterSpec
 from combat.fight.health import STABLE, death_state
@@ -53,6 +63,10 @@ from content.monsters.cr_0.monsters import GoblinWarrior
 # A level 4 Fighter: Second Wind heals 1d10 + 4. Built once, as the runs
 # build the party once.
 OSRIC = Osric().build()
+# A Barbarian with 3 Rages; a Paladin with Paladin's Smite and 3 level 1
+# spell slots.
+YMIRA = Ymira().build()
+EDMUND = Edmund().build()
 
 
 def _fixed_dice(monkeypatch, d20: int):
@@ -502,3 +516,112 @@ def test_each_firing_of_one_question_is_answered_by_itself():
     assert choice.apply == (used,)
     assert asker.accepted == {"Topple": 1}
     assert asker.declined == {"Ensnaring Strike": 1}
+
+
+def test_a_trigger_taking_an_action_its_owner_has_spent_is_declined():
+    spent = {**THUM_ROWS_OWNER, "action_uses": {ActionCost.BONUS_ACTION: 1}}
+    assert _answer(_firing(action=ActionCost.BONUS_ACTION)).accepted == {"Topple": 1}
+    declined = _answer(_firing(action=ActionCost.BONUS_ACTION, owner=spent)).declined
+    assert declined == {"Topple": 1}
+
+
+def _first(monkeypatch, char: dict, d20: int) -> tuple[SimulatedFight, dict]:
+    """A fight of char (Dexterity 30, so its turn comes first) and a Goblin
+    with 100 Hit Points, started, every d20 showing `d20`."""
+    _fixed_dice(monkeypatch, d20)
+    char["Ability Scores"]["DEX"] = 30
+    goblin = _goblin("Goblin")
+    goblin["hp"] = 100
+    sim = new_fight([char, goblin])
+    start(sim)
+    assert _turn_name(sim) == char["name"]
+    return sim, goblin
+
+
+def test_the_bonus_action_is_used_before_the_rest_of_the_turn(monkeypatch):
+    ymira = combatant_from_character(YMIRA)
+    sim, _ = _first(monkeypatch, ymira, 10)
+    raging_when_asked = []
+
+    def notes_rage(sim: SimulatedFight, actor: dict) -> None:
+        raging_when_asked.append("Rage" in actor["conditions"])
+
+    take_turn(sim, notes_rage, bonus_action=_uses(ymira, _row(ymira, "Rage"), ymira))
+    assert raging_when_asked == [True]
+    assert sim.bonus_actions_used == {"Rage": 1}
+
+
+def test_a_bonus_action_its_user_cannot_pay_for_is_not_counted(monkeypatch):
+    # No Rage left: the core asks whether to go ahead anyway, and the
+    # Asker says no (OUT_OF_POLICY).
+    ymira = combatant_from_character(YMIRA)
+    ymira["feature_uses_used"] = {"Rage": 3}
+    sim, _ = _first(monkeypatch, ymira, 10)
+    take_turn(sim, _nothing, bonus_action=_uses(ymira, _row(ymira, "Rage"), ymira))
+    assert "Rage" not in ymira["conditions"]
+    assert sim.bonus_actions_used == {}
+    assert sum(sim.asker.refused.values()) == 1
+
+
+SMITE = "Divine Smite (Paladin's Smite)"
+
+
+def _edmund_hits(monkeypatch, *, divine_favor: bool) -> tuple[SimulatedFight, dict]:
+    """Edmund's turn: Divine Favor first if `divine_favor`, then the
+    Longsword on the Goblin (AC 15), whose d20 of 18 + 6 hits, every other
+    die at its highest face."""
+    edmund = combatant_from_character(EDMUND)
+    sim, goblin = _first(monkeypatch, edmund, 18)
+    bonus = _uses(edmund, _row(edmund, "Divine Favor"), edmund)
+    take_turn(
+        sim,
+        _uses(edmund, _row(edmund, "Longsword"), goblin),
+        bonus_action=bonus if divine_favor else None,
+    )
+    return sim, goblin
+
+
+def test_a_trigger_s_bonus_action_is_declined_once_the_turn_used_it(monkeypatch):
+    # Longsword 8 + 4 and Divine Favor's 4; no smite.
+    sim, goblin = _edmund_hits(monkeypatch, divine_favor=True)
+    assert sim.bonus_actions_used == {"Divine Favor": 1}
+    assert sim.asker.declined[SMITE] == 1
+    assert sim.asker.accepted[SMITE] == 0
+    assert goblin["hp"] == 100 - (8 + 4 + 4)
+
+
+def test_a_trigger_s_bonus_action_is_used_when_the_turn_left_it(monkeypatch):
+    # Longsword 8 + 4 and the smite's 2d8, 16.
+    sim, goblin = _edmund_hits(monkeypatch, divine_favor=False)
+    assert sim.asker.accepted[SMITE] == 1
+    assert goblin["hp"] == 100 - (8 + 4 + 16)
+
+
+def test_a_second_trigger_taking_the_same_action_on_one_hit_is_declined():
+    # One Bonus Action: of two triggers that each take it, the first offered
+    # is used and the other declined; another owner's takes its own.
+    first = _firing(action=ActionCost.BONUS_ACTION)
+    second = _firing(option=replace(PRONE, name="Push"), action=ActionCost.BONUS_ACTION)
+    asker = SimulationAsker()
+    choice = asker.answer_triggers([first, second])
+    assert choice.apply == (first,)
+    assert asker.accepted == {"Topple": 1}
+    assert asker.declined == {"Push": 1}
+    other_owner = _firing(
+        option=replace(PRONE, name="Push"),
+        action=ActionCost.BONUS_ACTION,
+        owner={"name": "Kivi", "_is_player": True},
+    )
+    assert SimulationAsker().answer_triggers([first, other_owner]).apply == (
+        first,
+        other_owner,
+    )
+
+
+def test_triggers_taking_no_action_are_all_used_on_one_hit():
+    first = _firing()
+    second = _firing(option=replace(PRONE, name="Push"))
+    assert SimulationAsker().answer_triggers([first, second]).apply == (
+        first,
+        second,
+    )

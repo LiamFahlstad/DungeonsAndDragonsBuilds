@@ -8,22 +8,44 @@ damage dice twice; a saving throw succeeds when d20 + its modifier is at
 least the DC; a die's average is (faces + 1) / 2 (1d6 is 3.5); a creature at
 0 Hit Points that makes Death Saving Throws is dying; a spell of level 1 or
 higher needs a spell slot of its level or higher (Cure Wounds heals 2d8 plus
-the caster's Wisdom modifier, Guiding Bolt and Mind Spike take a slot)."""
+the caster's Wisdom modifier, Guiding Bolt and Mind Spike take a slot).
+A Bonus Action is used by the tactic's BONUS_ACTION_POLICY: Rage (a
+Barbarian's Bonus Action on itself, for 10 minutes) and
+Divine Favor (a Paladin's level 1 spell, a Bonus Action on itself, for 1
+minute) are such rows; Second Wind (a Fighter's Bonus Action) only heals."""
 
 import random
+from dataclasses import replace
 
 import pytest
 
 import builds.characters.y2024_cleric_knowledge_thaddeus_loreweaver as thaddeus
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
+    Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
+)
+from builds.characters.y2024_fighter_champion_osric_ironheart import (
+    Y2024FighterChampionOsricIronheartCharacterBuilder as Osric,
+)
+from builds.characters.y2024_paladin_devotion_edmund import (
+    Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
+)
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.new_combatant import combatant_from_stat_block
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.saves import EffectOption
 from combat.simulation.tactics import (
     HealThenWeakest,
     expected_damage,
     has_damage_action,
+    is_lasting_bonus_action,
+    takes_a_bonus_action,
+    takes_an_action,
     usable_actions,
 )
 from combat.simulation.turn import SimulatedFight, new_fight, start
+from combat.lasting_effects.active_effects import UntilTurn
+from combat.turns import ActionCost
+from combat_effects.combat_effect import TurnEdge, TurnOf
 from combat_effects.combat_effect import CombatDamage, CombatEffect, CombatHitPoints
 from content.monsters.cr_0.monsters import GoblinWarrior
 from engine.creatures.monster_abilities.attacks import MeleeAttack
@@ -35,6 +57,11 @@ from rules.damage import DamageType
 # A Knowledge Cleric with Wisdom +4: Cure Wounds heals 2d8 + 4, on
 # average 13, Divine Spark heals 1d8 + 4, 8.5. Built once.
 THADDEUS = thaddeus.Y2024ClericKnowledgeThaddeusLoreweaverCharacterBuilder().build()
+# A Barbarian with 3 Rages, a Paladin with 3 level 1 spell slots and a
+# Fighter. Built once.
+YMIRA = Ymira().build()
+EDMUND = Edmund().build()
+OSRIC = Osric().build()
 
 # +10 to hit for 1d6 + 2 (5.5 on average), against AC 15: 5-20 hit, 16/20 *
 # 5.5 = 4.4, and a 20's second 1d6, 3.5 / 20 = 0.175. 4.575 in all.
@@ -251,3 +278,136 @@ def _only_row(monster: dict):
     rows = [row for row in usable_actions(new_fight([monster]), monster) if row.rolls]
     assert len(rows) == 1
     return rows[0]
+
+
+def _named_row(char: dict, name: str) -> EffectOption:
+    """char's picker row called `name`."""
+    for _, rows in effect_options(char, all_spells=()):
+        for row in rows:
+            if row.name == name:
+                return row
+    raise LookupError(f"{char['name']} has no row {name!r}")
+
+
+def _bonus_action_name(char: dict) -> str | None:
+    """The name of the row HealThenWeakest uses as char's Bonus Action."""
+    use = HealThenWeakest().bonus_action(new_fight([char]), char)
+    return None if use is None else use.option.name
+
+
+def test_a_lasting_bonus_action_is_used_on_its_user():
+    ymira = combatant_from_character(YMIRA)
+    use = HealThenWeakest().bonus_action(new_fight([ymira]), ymira)
+    assert use is not None
+    assert use.user is ymira
+    assert use.option.name == "Rage"
+    assert use.targets == (ymira,)
+
+
+def test_a_bonus_action_already_active_on_its_user_is_skipped():
+    ymira = combatant_from_character(YMIRA)
+    ymira["conditions"] = ["Rage"]
+    assert _bonus_action_name(ymira) is None
+
+
+def test_a_bonus_action_with_half_its_uses_left_is_used():
+    # 2 of 3 Rages left: at least half.
+    ymira = combatant_from_character(YMIRA)
+    ymira["feature_uses_used"] = {"Rage": 1}
+    assert _bonus_action_name(ymira) == "Rage"
+
+
+def test_a_bonus_action_with_less_than_half_its_uses_left_is_skipped():
+    # 1 of 3 Rages left: under half.
+    ymira = combatant_from_character(YMIRA)
+    ymira["feature_uses_used"] = {"Rage": 2}
+    assert _bonus_action_name(ymira) is None
+
+
+def test_a_bonus_action_spell_counts_its_slots():
+    # Divine Favor takes a level 1 slot: 2 of 3 left is half, 1 is under.
+    edmund = combatant_from_character(EDMUND)
+    edmund["spell_slots"] = {1: 2}
+    assert _bonus_action_name(edmund) == "Divine Favor"
+    edmund["spell_slots"] = {1: 1}
+    assert _bonus_action_name(edmund) is None
+
+
+def test_a_concentration_bonus_action_is_skipped_while_its_user_concentrates():
+    ymira = combatant_from_character(YMIRA)
+    held = replace(_named_row(ymira, "Rage"), concentration=True)
+    assert is_lasting_bonus_action(ymira, held)
+    ymira["conditions"] = ["Concentrating"]
+    assert not is_lasting_bonus_action(ymira, held)
+    assert is_lasting_bonus_action(ymira, _named_row(ymira, "Rage"))
+
+
+def test_a_one_off_bonus_action_is_not_used():
+    # Second Wind heals its Fighter and gives no condition; a Rage that gave
+    # none would be the same.
+    osric = combatant_from_character(OSRIC)
+    assert takes_a_bonus_action(osric, _named_row(osric, "Second Wind"))
+    assert _bonus_action_name(osric) is None
+    ymira = combatant_from_character(YMIRA)
+    assert not is_lasting_bonus_action(
+        ymira, replace(_named_row(ymira, "Rage"), condition="")
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"duration_seconds": None},
+        {"until": UntilTurn(TurnEdge.END, TurnOf.CURRENT)},
+    ],
+    ids=["no duration", "until the end of the turn"],
+)
+def test_a_bonus_action_that_lasts_only_the_turn_is_not_used(change):
+    ymira = combatant_from_character(YMIRA)
+    assert not is_lasting_bonus_action(
+        ymira, replace(_named_row(ymira, "Rage"), **change)
+    )
+
+
+def test_a_lasting_row_on_another_creature_or_with_an_action_is_not_used():
+    ymira = combatant_from_character(YMIRA)
+    rage = _named_row(ymira, "Rage")
+    assert not is_lasting_bonus_action(ymira, replace(rage, targets_self=False))
+    assert not is_lasting_bonus_action(
+        ymira, replace(rage, action_cost=ActionCost.ACTION)
+    )
+
+
+def test_a_monster_s_bonus_action_is_one_its_stat_block_lists_so():
+    # The Goblin Warrior's Nimble Escape is a Bonus Action, its Scimitar an
+    # Action.
+    goblin = combatant_from_stat_block(GoblinWarrior())
+    escape = _named_row(goblin, "Nimble Escape")
+    scimitar = _named_row(goblin, "Scimitar")
+    assert takes_a_bonus_action(goblin, escape)
+    assert not takes_an_action(goblin, escape)
+    assert takes_an_action(goblin, scimitar)
+    assert not takes_a_bonus_action(goblin, scimitar)
+
+
+def test_an_incapacitated_creature_uses_no_bonus_action():
+    ymira = combatant_from_character(YMIRA)
+    ymira["conditions"] = ["Stunned"]
+    assert _bonus_action_name(ymira) is None
+
+
+def test_a_lasting_bonus_action_that_spends_nothing_is_used():
+    # A Rage that counted no uses would cost nothing to use.
+    ymira = combatant_from_character(YMIRA)
+    free = replace(_named_row(ymira, "Rage"), counts_uses=False)
+    ymira["feature_uses_used"] = {"Rage": 3}
+    assert is_lasting_bonus_action(ymira, free)
+
+
+def test_a_lasting_bonus_action_cantrip_is_used_with_no_slots_left():
+    # A cantrip spends no spell slot; Divine Favor, of level 1, needs one.
+    edmund = combatant_from_character(EDMUND)
+    edmund["spell_slots"] = {1: 0}
+    favor = _named_row(edmund, "Divine Favor")
+    assert not is_lasting_bonus_action(edmund, favor)
+    assert is_lasting_bonus_action(edmund, replace(favor, spell_level=0))

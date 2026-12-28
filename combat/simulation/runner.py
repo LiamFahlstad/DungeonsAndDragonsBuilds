@@ -79,7 +79,8 @@ class Report:
     a key, 0 for one who never died: its keys are who the player characters
     are), the times each of the run's
     combatants dropped to 0 Hit Points (drops_to_0, by name), each fight's
-    rounds, the triggers the Asker used (triggers_accepted, by row), what
+    rounds, the rows used as a Bonus Action (bonus_actions_used, by row),
+    the triggers the Asker used (triggers_accepted, by row), what
     wasn't simulated, and the rules that played the fights:
     the tactic's name, and the Asker's and the tactic's policies."""
 
@@ -90,6 +91,7 @@ class Report:
     deaths: Counter[str] = field(default_factory=Counter)
     drops_to_0: Counter[str] = field(default_factory=Counter)
     rounds: list[int] = field(default_factory=list)
+    bonus_actions_used: Counter[str] = field(default_factory=Counter)
     triggers_accepted: Counter[str] = field(default_factory=Counter)
     not_simulated: NotSimulated = field(default_factory=NotSimulated)
 
@@ -132,6 +134,7 @@ class Report:
             self.wipe_outs += 1
         for char in played.combatants:
             self.drops_to_0[char["name"]] += char["stats"]["times_downed"]
+        self.bonus_actions_used.update(played.sim.bonus_actions_used)
         self.triggers_accepted.update(played.sim.asker.accepted)
         not_simulated = self.not_simulated
         not_simulated.declined.update(played.sim.asker.declined)
@@ -186,7 +189,7 @@ def play_fight(combatants: list[dict], round_limit: int) -> PlayedFight:
             outcome = Outcome.TIMED_OUT
             break
         rounds = sim.fight.round_number
-        take_turn(sim, tactic)
+        take_turn(sim, tactic, bonus_action=tactic.bonus_action)
     return PlayedFight(sim, tactic, combatants, outcome, rounds)
 
 

@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28) |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29) |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -1085,3 +1085,111 @@ with it, next to `balance-monster`, which scores one stat block.
   single-change mutants (each concentration check, the None and the 0
   checks, `>=`, uses before slots, the slots fallback) each fail a test.
   `code-reviewer`: ready; DI-212's other seven classes noted.
+
+- **R29 (step 4, slice 2: one Bonus Action a turn, 2026-12-28).**
+  A listing of every picker row that takes a Bonus Action
+  (`EffectOption.action_cost`, or a monster's `bonus_actions`), over every
+  build (`BUILD_PARAMS`) and catalog stat block, at full resources, gave
+  287 distinct rows, and the rule. It needed one reader the core had only
+  privately, a row's counted uses, so that moved first, as its own commit
+  (78acadf6: `picker/trigger_rows.py`'s `_trigger_row_uses` is now
+  `row_uses`, for any picker row; no behaviour change).
+  - **The rule** (`tactics.py`'s `BONUS_ACTION_POLICY`, with
+    `ONE_ACTION_POLICY` replacing `ACTIONS_ONLY_POLICY`): one Bonus Action
+    a turn, before the Action, the first row that `is_lasting_bonus_action`:
+    it takes a Bonus Action (`takes_a_bonus_action`; a monster's by its
+    stat block's `bonus_actions`, beside `takes_an_action`'s `actions`),
+    goes on its user (`targets_self`), gives a condition
+    (`condition_names(row.condition)`) for a duration (`duration_seconds`
+    set, `until` None), none of which its user has already (its
+    `conditions`), needs no concentration while its user concentrates,
+    and passes the spending rule. That takes Rage (11 builds), Divine Favor
+    (13), Armor of Agathys (10), Produce Flame (6), Wrath of the Sea,
+    Vermin Protectors and the potions. It leaves out the turn-long ones
+    (Dash, Disengage, Hide, Dodge, Steady Aim: no `duration_seconds`), the
+    one-off ones, which give no condition (Healing Word 38 builds, Second
+    Wind 18, Flurry of Blows 15, Bonus Unarmed Strike 15, Misty Step 16),
+    and the aimed ones: no field says whether a row not on its user goes
+    on an enemy (Hunter's Mark 17 builds, Hex 12) or an ally (Shield of
+    Faith 25, Bardic Inspiration 14). That field, on `CombatEffect` and
+    carried to `EffectOption`, belongs before slice 5 (targets).
+  - **Shared with the trigger rule** (`turn.py`): `can_spend_on(char,
+    option)` is the spending rule for a picker row, as `accepts_trigger`
+    has it for a `TriggerRow`: its own counted uses (`row_uses`), or else
+    a spell slot (`spell_row_slots`), at least half left
+    (`has_half_left`, which both use); free when it counts nothing, a
+    cantrip too. `needs_concentration_held` is the concentration check,
+    used by both.
+  - **A trigger's Bonus Action.** The core drops an accepted trigger it
+    can't pay for without asking (`apply.py`'s row apply returns None), so
+    a smite after Divine Favor counted as accepted though nothing was
+    used. `accepts_trigger` now declines a firing whose action its owner
+    has spent this turn (`resources.py`'s `action_lack`), and
+    `answer_triggers` a second one taking the same action as one it uses
+    on the same attack. `FREE_TRIGGER_POLICY` and `DECLINED_TRIGGER_POLICY`
+    say so.
+  - **The turn.** `take_turn(sim, choose, *, bonus_action=None)`: two
+    Choices, the Bonus Action's asked first, used and settled before the
+    Action's is asked (so the Action is chosen with the slot the Bonus
+    Action spent gone). A Bonus Action the core applied is counted in
+    `SimulatedFight.bonus_actions_used`, summed in `Report` and printed
+    under "Used:" ("Bonus Actions").
+  - **Surprises in the listing:** self-range rows without `targets_self`
+    (Expeditious Retreat, Swift Quiver, Bladesong: DI-213); a potion spends
+    nothing (DI-214); the core lets a creature spend two spell slots on one
+    turn (DI-215). Rows the core offers only once a free casting is spent
+    (`free_castings_first`) are trigger rows only (Divine Smite, Shield);
+    none is a Bonus Action this rule takes.
+  - **Speed and effect, 100 runs each, seed 1, against R28:**
+    - `time_loop_pr_drunk_oxe`: 142 s (108 s). Party wins 100 (100);
+      rounds 4.3, standard deviation 0.9 (4.3, 0.9); Thomas dropped to 0
+      10 times (10), Mira 117 (117): the same fights. Bonus Actions:
+      Produce Flame 100, once a fight, which only gives its badge.
+      Ensnaring Strike accepted 98 and declined 131 (98, 131): it lost no
+      Bonus Action. Longbow: Slow 230 (230).
+    - `goblin_warband_ambush`: 1122 s (883 s). Party wins 99 (100),
+      monster wins 1 (0); rounds 10.5, standard deviation 2.4 (10.1, 1.9);
+      PC deaths Thum 7 (3), Clover 5 (1), Kivi 6 (6), the rest 0 (0); Kivi
+      dropped to 0 625 times (654), Thum 129, Clover 79. Bonus Actions:
+      Potion of Invisibility 686 (DI-214: Kivi drinks it again whenever an
+      attack has ended it, so her attacks have Advantage most turns) and
+      Divine Favor 100 (Edmund, once a fight). Paladin's Smite accepted 98
+      (98), declined 5 (its Bonus Action spent on Divine Favor); Divine
+      Smite with a slot accepted 7 (34), declined 193 (135): Divine Favor
+      spends one of Edmund's slots, so fewer are left for the half rule.
+      Hill's Tumble 145 (156). The extra deaths come with the smites lost
+      and the longer fights; until DI-214 is fixed, the potion makes this
+      batch's numbers too kind to Kivi.
+    - Slower by a quarter or so: a turn builds the user's picker rows once
+      more, for its Bonus Action. A profile of two goblin fights puts 57 of
+      60 s in `effect_options`, 4383 of its 4777 calls from the core's
+      `triggered_rows`, which rebuilds every creature's rows at each
+      attack (standard actions 17 s, own spells 17 s). The next two
+      commits: fights run in parallel worker processes, and the core's
+      trigger lookup skips the standard actions, which have no trigger.
+  Tests: `test_tactics.py`, one per case: a lasting Bonus Action used on
+  its user, one already active skipped, half its uses left used, under
+  half skipped, a spell's slots counted, a cantrip used with no slots, one
+  that spends nothing used, a concentration one skipped while its user
+  concentrates, a one-off (Second Wind, a Rage giving no condition) not
+  used, one lasting only the turn (no duration, until a turn) not used,
+  one on another creature or taking an Action not used, a monster's Bonus
+  Action by its stat block, none while Incapacitated. `test_turn.py`: the
+  Bonus Action used before the Action is asked, one its user can't pay for
+  not counted, a trigger's Bonus Action declined once the turn used it
+  (Edmund: Divine Favor, then a Longsword hit offering Paladin's Smite)
+  and used when the turn left it, a firing taking a spent action declined,
+  a second trigger taking the same action on one hit declined (another
+  owner's used), triggers taking no action all used. `test_runner.py`: a
+  batch counts the Bonus Actions (Ymira's Rage, once a fight).
+  `test_simulate_encounter.py`: the "Bonus Actions" section, sorted.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4341
+  passed, 12 failed (DI-195's two, DI-209's ten); pyright 0 errors on
+  `combat`, the script and the changed tests; no PyQt6 imported by the
+  command; 24 single-change mutants (each check of the rule, the shared
+  helpers, the trigger's spent action and second action, the cantrip, the
+  counting, the report and the script line) each fail a test.
+  `code-reviewer`: ready after two fixes, both made (a cantrip was
+  declined; two Bonus Action triggers on one hit were both accepted); it
+  also found DI-214 worse than first logged (updated).
