@@ -2676,7 +2676,7 @@ Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_s
 - 2026-12-29 Claude (simulator R32): marked fixed; A fight counts the consumables used up in it (items_used), of those the sheet carries; the sheet stays the record between fights (Decision 24, changed by the user)
 
 ### DI-215 · The fight core lets a creature expend two spell slots on one turn (a Bonus Action spell, then an Action spell)
-- **Status:** fixed · 2026-12-30 · uncommitted
+- **Status:** fixed · 2026-12-30 · 46bb940b
 - **Area:** combat-simulator
 - **Where:** `combat/fight/resources.py`
 - **Effort:** medium
@@ -2687,6 +2687,7 @@ Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_s
 **History**
 - 2026-12-28 main-session: found
 - 2026-12-30 main-session: marked fixed; Counted per turn (anyone's), not beside action_uses: slot_spent_this_turn, set in paying.py, cleared for everyone as each turn starts, asked about by effect_lacks
+- 2026-12-30 main-session: marked fixed in 46bb940b
 
 ## Won't fix
 

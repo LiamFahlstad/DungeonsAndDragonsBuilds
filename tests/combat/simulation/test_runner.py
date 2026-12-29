@@ -303,6 +303,23 @@ def test_a_batch_counts_the_bonus_actions_after_the_action(monkeypatch):
     assert two.bonus_actions_used["Flurry of Blows"] == 2 * flurries
 
 
+def test_a_batch_counts_the_bonus_actions_that_heal():
+    # A Fighter against six Goblin Warriors: at half his Hit Points or fewer
+    # he uses Second Wind, 3 uses at most, down to under half of them (1).
+    setup = FightSetup(
+        characters=[Osric().build()],
+        party_allies=[],
+        ally_names=[],
+        encounter=EncounterSpec(
+            id="horde",
+            title="The Horde",
+            monsters=[CombatantSpec(GoblinWarrior, count=6)],
+        ),
+    )
+    report = run_batch(setup, runs=4, seed=7)
+    assert 0 < report.bonus_actions_used["Second Wind"] <= 4 * 2
+
+
 def test_a_fight_of_a_batch_plays_the_same_alone():
     # Fight 2 of a batch seeded 7 is seeded for itself, not by fight 1.
     setup = _road()

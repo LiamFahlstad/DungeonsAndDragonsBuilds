@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); next: slice 4, healing |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); slice 4, a Bonus Action that heals the dying, then its user (`HEAL_DYING_BONUS_POLICY`, `SELF_HEALING_POLICY`), done 2026-12-30, after the core let a creature spend one slot a turn on spells (R33); next: slice 5, targets |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -1372,3 +1372,53 @@ with it, next to `balance-monster`, which scores one stat block.
   ten); pyright 0 errors; 8 single-change mutants each fail a test; two
   picker goldens regenerated (Kivi, the Cleric PC2: only the counts and the
   potions' note). `code-reviewer`: ready, its two docstring points made.
+- **R33 (step 4, slice 4: healing, 2026-12-30).** Two commits.
+  - **The core first (46bb940b, DI-215; the user approved it).** "On a turn,
+    you can expend only one spell slot to cast a spell": a combatant's
+    `slot_spent_this_turn` is set as a spell row's slot is spent
+    (`paying.py`) and cleared for everyone as any turn starts, since a turn
+    is anyone's (a Shield on an enemy's turn is fine). `effect_lacks` reports
+    a second one, so the GM is asked and the simulator refuses. A triggered
+    spell (Divine Smite) is then skipped without a question. Found by its
+    review, logged, not fixed: an upcast Armor of Agathys spends another
+    slot on each hit (DI-218).
+  - **The rules** (`tactics.py`), in this order, before the Action:
+    1. `HEAL_DYING_BONUS_POLICY`: the dying ally with the most failed Death
+       Saving Throws is healed, down to the last slot, use or potion: a life
+       is worth it.
+    2. `SELF_HEALING_POLICY`: at or below half its Hit Point maximum, a
+       player character heals itself, keeping half its uses or potions, and
+       never with a spell: that would take the turn's one slot from the
+       Action.
+    3. `BONUS_ACTION_POLICY`, as before (Rage).
+    The Action then heals only an ally still dying. `is_ready_bonus_action`
+    holds what these share with `is_damaging_bonus_action`.
+  - **The listing** (every build and catalog stat block): 39 distinct rows,
+    20 of them Bonus Actions. No player character's Bonus Action has a
+    condition only its text says. Monsters' do, so theirs are left out:
+    Healing Touch heals Celestials only, Unicorn's Blessing another creature
+    only, and a cast one's ability modifier is left to add. Mass Healing Word
+    is read from its text, so it's left out too. The Action rule still takes
+    rows read from their text (Prayer of Mending, whose healing comes later).
+  - **Speed and effect, 100 runs each, seed 1. These are the baseline from
+    now on.** The core fix alone stayed within noise of R32.
+    - `time_loop_pr_drunk_oxe`: 25 s (R32: 23 s). 100 party wins (100);
+      rounds 4.2, standard deviation 0.9 (the same); dropped to 0: Thomas 32
+      (29), Mira 113 (115). Healing Word 45 (0).
+    - `goblin_warband_ambush`: 128 s (134 s). Party wins 100 (98); rounds
+      8.8, standard deviation 1.3 (9.9, 2.4); PC deaths: Kivi 1 (Thum 5,
+      Clover 3, Kivi 3, Obmar 3). Dropped to 0: Kivi 618 (612), Thum 82
+      (123), Clover 44 (59). Healing by row: Healing Word 553, Potion of
+      Healing 198, Second Wind 0 (Obmar was never at half on his turn in 5
+      fights probed). What it displaced: Flurry of Blows 165 (257), Bonus
+      Unarmed Strike 19 (147), the potions that last 289 (295), Divine Favor
+      100 (100). The fights are also a round shorter.
+    - Healing with an Action isn't counted in the report.
+    - Kivi still drops six times a fight: brought up with a few Hit Points,
+      then hit again, as every enemy picks the weakest. Slice 5's to settle.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools` +
+  `tests/content/items`: 4556 passed, 12 failed (DI-195's two, DI-209's
+  ten); pyright 0 errors; 18 single-change mutants of the slice and 11 of the
+  core fix each fail a test. `code-reviewer`: the core's one finding fixed,
+  the slice ready, its wording points made.

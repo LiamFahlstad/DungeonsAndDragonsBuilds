@@ -17,7 +17,12 @@ One left after the Action goes to DAMAGING_BONUS_ACTION_POLICY: "You can
 expend 1 Focus Point to make three Unarmed Strikes as a Bonus Action"
 (Flurry of Blows, Monk 10), "You can make an Unarmed Strike as a Bonus
 Action"; Spiritual Weapon attacks as it's cast, then "as a Bonus Action on
-your later turns", while its caster concentrates."""
+your later turns", while its caster concentrates.
+A Bonus Action that heals goes to a dying ally first: Healing Word (2d4 plus
+the Wisdom modifier, and a Life Cleric's 2 plus the slot's level: 11 on
+average from the LIFE_CLERIC below, with Wisdom +3), or a Potion of Healing (2d4 + 2: 7), which
+is drunk or given to another. Second Wind heals its Fighter alone, 1d10 plus
+its level. One slot a turn is spent on spells."""
 
 import random
 from dataclasses import replace
@@ -44,12 +49,20 @@ from combat.simulation.tactics import (
     expected_damage,
     has_damage_action,
     is_damaging_bonus_action,
+    is_healing_bonus_action,
     is_lasting_bonus_action,
     takes_a_bonus_action,
     takes_an_action,
     usable_actions,
 )
-from combat.simulation.turn import RowUse, SimulatedFight, new_fight, start
+from combat.simulation.turn import (
+    RowUse,
+    SimulatedFight,
+    new_fight,
+    start,
+    take_turn,
+    use_row,
+)
 from combat.lasting_effects.active_effects import UntilTurn
 from combat.turns import ActionCost
 from combat_effects.combat_effect import TurnEdge, TurnOf
@@ -76,6 +89,11 @@ OSRIC = Osric().build()
 # Unarmed Strike one, and a Circle of the Sea Druid. Built once.
 WEI = build("Y2024MonkOpenHandWeiStonefistCharacterBuilder")
 CORAL = build("Y2024DruidSeaCoralTidewalkerCharacterBuilder")
+# A Life Cleric with 27 Hit Points, 4 level 1 and 2 level 2 slots, Healing Word
+# and 3 Potions of Healing; a Monk with 27 Hit Points, 2 Potions of Healing and
+# potions that last (Invisibility). Built once.
+LIFE_CLERIC = build("Y2024_Cleric_Life_PC2")
+KIVI = build("Y2024_Monk_Elements_KiviJatti")
 
 # +10 to hit for 1d6 + 2 (5.5 on average), against AC 15: 5-20 hit, 16/20 *
 # 5.5 = 4.4, and a 20's second 1d6, 3.5 / 20 = 0.175. 4.575 in all.
@@ -540,3 +558,187 @@ def test_a_monster_s_damaging_bonus_action_is_not_used(monkeypatch):
     strike = _named_row(goblin, "Sure Strike")
     assert takes_a_bonus_action(goblin, strike)
     assert _after(monkeypatch, goblin, combatant_from_character(WEI)) is None
+
+
+# ---- A Bonus Action that heals ----
+
+
+def _before(monkeypatch, char: dict, *others: dict) -> RowUse | None:
+    """What HealThenWeakest has char use as its Bonus Action before its
+    Action, in a fight with `others`."""
+    sim = _fight(monkeypatch, char, *others)
+    return HealThenWeakest().bonus_action(sim, char)
+
+
+def test_a_bonus_action_heals_the_ally_nearest_death_first(monkeypatch):
+    healer = combatant_from_character(LIFE_CLERIC)
+    one_failure = _player("One Failure", hp=0, failed_death_saves=1)
+    two_failures = _player("Two Failures", hp=0, failed_death_saves=2)
+    use = _before(monkeypatch, healer, one_failure, two_failures)
+    assert use is not None and use.user is healer
+    assert use.option.name == "Healing Word"
+    assert use.targets == (two_failures,)
+
+
+def test_a_dying_ally_is_worth_the_last_slot_and_the_last_potion(monkeypatch):
+    healer = combatant_from_character(LIFE_CLERIC)
+    dying = _player("Dying", hp=0)
+    healer["spell_slots"] = {1: 1, 2: 0}
+    assert _name(_before(monkeypatch, healer, dying)) == "Healing Word"
+    healer["spell_slots"] = {1: 0, 2: 0}
+    healer["items_used"] = {"Potion of Healing": 2}
+    use = _before(monkeypatch, healer, dying)
+    assert use is not None and use.option.name == "Potion of Healing"
+    assert use.targets == (dying,)
+    healer["items_used"] = {"Potion of Healing": 3}
+    assert _before(monkeypatch, healer, dying) is None
+
+
+def test_a_dying_ally_comes_before_the_healer_itself(monkeypatch):
+    healer = combatant_from_character(LIFE_CLERIC)
+    healer["hp"] = 1
+    dying = _player("Dying", hp=0)
+    use = _before(monkeypatch, healer, dying)
+    assert use is not None and use.targets == (dying,)
+
+
+def test_second_wind_is_no_help_to_a_dying_ally(monkeypatch):
+    osric = combatant_from_character(OSRIC)
+    dying = _player("Dying", hp=0)
+    assert _before(monkeypatch, osric, dying) is None
+    osric["hp"] = 1
+    use = _before(monkeypatch, osric, dying)
+    assert use is not None and use.option.name == "Second Wind"
+    assert use.targets == (osric,)
+
+
+def test_an_enemy_or_a_creature_that_is_up_is_not_healed(monkeypatch):
+    healer = combatant_from_character(LIFE_CLERIC)
+    hurt = _player("Hurt", hp=1)
+    assert _before(monkeypatch, healer, hurt, _monster("Goblin", hp=1)) is None
+
+
+@pytest.mark.parametrize("hp, used", [(18, "Second Wind"), (19, None)])
+def test_a_creature_heals_itself_at_half_its_hit_points(monkeypatch, hp, used):
+    osric = combatant_from_character(OSRIC)
+    assert osric["max_hp"] == 36
+    osric["hp"] = hp
+    assert _name(_before(monkeypatch, osric)) == used
+
+
+def test_healing_itself_keeps_half_the_uses(monkeypatch):
+    # A level 4 Fighter has 3 Second Winds: 2 left is at least half, 1 is not.
+    osric = combatant_from_character(OSRIC)
+    osric["hp"] = 1
+    osric["feature_uses_used"] = {"Second Wind": 1}
+    assert _name(_before(monkeypatch, osric)) == "Second Wind"
+    osric["feature_uses_used"] = {"Second Wind": 2}
+    assert _before(monkeypatch, osric) is None
+
+
+def test_a_hurt_healer_drinks_a_potion_and_keeps_its_slots(monkeypatch):
+    # Healing Word would heal more, but takes a slot.
+    healer = combatant_from_character(LIFE_CLERIC)
+    healer["hp"] = 13
+    use = _before(monkeypatch, healer)
+    assert use is not None and use.option.name == "Potion of Healing"
+    assert use.targets == (healer,)
+    # 1 of 3 left is under half.
+    healer["items_used"] = {"Potion of Healing": 2}
+    assert _before(monkeypatch, healer) is None
+
+
+def test_the_bonus_action_that_heals_the_most_is_chosen(monkeypatch):
+    # Healing Light heals 1d6 to 5d6, for as many of its dice.
+    seren = combatant_from_character(
+        build("Y2024WarlockCelestialSerenStarboundCharacterBuilder")
+    )
+    dying = _player("Dying", hp=0)
+    assert _name(_before(monkeypatch, seren, dying)) == "Healing Light: 5d6"
+
+
+def test_a_potion_drunk_heals_its_drinker_and_is_used_up(monkeypatch):
+    healer = combatant_from_character(LIFE_CLERIC)
+    healer["hp"] = 10
+    sim = _fight(monkeypatch, healer, _monster("Goblin"))
+    use = HealThenWeakest().bonus_action(sim, healer)
+    assert use is not None
+    use_row(sim, use)
+    assert healer["hp"] == 20  # 2d4 + 2, every die at its highest
+    assert healer["items_used"] == {"Potion of Healing": 1}
+    assert healer["action_uses"] == {ActionCost.BONUS_ACTION: 1}
+
+
+def test_healing_itself_comes_before_a_lasting_bonus_action(monkeypatch):
+    kivi = combatant_from_character(KIVI)
+    assert kivi["max_hp"] == 27
+    kivi["hp"] = 14
+    lasting = _before(monkeypatch, kivi)
+    assert lasting is not None and is_lasting_bonus_action(kivi, lasting.option)
+    kivi["hp"] = 13
+    assert _name(_before(monkeypatch, kivi)) == "Potion of Healing"
+
+
+def test_a_healer_still_attacks_after_its_bonus_action_heals(monkeypatch):
+    """Healing Word brings the ally up, so the Action goes to the enemy; it
+    can't spend a second slot that turn, so Cure Wounds and the other
+    levelled spells are out."""
+    healer = combatant_from_character(LIFE_CLERIC)
+    dying = _player("Dying", hp=0)
+    goblin = _monster("Goblin", hp=30)
+    sim = _fight(monkeypatch, healer, dying, goblin)
+    sim.fight.current_turn_idx = next(
+        i for i, char in enumerate(sim.fight.initiative_order) if char is healer
+    )
+    tactic = HealThenWeakest()
+    chosen = []
+
+    def choose(sim: SimulatedFight, actor: dict) -> RowUse | None:
+        use = tactic(sim, actor)
+        chosen.append(use)
+        return use
+
+    take_turn(sim, choose, bonus_action=tactic.bonus_action)
+    assert sim.bonus_actions_used == {"Healing Word": 1}
+    assert dying["hp"] > 0
+    assert sum(healer["spell_slots"].values()) == 5  # of 6
+    assert [use.targets for use in chosen] == [(goblin,)]
+
+
+def test_a_second_dying_ally_is_healed_with_the_action(monkeypatch):
+    # The turn's slot is spent, so by Divine Spark, not Cure Wounds.
+    healer = combatant_from_character(LIFE_CLERIC)
+    sim = _fight(monkeypatch, healer, _player("A", hp=0), _player("B", hp=0))
+    tactic = HealThenWeakest()
+    first = tactic.bonus_action(sim, healer)
+    assert first is not None
+    use_row(sim, first)
+    second = tactic(sim, healer)
+    assert second is not None and second.option.name == "Divine Spark: heal"
+    assert second.targets != first.targets
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"is_described": False},
+        {"action_cost": ActionCost.ACTION},
+        {"amount_kind": AmountKind.TEMP_HP},
+        {"rolls": ()},
+        {"trigger": CombatTrigger(TriggerEvent.ROLLS_INITIATIVE)},
+        {"needs_conditions": ("Rage",)},
+    ],
+)
+def test_a_row_the_healing_rules_leave_out(change):
+    osric = combatant_from_character(OSRIC)
+    second_wind = _named_row(osric, "Second Wind")
+    assert is_healing_bonus_action(osric, second_wind)
+    assert not is_healing_bonus_action(osric, replace(second_wind, **change))
+
+
+def test_a_monster_s_healing_bonus_action_is_not_used(monkeypatch):
+    medic = _monster("Medic", hp=1)
+    medic["bonus_actions"] = [MEND]
+    row = _named_row(medic, "Mend")
+    assert takes_a_bonus_action(medic, row) and not is_healing_bonus_action(medic, row)
+    assert _before(monkeypatch, medic) is None

@@ -21,6 +21,7 @@ from combat.fight.saves import (
     AmountKind,
     CustomEffect,
     EffectOption,
+    OptionKind,
     condition_names,
     save_modifier,
 )
@@ -37,22 +38,38 @@ from combat_effects.combat_effect import EffectRoll
 from rules.dice import DiceRollCondition, Die
 from rules.odds import attack_hit_chance, critical_hit_chance, probability_of_success
 
+HEAL_DYING_BONUS_POLICY = (
+    "first, before the Action, a player character's Bonus Action that heals goes"
+    " on the dying ally with the most failed Death Saving Throws: the one that"
+    " heals the most on average (Healing Word, a Potion of Healing), down to its"
+    " last use, spell slot or potion; never a monster's or one filled in from its"
+    " rules text, since whom it may heal can be said only in text (Healing"
+    " Touch: Celestials only)"
+)
+SELF_HEALING_POLICY = (
+    "with no Bonus Action spent on a dying ally, a player character at or below"
+    " half its Hit Point maximum heals itself with the Bonus Action that heals the"
+    " most on average (Second Wind, a Potion of Healing), while it spends"
+    " nothing or has at least half of its counted uses or potions left; never"
+    " with a spell, whose slot is kept for the dying and the Action, nor with a"
+    " monster's row or one filled in from its rules text"
+)
 BONUS_ACTION_POLICY = (
-    "first, before the Action, one Bonus Action: the first row that takes one, goes on"
-    " its user and gives it a condition that outlasts the turn (Rage, Divine"
-    " Favor, Armor of Agathys), while it has none of those already, needs no"
-    " concentration while it is concentrating, and spends nothing or has at"
-    " least half of its counted uses or spell slots left; never one that only"
-    " heals or harms (Healing Word; Flurry of Blows comes after the Action),"
-    " lasts the turn alone"
-    " (Dash, Dodge) or goes on another creature (Hunter's Mark, Bless)"
+    "with no Bonus Action spent on healing, still before the Action, the first"
+    " row that takes one, goes on its user and gives it a condition that outlasts"
+    " the turn (Rage, Divine Favor, Armor of Agathys), while it has none of those"
+    " already, needs no concentration while it is concentrating, and spends"
+    " nothing or has at least half of its counted uses or spell slots left; never"
+    " one that only heals or harms (healing has its own rules; Flurry of Blows"
+    " comes after the Action), lasts the turn alone (Dash, Dodge) or goes on"
+    " another creature (Hunter's Mark, Bless)"
 )
 ONE_ACTION_POLICY = (
     "then one row that takes an Action is used a turn: no Reaction or rider"
 )
 HEAL_DYING_POLICY = (
-    "a dying ally is healed first, the one with the most failed Death Saving"
-    " Throws, with the Action that heals the most on average"
+    "an ally still dying is healed first, the one with the most failed Death"
+    " Saving Throws, with the Action that heals the most on average"
 )
 DAMAGE_POLICY = (
     "otherwise the enemy with the fewest Hit Points is attacked, with the"
@@ -83,11 +100,12 @@ _NEUTRAL = DiceRollCondition.NEUTRAL
 
 @dataclass
 class HealThenWeakest:
-    """The first tactic: a Bonus Action by BONUS_ACTION_POLICY
-    (bonus_action), then HEAL_DYING_POLICY, else DAMAGE_POLICY, by
-    ONE_ACTION_POLICY and AREA_POLICY (called as the turn's Choice), then a
-    Bonus Action by DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). A
-    creature that can't take actions (is Incapacitated) uses nothing.
+    """The first tactic: a Bonus Action by HEAL_DYING_BONUS_POLICY, else
+    SELF_HEALING_POLICY, else BONUS_ACTION_POLICY (bonus_action), then
+    HEAL_DYING_POLICY, else DAMAGE_POLICY, by ONE_ACTION_POLICY and
+    AREA_POLICY (called as the turn's Choice), then a Bonus Action by
+    DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). A creature that can't
+    take actions (is Incapacitated) uses nothing.
 
     A damage row it can't judge is passed over, and counted in `skipped` by
     row name each time it is: one whose roll has no DC or attack bonus (the
@@ -96,6 +114,8 @@ class HealThenWeakest:
 
     name: ClassVar[str] = "heal the dying, then hit the weakest"
     policies: ClassVar[tuple[str, ...]] = (
+        HEAL_DYING_BONUS_POLICY,
+        SELF_HEALING_POLICY,
         BONUS_ACTION_POLICY,
         ONE_ACTION_POLICY,
         HEAL_DYING_POLICY,
@@ -120,14 +140,31 @@ class HealThenWeakest:
 
     def bonus_action(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
         """What actor uses as its Bonus Action, before the rest of its turn:
-        its first row that is_lasting_bonus_action, on itself; None when it
-        has none, or is Incapacitated."""
+        one that heals the dying ally, else one that heals itself while it is
+        badly hurt (heal_itself), else its first row that
+        is_lasting_bonus_action, on itself; None when it has none, or is
+        Incapacitated."""
         if incapacitated_by(actor) is not None:
             return None
-        for _, rows in effect_options(actor, all_spells=()):
-            for row in rows:
-                if is_lasting_bonus_action(actor, row):
-                    return RowUse(actor, row, (actor,))
+        rows = [
+            row
+            for _, options in effect_options(actor, all_spells=())
+            for row in options
+        ]
+        healing = [
+            row
+            for row in rows
+            if is_healing_bonus_action(actor, row)
+            and not lacks_what_it_spends(sim, actor, row)
+        ]
+        use = heal_dying_ally(sim, actor, healing)
+        if use is None:
+            use = heal_itself(actor, healing)
+        if use is not None:
+            return use
+        for row in rows:
+            if is_lasting_bonus_action(actor, row):
+                return RowUse(actor, row, (actor,))
         return None
 
     def bonus_action_after(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
@@ -218,26 +255,43 @@ def is_lasting_bonus_action(actor: dict, row: EffectOption) -> bool:
 
 
 def is_damaging_bonus_action(actor: dict, row: EffectOption) -> bool:
-    """Whether actor's row is one DAMAGING_BONUS_ACTION_POLICY uses: a player
-    character's row described by its fields (not a monster's, nor one read
-    from its text), taking a Bonus Action by itself (no trigger offers it)
-    and dealing damage to another creature; actor has the conditions it
-    needs, concentrates on the spell it's a later step of, isn't
-    concentrating when it needs concentration, and the spending rule allows
-    it (turn.py's can_spend_on)."""
+    """Whether actor's row is one DAMAGING_BONUS_ACTION_POLICY uses: a Bonus
+    Action its fields tell all about (is_ready_bonus_action) that deals
+    damage to another creature, and that the spending rule allows (turn.py's
+    can_spend_on)."""
+    if not is_ready_bonus_action(actor, row):
+        return False
+    if not row.rolls or row.amount_kind != AmountKind.DAMAGE or row.targets_self:
+        return False
+    return can_spend_on(actor, row)
+
+
+def is_healing_bonus_action(actor: dict, row: EffectOption) -> bool:
+    """Whether actor's row is one HEAL_DYING_BONUS_POLICY and
+    SELF_HEALING_POLICY choose from: a Bonus Action its fields tell all about
+    (is_ready_bonus_action) that restores Hit Points, not Temporary ones."""
+    if not is_ready_bonus_action(actor, row):
+        return False
+    return bool(row.rolls) and row.amount_kind == AmountKind.HEALING
+
+
+def is_ready_bonus_action(actor: dict, row: EffectOption) -> bool:
+    """Whether actor's row is a Bonus Action whose fields say all it waits
+    for, and actor has that: a player character's row described by its
+    fields (not a monster's, nor one read from its text), taking a Bonus
+    Action by itself (no trigger offers it); actor has the conditions it
+    needs, concentrates on the spell it's a later step of, and isn't
+    concentrating when it needs concentration. What it spends isn't
+    checked."""
     if row.monster_action is not None or not row.is_described:
         return False
     if not takes_a_bonus_action(actor, row) or row.trigger is not None:
-        return False
-    if not row.rolls or row.amount_kind != AmountKind.DAMAGE or row.targets_self:
         return False
     if not has_conditions(actor, row.needs_conditions):
         return False
     if is_later_step_row(row) and concentration_on(actor, row.spell_name) is None:
         return False
-    if needs_concentration_held(row, actor):
-        return False
-    return can_spend_on(actor, row)
+    return not needs_concentration_held(row, actor)
 
 
 def takes_an_action(char: dict, row: EffectOption) -> bool:
@@ -288,7 +342,8 @@ def heal_dying_ally(
 ) -> RowUse | None:
     """The row of `rows` that heals the most on average, on the dying ally
     with the most failed Death Saving Throws (the first listed of equals).
-    None with no dying ally or no healing row."""
+    A row that goes on its user can't heal another. None with no dying ally
+    or no healing row."""
     patient = None
     for char in sim.fight.characters:
         if char is actor or death_state(char) != DYING:
@@ -299,15 +354,42 @@ def heal_dying_ally(
             patient = char
     if patient is None:
         return None
+    best = _best_healing([row for row in rows if not row.targets_self])
+    if best is None:
+        return None
+    return RowUse(actor, best, (patient,))
+
+
+def heal_itself(actor: dict, rows: list[EffectOption]) -> RowUse | None:
+    """The row of `rows` that heals the most on average, on actor itself, by
+    SELF_HEALING_POLICY: one that goes on its user or can be aimed at it (a
+    potion), but no spell, and only what the spending rule allows (turn.py's
+    can_spend_on). None above half its Hit Point maximum, or with no such
+    row."""
+    if actor["hp"] * 2 > actor["max_hp"]:
+        return None
+    best = _best_healing(
+        [
+            row
+            for row in rows
+            if row.kind != OptionKind.SPELL and can_spend_on(actor, row)
+        ]
+    )
+    if best is None:
+        return None
+    return RowUse(actor, best, (actor,))
+
+
+def _best_healing(rows: list[EffectOption]) -> EffectOption | None:
+    """The healing row of `rows` that heals the most on average; the first
+    listed of equals. None with no healing row."""
     best: EffectOption | None = None
     for row in rows:
         if row.amount_kind != AmountKind.HEALING:
             continue
         if best is None or _average(row) > _average(best):
             best = row
-    if best is None:
-        return None
-    return RowUse(actor, best, (patient,))
+    return best
 
 
 def weakest_enemy(sim: SimulatedFight, actor: dict) -> dict | None:
