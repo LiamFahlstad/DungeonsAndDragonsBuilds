@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29) |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30) |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -162,7 +162,9 @@ with it, next to `balance-monster`, which scores one stat block.
   What has only text (a freeform ability, a GM-run phase) isn't
   simulated, and the report says so.
 - **D3: reproducible runs.** The engine rolls with the `random` module, so
-  `--seed` seeds it once at the start.
+  `--seed` seeds it: before each fight, with a seed of its own made from
+  `--seed` and the fight's number (`runner.py`'s `run_seed`, R30), so a
+  batch plays the same in one process or shared among several.
 - **D4: tactics are simple, explicit and named.** No search or learning:
   plain rules a reader can check, each named in the report.
 
@@ -1193,3 +1195,61 @@ with it, next to `balance-monster`, which scores one stat block.
   `code-reviewer`: ready after two fixes, both made (a cantrip was
   declined; two Bonus Action triggers on one hit were both accepted); it
   also found DI-214 worse than first logged (updated).
+
+- **R30 (batches ten times faster: a cheaper trigger lookup, fights in parallel, 2026-12-29).**
+  A profile of two goblin fights put 57 of 60 s in `effect_options`, 4383
+  of its 4777 calls from the core's `triggered_rows`, which rebuilds each
+  creature's picker rows at every attack to find those with a trigger.
+  Two commits:
+  - **Core:** `effect_options(..., standard_actions=False)` leaves out the
+    standard actions (Dash, Dodge, ...: 17 s of the 57), and
+    `triggered_rows` asks for that, since none has a trigger
+    (`test_no_standard_action_has_a_trigger` guards it). The same two
+    fights: 38 s. The suite went from 238 s to 179 s too.
+  - **Simulator:** each fight is seeded by itself (`runner.py`'s
+    `run_seed(seed, run)`; D3 now says so), so fights can be shared out:
+    `run_batch` plays them in this process, `run_batch_in_parallel` among
+    worker processes (`ProcessPoolExecutor`), each making its setup once
+    from a picklable maker (a built character doesn't pickle, so the
+    command passes `partial(setup_for, encounter, lineup)`). Each fight
+    comes back as a one-fight `Report`, summed in run order by
+    `Report.merge` in both, so the reports are equal. The command's
+    `--workers` (default one per CPU, 12 here) picks it; one worker, or
+    one run, stays in this process.
+  - Speed and effect, 100 runs each, seed 1, against R29. The seeds
+    differ from R29's (one per fight), so these are new samples, the
+    baseline from now on:
+    - `time_loop_pr_drunk_oxe`: 21 s (142 s). Party wins 100 (100);
+      rounds 4.2, standard deviation 0.9 (4.3, 0.9); Thomas dropped to 0
+      29 times (10), Mira 115 (117). Produce Flame 100 (100); Ensnaring
+      Strike accepted 95, declined 136 (98, 131); Longbow: Slow 233 (230).
+    - `goblin_warband_ambush`: 112 s (1122 s). Party wins 98 (99), monster
+      wins 2 (1); rounds 10.1, standard deviation 2.1 (10.5, 2.4); PC
+      deaths Thum 3 (7), Clover 2 (5), Kivi 4 (6), Obmar 3 (0); Kivi
+      dropped to 0 614 times (625). Potion of Invisibility 734 (686),
+      Divine Favor 102 (100); Paladin's Smite accepted 96, declined 2;
+      Divine Smite accepted 14, declined 134. Run twice, the workers
+      sharing the fights differently: the same report, byte for byte.
+    - The deaths move by a few in 100 between two samples of the same
+      rules (Thum 7 then 3): 100 runs settle the win rate and the rounds,
+      not a 3% death rate. With fights this fast, 500 runs is the better
+      size for deaths.
+  Tests: `test_runner.py`: a batch in parallel reports what one process
+  does (2 workers, 3 fights), a fight of a batch plays the same alone,
+  each fight has its own seed, merging sums every count (a player
+  character who never died kept, at 0; every `Report` and `NotSimulated`
+  field named, so a new one is merged and tested too), a batch in
+  parallel needs a worker; `test_simulate_encounter.py`: `--workers 0`
+  refused; `test_trigger_rows.py`: no standard action has a trigger.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4352
+  passed, 12 failed (DI-195's two, DI-209's ten); pyright 0 errors on
+  `combat`, the script and the changed tests; 14 single-change mutants on
+  `runner.py` (each merge line, the per-run seed, the seeding) each fail a
+  test, and a check for fewer than 1 worker, which survived, was removed:
+  `ProcessPoolExecutor` refuses 0 itself. `code-reviewer`: both ready;
+  its three small points made (the zero-deaths assertion, with a mutant
+  dropping them now caught; the fields guard; `--workers` capped at 61,
+  `MAX_WORKERS`, Windows' limit, untested here with 12 CPUs). It also
+  found 19 encounters' reports the same in forward and reverse order
+  under two hash seeds, and `--workers` 1, 6 and 12 the same report.

@@ -3,15 +3,21 @@ played to its end through turn.py with a new HealThenWeakest tactic, and
 their Report: who won, who died or dropped to 0 Hit Points, how many rounds
 the fights took, and what the simulation didn't do.
 
-random is seeded once, at the start of a batch, so the same seed plays the
-same fights. Nothing here rolls a die; the core does, as each row is used."""
+random is seeded before each fight, from the batch's seed and the fight's
+number (run_seed), so the same seed plays the same fights, whether one
+process plays them all (run_batch) or several share them
+(run_batch_in_parallel). Nothing here rolls a die; the core does, as each
+row is used."""
 
 import random
 import statistics
 from collections import Counter
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
+from functools import partial
+from typing import Self
 
 from combat.fight.fight import Fight
 from combat.fight.health import ALIVE, DEAD, death_state
@@ -143,6 +149,35 @@ class Report:
         for kind, count in played.sim.not_simulated.items():
             not_simulated.prompts[kind.__name__] += count
 
+    def merge(self, other: Self):
+        """Count other's fights too (a report of the same setup's fights,
+        played apart: by another process, or one fight at a time)."""
+        self.outcomes.update(other.outcomes)
+        self.wipe_outs += other.wipe_outs
+        self.deaths.update(other.deaths)
+        self.drops_to_0.update(other.drops_to_0)
+        self.rounds += other.rounds
+        self.bonus_actions_used.update(other.bonus_actions_used)
+        self.triggers_accepted.update(other.triggers_accepted)
+        not_simulated, theirs = self.not_simulated, other.not_simulated
+        not_simulated.declined.update(theirs.declined)
+        not_simulated.refused.update(theirs.refused)
+        not_simulated.skipped.update(theirs.skipped)
+        not_simulated.prompts.update(theirs.prompts)
+
+
+# What makes a batch's FightSetup, for a worker process to make its own (a
+# built character can't be sent to one): a module-level function, or a
+# functools.partial of one, so it can be pickled.
+SetupMaker = Callable[[], FightSetup]
+
+
+def run_seed(seed: int, run: int) -> str:
+    """What random is seeded with before fight number `run` (from 1) of a
+    batch seeded with `seed`: its own, so the fight plays the same whichever
+    process plays it, and whatever fights come before it."""
+    return f"{seed}/{run}"
+
 
 def run_batch(
     setup: FightSetup,
@@ -152,25 +187,90 @@ def run_batch(
     round_limit: int = ROUND_LIMIT,
     on_run: Callable[[int], None] | None = None,
 ) -> Report:
-    """`runs` fights of setup, random seeded with `seed` before the first,
-    each stopped as timed out once `round_limit` rounds are played.
-    `on_run`, if given, is called after each fight with the number of
-    fights played so far, so a caller can show progress."""
+    """`runs` fights of setup played one after another in this process,
+    random seeded before each (run_seed), each stopped as timed out once
+    `round_limit` rounds are played. `on_run`, if given, is called after
+    each fight with the number of fights played so far, so a caller can
+    show progress."""
+    _check_batch(runs, round_limit)
+    report = new_report(without_damage_actions(setup))
+    for run in range(1, runs + 1):
+        report.merge(play_run(setup, seed, run, round_limit))
+        if on_run is not None:
+            on_run(run)
+    return report
+
+
+def run_batch_in_parallel(
+    make_setup: SetupMaker,
+    *,
+    workers: int,
+    runs: int,
+    seed: int,
+    round_limit: int = ROUND_LIMIT,
+    on_run: Callable[[int], None] | None = None,
+) -> Report:
+    """run_batch's report, its fights shared out among `workers` worker
+    processes, each making its own setup with make_setup once. The fights
+    are seeded and summed as run_batch does it, in their order, so the
+    report is the same as run_batch(make_setup(), ...)'s. `on_run` is called
+    in this process, as each fight's result comes back in order. A ValueError
+    for fewer than 1 worker (from ProcessPoolExecutor)."""
+    _check_batch(runs, round_limit)
+    report = new_report(without_damage_actions(make_setup()))
+    play = partial(_play_in_worker, seed=seed, round_limit=round_limit)
+    with ProcessPoolExecutor(
+        max_workers=workers, initializer=_start_worker, initargs=(make_setup,)
+    ) as pool:
+        for played_so_far, one in enumerate(pool.map(play, range(1, runs + 1)), 1):
+            report.merge(one)
+            if on_run is not None:
+                on_run(played_so_far)
+    return report
+
+
+def _check_batch(runs: int, round_limit: int):
+    """A ValueError unless a batch has at least 1 run and 1 round."""
     if runs < 1:
         raise ValueError(f"a batch needs at least 1 run, not {runs}")
     if round_limit < 1:
         raise ValueError(f"the round limit must be at least 1, not {round_limit}")
-    random.seed(seed)
-    report = Report(
+
+
+def new_report(nothing_to_use: list[str]) -> Report:
+    """A report of no fights yet: the tactic, the rules that play the
+    fights, and the combatants with no damaging Action to use (a batch's,
+    found from its setup; none in a report of one fight, to be merged)."""
+    return Report(
         tactic=HealThenWeakest.name,
         policies=ASKER_POLICIES + HealThenWeakest.policies,
-        not_simulated=NotSimulated(nothing_to_use=without_damage_actions(setup)),
+        not_simulated=NotSimulated(nothing_to_use=nothing_to_use),
     )
-    for played_so_far in range(1, runs + 1):
-        report.add(play_fight(fresh_combatants(setup), round_limit))
-        if on_run is not None:
-            on_run(played_so_far)
+
+
+def play_run(setup: FightSetup, seed: int, run: int, round_limit: int) -> Report:
+    """Fight number `run` of a batch of setup seeded with `seed`, played
+    with random seeded for it (run_seed), as a report of that one fight."""
+    random.seed(run_seed(seed, run))
+    report = new_report([])
+    report.add(play_fight(fresh_combatants(setup), round_limit))
     return report
+
+
+# A worker process's own setup, made once as the process starts
+# (_start_worker), for each fight it's given (_play_in_worker).
+_worker_setup: FightSetup | None = None
+
+
+def _start_worker(make_setup: SetupMaker):
+    global _worker_setup
+    _worker_setup = make_setup()
+
+
+def _play_in_worker(run: int, *, seed: int, round_limit: int) -> Report:
+    if _worker_setup is None:
+        raise RuntimeError("a worker plays a fight before its setup is made")
+    return play_run(_worker_setup, seed, run, round_limit)
 
 
 def play_fight(combatants: list[dict], round_limit: int) -> PlayedFight:

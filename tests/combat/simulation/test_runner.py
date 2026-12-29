@@ -10,6 +10,8 @@ more), a monster at 0 Hit Points is dead. With every die fixed, every fight
 of a batch plays the same."""
 
 import random
+from collections import Counter
+from dataclasses import fields
 
 import pytest
 
@@ -28,11 +30,15 @@ from combat.encounters.party_allies import mark_encounter_ally
 from combat.fight.fight import Fight
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.simulation.runner import (
+    NotSimulated,
     Outcome,
     Report,
     outcome_of,
     play_fight,
+    play_run,
     run_batch,
+    run_batch_in_parallel,
+    run_seed,
 )
 from combat.simulation.setup import FightSetup
 from combat.simulation.tactics import HealThenWeakest
@@ -274,3 +280,89 @@ def _chapel(character: Character = THUM) -> FightSetup:
 def test_a_batch_needs_a_run_and_a_round(runs, round_limit):
     with pytest.raises(ValueError):
         run_batch(_road(), runs=runs, seed=1, round_limit=round_limit)
+
+
+def test_a_batch_in_parallel_reports_what_one_process_does():
+    # Each fight is seeded by its own number, so how the fights are shared
+    # out doesn't change them, and they're summed in their order.
+    alone = run_batch(_road(), runs=3, seed=7)
+    shared = run_batch_in_parallel(_road, workers=2, runs=3, seed=7)
+    assert shared == alone
+
+
+def test_a_fight_of_a_batch_plays_the_same_alone():
+    # Fight 2 of a batch seeded 7 is seeded for itself, not by fight 1.
+    setup = _road()
+    batch = run_batch(setup, runs=2, seed=7)
+    assert batch.rounds[1] == play_run(setup, 7, 2, LIMIT).rounds[0]
+
+
+def test_a_batch_in_parallel_needs_a_worker():
+    with pytest.raises(ValueError):
+        run_batch_in_parallel(_road, workers=0, runs=1, seed=1)
+
+
+def test_merging_reports_sums_every_count():
+    def one(name: str, outcome: Outcome, rounds: int) -> Report:
+        return Report(
+            tactic="t",
+            policies=(),
+            outcomes=Counter({outcome: 1}),
+            wipe_outs=int(outcome == Outcome.MONSTERS_WON),
+            deaths=Counter({"Ann": int(outcome == Outcome.MONSTERS_WON), "Bo": 0}),
+            drops_to_0=Counter({"Ann": 1, name: 1}),
+            rounds=[rounds],
+            bonus_actions_used=Counter({"Rage": 1}),
+            triggers_accepted=Counter({"Topple": 2}),
+            not_simulated=NotSimulated(
+                declined=Counter({"Shield": 1}),
+                refused=Counter({"Cast Bless": 1}),
+                skipped=Counter({"Breath": 1}),
+                prompts=Counter({"Firing": 1}),
+            ),
+        )
+
+    report = one("Goblin", Outcome.PARTY_WON, 3)
+    report.merge(one("Worg", Outcome.MONSTERS_WON, 5))
+    assert report.outcomes == {Outcome.PARTY_WON: 1, Outcome.MONSTERS_WON: 1}
+    assert report.wipe_outs == 1
+    # Bo never died, and is still a player character (a key).
+    assert dict(report.deaths) == {"Ann": 1, "Bo": 0}
+    assert report.drops_to_0 == {"Ann": 2, "Goblin": 1, "Worg": 1}
+    assert report.rounds == [3, 5]
+    assert report.bonus_actions_used == {"Rage": 2}
+    assert report.triggers_accepted == {"Topple": 4}
+    assert report.not_simulated == NotSimulated(
+        declined=Counter({"Shield": 2}),
+        refused=Counter({"Cast Bless": 2}),
+        skipped=Counter({"Breath": 2}),
+        prompts=Counter({"Firing": 2}),
+    )
+    # Every count of a report is one this test merges: a new one is merged
+    # (and tested here) too. The tactic, the policies and the combatants
+    # with nothing to use are the batch's, not summed.
+    assert {f.name for f in fields(Report)} == {
+        "tactic",
+        "policies",
+        "outcomes",
+        "wipe_outs",
+        "deaths",
+        "drops_to_0",
+        "rounds",
+        "bonus_actions_used",
+        "triggers_accepted",
+        "not_simulated",
+    }
+    assert {f.name for f in fields(NotSimulated)} == {
+        "declined",
+        "refused",
+        "skipped",
+        "prompts",
+        "nothing_to_use",
+    }
+
+
+def test_each_fight_of_a_batch_has_its_own_seed():
+    assert run_seed(7, 1) != run_seed(7, 2)
+    assert run_seed(7, 1) != run_seed(8, 1)
+    assert run_seed(7, 2) == run_seed(7, 2)

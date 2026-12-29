@@ -13,24 +13,38 @@ The party is the encounter's campaign's party, those of it the encounter's
 `players` names. --leave-out (repeatable) leaves a party member or ally out,
 by part of a name. --count LINE=N (repeatable) sets how many there are of a
 monster line, by its name in encounters.py; 0 leaves the line out. The same
-seed plays the same fights. A fight takes a second or so, so 100 runs of a
-party of three take over a minute: progress is printed as it goes.
+seed plays the same fights, however many --workers (processes, one per
+CPU by default) share them. A fight takes a few seconds, so 100 runs of a
+big encounter take a minute or more: progress is printed as it goes.
 """
 
 import argparse
+import os
 import sys
 import time
+from functools import partial
 
 import campaigns as Scenarios
 from combat.encounters.config import UnknownPlayer
-from combat.simulation.runner import ROUND_LIMIT, Report, run_batch
-from combat.simulation.setup import Lineup, set_up
+from combat.simulation.runner import (
+    ROUND_LIMIT,
+    Report,
+    run_batch,
+    run_batch_in_parallel,
+)
+from combat.simulation.setup import FightSetup, Lineup, set_up
 
 DEFAULT_RUNS = 100
 # A fixed seed, so a bare run gives the same report every time.
 DEFAULT_SEED = 1
 # A progress line is printed after every this many fights.
 PROGRESS_EVERY = 10
+# The most worker processes a batch is shared among: ProcessPoolExecutor's
+# limit on Windows.
+MAX_WORKERS = 61
+# The fights are shared out among this many processes unless --workers says
+# otherwise: one per CPU, up to MAX_WORKERS.
+DEFAULT_WORKERS = min(os.cpu_count() or 1, MAX_WORKERS)
 
 
 def positive_int(text: str) -> int:
@@ -85,6 +99,12 @@ def make_parser() -> argparse.ArgumentParser:
         type=positive_int,
         default=ROUND_LIMIT,
         help="a fight still going after this many rounds stops, timed out",
+    )
+    parser.add_argument(
+        "--workers",
+        type=positive_int,
+        default=DEFAULT_WORKERS,
+        help="how many processes share the fights (default: one per CPU)",
     )
     return parser
 
@@ -183,6 +203,17 @@ def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
     return lines
 
 
+def setup_for(encounter_id: str, lineup: Lineup) -> FightSetup:
+    """The FightSetup of the encounter `encounter_id` (one SCENARIO_CAMPAIGNS
+    has), its campaign's party lined up by `lineup`: what main fights, and
+    what each worker process makes for itself. set_up's UnknownPlayer or
+    ValueError for a lineup that doesn't fit."""
+    campaign = Scenarios.SCENARIO_CAMPAIGNS[encounter_id]
+    config = campaign.config
+    [encounter] = [e for e in config.encounters if e.id == encounter_id]
+    return set_up(encounter, config.party, campaign.players(), lineup)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = make_parser()
     args = parser.parse_args(argv)
@@ -193,10 +224,8 @@ def main(argv: list[str] | None = None) -> int:
             f"no encounter {args.encounter!r}; the encounters are:"
             f" {', '.join(sorted(Scenarios.SCENARIO_CAMPAIGNS))}"
         )
-    config = campaign.config
-    [encounter] = [e for e in config.encounters if e.id == args.encounter]
     try:
-        setup = set_up(encounter, config.party, campaign.players(), lineup)
+        setup = setup_for(args.encounter, lineup)
     except (UnknownPlayer, ValueError) as error:
         # args[0], not str(error): str() of a KeyError (UnknownPlayer) quotes it.
         parser.error(error.args[0])
@@ -208,13 +237,24 @@ def main(argv: list[str] | None = None) -> int:
             seconds = time.monotonic() - started
             print(f"  {played}/{args.runs} fights, {seconds:.0f} s", file=sys.stderr)
 
-    report = run_batch(
-        setup,
-        runs=args.runs,
-        seed=args.seed,
-        round_limit=args.round_limit,
-        on_run=show_progress,
-    )
+    workers = min(args.workers, args.runs, MAX_WORKERS)
+    if workers == 1:
+        report = run_batch(
+            setup,
+            runs=args.runs,
+            seed=args.seed,
+            round_limit=args.round_limit,
+            on_run=show_progress,
+        )
+    else:
+        report = run_batch_in_parallel(
+            partial(setup_for, args.encounter, lineup),
+            workers=workers,
+            runs=args.runs,
+            seed=args.seed,
+            round_limit=args.round_limit,
+            on_run=show_progress,
+        )
     print("\n".join(report_lines(report, encounter=args.encounter, seed=args.seed)))
     return 0
 

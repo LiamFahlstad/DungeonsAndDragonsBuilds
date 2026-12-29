@@ -143,8 +143,8 @@ def test_a_line_counted_twice_is_refused():
     assert refused.value.code == 2
 
 
-@pytest.mark.parametrize("flag", ["--runs", "--round-limit"])
-def test_runs_and_the_round_limit_must_be_at_least_1(flag):
+@pytest.mark.parametrize("flag", ["--runs", "--round-limit", "--workers"])
+def test_runs_the_round_limit_and_workers_must_be_at_least_1(flag):
     with pytest.raises(SystemExit) as refused:
         _lineup(flag, "0")
     assert refused.value.code == 2
