@@ -11,7 +11,7 @@ from combat_effects.modifiers import AtTurnEnd, AtTurnStart
 
 from .area_reminders import remind_lasting_areas
 from .durations import tick_effect_durations, tick_feature_timers, tick_spell_timers
-from .fight import initiative_units, start_turn
+from .fight import Fight, initiative_units, start_turn
 from .repeat_saves import end_of_turn_saves
 from .step import Step
 from .turn_start import start_monster_turn
@@ -39,11 +39,20 @@ def next_turn(step: Step, *, monsters_roll: bool, skip_dead: bool):
     log_turn_start(step)
 
 
+def allow_a_slot_again(fight: Fight):
+    """A turn starts, so everyone in the fight can spend a slot on a spell
+    again: the rules let a creature spend one on each turn, not only on its
+    own (a Fireball on its turn, then a Shield on an enemy's)."""
+    for char in fight.characters:
+        char.pop("slot_spent_this_turn", None)
+
+
 def pass_turn(
     step: Step, *, monsters_roll: bool, offered: Sequence[AreaPrompt] = ()
 ) -> list[AreaPrompt]:
-    """Move on one turn, with what passing it does, in this order: on a new
-    round its line and the feature timers; for each creature whose turn
+    """Move on one turn, with what passing it does, in this order: everyone
+    can spend a slot on a spell again; on a new round its line and the
+    feature timers; for each creature whose turn
     starts, its actions back and a monster's turn start; Sleep's second
     save for who ended its turn; the conditions' and spells' timers; the
     other end-of-turn saves; the triggers as the turn ends, then as the new
@@ -59,6 +68,7 @@ def pass_turn(
     fight = step.fight
     ended = fight.current_turn_group()
     new_round = fight.pass_turn()
+    allow_a_slot_again(fight)
     if new_round:
         step.log(f"--- Round {fight.round_number} ---", note_turn=False)
         tick_feature_timers(step)

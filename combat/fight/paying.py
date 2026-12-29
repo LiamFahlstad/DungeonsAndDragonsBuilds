@@ -4,6 +4,8 @@ Concentration it starts, once the GM has said to go ahead with what the
 caster is out of (through the Step's Asker). Each is a function of the
 operation's Step (combat/fight/step.py)."""
 
+from combat.turns import Phase
+
 from .cascade import spend_action, start_concentration
 from .picker.costs import PactSlot
 from .resources import effect_lacks, go_ahead_anyway, use_pick
@@ -20,10 +22,13 @@ def pay_for_effect(
     the pick's use was logged, or None when it isn't used after all (caster
     can't cast, or the GM said no)."""
     pick = effect.pick
+    # Not a row of a spell cast earlier (Armor of Agathys' Cold damage).
+    casts_a_spell = (
+        pick is not None and pick.kind == OptionKind.SPELL and pick.counts_uses
+    )
     if (
         pick is not None
-        and pick.kind == OptionKind.SPELL
-        and pick.counts_uses
+        and casts_a_spell
         and not can_cast_or_say(step, caster, pick.spell_name or pick.name)
     ):
         return None
@@ -40,6 +45,8 @@ def pay_for_effect(
         step, caster, effect.slot_level
     ):
         step.result.change(caster)
+        if casts_a_spell and step.fight.phase == Phase.COMBAT:
+            caster["slot_spent_this_turn"] = True
     if effect.action_cost is not None:
         spend_action(step, caster, effect.action_cost)
     if effect.concentration:

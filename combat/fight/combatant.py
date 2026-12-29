@@ -183,6 +183,9 @@ FightState = TypedDict(
         "items_used": dict,
         # What it spent of its turn, by ActionCost.
         "action_uses": dict,
+        # It has spent a slot to cast a spell since the current turn, its own
+        # or another's, started: the rules let it spend one a turn.
+        "slot_spent_this_turn": bool,
         "concentration_checks": list,
         # A monster's limited abilities used, and its recharges and repeat
         # saves rolled ahead (turn_panel_mixin, monster_actions).

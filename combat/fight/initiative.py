@@ -21,7 +21,7 @@ from .fight import (
 from .step import Step
 from .summoning import follows_owner, place_after_owners
 from .summons import summon_owner
-from .turn_passing import log_turn_start
+from .turn_passing import allow_a_slot_again, log_turn_start
 
 
 def rolling_turns(fight: Fight) -> list[list[dict]]:
@@ -103,6 +103,7 @@ def start_fight(step: Step, rolled: list[RolledTurn], *, ask_ties: bool) -> bool
     fight.initiative_order = list(in_order)
     fight.current_turn_idx = 0
     fight.phase = Phase.COMBAT
+    allow_a_slot_again(fight)
     log_turn_start(step)
     return True
 

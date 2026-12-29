@@ -112,6 +112,18 @@ def spell_slot_lack(char: dict, spell_level: int, slot_level: int | None) -> str
     return f"Spell slots: none of level {spell_level} or higher left"
 
 
+def second_slot_lack(phase: Phase, char: dict, slot_level: int | None) -> str | None:
+    """char casts a spell with a slot when it has already spent one on a
+    spell this turn: "On a turn, you can expend only one spell slot to cast a
+    spell" (2024 rules). A casting without a slot lacks nothing, and neither
+    does one outside the fight's turns."""
+    if phase != Phase.COMBAT or slot_level is None:
+        return None
+    if not char.get("slot_spent_this_turn"):
+        return None
+    return "Spell slots: already spent one this turn"
+
+
 def monster_action_lack(char: dict, action: MonsterAction) -> str | None:
     """char's stat-block action is spent (a recharge or per-day use), or
     costs more legendary actions than char has left."""
@@ -179,14 +191,16 @@ def count_feature_use(
 
 
 def effect_lacks(phase: Phase, caster: dict, effect: CustomEffect) -> list[str | None]:
-    """What caster is out of that the effect spends: its pick's slot,
-    uses, consumable or recharge, and its action (counted_action_lack)."""
+    """What caster is out of that the effect spends: its pick's slot
+    (none left, or one spent this turn already), uses, consumable or
+    recharge, and its action (counted_action_lack)."""
     lacks = [counted_action_lack(phase, caster, effect.action_cost)]
     option = effect.pick
     if option is None:
         return lacks
     if option.kind == OptionKind.SPELL and option.counts_uses:
         lacks.insert(0, spell_slot_lack(caster, option.spell_level, effect.slot_level))
+        lacks.insert(0, second_slot_lack(phase, caster, effect.slot_level))
     elif option.item_name:
         lacks.insert(0, item_lack(caster, option.item_name))
     elif option.kind == OptionKind.FEATURE and option.counts_uses:

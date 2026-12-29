@@ -849,18 +849,6 @@ A Bonus Action listing over every build (effect_options) shows Expeditious Retre
 **History**
 - 2026-12-26 main-session: found
 
-### DI-215 · The fight core lets a creature expend two spell slots on one turn (a Bonus Action spell, then an Action spell)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/fight/resources.py`
-- **Effort:** medium
-- **Criticality:** low
-
-2024 Player's Handbook, Casting Spells: 'One Spell with a Spell Slot per Turn: On a turn, you can expend only one spell slot to cast a spell.' Nothing in combat/fight checks it: effect_lacks (resources.py) checks the action and the slot level only. Now that the simulator casts a Bonus Action spell (Divine Favor, Armor of Agathys) before its Action, a caster whose best Action is a levelled spell casts both on one turn. Fix: count the slots expended this turn (beside action_uses, reset as the turn starts) and add a lack for a second, which the window would ask about and the simulator would refuse (OUT_OF_POLICY).
-
-**History**
-- 2026-12-28 main-session: found
-
 ### DI-216 · A monster's later step of a spell (Cultist Fanatic's Spiritual Weapon: attack again) spends another daily use
 - **Status:** open
 - **Area:** combat-simulator
@@ -884,6 +872,18 @@ test_multiclass_archer_features_follow_fighter_level_not_character_level (3 case
 
 **History**
 - 2026-12-29 Claude (simulator R31): found
+
+### DI-218 · An upcast Armor of Agathys spends another slot each time its wearer is hit
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/paying.py`, `combat/fight/picker/trigger_rows.py`
+- **Effort:** small
+- **Criticality:** medium
+
+picker/trigger_rows.py's badge_trigger_row sets slot_level on the retaliation row only so its damage scales with the slot the spell was cast with ("It costs nothing: the casting paid"), but pay_for_effect (paying.py) spends a slot of that level whenever effect.slot_level is set. Failing scenario: Armor of Agathys cast at level 3, its wearer hit by an Ogre: level 3 slots go 2 -> 1. Only upcast castings are affected (levels_up > 0). Fix: in pay_for_effect, don't spend the slot when the pick is a SPELL row with counts_uses False.
+
+**History**
+- 2026-12-30 code-reviewer: found
 
 ## Fixed
 
@@ -2674,6 +2674,19 @@ Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_s
 - 2026-12-26 main-session: found
 - 2026-12-28 main-session: criticality medium; Worse than first written: Potion of Invisibility ends when its drinker attacks, so a simulated Kivi drinks it again on later turns (8 drinks in a 16-turn probe); the simulator's Bonus Action rule takes it, since it spends nothing counted. Batches with a potion carrier are inflated until it's counted.
 - 2026-12-29 Claude (simulator R32): marked fixed; A fight counts the consumables used up in it (items_used), of those the sheet carries; the sheet stays the record between fights (Decision 24, changed by the user)
+
+### DI-215 · The fight core lets a creature expend two spell slots on one turn (a Bonus Action spell, then an Action spell)
+- **Status:** fixed · 2026-12-30 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/fight/resources.py`
+- **Effort:** medium
+- **Criticality:** low
+
+2024 Player's Handbook, Casting Spells: 'One Spell with a Spell Slot per Turn: On a turn, you can expend only one spell slot to cast a spell.' Nothing in combat/fight checks it: effect_lacks (resources.py) checks the action and the slot level only. Now that the simulator casts a Bonus Action spell (Divine Favor, Armor of Agathys) before its Action, a caster whose best Action is a levelled spell casts both on one turn. Fix: count the slots expended this turn (beside action_uses, reset as the turn starts) and add a lack for a second, which the window would ask about and the simulator would refuse (OUT_OF_POLICY).
+
+**History**
+- 2026-12-28 main-session: found
+- 2026-12-30 main-session: marked fixed; Counted per turn (anyone's), not beside action_uses: slot_spent_this_turn, set in paying.py, cleared for everyone as each turn starts, asked about by effect_lacks
 
 ## Won't fix
 

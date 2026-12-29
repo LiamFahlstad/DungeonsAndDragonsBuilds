@@ -9,6 +9,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from combat.ui import CombatAppQt
+from combat.fight.saves import CustomEffect, EffectOption, OptionKind
 from combat.fight.stats import compute_player_log_stats, player_log_history
 from combat.logged_actions import Action
 from combat.turns import ActionCost
@@ -139,6 +140,34 @@ def test_a_continued_fight_keeps_what_a_player_spent_of_the_round(tmp_path):
     again = _player(_reopened(tmp_path))
     assert again["action_uses"] == {"Action": 1, "Reaction": 1}
     assert again["action_uses"] == player["action_uses"]
+
+
+def _cast_hex(ui):
+    """The Warlock casts Hex with one of its Pact Magic slots, whose level
+    is the only one it has."""
+    player = _player(ui)
+    level = next(level for level, left in player["pact_slots"].items() if left)
+    ui._select_character(player)
+    ui.target_characters = [_tiger(ui)]
+    hex_row = EffectOption("Hex", OptionKind.SPELL, spell_level=1, counts_uses=True)
+    ui._apply_custom_effect(CustomEffect(name="Hex", pick=hex_row, slot_level=level))
+
+
+def test_a_continued_fight_keeps_that_a_player_spent_the_turns_slot(tmp_path):
+    ui = _fight(tmp_path)
+    _cast_hex(ui)
+    assert _player(ui)["slot_spent_this_turn"]
+    assert _player(_reopened(tmp_path))["slot_spent_this_turn"]
+
+
+def test_undoing_a_cast_gives_the_turns_slot_back(tmp_path):
+    ui = _fight(tmp_path)
+    before = dict(_player(ui)["pact_slots"])
+    _cast_hex(ui)
+    assert _player(ui)["pact_slots"] != before
+    ui._undo_last()
+    assert _player(ui)["pact_slots"] == before
+    assert not _player(ui).get("slot_spent_this_turn")
 
 
 def test_a_continued_fight_keeps_what_attack_rolls_showed_of_a_players_ac(
