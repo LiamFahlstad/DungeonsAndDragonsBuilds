@@ -29,9 +29,14 @@ def regain_text(regain: CombatRegain) -> str:
 def effect_notes(effect: CombatEffect) -> list[str]:
     """The row's notes from `effect`: what it answers, if anything (only
     one of damage_reduction, reroll_save and drops_to can be set, each with
-    its own trigger), who it goes on, its own notes, who it works on and how
-    a target's save goes (CombatEffect.gates), and what it gives back."""
+    its own trigger), the conditions its user must have, who it goes on, its
+    own notes, who it works on and how a target's save goes
+    (CombatEffect.gates), and what it gives back."""
     notes: list[str] = []
+    if effect.needs_conditions:
+        notes.append(
+            f"Only while its user has {' and '.join(effect.needs_conditions)}."
+        )
     if effect.drops_to:
         points = "Hit Point" if effect.drops_to == 1 else "Hit Points"
         notes.append(

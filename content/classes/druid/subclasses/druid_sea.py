@@ -191,7 +191,8 @@ class WrathOfTheSea(Feature):
             ),
             spray(
                 name="Wrath of the Sea: spray (later turns)",
-                notes=(f"On a later turn of yours while it lasts: {where}",),
+                needs_conditions=("Wrath of the Sea",),
+                notes=(f"On a later turn of yours: {where}",),
             ),
         ]
 

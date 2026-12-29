@@ -874,6 +874,30 @@ Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_s
 **History**
 - 2026-12-28 main-session: found
 
+### DI-216 · A monster's later step of a spell (Cultist Fanatic's Spiritual Weapon: attack again) spends another daily use
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/effects_given.py:588`
+- **Effort:** small
+- **Criticality:** medium
+
+A monster's row for a later step of a spell it casts from a limited action spends another daily use, and is offered with no casting up. Cultist Fanatic: "Spiritual Weapon (2/Day): Spiritual Weapon: attack again" (Bonus Action, its CombatEffect has spends_use=False) is an OptionKind.MONSTER_ACTION row, so is_later_step (combat/fight/effects_given.py), which asks for OptionKind.SPELL, is False for it, and applying it spends the monster action. Seen by applying it through the core twice with no Spiritual Weapon cast: both applied, uses left 1, then 0 (row unavailable), so the attack on a later turn can't be made after two. A player character's row spends nothing. Fix: a monster row whose effect has spends_use=False costs its Bonus Action and no use, and counts as a later step.
+
+**History**
+- 2026-12-29 Claude (simulator R31 listing): found
+
+### DI-217 · Four Arcane Archer multiclass tests fail: their build picks Prestidigitation, which Rock Gnome already grants
+- **Status:** open
+- **Area:** test-bughunter
+- **Where:** `tests/content/classes/fighter/subclasses/test_fighter_arcane_archer.py`
+- **Effort:** small
+- **Criticality:** low
+
+test_multiclass_archer_features_follow_fighter_level_not_character_level (3 cases) and test_multiclass_archer_dc_uses_total_level_proficiency raise ValueError in engine/character/known_spells.py:177: 'Spell Prestidigitation is picked at Fighter level 3 but is also granted at Rock Gnome level 1, so the pick is wasted'. The build under test predates that check. Fix: pick Druidcraft (Arcane Archer Lore's other cantrip) or another species in the tests.
+
+**History**
+- 2026-12-29 Claude (simulator R31): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

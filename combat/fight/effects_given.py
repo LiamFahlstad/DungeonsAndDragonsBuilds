@@ -58,6 +58,7 @@ from .badge_text import (
 )
 from .cascade import (
     add_condition,
+    concentration_on,
     end_spell_effects,
     heal_target,
     holder_of,
@@ -589,8 +590,13 @@ def is_later_step(effect: CustomEffect) -> bool:
     """Whether effect is a later step of a spell's casting (a row that
     spends no use: Hunter's Mark's move), whose badges its caster's
     concentration on the spell holds."""
-    pick = effect.pick
-    return pick is not None and pick.kind == OptionKind.SPELL and not pick.counts_uses
+    return effect.pick is not None and is_later_step_row(effect.pick)
+
+
+def is_later_step_row(option: EffectOption) -> bool:
+    """Whether a picker row is a later step of a spell's casting: a spell's
+    row that spends no use (is_later_step)."""
+    return option.kind == OptionKind.SPELL and not option.counts_uses
 
 
 def hold_given(
@@ -612,14 +618,7 @@ def hold_with_spell(step: Step, caster: dict, spell: str, applied: list[dict]):
     on that spell while it lasts, so it comes off as the concentration
     ends, as what the cast gave does (plan step 9.7). Nothing to hold to
     when caster isn't concentrating on it."""
-    entry = next(
-        (
-            e
-            for e in caster.get("active_spells") or []
-            if e.get("name") == spell and e.get("concentration")
-        ),
-        None,
-    )
+    entry = concentration_on(caster, spell)
     if entry is None or not applied:
         return
     held = entry.setdefault("applied", [])

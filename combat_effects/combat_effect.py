@@ -511,6 +511,10 @@ class CombatEffect:
     # The conditions it ends on the same targets (Lay on Hands' Poisoned).
     # "End one of" is a row per condition (Lesser Restoration).
     ends_conditions: tuple[str, ...] = ()
+    # The conditions its user must have for it to be used, all of them, by
+    # name: a badge an earlier use gave (Frenzy's Rage, the Wrath of the Sea
+    # its later sprays need). A trigger doesn't fire without them.
+    needs_conditions: tuple[str, ...] = ()
     # It goes on its user, whoever is targeted (Second Wind, Rage, False
     # Life): the dialog applies it to the source alone.
     targets_self: bool = False
@@ -761,17 +765,12 @@ class CombatEffect:
         names = [condition.name for condition in self.conditions]
         if len(names) != len(set(names)):
             raise ValueError(f"A condition is named twice: {names}")
-        # Text is taken too (Condition.POISONED is kept as "Poisoned").
-        object.__setattr__(
-            self,
-            "ends_conditions",
-            tuple(
-                c.value if isinstance(c, Condition) else c for c in self.ends_conditions
-            ),
-        )
-        ends = self.ends_conditions
-        if any(not isinstance(c, str) or not c.strip() for c in ends):
-            raise ValueError(f"ends_conditions are condition names, not {ends!r}")
+        ends = _condition_names("ends_conditions", self.ends_conditions)
+        object.__setattr__(self, "ends_conditions", ends)
+        needs = _condition_names("needs_conditions", self.needs_conditions)
+        object.__setattr__(self, "needs_conditions", needs)
+        if len(needs) != len(set(needs)):
+            raise ValueError(f"A needed condition is named twice: {list(needs)}")
         if len(ends) != len(set(ends)):
             raise ValueError(f"A condition to end is named twice: {list(ends)}")
         if set(ends) & set(names):
@@ -832,6 +831,18 @@ class CombatEffect:
         ValueError naming `where` and the field when anything is unknown,
         missing or of the wrong kind."""
         return _Reader(where).effect(data)
+
+
+def _condition_names(
+    field: str, conditions: tuple[Condition | str, ...]
+) -> tuple[str, ...]:
+    """`conditions` by name, as the effect's `field` keeps them
+    (Condition.POISONED is "Poisoned"). ValueError for anything that isn't
+    a name."""
+    names = tuple(c.value if isinstance(c, Condition) else c for c in conditions)
+    if any(not isinstance(name, str) or not name.strip() for name in names):
+        raise ValueError(f"{field} are condition names, not {names!r}")
+    return names
 
 
 def _check_cantrip(steps: tuple[tuple[int, Dice], ...]) -> None:
@@ -1187,6 +1198,9 @@ class _Reader:
             conditions=self.conditions(data),
             ends_conditions=self.strings(
                 data.get("ends_conditions"), "ends_conditions"
+            ),
+            needs_conditions=self.strings(
+                data.get("needs_conditions"), "needs_conditions"
             ),
             targets_self=self.kind(
                 data.get("targets_self"), "targets_self", (bool,), False

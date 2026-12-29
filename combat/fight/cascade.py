@@ -424,6 +424,16 @@ def is_concentrating(char: dict) -> bool:
     return CombatStatus.CONCENTRATING.value in char.get("conditions", [])
 
 
+def concentration_on(char: dict, spell: str) -> dict | None:
+    """char's active spell entry for `spell` while it concentrates on it, by
+    the name it was cast under; None when it isn't concentrating on it. What
+    a later step of the casting needs (Spiritual Weapon's next attack)."""
+    for entry in char.get("active_spells") or []:
+        if entry.get("name") == spell and entry.get("concentration"):
+            return entry
+    return None
+
+
 def clear_concentration_if_unused(logger: Logger, char: dict):
     """Remove Concentrating if no remaining active spell on char still needs
     it, logged so replaying the log takes it off too."""

@@ -647,11 +647,12 @@ class RelentlessRage(Feature):
                 trigger=CombatTrigger(
                     TriggerEvent.DROPS_TO_ZERO,
                     when=(
-                        "your Rage is active and you succeed on a DC 10"
-                        " Constitution saving throw (5 higher for each use"
-                        " since your last Short or Long Rest)"
+                        "you succeed on a DC 10 Constitution saving throw (5"
+                        " higher for each use since your last Short or Long"
+                        " Rest)"
                     ),
                 ),
+                needs_conditions=("Rage",),
                 drops_to=2 * level,
             )
         ]

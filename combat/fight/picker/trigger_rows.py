@@ -101,6 +101,7 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
                     counted_as=option.name if own else "",
                     trigger=option.trigger,
                     conditions=tuple(condition_names(option.condition)),
+                    needs_conditions=option.needs_conditions,
                     what=trigger_row_what(option),
                     uses=uses,
                     slots=spell_row_slots(char, option),

@@ -326,8 +326,8 @@ when it would give nothing, and one with uses is left out with none left
 (the status line says so).
 
 **A `when`** is for what only the GM can judge, written as what follows
-"if": a damage type the dialog may have retyped, a condition the
-simulator doesn't track ("your Rage is active"), a roll it doesn't make
+"if": a damage type the dialog may have retyped, what its user did
+earlier this turn ("you used Reckless Attack"), a roll it doesn't make
 (Relentless Rage's DC 10 Constitution save). A `when` always asks: don't
 add one for something a gate checks, or the row stops being AUTO for
 nothing.
@@ -436,6 +436,11 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   dialog applies them all, for the same time, and one repeat save ends them
   all. A spell whose option only lasts the target's next turn (Command: Halt)
   marks it with its own name until `(TurnEdge.END, TurnOf.TARGET)`.
+- **`needs_conditions`.** The conditions its user must have for it to be
+  used, by name, all of them: the badge an earlier use of the user's gave
+  (Frenzy's `("Rage",)`, Wrath of the Sea's later spray). Its trigger
+  doesn't fire without them, and the row's note says so, so don't also
+  write it in a `when` or `notes`.
 - **`ends_conditions`.** The conditions it ends, by name, on the targets its
   conditions would land on (every target with no roll): Lay on Hands'
   `(Condition.POISONED,)`. "End one of ..." is a row per condition

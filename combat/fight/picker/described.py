@@ -156,6 +156,7 @@ def described_option(
         badge_modifiers=tuple((c.name, c.modifiers) for c in conditions if c.modifiers),
         condition_untils=_condition_untils(conditions),
         ends_conditions=effect.ends_conditions,
+        needs_conditions=effect.needs_conditions,
         targets_self=effect.targets_self,
         target_count=effect.targets.count if effect.targets is not None else None,
         target_upcast=(

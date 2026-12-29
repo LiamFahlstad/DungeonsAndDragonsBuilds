@@ -140,6 +140,7 @@ def test_frenzy_deals_rage_damage_d6s_of_the_weapons_type_on_a_hit():
     assert trigger.event is TriggerEvent.HIT
     assert trigger.once_per_turn and not trigger.optional
     assert "Reckless Attack" in trigger.when and "Strength" in trigger.when
+    assert row.needs_conditions == ("Rage",)
     # It spends no use of Rage and takes no action.
     assert row.action_cost is None
     assert not row.counts_uses
@@ -403,6 +404,7 @@ def test_wrath_of_the_sea_spends_wild_shape_and_sprays_as_it_is_manifested():
     assert first.trigger.aim is TriggerAim.ANOTHER
     assert first.action_cost is None  # part of the manifesting Bonus Action
     assert later.trigger is None and later.action_cost == "Bonus Action"
+    assert later.needs_conditions == ("Wrath of the Sea",)
 
 
 def _sea(make_sources, level: int, wisdom: int = 10) -> tuple[Character, WildShape]:

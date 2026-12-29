@@ -410,8 +410,8 @@ def test_a_monster_s_trigger_is_used_on_a_player_it_hit():
 
 
 def test_a_condition_the_core_could_not_check_is_declined():
-    # Frenzy's "your Rage is active": the simulator never rages.
-    unchecked = _firing(why="if your Rage is active")
+    # Frenzy's Reckless Attack: the core doesn't know what was done this turn.
+    unchecked = _firing(why="if you used Reckless Attack this turn")
     assert _answer(unchecked).declined == {"Topple": 1}
 
 

@@ -96,6 +96,8 @@ class TriggerRow:
     trigger: CombatTrigger
     conditions: tuple[str, ...] = ()
     what: str = ""
+    # The conditions its owner must have for it to fire (Frenzy's Rage).
+    needs_conditions: tuple[str, ...] = ()
     uses: Uses | None = None
     # Not offering a row with none left is `uses`'s alone: a spell can still
     # be cast with no slot (a ritual, an item).

@@ -100,10 +100,11 @@ class Frenzy(Feature):
                     optional=False,
                     once_per_turn=True,
                     when=(
-                        "it's your turn, your Rage is active, you used Reckless"
-                        " Attack this turn and the attack used Strength"
+                        "it's your turn, you used Reckless Attack this turn and"
+                        " the attack used Strength"
                     ),
                 ),
+                needs_conditions=("Rage",),
                 notes=(
                     "The damage is the weapon's or Unarmed Strike's type. Picked"
                     " by hand after a Critical Hit, roll the dice twice.",

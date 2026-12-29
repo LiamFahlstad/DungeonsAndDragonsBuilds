@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 from combat_effects.triggers import TriggerAim, TriggerEvent
 
+from .active_effects import has_conditions
 from .firings import HitFiring, TriggerMode, TriggerRow
 from .outcomes import ComingDamage, DropOutcome
 from .triggers import has_died, reaction_lack
@@ -37,8 +38,8 @@ def coming_damage_firings(
     on itself. A row with `damage_types` fires only for damage of one of
     them (Absorb Elements: Fire); when a part's type isn't known (a total
     typed with no type), it asks "if it's Fire damage". Left out: no damage
-    to take, a Reaction its owner can't take (used this round,
-    Incapacitated), a dead owner; one with no uses left is said in the
+    to take, an owner without the row's needs_conditions, a Reaction its
+    owner can't take (used this round, Incapacitated), a dead owner; one with no uses left is said in the
     second list instead."""
     owner = outcome.target
     found: list[HitFiring] = []
@@ -50,6 +51,8 @@ def coming_damage_firings(
     for row in rows_of(owner):
         trigger = row.trigger
         if trigger.event is not TriggerEvent.WOULD_TAKE_DAMAGE:
+            continue
+        if not has_conditions(owner, row.needs_conditions):
             continue
         why = []
         if trigger.damage_types and not known & set(trigger.damage_types):
@@ -86,7 +89,8 @@ def drop_firings(
     """What the creature `outcome`'s damage would drop to 0 Hit Points can
     use instead, before it drops (DROPS_TO_ZERO: Relentless Endurance's "you
     can drop to 1 Hit Point instead"), or does as it drops (a Death Burst):
-    its rows of that event, each firing on itself. One that keeps it up
+    its rows of that event, each firing on itself, but those whose
+    needs_conditions it lacks (Relentless Rage's Rage). One that keeps it up
     (`drops_to`) is left out if it's killed outright, the damage past 0
     being at least its Hit Point maximum `maximum` (the rules' Instant Death:
     combat/fight/damage.py's die_outright), said in the second list as rows
@@ -101,6 +105,8 @@ def drop_firings(
         trigger = row.trigger
         if trigger.event is not TriggerEvent.DROPS_TO_ZERO:
             continue
+        if not has_conditions(owner, row.needs_conditions):
+            continue  # Relentless Rage with no Rage active
         if row.takes_reaction and reaction_lack(owner) is not None:
             continue
         if row.drops_to and outcome.left_over >= maximum > 0:

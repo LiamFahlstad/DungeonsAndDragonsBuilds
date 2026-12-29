@@ -175,7 +175,10 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "The damage is the weapon's or Unarmed Strike's type. Picked by hand after a Critical Hit, roll the dice twice. Its damage is of a type to choose (Bludgeoning, Piercing, Slashing): give one.",
+   "needs_conditions": [
+    "Rage"
+   ],
+   "note": "Only while its user has Rage. The damage is the weapon's or Unarmed Strike's type. Picked by hand after a Critical Hit, roll the dice twice. Its damage is of a type to choose (Bludgeoning, Piercing, Slashing): give one.",
    "repeat_save": false,
    "roll": "save",
    "row_name": "",
@@ -187,7 +190,7 @@
     "event": "hit",
     "once_per_turn": true,
     "optional": false,
-    "when": "it's your turn, your Rage is active, you used Reckless Attack this turn and the attack used Strength"
+    "when": "it's your turn, you used Reckless Attack this turn and the attack used Strength"
    },
    "until": null,
    "upcast": []

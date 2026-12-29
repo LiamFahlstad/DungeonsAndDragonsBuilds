@@ -220,7 +220,7 @@ class VerminProtectors(Feature):
                 conditions=(disengage_condition(), dash_condition()),
                 targets_self=True,
                 spends_use=False,
-                notes=("Only while your Vermin Protectors is active.",),
+                needs_conditions=(manifest,),
             ),
             # Infectious Bites: "you can" on each hit, no use and no action.
             # The spell save DC is the picker's. The swarm familiar's Biting
@@ -234,9 +234,8 @@ class VerminProtectors(Feature):
                 push=CombatPush(10),
                 action_type=ActionType.NO_ACTION,
                 spends_use=False,
-                trigger=CombatTrigger(
-                    TriggerEvent.HIT, when="your Vermin Protectors is active"
-                ),
+                trigger=CombatTrigger(TriggerEvent.HIT),
+                needs_conditions=(manifest,),
                 notes=(
                     "You can also use it on a creature your swarm familiar deals"
                     " damage to with Biting Menace, while your Vermin"

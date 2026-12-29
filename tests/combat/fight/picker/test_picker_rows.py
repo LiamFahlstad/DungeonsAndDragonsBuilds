@@ -112,6 +112,9 @@ def _row(option) -> dict:
     # Likewise only the rows that end conditions (Lay on Hands: end Poisoned).
     if option.ends_conditions:
         row["ends_conditions"] = list(option.ends_conditions)
+    # Likewise only the rows that need one on their user (Frenzy: Rage).
+    if option.needs_conditions:
+        row["needs_conditions"] = list(option.needs_conditions)
     # Likewise only the rows that go on their user (Second Wind), and those
     # that say how many they may target (Bless).
     if option.targets_self:

@@ -35,7 +35,7 @@ from combat_effects.modifiers import (
 from combat_effects.triggers import TriggerAim, TriggerEvent, asked_text, size_fits
 from combat_effects.rules_conditions import conditions_with
 
-from .active_effects import ActiveEffect
+from .active_effects import ActiveEffect, has_conditions
 from .firings import Firing, HitFiring, TriggerMode, TriggerRow
 from .hit_badges import when_hit_badges
 from .judged import RULED_OUT, Judged
@@ -201,8 +201,9 @@ def outcome_firings(
     kind isn't the attack's, it needs a Critical Hit or damage dealt that the
     attack didn't have, the target is bigger than `largest_target`, not an
     enemy of the owner (`enemy_only`), dead (but for a knockout's), or
-    already has every condition the row gives, or it takes a Reaction its
-    owner can't take (used this round, Incapacitated). With no uses left
+    already has every condition the row gives, its owner lacks one of the
+    row's `needs_conditions`, or it takes a Reaction its owner can't take
+    (used this round, Incapacitated). With no uses left
     it's left out too, and said in the second list ("Hill's Tumble: no uses
     left").
 
@@ -467,6 +468,8 @@ def _firing(
         return None  # nothing to regain: keep the use
     if owner is target and not outcome.on_itself:
         return None  # its own damage (Hellish Rebuke answers another's)
+    if not has_conditions(owner, row.needs_conditions):
+        return None  # Frenzy with no Rage active
     if row.takes_reaction and reaction_lack(owner) is not None:
         return None
     if row.takes_reaction and is_dead(owner):

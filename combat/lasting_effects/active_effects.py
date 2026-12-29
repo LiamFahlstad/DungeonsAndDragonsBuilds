@@ -286,6 +286,13 @@ def note_origin(
         effect["caster"] = caster
 
 
+def has_conditions(char: dict, names: Iterable[str]) -> bool:
+    """Whether char has every condition of `names` now: what a row's
+    needs_conditions ask of its user."""
+    held = char.get("conditions") or []
+    return all(name in held for name in names)
+
+
 def link_badge(char: dict, badge: str, conditions: Iterable[str]):
     """char's badge `badge` (a spell's name) stands for `conditions`, the
     rules conditions that spell gave it: one goes with the others."""

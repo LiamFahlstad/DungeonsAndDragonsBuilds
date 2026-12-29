@@ -298,6 +298,9 @@ class EffectOption:
     # The conditions it ends on each target its conditions would land on
     # (CombatEffect.ends_conditions: Lay on Hands' Poisoned).
     ends_conditions: tuple[str, ...] = ()
+    # The conditions its user must have for it to be used
+    # (CombatEffect.needs_conditions: Frenzy's Rage).
+    needs_conditions: tuple[str, ...] = ()
     # It goes on its user alone, whoever is targeted (CombatEffect.targets_self).
     targets_self: bool = False
     # How many creatures it may target, and how many more per slot level
