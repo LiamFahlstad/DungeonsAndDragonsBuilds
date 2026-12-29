@@ -12,7 +12,12 @@ the caster's Wisdom modifier, Guiding Bolt and Mind Spike take a slot).
 A Bonus Action is used by the tactic's BONUS_ACTION_POLICY: Rage (a
 Barbarian's Bonus Action on itself, for 10 minutes) and
 Divine Favor (a Paladin's level 1 spell, a Bonus Action on itself, for 1
-minute) are such rows; Second Wind (a Fighter's Bonus Action) only heals."""
+minute) are such rows; Second Wind (a Fighter's Bonus Action) only heals.
+One left after the Action goes to DAMAGING_BONUS_ACTION_POLICY: "You can
+expend 1 Focus Point to make three Unarmed Strikes as a Bonus Action"
+(Flurry of Blows, Monk 10), "You can make an Unarmed Strike as a Bonus
+Action"; Spiritual Weapon attacks as it's cast, then "as a Bonus Action on
+your later turns", while its caster concentrates."""
 
 import random
 from dataclasses import replace
@@ -32,27 +37,32 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.fight.picker.effect_options import effect_options
-from combat.fight.saves import EffectOption
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.saves import AmountKind, EffectOption
 from combat.simulation.tactics import (
     HealThenWeakest,
     expected_damage,
     has_damage_action,
+    is_damaging_bonus_action,
     is_lasting_bonus_action,
     takes_a_bonus_action,
     takes_an_action,
     usable_actions,
 )
-from combat.simulation.turn import SimulatedFight, new_fight, start
+from combat.simulation.turn import RowUse, SimulatedFight, new_fight, start
 from combat.lasting_effects.active_effects import UntilTurn
 from combat.turns import ActionCost
 from combat_effects.combat_effect import TurnEdge, TurnOf
 from combat_effects.combat_effect import CombatDamage, CombatEffect, CombatHitPoints
+from combat_effects.triggers import CombatTrigger, TriggerEvent
 from content.monsters.cr_0.monsters import GoblinWarrior
+from content.spells.spell_factory import SpellFactory
 from engine.creatures.monster_abilities.attacks import MeleeAttack
 from engine.creatures.monster_abilities.base import MonsterAbility
 from engine.creatures.monster_abilities.saving_throws import SavingThrowEffect
 from rules.abilities import Ability
 from rules.damage import DamageType
+from tests._builds import build
 
 # A Knowledge Cleric with Wisdom +4: Cure Wounds heals 2d8 + 4, on
 # average 13, Divine Spark heals 1d8 + 4, 8.5. Built once.
@@ -62,6 +72,10 @@ THADDEUS = thaddeus.Y2024ClericKnowledgeThaddeusLoreweaverCharacterBuilder().bui
 YMIRA = Ymira().build()
 EDMUND = Edmund().build()
 OSRIC = Osric().build()
+# A Monk 17 of the Open Hand, whose Flurry of Blows is three strikes and Bonus
+# Unarmed Strike one, and a Circle of the Sea Druid. Built once.
+WEI = build("Y2024MonkOpenHandWeiStonefistCharacterBuilder")
+CORAL = build("Y2024DruidSeaCoralTidewalkerCharacterBuilder")
 
 # +10 to hit for 1d6 + 2 (5.5 on average), against AC 15: 5-20 hit, 16/20 *
 # 5.5 = 4.4, and a 20's second 1d6, 3.5 / 20 = 0.175. 4.575 in all.
@@ -411,3 +425,118 @@ def test_a_lasting_bonus_action_cantrip_is_used_with_no_slots_left():
     favor = _named_row(edmund, "Divine Favor")
     assert not is_lasting_bonus_action(edmund, favor)
     assert is_lasting_bonus_action(edmund, replace(favor, spell_level=0))
+
+
+# The Bonus Action after the Action (DAMAGING_BONUS_ACTION_POLICY) ---------------
+
+
+def _after(monkeypatch, char: dict, *others: dict) -> RowUse | None:
+    """What HealThenWeakest has char use as its Bonus Action after its
+    Action, in a fight with `others`."""
+    sim = _fight(monkeypatch, char, *others)
+    return HealThenWeakest().bonus_action_after(sim, char)
+
+
+def _name(use: RowUse | None) -> str | None:
+    return None if use is None else use.option.name
+
+
+def test_the_best_damaging_bonus_action_goes_on_the_weakest_enemy(monkeypatch):
+    # Three strikes of Flurry of Blows deal more than Bonus Unarmed
+    # Strike's one of the same.
+    wei = combatant_from_character(WEI)
+    healthy, hurt = _monster("Healthy", hp=9), _monster("Hurt", hp=4)
+    use = _after(monkeypatch, wei, healthy, hurt)
+    assert use is not None and use.user is wei
+    assert use.option.name == "Flurry of Blows"
+    assert use.targets == (hurt,)
+
+
+def test_a_damaging_bonus_action_keeps_half_its_uses(monkeypatch):
+    # 17 Focus Points: 9 left is at least half, 8 is under. Bonus Unarmed
+    # Strike spends none.
+    wei = combatant_from_character(WEI)
+    wei["feature_uses_used"] = {"Monk's Focus": 8}
+    assert _name(_after(monkeypatch, wei, _monster("Goblin"))) == "Flurry of Blows"
+    wei["feature_uses_used"] = {"Monk's Focus": 9}
+    assert _name(_after(monkeypatch, wei, _monster("Goblin"))) == "Bonus Unarmed Strike"
+
+
+def test_no_damaging_bonus_action_once_the_bonus_action_is_spent(monkeypatch):
+    wei = combatant_from_character(WEI)
+    sim = _fight(monkeypatch, wei, _monster("Goblin"))
+    wei["action_uses"] = {ActionCost.BONUS_ACTION: 1}
+    assert HealThenWeakest().bonus_action_after(sim, wei) is None
+
+
+def test_no_damaging_bonus_action_while_incapacitated(monkeypatch):
+    wei = combatant_from_character(WEI)
+    wei["conditions"] = ["Incapacitated"]
+    assert _after(monkeypatch, wei, _monster("Goblin")) is None
+
+
+def test_the_later_spray_waits_for_wrath_of_the_sea():
+    coral = combatant_from_character(CORAL)
+    spray = _named_row(coral, "Wrath of the Sea: spray (later turns)")
+    coral["conditions"] = []
+    assert not is_damaging_bonus_action(coral, spray)
+    coral["conditions"] = ["Wrath of the Sea"]
+    assert is_damaging_bonus_action(coral, spray)
+
+
+def test_spiritual_weapon_is_cast_then_attacks_again_while_concentrating():
+    cleric = _cleric()
+    cast = _named_row(cleric, "Spiritual Weapon")
+    again = _named_row(cleric, "Spiritual Weapon: attack again")
+    assert is_damaging_bonus_action(cleric, cast)
+    assert not is_damaging_bonus_action(cleric, again)
+    cleric["conditions"] = ["Concentrating"]
+    cleric["active_spells"] = [{"name": "Bless", "concentration": True}]
+    assert not is_damaging_bonus_action(cleric, cast)  # it would end Bless
+    assert not is_damaging_bonus_action(cleric, again)
+    cleric["active_spells"] = [{"name": "Spiritual Weapon", "concentration": True}]
+    assert not is_damaging_bonus_action(cleric, cast)
+    assert is_damaging_bonus_action(cleric, again)
+
+
+def test_witch_bolts_later_damage_is_not_judged(monkeypatch):
+    # It hits the creature the casting did, which nothing records, and has
+    # neither an attack roll nor a save to judge: passed over and counted.
+    [_, later] = [
+        row
+        for row in spell_options(SpellFactory.create("Witch Bolt"), None)
+        if row.name.startswith("Witch Bolt")
+    ]
+    wei = combatant_from_character(WEI)
+    sim = _fight(monkeypatch, wei, _monster("Goblin"))
+    tactic = HealThenWeakest()
+    assert tactic.hit_weakest_enemy(sim, wei, [later]) is None
+    assert tactic.skipped == {"Witch Bolt: later turn": 1}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"is_described": False},
+        {"trigger": CombatTrigger(TriggerEvent.HIT)},
+        {"rolls": ()},
+        {"amount_kind": AmountKind.HEALING},
+        {"targets_self": True},
+        {"action_cost": ActionCost.ACTION},
+        {"needs_conditions": ("Rage",)},
+    ],
+    ids=lambda change: next(iter(change)),
+)
+def test_a_bonus_action_row_the_damaging_rule_leaves_out(change):
+    wei = combatant_from_character(WEI)
+    strike = _named_row(wei, "Bonus Unarmed Strike")
+    assert is_damaging_bonus_action(wei, strike)
+    assert not is_damaging_bonus_action(wei, replace(strike, **change))
+
+
+def test_a_monster_s_damaging_bonus_action_is_not_used(monkeypatch):
+    goblin = _monster("Goblin")
+    goblin["bonus_actions"] = [SURE_STRIKE]
+    strike = _named_row(goblin, "Sure Strike")
+    assert takes_a_bonus_action(goblin, strike)
+    assert _after(monkeypatch, goblin, combatant_from_character(WEI)) is None

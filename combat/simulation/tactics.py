@@ -11,7 +11,9 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from combat.fight.attack_rolls import armor_in_use
+from combat.fight.cascade import concentration_on
 from combat.fight.conditions import incapacitated_by
+from combat.fight.effects_given import is_later_step_row
 from combat.fight.health import ALIVE, DYING, death_state
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.resources import effect_lacks
@@ -22,6 +24,7 @@ from combat.fight.saves import (
     condition_names,
     save_modifier,
 )
+from combat.lasting_effects.active_effects import has_conditions
 from combat.lasting_effects.sides import on_party_side
 from combat.simulation.turn import (
     RowUse,
@@ -35,12 +38,13 @@ from rules.dice import DiceRollCondition, Die
 from rules.odds import attack_hit_chance, critical_hit_chance, probability_of_success
 
 BONUS_ACTION_POLICY = (
-    "first, one Bonus Action a turn: the first row that takes one, goes on"
+    "first, before the Action, one Bonus Action: the first row that takes one, goes on"
     " its user and gives it a condition that outlasts the turn (Rage, Divine"
     " Favor, Armor of Agathys), while it has none of those already, needs no"
     " concentration while it is concentrating, and spends nothing or has at"
     " least half of its counted uses or spell slots left; never one that only"
-    " heals or harms (Healing Word, Flurry of Blows), lasts the turn alone"
+    " heals or harms (Healing Word; Flurry of Blows comes after the Action),"
+    " lasts the turn alone"
     " (Dash, Dodge) or goes on another creature (Hunter's Mark, Bless)"
 )
 ONE_ACTION_POLICY = (
@@ -58,6 +62,17 @@ DAMAGE_POLICY = (
     " half); Advantage, Disadvantage, Resistance, Immunity and Vulnerability"
     " are not foreseen"
 )
+DAMAGING_BONUS_ACTION_POLICY = (
+    "last, if the turn's Bonus Action isn't spent, a player character's Bonus"
+    " Action that deals the enemy with the fewest Hit Points left the most"
+    " damage on average (Flurry of Blows, Bonus Unarmed Strike, Spiritual"
+    " Weapon), while its user has the conditions it needs, still concentrates"
+    " on the spell it's a later step of (Spiritual Weapon's next attack), and"
+    " isn't concentrating if it needs concentration, and while it spends"
+    " nothing or has at least half of its counted uses or spell slots left;"
+    " never a monster's or one filled in from its rules text, since what else"
+    " they wait for is said only in text (Rampage, Trample, Raging Elements)"
+)
 AREA_POLICY = "an area catches only the one creature it's aimed at"
 
 # The faces of the d20 a saving throw is rolled with.
@@ -70,7 +85,8 @@ _NEUTRAL = DiceRollCondition.NEUTRAL
 class HealThenWeakest:
     """The first tactic: a Bonus Action by BONUS_ACTION_POLICY
     (bonus_action), then HEAL_DYING_POLICY, else DAMAGE_POLICY, by
-    ONE_ACTION_POLICY and AREA_POLICY (called as the turn's Choice). A
+    ONE_ACTION_POLICY and AREA_POLICY (called as the turn's Choice), then a
+    Bonus Action by DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). A
     creature that can't take actions (is Incapacitated) uses nothing.
 
     A damage row it can't judge is passed over, and counted in `skipped` by
@@ -85,6 +101,7 @@ class HealThenWeakest:
         HEAL_DYING_POLICY,
         DAMAGE_POLICY,
         AREA_POLICY,
+        DAMAGING_BONUS_ACTION_POLICY,
     )
 
     skipped: Counter[str] = field(default_factory=Counter)
@@ -112,6 +129,22 @@ class HealThenWeakest:
                 if is_lasting_bonus_action(actor, row):
                     return RowUse(actor, row, (actor,))
         return None
+
+    def bonus_action_after(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
+        """What actor uses as its Bonus Action once its Action is done: of its
+        rows that is_damaging_bonus_action and that it can still pay for (the
+        Bonus Action among it), the best on the weakest enemy; None when it
+        has none, or is Incapacitated."""
+        if incapacitated_by(actor) is not None:
+            return None
+        usable = []
+        for _, rows in effect_options(actor, all_spells=()):
+            for row in rows:
+                if not is_damaging_bonus_action(actor, row):
+                    continue
+                if not lacks_what_it_spends(sim, actor, row):
+                    usable.append(row)
+        return self.hit_weakest_enemy(sim, actor, usable)
 
     def hit_weakest_enemy(
         self, sim: SimulatedFight, actor: dict, rows: list[EffectOption]
@@ -179,6 +212,29 @@ def is_lasting_bonus_action(actor: dict, row: EffectOption) -> bool:
     for condition in given:
         if condition in actor["conditions"]:
             return False
+    if needs_concentration_held(row, actor):
+        return False
+    return can_spend_on(actor, row)
+
+
+def is_damaging_bonus_action(actor: dict, row: EffectOption) -> bool:
+    """Whether actor's row is one DAMAGING_BONUS_ACTION_POLICY uses: a player
+    character's row described by its fields (not a monster's, nor one read
+    from its text), taking a Bonus Action by itself (no trigger offers it)
+    and dealing damage to another creature; actor has the conditions it
+    needs, concentrates on the spell it's a later step of, isn't
+    concentrating when it needs concentration, and the spending rule allows
+    it (turn.py's can_spend_on)."""
+    if row.monster_action is not None or not row.is_described:
+        return False
+    if not takes_a_bonus_action(actor, row) or row.trigger is not None:
+        return False
+    if not row.rolls or row.amount_kind != AmountKind.DAMAGE or row.targets_self:
+        return False
+    if not has_conditions(actor, row.needs_conditions):
+        return False
+    if is_later_step_row(row) and concentration_on(actor, row.spell_name) is None:
+        return False
     if needs_concentration_held(row, actor):
         return False
     return can_spend_on(actor, row)

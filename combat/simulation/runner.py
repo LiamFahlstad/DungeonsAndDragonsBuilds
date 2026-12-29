@@ -289,7 +289,12 @@ def play_fight(combatants: list[dict], round_limit: int) -> PlayedFight:
             outcome = Outcome.TIMED_OUT
             break
         rounds = sim.fight.round_number
-        take_turn(sim, tactic, bonus_action=tactic.bonus_action)
+        take_turn(
+            sim,
+            tactic,
+            bonus_action=tactic.bonus_action,
+            bonus_action_after=tactic.bonus_action_after,
+        )
     return PlayedFight(sim, tactic, combatants, outcome, rounds)
 
 

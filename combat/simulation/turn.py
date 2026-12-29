@@ -73,7 +73,7 @@ DECLINED_TRIGGER_POLICY = (
     " owner's side, puts nothing on a creature, needs concentration its"
     " owner is already giving or an action it has spent this turn, or has a"
     " condition the core couldn't check"
-    " (an ally within 5 feet, Rage active)"
+    " (an ally within 5 feet, Reckless Attack used this turn)"
 )
 SUMMON_POLICY = "a summon spell makes the first creature it offers"
 OUT_OF_POLICY = "nothing is used that its user is out of"
@@ -252,7 +252,8 @@ class SimulatedFight:
     a SimulationAsker), its hooks, what the core left for the GM that
     nobody did, counted by the kind of prompt it was (an Opportunity
     Attack, a kept area's button, a trigger with a turn), and the rows used
-    as a turn's Bonus Action (take_turn's bonus_action), by name."""
+    as a turn's Bonus Action, before its Action or after it (take_turn's
+    bonus_action and bonus_action_after), by name."""
 
     step: Step
     asker: SimulationAsker
@@ -300,17 +301,23 @@ def start(sim: SimulatedFight):
 
 
 def take_turn(
-    sim: SimulatedFight, choose: Choice, *, bonus_action: Choice | None = None
+    sim: SimulatedFight,
+    choose: Choice,
+    *,
+    bonus_action: Choice | None = None,
+    bonus_action_after: Choice | None = None,
 ):
     """The turn that's now is played, then passes: each dying creature in it
     (its initiative group, or the one creature) makes its Death Saving Throw
     (death_saves.py's roll_death_save); then, in turn order, each one that
     is up and still in the turn order (a dying creature that rolled a 20 is
     up and acts) is asked by `bonus_action`, if given, what it uses as its
-    Bonus Action, then by `choose` what it uses with the rest of its turn.
-    Each answer is used (use_row) and settled before the next is asked, and
-    a Bonus Action used is counted in sim.bonus_actions_used; a ValueError
-    when an answer has another creature as the user.
+    Bonus Action, then by `choose` what it uses with the rest of its turn,
+    then by `bonus_action_after`, if given, what it uses as its Bonus Action
+    once that's done (the core refuses it one it has spent). Each answer is
+    used (use_row) and settled before the next is asked, and a Bonus Action
+    used is counted in sim.bonus_actions_used; a ValueError when an answer
+    has another creature as the user.
     Then the turn passes, as the GM's Next passes it, unless it passed
     already: one of its creatures left the fight on it (settle)."""
     group = list(sim.fight.current_turn_group())
@@ -321,9 +328,7 @@ def take_turn(
         return
     for actor in group:
         if bonus_action is not None:
-            bonus = _chosen(sim, bonus_action, actor)
-            if bonus is not None and use_row(sim, bonus) is not None:
-                sim.bonus_actions_used[bonus.option.name] += 1
+            _use_bonus_action(sim, bonus_action, actor)
             if settle(sim):
                 return
         use = _chosen(sim, choose, actor)
@@ -331,7 +336,19 @@ def take_turn(
             use_row(sim, use)
             if settle(sim):
                 return
+        if bonus_action_after is not None:
+            _use_bonus_action(sim, bonus_action_after, actor)
+            if settle(sim):
+                return
     pass_turn(sim)
+
+
+def _use_bonus_action(sim: SimulatedFight, choose: Choice, actor: dict):
+    """What `choose` has actor use as its Bonus Action is used, and counted
+    if the core applied it."""
+    bonus = _chosen(sim, choose, actor)
+    if bonus is not None and use_row(sim, bonus) is not None:
+        sim.bonus_actions_used[bonus.option.name] += 1
 
 
 def _chosen(sim: SimulatedFight, choose: Choice, actor: dict) -> RowUse | None:

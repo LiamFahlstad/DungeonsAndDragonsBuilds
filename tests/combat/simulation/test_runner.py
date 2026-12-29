@@ -51,6 +51,7 @@ from engine.creatures.monster_abilities.attacks import MeleeAttack
 from engine.creatures.monster_abilities.saving_throws import SavingThrowEffect
 from rules.abilities import Ability
 from rules.damage import DamageType
+from tests._builds import build
 
 # +10 to hit for 1d6 + 2: with a d20 of 11, 21 hits Armor Class 12 or 15,
 # for 6 + 2 = 8 at the highest face.
@@ -71,6 +72,7 @@ LIMIT = 20
 THUM = Thum().build()
 # A Barbarian: Rage, a Bonus Action, lasts 10 minutes (100 rounds). Built once.
 YMIRA = Ymira().build()
+WEI = build("Y2024MonkOpenHandWeiStonefistCharacterBuilder")
 
 
 def _fixed_dice(monkeypatch):
@@ -288,6 +290,17 @@ def test_a_batch_in_parallel_reports_what_one_process_does():
     alone = run_batch(_road(), runs=3, seed=7)
     shared = run_batch_in_parallel(_road, workers=2, runs=3, seed=7)
     assert shared == alone
+
+
+def test_a_batch_counts_the_bonus_actions_after_the_action(monkeypatch):
+    # A Monk against a Priest: Flurry of Blows after its Action. The dice are
+    # fixed, so each fight takes as many turns.
+    _fixed_dice(monkeypatch)
+    one = run_batch(_chapel(WEI), runs=1, seed=1)
+    two = run_batch(_chapel(WEI), runs=2, seed=1)
+    flurries = one.bonus_actions_used["Flurry of Blows"]
+    assert flurries > 0
+    assert two.bonus_actions_used["Flurry of Blows"] == 2 * flurries
 
 
 def test_a_fight_of_a_batch_plays_the_same_alone():

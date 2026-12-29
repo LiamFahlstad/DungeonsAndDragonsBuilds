@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30) |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31); next: slice 4, healing |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -1253,3 +1253,83 @@ with it, next to `balance-monster`, which scores one stat block.
   `MAX_WORKERS`, Windows' limit, untested here with 12 CPUs). It also
   found 19 encounters' reports the same in forward and reverse order
   under two hash seeds, and `--workers` 1, 6 and 12 the same report.
+
+- **R31 (step 4, slice 3: a damaging Bonus Action after the Action, 2026-12-29).**
+  A listing of every picker row whose use depends on what its user did
+  before it, over every build and catalog stat block (602 distinct rows
+  with a trigger or such words in their text), gave the rule. Most said it
+  only in text, so the core changed first, as its own commit (6866f772).
+  - **Core:** `CombatEffect.needs_conditions` names the conditions a row's
+    user must have (Frenzy and Relentless Rage: Rage; Wrath of the Sea's
+    later spray; Vermin Protectors' later uses), on `EffectOption` and
+    `TriggerRow`; a trigger doesn't fire without them. `cascade.py`'s
+    `concentration_on(char, spell)` and `effects_given.py`'s
+    `is_later_step_row(option)` say whether a later step of a casting is
+    still up.
+  - **The rule** (`tactics.py`'s `DAMAGING_BONUS_ACTION_POLICY`,
+    `is_damaging_bonus_action`): once the Action is done, if the Bonus
+    Action is unspent, a player character's Bonus Action that deals the
+    weakest enemy the most damage on average. Its user has the row's
+    `needs_conditions`; a later step needs its casting's concentration; a
+    row that needs concentration waits while its user concentrates; the
+    spending rule holds. Rows it takes: Flurry of Blows (15 builds), Bonus
+    Unarmed Strike (15), Spiritual Weapon and its later attack (6 each),
+    Holy Bolt, Wrath of the Sea's later spray. Left out: a monster's
+    (Rampage and Trample wait for a Bloodied or a Prone target, in text
+    only), and a row read from its text (`is_described` False: Raging
+    Elements, Holy Weapon, Lightning Arrow).
+  - **The turn.** `take_turn(sim, choose, *, bonus_action=None,
+    bonus_action_after=None)`: three Choices, asked in the order bonus
+    action, Action, bonus action after, each settled before the next. The
+    core refuses a second Bonus Action. Both are counted by row in
+    `bonus_actions_used`, so `Report`, `merge` and the script's "Used"
+    section needed no new field.
+  - **Surprises in the listing:** in the 2024 rules Flurry of Blows and
+    Bonus Unarmed Strike don't need the Attack action, so they aren't
+    riders. Reckless Attack has no combat effect at all. The Cultist
+    Fanatic's "Spiritual Weapon: attack again" spends a daily use (DI-216).
+  - **Still not covered, each needing the core or content first:** Reckless
+    Attack (11 builds: a combat effect, and a field for "before the first
+    attack"); Frenzy (3: also the ability an attack used and whose turn it
+    is); Open Hand Technique (1: `after` can't name another feature's row,
+    nor are Flurry's hits known to be Unarmed Strikes); Witch Bolt's later
+    turn (1: the casting doesn't record its target), passed over and
+    counted under "Damage the tactic couldn't judge"; Divine Fury and
+    Fanatical Focus still say "your Rage is active" in a `when`; moving
+    Hunter's Mark and Hex waits for slice 5.
+  - **Speed and effect, 100 runs each, seed 1, against R30: the same
+    fights.**
+    - `time_loop_pr_drunk_oxe`: 26 s (21 s). Party wins 100, rounds 4.2,
+      standard deviation 0.9, Thomas dropped to 0 29 times, Mira 115,
+      Produce Flame 100, Longbow: Slow 233, Ensnaring Strike accepted 95
+      and declined 136: all as in R30. New: Witch Bolt's later turn passed
+      over 360 times, 3.6 a fight, each 1d12 Dessie doesn't deal.
+    - `goblin_warband_ambush`: 113 s (112 s). Party wins 98, monster wins
+      2, rounds 10.1, standard deviation 2.1, and every death, drop, Bonus
+      Action and trigger as in R30. No damaging Bonus Action was used:
+      Kivi, the only one with any, spends every Bonus Action on a potion
+      that is never used up (DI-214).
+    - What-if, 10 of those fights with nobody drinking a potion (a scratch
+      patch, not in the code): Flurry of Blows 30, 3 a fight (4, 3, then 2
+      of 4 Focus Points left), and Bonus Unarmed Strike 38; Divine Favor
+      10; the party won all 10, in 8.1 rounds on average. With only
+      Invisibility left out, Kivi drank Speed and the Resistance potions
+      instead. So DI-214 decides whether this slice shows in that batch.
+  Tests: `test_tactics.py`: the best row on the weakest enemy, half the
+  uses kept, none once the Bonus Action is spent or while Incapacitated,
+  the later spray only with its Emanation, Spiritual Weapon cast and then
+  attacking again only while concentrating on it, Witch Bolt passed over
+  and counted, each kind of row the rule leaves out, a monster's.
+  `test_turn.py`: asked once the Action is done, one Bonus Action a turn,
+  a creature leaving on it passes one turn. `test_runner.py`: a batch
+  counts them. `test_needs_conditions.py` (core): each firing path, the
+  round trip, the readers.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools`: 4383
+  passed, 12 failed (DI-195's two, DI-209's ten); pyright 0 errors on
+  `combat`, the script and the changed tests; 20 single-change mutants on
+  the simulator and 14 on the core each fail a test. `code-reviewer`: the
+  core commit after one fix (Relentless Rage's drop to 0 went past the new
+  check, as `damage_firings.py` has its own loop), the slice ready with no
+  findings. The core commit's run also covered `tests/content`: 4 more
+  failures there, not from this change (DI-217).

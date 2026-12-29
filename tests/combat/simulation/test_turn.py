@@ -563,6 +563,47 @@ def test_a_bonus_action_its_user_cannot_pay_for_is_not_counted(monkeypatch):
     assert sum(sim.asker.refused.values()) == 1
 
 
+def test_the_bonus_action_after_comes_once_the_rest_of_the_turn_is_done(monkeypatch):
+    # The Goblin has lost Hit Points to the Maul when it's asked.
+    ymira = combatant_from_character(YMIRA)
+    sim, goblin = _first(monkeypatch, ymira, 18)
+    asked_at = []
+
+    def rages_after(sim: SimulatedFight, actor: dict) -> RowUse:
+        asked_at.append(goblin["hp"])
+        return RowUse(ymira, _row(ymira, "Rage"), (ymira,))
+
+    attack = _uses(ymira, _row(ymira, "Maul"), goblin)
+    take_turn(sim, attack, bonus_action_after=rages_after)
+    assert len(asked_at) == 1 and asked_at[0] < 100
+    assert "Rage" in ymira["conditions"]
+    assert sim.bonus_actions_used == {"Rage": 1}
+
+
+def test_one_bonus_action_a_turn_before_the_action_or_after_it(monkeypatch):
+    # The one before spends it: the core refuses the one after.
+    ymira = combatant_from_character(YMIRA)
+    sim, _ = _first(monkeypatch, ymira, 10)
+    rage = _uses(ymira, _row(ymira, "Rage"), ymira)
+    take_turn(sim, _nothing, bonus_action=rage, bonus_action_after=rage)
+    assert sim.bonus_actions_used == {"Rage": 1}
+
+
+def test_a_creature_leaving_on_its_bonus_action_after_passes_one_turn(monkeypatch):
+    # Leaving passes the turn to the next creature: it isn't passed again.
+    ymira = combatant_from_character(YMIRA)
+    _fixed_dice(monkeypatch, 10)
+    ymira["Ability Scores"]["DEX"] = 30
+    sim = new_fight([ymira, _goblin("Goblin 1", dex=16), _goblin("Goblin 2", dex=12)])
+    start(sim)
+
+    def leaves(sim: SimulatedFight, actor: dict) -> None:
+        sim.step.result.leaving_on_own_turn.append(actor)
+
+    take_turn(sim, _nothing, bonus_action_after=leaves)
+    assert _turn_name(sim) == "Goblin 1"
+
+
 SMITE = "Divine Smite (Paladin's Smite)"
 
 
