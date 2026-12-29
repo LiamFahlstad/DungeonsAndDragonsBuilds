@@ -83,10 +83,11 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
     """char's own picker rows that have a trigger (Hill's Tumble), for
     combat/lasting_effects/triggers.py: from its stat-block actions and traits, its
     weapons, its own spells and its features with their extensions, never
-    "All spells". Each is built as the picker builds it, for char as it is now
-    (a Wild Shape form's actions, uses spent), so nothing is cached."""
+    "All spells" or the standard actions, which have none. Each is built as
+    the picker builds it, for char as it is now (a Wild Shape form's
+    actions, uses spent), so nothing is cached."""
     rows = []
-    for _, options in effect_options(char, all_spells=()):
+    for _, options in effect_options(char, all_spells=(), standard_actions=False):
         for option in options:
             if option.trigger is None:
                 continue

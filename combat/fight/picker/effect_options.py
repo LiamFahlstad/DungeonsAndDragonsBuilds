@@ -54,11 +54,17 @@ COLLAPSED_CATEGORIES = (ALL_SPELLS,)
 
 
 def effect_options(
-    char: dict | None, all_spells: Iterable[Spell] | None = None
+    char: dict | None,
+    all_spells: Iterable[Spell] | None = None,
+    *,
+    standard_actions: bool = True,
 ) -> list[tuple[str, list[EffectOption]]]:
     """Everything char can use, as (category, options), in the order the
     picker shows them, empty categories left out. `all_spells` is every spell
-    in the game, sorted, if the caller has them already."""
+    in the game, sorted, if the caller has them already. Without
+    `standard_actions` the actions every creature can take (Dash, Dodge,
+    ...) are left out, for a caller that looks only for rows with a trigger,
+    which none of them has."""
     who = char if char is not None else {}
     if all_spells is None:
         all_spells = sorted(SpellFactory.all_spells(), key=lambda s: (s.level, s.name))
@@ -102,7 +108,7 @@ def effect_options(
             [o for s in own_spells for o in spell_options(s, who)],
         ),
         (FEATURES, [o for feature in features for o in feature_options(who, feature)]),
-        (STANDARD_ACTIONS, standard_action_options(who)),
+        (STANDARD_ACTIONS, standard_action_options(who) if standard_actions else []),
         # A caster's own spell is listed even with nothing to apply: picking
         # it still spends the slot and the action, and holds Concentration.
         (

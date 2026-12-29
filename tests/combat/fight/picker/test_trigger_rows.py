@@ -15,6 +15,7 @@ from builds.characters.y2024_warlock_archfey_caelum_bladefey import (
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.picker.trigger_rows import spell_row_slots, triggered_rows
 from combat.fight.saves import EffectOption, OptionKind
+from combat_effects.standard_action_effects import standard_action_effects
 from combat.lasting_effects.firings import Uses
 
 HANNA = Hanna().build()
@@ -80,3 +81,10 @@ def test_ensnaring_strike_s_row_counts_slots_not_uses():
     ]
     assert row.slots == Uses(left=3, most=3)
     assert row.uses is None
+
+
+def test_no_standard_action_has_a_trigger():
+    # triggered_rows leaves the standard actions out, which holds only while
+    # none of them is used by a trigger.
+    for effect in standard_action_effects():
+        assert effect.trigger is None, effect.name
