@@ -28,7 +28,7 @@ from .spells import log_spell_cast
 from .stats import _default_stats, increment_named_stat
 from .step import Step
 from .picker.costs import has_slots, spell_slot_choices
-from .picker.feature_rows import row_uses_most
+from .picker.feature_rows import item_uses, row_uses_most
 from .monster_actions import (
     MonsterAction,
     is_spent,
@@ -89,6 +89,14 @@ def feature_lack(char: dict, name: str, needed: int = 1) -> str | None:
     if left is not None and left < needed:
         return f"{name}: {left} left, {needed} needed"
     return None
+
+
+def item_lack(char: dict, name: str) -> str | None:
+    """char has used up every `name` it carried into this fight."""
+    uses = item_uses(char, name)
+    if uses is None or uses.left > 0:
+        return None
+    return f"{name}: none left"
 
 
 def spell_slot_lack(char: dict, spell_level: int, slot_level: int | None) -> str | None:
@@ -172,13 +180,15 @@ def count_feature_use(
 
 def effect_lacks(phase: Phase, caster: dict, effect: CustomEffect) -> list[str | None]:
     """What caster is out of that the effect spends: its pick's slot,
-    uses or recharge, and its action (counted_action_lack)."""
+    uses, consumable or recharge, and its action (counted_action_lack)."""
     lacks = [counted_action_lack(phase, caster, effect.action_cost)]
     option = effect.pick
     if option is None:
         return lacks
     if option.kind == OptionKind.SPELL and option.counts_uses:
         lacks.insert(0, spell_slot_lack(caster, option.spell_level, effect.slot_level))
+    elif option.item_name:
+        lacks.insert(0, item_lack(caster, option.item_name))
     elif option.kind == OptionKind.FEATURE and option.counts_uses:
         lacks.insert(
             0,
@@ -236,6 +246,9 @@ def use_pick(step: Step, caster: dict, effect: CustomEffect) -> bool | None:
     if option.kind == OptionKind.FEATURE:
         name = option.feature_name or option.name
         count_feature_use(step, caster, name, option.counts_uses, option.uses_spent)
+        if option.item_name:
+            used = caster.setdefault("items_used", {})
+            used[option.item_name] = used.get(option.item_name, 0) + 1
         # Action Surge's one more Action this turn (attack_action.py).
         give_back_actions(step, caster, name)
         return True

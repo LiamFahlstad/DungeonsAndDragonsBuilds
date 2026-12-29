@@ -28,9 +28,9 @@ from engine.character.view import CharacterView
 
 HOUR = 60 * 60
 # Drinking a potion, or giving it to a creature within 5 feet, takes a Bonus
-# Action (2024 rules). Its count stays on the sheet: the fight doesn't track
-# what a character carries (plan step 9.8).
-USED_UP = "Drinking it uses one up: take it off the sheet's inventory."
+# Action (2024 rules). The count carried stays on the sheet: a fight only
+# counts those used up in it (plan step 9.8).
+USED_UP = "Drinking it uses one up: take it off the sheet's inventory after the fight."
 
 
 def _drunk(**fields) -> CombatEffect:

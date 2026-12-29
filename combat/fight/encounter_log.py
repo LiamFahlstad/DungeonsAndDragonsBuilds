@@ -93,6 +93,9 @@ PLAYER_FIGHT_KEYS = (
     # Their in-fight "stats" aren't kept here: replaying the party's history
     # rebuilds them, the ones they earn as the source too.
     "action_uses",
+    # The consumables they used up in this fight, by item name: only this
+    # one's, as the count they carry stays on their sheet.
+    "items_used",
     "ac_above",
     "ac_at_most",
 )

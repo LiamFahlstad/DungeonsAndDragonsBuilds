@@ -178,6 +178,9 @@ FightState = TypedDict(
         "active_spells": list,
         "active_features": list,
         "feature_uses_used": dict,
+        # The consumables it used up in this fight, by item name (a Potion of
+        # Healing: 1). What it carries is its sheet's, which isn't changed.
+        "items_used": dict,
         # What it spent of its turn, by ActionCost.
         "action_uses": dict,
         "concentration_checks": list,

@@ -176,8 +176,8 @@ def usable_actions(sim: SimulatedFight, actor: dict) -> list[EffectOption]:
     a target, that it can use now: not spent (is_unavailable), and not
     lacking anything they spend (resources.py's effect_lacks: the Action
     itself, but for a monster's row, which carries no action cost; a spell
-    slot, a feature's uses, a recharge). A row that goes on
-    its user is left out: it can't be aimed at an ally or an enemy."""
+    slot, a feature's uses, a carried consumable, a recharge). A row that
+    goes on its user is left out: it can't be aimed at an ally or an enemy."""
     usable = []
     for _, rows in effect_options(actor, all_spells=()):
         for row in rows:

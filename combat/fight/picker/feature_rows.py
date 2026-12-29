@@ -7,6 +7,7 @@ from engine.features.combat_adjustments import EffectSource, adjusted
 from combat_effects.combat_effect import CombatEffect, EffectRoll
 from engine.character.character import Character
 from engine.features.feature import Feature
+from engine.items.item import Item
 from sheets.creature_stat_blocks import feature_description
 
 from ..saves import EffectOption, known_save_dc, known_spell_attack_bonus, OptionKind
@@ -40,6 +41,20 @@ def counted_uses(char: dict, name: str, most: int) -> Uses:
     row that counts its own), from its char["feature_uses_used"]."""
     used = char.get("feature_uses_used", {}).get(name, 0)
     return Uses(max(most - used, 0), most)
+
+
+def item_uses(char: dict, name: str) -> Uses | None:
+    """How many of the consumable `name` char has left, of those its sheet
+    says it carries, less those used up in this fight (its "items_used");
+    None when it carries none."""
+    sheet = char.get("_stat_block")
+    if sheet is None:
+        return None
+    carried = sum(quantity for item, quantity in sheet.items if item.name == name)
+    if carried == 0:
+        return None
+    used = (char.get("items_used") or {}).get(name, 0)
+    return Uses(max(carried - used, 0), carried)
 
 
 def row_uses_most(char: dict, name: str) -> int | None:
@@ -188,6 +203,10 @@ def described_feature_options(
     else:
         counts_uses = owner.uses is not None and effect.spends_use
         uses = feature_uses(char, owner, sheet) if counts_uses else None
+    item_name = ""
+    if isinstance(feature, Item) and feature.is_consumable:
+        item_name = feature.name
+        uses = item_uses(char, item_name)
     spent = effect.uses_spent if counts_uses else 1
     lead, lead_notes = [], []
     if uses is not None:
@@ -219,6 +238,7 @@ def described_feature_options(
             counts_uses=counts_uses,
             uses_spent=spent,
             feature_name=counted_as,
+            item_name=item_name,
             default_area=spell.combat_area if spell is not None else None,
             bonus_from_weapon=bool(weapons),
         )

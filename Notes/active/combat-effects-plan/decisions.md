@@ -260,6 +260,12 @@ suggested.
     sheet. *Built (R179)*, listed among the Features rows: an "Items"
     heading of its own waits for the picker's split, as
     `effect_options.py` is at its long-file cap.
+    *Changed* (the user, 2026-12-29: "yes, count potions within each
+    fight"): a fight counts the consumables used up in it (`items_used`,
+    one of `PLAYER_FIGHT_KEYS`), of those the sheet carries, so a potion's
+    row says "1/1" and using one with none left asks first, as a spent
+    feature's does. The sheet stays the record between fights: each fight
+    starts from its count, and the player takes used ones off it.
 25. **The subclass sweep: every feature addressed** (the user, 2026-11-27:
     "If the feature doesn't have proper support yet ... leave combat effect
     not implemented", and "make sure it's added to the combat-effect plan

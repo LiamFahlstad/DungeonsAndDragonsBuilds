@@ -1,8 +1,9 @@
 """Items in the picker (Notes/active/combat-effects-plan/, step 9.8, Decision 24):
 an item says what using it does in a fight (Item is a Feature, so its
 combat_effects()), and a character's items that do reach the Use / Cast
-dialog's picker. Drinking a potion takes a Bonus Action (2024 rules); its
-count stays on the sheet.
+dialog's picker. Drinking a potion takes a Bonus Action (2024 rules) and
+uses one up: counted within the fight, while the count carried stays on the
+sheet.
 
 Expected values are the rules text of the repo's own potions
 (content/items/gear/potions.py):
@@ -28,9 +29,18 @@ from builds.characters.y2024_monk_elements_kivi_jatti import (
 )
 from content.items.gear import potions
 from content.items.gear.potions import USED_UP
-from combat.turns import ActionCost
+from combat.turns import ActionCost, Phase
 from combat.fight.picker.effect_options import FEATURES, effect_options
+from combat.fight.encounter_log import PLAYER_FIGHT_STATE_KEY
+from combat.fight.fight import Fight
+from combat.fight.log import join_fight
+from combat.fight.logger import RecordingLogger
+from combat.fight.paying import pay_for_effect
 from combat.fight.picked import picked_effect
+from combat.fight.picker.trigger_rows import row_uses
+from combat.fight.step import Step
+from combat.lasting_effects.firings import Uses
+from combat.simulation.turn import SimulationAsker
 from content.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
 from rules.conditions import Condition
@@ -164,6 +174,78 @@ def no_modal_dialogs(monkeypatch):
     monkeypatch.setattr(QMessageBox, "question", refuse)
 
 
+def _row(char: dict, name: str):
+    return next(o for o in dict(effect_options(char))[FEATURES] if o.name == name)
+
+
+def test_a_potions_row_counts_those_carried(kivi_sheet):
+    # 2 Potions of Healing, 1 of Invisibility.
+    kivi = combatant_from_character(kivi_sheet)
+    healing = _row(kivi, "Potion of Healing")
+    assert row_uses(kivi, healing) == Uses(2, 2)
+    assert healing.summary.startswith("2/2")
+    kivi["items_used"] = {"Potion of Healing": 1, "Potion of Invisibility": 1}
+    assert row_uses(kivi, _row(kivi, "Potion of Healing")) == Uses(1, 2)
+    gone = _row(kivi, "Potion of Invisibility")
+    assert row_uses(kivi, gone) == Uses(0, 1)
+    assert "No uses left." in gone.note
+
+
+@pytest.mark.parametrize(
+    "potion",
+    [
+        potions.PotionOfHealing,
+        potions.GreaterHealingPotion,
+        potions.SuperiorHealingPotion,
+        potions.SupremeHealingPotion,
+        potions.PotionOfInvisibility,
+        potions.PotionOfSwiftness,
+        potions.PotionOfEnlarge,
+        potions.PotionOfResistance,
+        potions.PotionOfSpeed,
+        potions.GreaterPotionOfSpeed,
+        potions.PotionOfResolve,
+        potions.PotionOfGuarding,
+    ],
+)
+def test_every_potion_with_a_row_is_a_consumable(potion):
+    # So a fight counts it.
+    assert _effects(potion())
+    assert potion().is_consumable
+
+
+def _drink(kivi: dict, name: str) -> tuple[Step, bool | None]:
+    """Kivi, with a fresh turn, pays for the potion `name`, the GM saying no
+    to going on without."""
+    kivi["action_uses"] = {}
+    asker = SimulationAsker()
+    fight = Fight(characters=[kivi], phase=Phase.COMBAT)
+    step = Step(fight, RecordingLogger(), asker)
+    effect = picked_effect(_row(kivi, name), {})
+    assert effect is not None
+    return step, pay_for_effect(step, kivi, effect, name)
+
+
+def test_a_potion_is_used_up_and_then_asked_about(kivi_sheet):
+    kivi = combatant_from_character(kivi_sheet)
+    assert _drink(kivi, "Potion of Healing")[1] is True
+    assert _drink(kivi, "Potion of Healing")[1] is True
+    assert kivi["items_used"] == {"Potion of Healing": 2}
+    step, paid = _drink(kivi, "Potion of Healing")
+    assert paid is None
+    assert isinstance(step.asker, SimulationAsker)
+    assert sum(step.asker.refused.values()) == 1
+    assert kivi["items_used"] == {"Potion of Healing": 2}
+    assert "feature_uses_used" not in kivi or not kivi["feature_uses_used"]
+
+
+def test_a_potions_rows_share_its_count(kivi_sheet):
+    # One Potion of Resistance, a row per damage type.
+    kivi = combatant_from_character(kivi_sheet)
+    assert _drink(kivi, "Potion of Resistance: Fire")[1] is True
+    assert row_uses(kivi, _row(kivi, "Potion of Resistance: Cold")) == Uses(0, 1)
+
+
 def test_drinking_a_potion_of_healing_heals_and_spends_the_bonus_action(
     tmp_path, kivi_sheet, monkeypatch
 ):
@@ -185,3 +267,17 @@ def test_drinking_a_potion_of_healing_heals_and_spends_the_bonus_action(
     assert kivi["hp"] == 10 + 8 + 2
     assert kivi["action_uses"][ActionCost.BONUS_ACTION] == 1
     assert f"{kivi['name']} uses Potion of Healing" in str(ui._read_log())
+    # Used up in this fight, which its log keeps, and Undo gives it back.
+    assert kivi["items_used"] == {"Potion of Healing": 1}
+    kept = ui._read_log()[PLAYER_FIGHT_STATE_KEY][kivi["name"]]
+    assert kept["items_used"] == {"Potion of Healing": 1}
+    ui._undo_last()
+    [kivi] = [c for c in ui.characters if c.get("_is_player")]
+    assert not kivi.get("items_used")
+
+
+def test_another_fight_starts_with_every_potion_on_the_sheet(kivi_sheet):
+    kivi = combatant_from_character(kivi_sheet)
+    kivi["items_used"] = {"Potion of Healing": 2}
+    join_fight(Fight(characters=[kivi]), [])
+    assert row_uses(kivi, _row(kivi, "Potion of Healing")) == Uses(2, 2)

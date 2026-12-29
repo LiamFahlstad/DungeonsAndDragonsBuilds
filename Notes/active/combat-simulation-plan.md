@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31); next: slice 4, healing |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); next: slice 4, healing |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -1333,3 +1333,42 @@ with it, next to `balance-monster`, which scores one stat block.
   check, as `damage_firings.py` has its own loop), the slice ready with no
   findings. The core commit's run also covered `tests/content`: 4 more
   failures there, not from this change (DI-217).
+
+- **R32 (a fight counts the potions used up in it: DI-214, 2026-12-29).**
+  The core left a potion uncounted on purpose (Decision 24 of the combat
+  effects plan), so a simulated Kivi drank one Potion of Invisibility
+  seven times a fight. The user changed that decision ("yes, count potions
+  within each fight"): `items_used` on a combatant counts the consumables
+  used up in this fight, of those the sheet carries (`feature_rows.py`'s
+  `item_uses`; `EffectOption.item_name` names what a row uses up).
+  `row_uses`, `effect_lacks` and `use_pick` read and spend it, so the
+  simulator's half rule and the window's "go ahead anyway?" cover it. It's
+  saved with the fight (`PLAYER_FIGHT_KEYS`) and dropped as the next one
+  starts: the sheet stays the record between fights. The simulator's code
+  is unchanged but for two docstrings.
+  - Speed and effect, 100 runs each, seed 1, against R31. **These are the
+    baseline from now on:**
+    - `time_loop_pr_drunk_oxe`: 23 s; the same report, byte for byte
+      (nobody there carries a potion with a row).
+    - `goblin_warband_ambush`: 134 s (113 s). Party wins 98 (98), monster
+      wins 2 (2); rounds 9.9, standard deviation 2.4 (10.1, 2.1); PC deaths
+      Thum 5 (3), Clover 3 (2), Kivi 3 (4), Obmar 3 (3): noise at 100 runs.
+      Dropped to 0: Kivi 612 times (614), Thum 123 (123), Clover 59 (55).
+      Bonus Actions: Potion of Invisibility 100 (734), Speed 99, Resistance
+      (Acid) 96, one each a fight; then slice 3's Flurry of Blows 257 and
+      Bonus Unarmed Strike 147 (0, 0); Divine Favor 100 (102). Paladin's
+      Smite accepted 98 (96); Divine Smite accepted 13 (14), declined 132
+      (134).
+  - A Resistance potion is drunk for the first type listed, Acid, whatever
+    the enemies deal, and spends a Bonus Action on it: a choice for slice 5
+    or later.
+  Tests: `test_items.py`: a row counts those carried, a potion is used up
+  and then asked about, a potion's rows share its count, the fight's log
+  keeps it and Undo gives it back, another fight starts from the sheet's
+  count, every potion with a row is a consumable.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools` +
+  `tests/content/items`: 4511 passed, 12 failed (DI-195's two, DI-209's
+  ten); pyright 0 errors; 8 single-change mutants each fail a test; two
+  picker goldens regenerated (Kivi, the Cleric PC2: only the counts and the
+  potions' note). `code-reviewer`: ready, its two docstring points made.

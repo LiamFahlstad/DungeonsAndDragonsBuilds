@@ -267,6 +267,8 @@ class EffectOption:
     # The feature whose uses and stats it counts against, when one of its
     # uses has a name of its own (Jolt to Life, of Reanimator's Skill Set).
     feature_name: str = ""
+    # The carried consumable one use of it uses up (Potion of Healing).
+    item_name: str = ""
     # The spell a feature's use casts (Favored Enemy's Hunter's Mark): its
     # condition is that spell's badge.
     spell_name: str = ""

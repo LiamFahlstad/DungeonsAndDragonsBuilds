@@ -141,8 +141,8 @@ def can_spend_on(char: dict, option: EffectOption) -> bool:
     """Whether the spending rule lets char use its picker row `option`, as
     accepts_trigger judges a triggered row: one that spends nothing (a
     cantrip too) always; one that spends its own counted uses (a feature's,
-    a monster's limited action), or else a spell slot, while at least half
-    of them are left (has_half_left)."""
+    a carried consumable's, a monster's limited action), or else a spell
+    slot, while at least half of them are left (has_half_left)."""
     uses = row_uses(char, option)
     if uses is not None:
         return has_half_left(uses)

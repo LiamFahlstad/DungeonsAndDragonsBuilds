@@ -16,7 +16,13 @@ from ..new_combatant import max_pact_slots, max_spell_slots
 from ..saves import EffectOption, condition_names, AmountKind, OptionKind
 from .effect_options import effect_options
 from .costs import has_slots
-from .feature_rows import counted_uses, feature_options, feature_uses, row_uses_most
+from .feature_rows import (
+    counted_uses,
+    feature_options,
+    feature_uses,
+    item_uses,
+    row_uses_most,
+)
 from .row_notes import plus, regain_text
 from .spell_rows import spell_named, spell_options
 from .weapon_rows import after_its_weapon
@@ -157,8 +163,11 @@ def regained_uses(char: dict, regain: CombatRegain) -> int:
 
 def row_uses(char: dict, option: EffectOption) -> Uses | None:
     """The uses left and at most of what char's picker row spends: a
-    feature's uses, or a monster's limited action (none left once it's
-    spent). None when it spends nothing counted."""
+    feature's uses, the consumables carried (a potion's row), or a
+    monster's limited action (none left once it's spent). None when it spends nothing counted.
+    """
+    if option.item_name:
+        return item_uses(char, option.item_name)
     if option.kind == OptionKind.FEATURE and option.counts_uses:
         name = option.feature_name or option.name
         feature = owned_feature(char, name)

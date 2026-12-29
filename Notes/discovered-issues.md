@@ -849,19 +849,6 @@ A Bonus Action listing over every build (effect_options) shows Expeditious Retre
 **History**
 - 2026-12-26 main-session: found
 
-### DI-214 · A potion's picker row spends nothing (counts_uses False): drinking it never uses it up
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `combat/fight/picker`
-- **Effort:** medium
-- **Criticality:** medium
-
-Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_self) have counts_uses False and no counted uses, so the core lets them be used again and again; the window leaves taking the potion out of the inventory to the GM. A simulated fight with no GM can't count them. Fix: count a carried potion as the row's uses (how many the inventory holds), spent by using it.
-
-**History**
-- 2026-12-26 main-session: found
-- 2026-12-28 main-session: criticality medium; Worse than first written: Potion of Invisibility ends when its drinker attacks, so a simulated Kivi drinks it again on later turns (8 drinks in a 16-turn probe); the simulator's Bonus Action rule takes it, since it spends nothing counted. Batches with a potion carrier are inflated until it's counted.
-
 ### DI-215 · The fight core lets a creature expend two spell slots on one turn (a Bonus Action spell, then an Action spell)
 - **Status:** open
 - **Area:** combat-simulator
@@ -2673,6 +2660,20 @@ inject_newline turns ' . ' into a line break, but the subheading (e.g. 'Your Sav
 - 2026-12-25 main-session: found
 - 2026-12-25 main-session: marked in-progress
 - 2026-12-25 main-session: marked fixed; inject_newline rewritten: every named paragraph gets its own line; a ' . ' after more than 6 words is a full stop after a link; ' ,' link spaces dropped. Tests in tests/content/classes/warlock/invocations/test_invocations.py
+
+### DI-214 · A potion's picker row spends nothing (counts_uses False): drinking it never uses it up
+- **Status:** fixed · 2026-12-29 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `combat/fight/picker`
+- **Effort:** medium
+- **Criticality:** medium
+
+Potion of Speed, of Invisibility and of Resistance rows (Bonus Action, targets_self) have counts_uses False and no counted uses, so the core lets them be used again and again; the window leaves taking the potion out of the inventory to the GM. A simulated fight with no GM can't count them. Fix: count a carried potion as the row's uses (how many the inventory holds), spent by using it.
+
+**History**
+- 2026-12-26 main-session: found
+- 2026-12-28 main-session: criticality medium; Worse than first written: Potion of Invisibility ends when its drinker attacks, so a simulated Kivi drinks it again on later turns (8 drinks in a 16-turn probe); the simulator's Bonus Action rule takes it, since it spends nothing counted. Batches with a potion carrier are inflated until it's counted.
+- 2026-12-29 Claude (simulator R32): marked fixed; A fight counts the consumables used up in it (items_used), of those the sheet carries; the sheet stays the record between fights (Decision 24, changed by the user)
 
 ## Won't fix
 
