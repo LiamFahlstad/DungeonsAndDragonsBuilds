@@ -28,6 +28,7 @@ def _report() -> Report:
             declined=Counter({"Topple": 3, "Sneak Attack": 5, "Frenzy": 3}),
             prompts=Counter({"OpportunityAttackPrompt": 2}),
             nothing_to_use=["Priest"],
+            one_attack=["Hydra"],
         ),
     )
 
@@ -52,6 +53,14 @@ def _section(lines: list[str], title: str) -> list[str]:
             break
         section.append(line.strip())
     return section
+
+
+def test_a_monster_whose_multiattack_is_not_in_its_fields_is_named():
+    title = "One attack a turn, its Multiattack not in its fields:"
+    assert _section(_lines(), title) == ["Hydra"]
+    none = _report()
+    none.not_simulated.one_attack.clear()
+    assert _section(report_lines(none, encounter="x", seed=1), title) == ["none"]
 
 
 def test_the_header_names_the_batch_the_tactic_and_each_policy():

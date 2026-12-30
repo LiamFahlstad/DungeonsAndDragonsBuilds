@@ -227,6 +227,11 @@ def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
         lines.append("  none")
     for name in not_simulated.nothing_to_use:
         lines.append(f"  {name}")
+    lines.append("One attack a turn, its Multiattack not in its fields:")
+    if not not_simulated.one_attack:
+        lines.append("  none")
+    for name in not_simulated.one_attack:
+        lines.append(f"  {name}")
     return lines
 
 

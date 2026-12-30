@@ -41,6 +41,8 @@ from combat.simulation.turn import (
 from combat.turns import ActionCost
 from combat_effects.combat_effect import EffectRoll
 from combat_effects.modifiers import Resistance
+from engine.creatures.monster_abilities import AttackSet
+from engine.creatures.monster_ability_text import name_alone
 from rules.abilities import Ability
 from rules.damage import DamageType
 from rules.dice import DiceRollCondition, Die
@@ -77,10 +79,12 @@ RESISTANCE_POLICY = (
     " types (Potion of Resistance) is passed over, unless it is the one whose types"
     " the enemies that are up deal the most of (the first listed of equals): the"
     " average damage on a hit or a failed save, summed over every damaging Action"
-    " they have left (its spell slot, use or recharge not spent)"
+    " they have left (its spell slot, use or recharge not spent), each counted"
+    " once, however many times Multiattack makes it"
 )
 ONE_ACTION_POLICY = (
-    "then one row that takes an Action is used a turn: no Reaction or rider"
+    "then one row that takes an Action is used a turn, or a Multiattack's attacks:"
+    " no Reaction or rider"
 )
 HEAL_DYING_POLICY = (
     "an ally still dying is healed first, the one with the most failed Death"
@@ -104,6 +108,16 @@ DAMAGING_BONUS_ACTION_POLICY = (
     " nothing or has at least half of its counted uses or spell slots left;"
     " never a monster's or one filled in from its rules text, since what else"
     " they wait for is said only in text (Rampage, Trample, Raging Elements)"
+)
+MULTIATTACK_POLICY = (
+    "a monster uses Multiattack, unless one other Action is worth more against its"
+    " first target than all of Multiattack's attacks together, each the one worth"
+    " the most of those it can be; each attack picks its target anew by its side's"
+    " target policy, then is the one, of those left to make, worth the most against"
+    " it, so a creature dropped by one can be finished by the next; how many it"
+    " makes is set by the Hit Points it has as it starts, and it makes them all,"
+    " never using what may replace one; a monster whose Multiattack isn't in its"
+    " fields makes one attack"
 )
 FINISHING_POLICY = (
     "a dying enemy that is attacked is attacked with the Action that makes it fail"
@@ -130,6 +144,16 @@ _NEUTRAL = DiceRollCondition.NEUTRAL
 ChooseTarget = Callable[[SimulatedFight, dict], dict | None]
 
 
+@dataclass(frozen=True)
+class JudgedRow:
+    """A row and what it's worth against a target: the damage it deals on
+    average (expected_damage), or for a dying target the Death Saving Throws
+    it makes it fail (expected_failures)."""
+
+    row: EffectOption
+    worth: float
+
+
 @dataclass
 class HealThenAttack:
     """The first tactic: a Bonus Action by HEAL_DYING_BONUS_POLICY, else
@@ -138,7 +162,9 @@ class HealThenAttack:
     HEAL_DYING_POLICY, else DAMAGE_POLICY (FINISHING_POLICY on a dying
     enemy), by ONE_ACTION_POLICY and
     AREA_POLICY (called as the turn's Choice), then a Bonus Action by
-    DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). An attack's damage
+    DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). With MULTIATTACK_POLICY,
+    the turn's Choice gives the first attack and next_attack each further one,
+    from those left to make (attacks_left). An attack's damage
     type is chosen by CHOSEN_TYPE_POLICY. A creature that can't
     take actions (is Incapacitated) uses nothing. choose_target picks the
     enemy of each attack.
@@ -157,6 +183,7 @@ class HealThenAttack:
         ONE_ACTION_POLICY,
         HEAL_DYING_POLICY,
         DAMAGE_POLICY,
+        MULTIATTACK_POLICY,
         FINISHING_POLICY,
         CHOSEN_TYPE_POLICY,
         AREA_POLICY,
@@ -165,17 +192,55 @@ class HealThenAttack:
 
     choose_target: ChooseTarget
     skipped: Counter[str] = field(default_factory=Counter)
+    attacks_left: tuple[AttackSet, ...] = ()
 
     def __call__(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
         """What actor uses: a healing Action on the dying ally, else the
-        damaging Action on an enemy, else None (and None when it is
-        Incapacitated)."""
+        damaging Action, or the first attack of its Multiattack, on an enemy,
+        else None (and None when it is Incapacitated)."""
+        self.attacks_left = ()
         if incapacitated_by(actor) is not None:
             return None
         rows = usable_actions(sim, actor)
         use = heal_dying_ally(sim, actor, rows)
         if use is None:
-            use = self.attack_enemy(sim, actor, rows)
+            use = self.action_on_enemy(sim, actor, rows)
+        return use
+
+    def action_on_enemy(
+        self, sim: SimulatedFight, actor: dict, rows: list[EffectOption]
+    ) -> RowUse | None:
+        """The damaging Action of `rows` worth the most on the enemy
+        choose_target picks, or the first attack of actor's Multiattack, with
+        the rest of them left to make (attacks_left), by MULTIATTACK_POLICY."""
+        target = self.target_of(sim, actor, rows)
+        if target is None:
+            return None
+        judged = self.judge(actor, rows, target)
+        best = most_worth(judged)
+        if best is None:
+            return None
+        attacks = multiattack_of(actor)
+        first = most_worth(made_by(attacks, judged))
+        if first is not None and best.worth <= worth_together(attacks, judged):
+            best = first
+            self.attacks_left = without_one(attacks, first.row)
+        return RowUse(actor, best.row, (target,))
+
+    def next_attack(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
+        """The next attack of the Multiattack actor is making, on the enemy
+        choose_target now picks; None once it has made them all, or has no
+        enemy or attack left, or is Incapacitated."""
+        if not self.attacks_left or incapacitated_by(actor) is not None:
+            return None
+        rows = [
+            row
+            for row in usable_actions(sim, actor)
+            if set_of(self.attacks_left, row) is not None
+        ]
+        use = self.attack_enemy(sim, actor, rows)
+        if use is not None:
+            self.attacks_left = without_one(self.attacks_left, use.option)
         return use
 
     def bonus_action(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
@@ -231,28 +296,129 @@ class HealThenAttack:
         listed of equals. None with no
         enemy left or no row that would deal it any; no enemy is picked when
         no row deals damage."""
-        damaging = [row for row in rows if row.amount_kind == AmountKind.DAMAGE]
-        if not damaging:
-            return None
-        target = self.choose_target(sim, actor)
+        target = self.target_of(sim, actor, rows)
         if target is None:
             return None
+        best = most_worth(self.judge(actor, rows, target))
+        if best is None:
+            return None
+        return RowUse(actor, best.row, (target,))
+
+    def target_of(
+        self, sim: SimulatedFight, actor: dict, rows: list[EffectOption]
+    ) -> dict | None:
+        """The enemy choose_target picks for one of `rows`; None, with none
+        picked, when no row deals damage."""
+        for row in rows:
+            if row.amount_kind == AmountKind.DAMAGE:
+                return self.choose_target(sim, actor)
+        return None
+
+    def judge(
+        self, actor: dict, rows: list[EffectOption], target: dict
+    ) -> list[JudgedRow]:
+        """What each damage row of `rows` is worth against target; one that
+        can't be judged is left out, and counted in skipped."""
         is_dying = death_state(target) == DYING
-        best: EffectOption | None = None
-        most = 0.0
-        for row in damaging:
+        judged: list[JudgedRow] = []
+        for row in rows:
+            if row.amount_kind != AmountKind.DAMAGE:
+                continue
             if is_dying:
                 worth = expected_failures(row, actor, target)
             else:
                 worth = expected_damage(row, target)
             if worth is None:
                 self.skipped[row.name] += 1
-                continue
-            if worth > most:
-                best, most = row, worth
-        if best is None:
-            return None
-        return RowUse(actor, best, (target,))
+            else:
+                judged.append(JudgedRow(row, worth))
+        return judged
+
+
+def most_worth(judged: list[JudgedRow]) -> JudgedRow | None:
+    """The one of `judged` worth the most, the first listed of equals; None
+    when none is worth anything."""
+    best: JudgedRow | None = None
+    for one in judged:
+        if one.worth > (0.0 if best is None else best.worth):
+            best = one
+    return best
+
+
+def multiattack_of(actor: dict) -> tuple[AttackSet, ...]:
+    """The attacks actor's Multiattack makes with the Hit Points it has now;
+    () when it has no Multiattack, or one whose attacks aren't in its fields."""
+    for ability in actor.get("actions") or []:
+        if ability.attacks:
+            return tuple(
+                AttackSet(attack_set.count_at(actor["hp"]), attack_set.names)
+                for attack_set in ability.attacks
+            )
+    return ()
+
+
+def is_unread_multiattack(actor: dict) -> bool:
+    """Whether actor has a Multiattack whose attacks aren't in its fields, so
+    that it makes one attack (MULTIATTACK_POLICY)."""
+    for ability in actor.get("actions") or []:
+        if name_alone(ability.name) == "Multiattack" and not ability.attacks:
+            return True
+    return False
+
+
+def set_of(attacks: tuple[AttackSet, ...], row: EffectOption) -> AttackSet | None:
+    """The first of `attacks` that `row`, a monster's, can be one of."""
+    if row.monster_action is None:
+        return None
+    name = name_alone(row.monster_action.name)
+    for attack_set in attacks:
+        if name in attack_set.names:
+            return attack_set
+    return None
+
+
+def made_by(attacks: tuple[AttackSet, ...], judged: list[JudgedRow]) -> list[JudgedRow]:
+    """Those of `judged` that are one of `attacks`."""
+    return [one for one in judged if set_of(attacks, one.row) is not None]
+
+
+def worth_together(attacks: tuple[AttackSet, ...], judged: list[JudgedRow]) -> float:
+    """What all of `attacks` are worth together, each the one worth the most
+    of those it can be."""
+    total = 0.0
+    for attack_set in attacks:
+        best = most_worth(made_by((attack_set,), judged))
+        if best is not None:
+            total += attack_set.count * best.worth
+    return total
+
+
+def without_one(
+    attacks: tuple[AttackSet, ...], row: EffectOption
+) -> tuple[AttackSet, ...]:
+    """The attacks left of `attacks` once `row` is made."""
+    made = set_of(attacks, row)
+    left: list[AttackSet] = []
+    for attack_set in attacks:
+        if attack_set is not made:
+            left.append(attack_set)
+        elif attack_set.count > 1:
+            left.append(replace(attack_set, count=attack_set.count - 1))
+    return tuple(left)
+
+
+def best_action_damage(sim: SimulatedFight, actor: dict, target: dict) -> float:
+    """The damage actor's best Action, of those it has left (actions_left:
+    this turn's may be used already), would deal target on average, all of a
+    Multiattack's attacks counting as one Action; 0 when it has none that can
+    be judged (a healing one can't be)."""
+    judged: list[JudgedRow] = []
+    for row in actions_left(sim, actor):
+        damage = expected_damage(row, target)
+        if damage is not None:
+            judged.append(JudgedRow(row, damage))
+    together = worth_together(multiattack_of(actor), judged)
+    return max([together, *(one.worth for one in judged)])
 
 
 def usable_actions(sim: SimulatedFight, actor: dict) -> list[EffectOption]:

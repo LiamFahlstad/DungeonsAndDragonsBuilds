@@ -336,6 +336,7 @@ def take_turn(
     sim: SimulatedFight,
     choose: Choice,
     *,
+    next_attack: Choice | None = None,
     bonus_action: Choice | None = None,
     bonus_action_after: Choice | None = None,
 ):
@@ -345,6 +346,8 @@ def take_turn(
     is up and still in the turn order (a dying creature that rolled a 20 is
     up and acts) is asked by `bonus_action`, if given, what it uses as its
     Bonus Action, then by `choose` what it uses with the rest of its turn,
+    then by `next_attack`, if given, over and over until it answers None, what
+    it makes as each further attack of that (a Multiattack's),
     then by `bonus_action_after`, if given, what it uses as its Bonus Action
     once that's done (the core refuses it one it has spent). Each answer is
     used (use_row) and settled before the next is asked, and a Bonus Action
@@ -366,6 +369,13 @@ def take_turn(
         use = _chosen(sim, choose, actor)
         if use is not None:
             use_row(sim, use)
+            if settle(sim):
+                return
+        while next_attack is not None:
+            attack = _chosen(sim, next_attack, actor)
+            if attack is None:
+                break
+            use_row(sim, attack)
             if settle(sim):
                 return
         if bonus_action_after is not None:

@@ -396,6 +396,7 @@ def test_merging_reports_sums_every_count():
         "skipped",
         "prompts",
         "nothing_to_use",
+        "one_attack",
     }
 
 

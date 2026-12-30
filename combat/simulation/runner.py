@@ -24,7 +24,11 @@ from combat.fight.fight import Fight
 from combat.fight.health import ALIVE, DEAD, death_state
 from combat.lasting_effects.sides import on_party_side
 from combat.simulation.setup import FightSetup, fresh_combatants
-from combat.simulation.tactics import HealThenAttack, has_damage_action
+from combat.simulation.tactics import (
+    HealThenAttack,
+    has_damage_action,
+    is_unread_multiattack,
+)
 from combat.simulation.targets import (
     DEFAULT_TARGETS,
     TargetChooser,
@@ -73,14 +77,16 @@ class NotSimulated:
     runs: the triggers declined (by row), what wasn't used for being out of
     what it spends (by what it was, "Cast Fireball"), the damage rows the
     tactic couldn't judge (by row), and the prompts the core left for the GM
-    (by kind, "OpportunityAttackPrompt"). And, found once from the setup, the
-    combatants with no damaging Action the tactic can use, by name."""
+    (by kind, "OpportunityAttackPrompt"). And, found once from the setup, by
+    name, the combatants with no damaging Action the tactic can use, and those
+    that make one attack because their Multiattack isn't in its fields."""
 
     declined: Counter[str] = field(default_factory=Counter)
     refused: Counter[str] = field(default_factory=Counter)
     skipped: Counter[str] = field(default_factory=Counter)
     prompts: Counter[str] = field(default_factory=Counter)
     nothing_to_use: list[str] = field(default_factory=list)
+    one_attack: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -202,7 +208,7 @@ def run_batch(
     each fight with the number of fights played so far, so a caller can
     show progress."""
     _check_batch(runs, round_limit)
-    report = new_report(without_damage_actions(setup), targets)
+    report = new_report(left_out_of(setup), targets)
     for run in range(1, runs + 1):
         report.merge(play_run(setup, seed, run, round_limit, targets))
         if on_run is not None:
@@ -227,7 +233,7 @@ def run_batch_in_parallel(
     in this process, as each fight's result comes back in order. A ValueError
     for fewer than 1 worker (from ProcessPoolExecutor)."""
     _check_batch(runs, round_limit)
-    report = new_report(without_damage_actions(make_setup()), targets)
+    report = new_report(left_out_of(make_setup()), targets)
     play = partial(_play_in_worker, seed=seed, round_limit=round_limit, targets=targets)
     with ProcessPoolExecutor(
         max_workers=workers, initializer=_start_worker, initargs=(make_setup,)
@@ -247,15 +253,14 @@ def _check_batch(runs: int, round_limit: int):
         raise ValueError(f"the round limit must be at least 1, not {round_limit}")
 
 
-def new_report(nothing_to_use: list[str], targets: TargetPolicies) -> Report:
+def new_report(not_simulated: NotSimulated, targets: TargetPolicies) -> Report:
     """A report of no fights yet: the tactic, the rules that play the
-    fights (`targets` among them), and the combatants with no damaging Action
-    to use (a batch's, found from its setup; none in a report of one fight,
-    to be merged)."""
+    fights (`targets` among them), and what isn't simulated of a batch's setup
+    (left_out_of; nothing in a report of one fight, to be merged)."""
     return Report(
         tactic=HealThenAttack.name,
         policies=ASKER_POLICIES + HealThenAttack.policies + targets.texts,
-        not_simulated=NotSimulated(nothing_to_use=nothing_to_use),
+        not_simulated=not_simulated,
     )
 
 
@@ -265,7 +270,7 @@ def play_run(
     """Fight number `run` of a batch of setup seeded with `seed`, played
     with random seeded for it (run_seed), as a report of that one fight."""
     random.seed(run_seed(seed, run))
-    report = new_report([], targets)
+    report = new_report(NotSimulated(), targets)
     report.add(play_fight(fresh_combatants(setup), round_limit, targets))
     return report
 
@@ -311,6 +316,7 @@ def play_fight(
         take_turn(
             sim,
             tactic,
+            next_attack=tactic.next_attack,
             bonus_action=tactic.bonus_action,
             bonus_action_after=tactic.bonus_action_after,
         )
@@ -336,13 +342,17 @@ def side_is_down(fight: Fight, *, party_side: bool) -> bool:
     return True
 
 
-def without_damage_actions(setup: FightSetup) -> list[str]:
-    """The names of setup's combatants with no damaging Action the tactic
-    can use (tactics.py's has_damage_action), as a run starts them."""
+def left_out_of(setup: FightSetup) -> NotSimulated:
+    """What the tactic can't use of setup's combatants, as a run starts them:
+    the names of those with no damaging Action (tactics.py's
+    has_damage_action), and with a Multiattack that isn't in its fields
+    (is_unread_multiattack)."""
     combatants = fresh_combatants(setup)
     sim = new_fight(combatants)
-    names: list[str] = []
+    left_out = NotSimulated()
     for char in combatants:
         if not has_damage_action(sim, char):
-            names.append(char["name"])
-    return names
+            left_out.nothing_to_use.append(char["name"])
+        if is_unread_multiattack(char):
+            left_out.one_attack.append(char["name"])
+    return left_out

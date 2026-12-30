@@ -11,9 +11,8 @@ from enum import StrEnum
 
 from combat.lasting_effects.sides import on_party_side
 from combat.simulation.tactics import (
-    actions_left,
+    best_action_damage,
     enemies_up,
-    expected_damage,
     nearest_death,
 )
 from combat.simulation.turn import SimulatedFight
@@ -36,9 +35,9 @@ TARGET_POLICY_TEXTS = {
     TargetPolicy.RANDOM: "an enemy that is up, picked at random for each attack",
     TargetPolicy.THREAT: (
         "the enemy that is up whose best Action, of those it has left (its spell"
-        " slot, use or recharge not spent), would deal the attacker the most damage"
-        " on average, one that can't be judged counting as none; of equals, the one"
-        " with the fewest Hit Points, then the first listed"
+        " slot, use or recharge not spent; all of Multiattack's attacks are one),"
+        " would deal the attacker the most damage on average, one that can't be"
+        " judged counting as none; of equals, the one with the fewest Hit Points, then the first listed"
     ),
     TargetPolicy.HOLD: (
         "the enemy this attacker picked last, until it drops to 0 Hit Points (even"
@@ -148,24 +147,11 @@ def weakest(enemies: list[dict]) -> dict:
 
 
 def biggest_threat(sim: SimulatedFight, attacker: dict, enemies: list[dict]) -> dict:
-    """The one of `enemies` that threatens attacker the most (threat_to); the
-    weakest of equals."""
-    threats = [threat_to(sim, attacker, enemy) for enemy in enemies]
+    """The one of `enemies` that threatens attacker the most: whose best Action
+    would deal it the most damage (best_action_damage); the weakest of equals."""
+    threats = [best_action_damage(sim, enemy, attacker) for enemy in enemies]
     most = max(threats)
     return weakest([enemy for enemy, threat in zip(enemies, threats) if threat == most])
-
-
-def threat_to(sim: SimulatedFight, attacker: dict, enemy: dict) -> float:
-    """The damage enemy's best Action, of those it has left (actions_left:
-    this turn's may be used already), would deal attacker on average
-    (expected_damage); 0 when it has none that can be judged (a healing one
-    can't be)."""
-    most = 0.0
-    for row in actions_left(sim, enemy):
-        damage = expected_damage(row, attacker)
-        if damage is not None:
-            most = max(most, damage)
-    return most
 
 
 def _times_downed(char: dict) -> int:
