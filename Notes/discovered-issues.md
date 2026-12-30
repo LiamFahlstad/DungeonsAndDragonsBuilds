@@ -885,6 +885,18 @@ picker/trigger_rows.py's badge_trigger_row sets slot_level on the retaliation ro
 **History**
 - 2026-12-30 code-reviewer: found
 
+### DI-219 · A hit that makes a summon vanish at 0 Hit Points gives no AttackOutcome
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/fight/apply.py`
+- **Effort:** small
+- **Criticality:** low
+
+_apply_to_target returns right after deal_hit when the target left the fight (a summon that vanishes at 0 HP), before after_attack, so the hit fires none of the attacker's HIT rows and the simulator's report (combat/simulation/tally.py) counts its damage and knockout but neither the attack nor the hit. Probe: a hit on a 1 HP vanishing summon gave damage_dealt 8, knockouts 1, no attack. Fix for the count: keep attacks made and hit in the source's stats where the roll is settled (STAT_KEYS), and let tally.py read them; whether HIT rows should fire there is a separate question.
+
+**History**
+- 2026-12-30 code-reviewer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

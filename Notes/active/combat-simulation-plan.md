@@ -26,7 +26,7 @@ Decisions. It's a living document, like the other combat plans.
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
 | 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **Done 2026-12-30** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); slice 4, a Bonus Action that heals the dying, then its user (`HEAL_DYING_BONUS_POLICY`, `SELF_HEALING_POLICY`), done 2026-12-30, after the core let a creature spend one slot a turn on spells (R33); slice 5, each side's target policy (`targets.py`'s `TargetPolicy`: weakest, random, threat, hold) and the Resistance potion for what the enemies deal, done 2026-12-30 (R34); monsters finish off the dying, and the defaults are the hardest on the party (R35). Rows aimed at another creature (Hunter's Mark, Bless) wait until a rule needs them |
-| 5 | Multiattack as data | Not started |
+| 5 | Multiattack as data | **Done 2026-12-30** (R36): `MonsterAbility.attacks` (`AttackSet`), read from the text where stat blocks are written, played by `tactics.py`'s `MULTIATTACK_POLICY`. The window's Multiattack button doesn't use them yet |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
 | 8 | Variants side by side, a skill for balancing with it | Not started |
@@ -1547,3 +1547,74 @@ with it, next to `balance-monster`, which scores one stat block.
   that a monster's ranged spells (Scorching Ray) counted as made from 5 feet:
   fixed and tested. It changed no row in the campaigns' 19 encounters, so the
   numbers above stand.
+
+- **R36 (step 5: Multiattack as data, 2026-12-30). Step 5 is done.** The user
+  approved the design, the whole catalog and the files it needed outside the
+  simulator, and asked for the statistics.
+  - **The fields:** `MonsterAbility.attacks`, a tuple of `AttackSet(count,
+    names, hp_each)`: one for "two Rend attacks", one with several names for
+    "in any combination", several for a mix, `hp_each` for the Accursed
+    Groups. A structured `Multiattack` writes its text from them. No stat
+    block's text changed (569 compared).
+  - **Where they come from:** `monster_ability_text.py`'s `read_attacks`, for
+    the generator. The generated files were filled in by a script that writes
+    what the generator would, as DI-156 still keeps it from running; a test
+    checks every field against its text.
+  - **Covered: 272 of 333 Multiattacks, and every one in the campaigns' 19
+    encounters.** The other 61 make one attack, and the report names them:
+    those that also use something ("and uses Roar"), leave a choice ("two
+    Rend or Slam attacks"), or count by something else (a summoned spirit's
+    spell level, the Hydra's heads). "It can replace one attack" isn't used.
+  - **The tactic:** `MULTIATTACK_POLICY`. Each attack picks its target anew,
+    so with `--finish-dying` the second can finish whom the first dropped.
+    `threat` counts all the attacks as one Action.
+  - **A damage type its user chooses** (Harald's Lightning, Harat's Thunder)
+    is the first listed (`CHOSEN_TYPE_POLICY`): these attacks were never made
+    before.
+  - **Scores:** `monster_stats.py` counts the attacks from the fields. No
+    homebrew score moved (56 compared); the damage per round shown, which
+    isn't scored, did.
+  - **Statistics** (`combat/simulation/tally.py`): the report has a table of
+    each combatant's damage per round, damage dealt and taken, healing,
+    Temporary Hit Points, attacks, hits, spell slots, knockouts, drops and
+    whom it helped up. Counting changes no fight.
+  - **100 runs each, seed 1. These are the baseline from now on.**
+
+    | | `time_loop_pr_drunk_oxe` R35 | R36 | `goblin_warband_ambush` R35 | R36 |
+    |---|---|---|---|---|
+    | Party wins | 100 | 100 | 97 | 40 (1 timed out) |
+    | Rounds (sd) | 4.2 (0.9) | 4.2 (0.9) | 9.9 (2.6) | 11.4 (3.1) |
+    | PC deaths | Thomas 2 | Thomas 8, Maggie 1 | Kivi 94, Thum 42, Clover 34, Obmar 9, Gabriel 3 | Kivi 98, Clover 95, Thum 92, Obmar 80, Gabriel 65 |
+    | Dropped to 0 | Thomas 34, Mira 107, The Cat 100 | Thomas 42, Maggie 1, Mira 107, The Cat 100 | Kivi 219, Thum 152, Clover 129, Obmar 25, Gabriel 8, Edmund 3 | Clover 183, Kivi 176, Thum 168, Obmar 150, Gabriel 96, Edmund 59 |
+    | Healing Word | 39 | 32 | 230 | 225 |
+
+    The two Goblin Hexers do the most in the ambush: 12.5 damage a round each,
+    against 2.3 for a Goblin Boss.
+  - **`weakest` is still the hardest default.** 40 fights each, seed 1, the
+    party on `weakest`, both finishing the dying. Each cell is the party's
+    wins, then PC deaths a fight:
+
+    | Encounter | weakest, R35 | weakest, R36 | threat, R35 | threat, R36 |
+    |---|---|---|---|---|
+    | `time_loop_pr_square` | 28%, 2.70 | 5%, 3.00 | 10%, 3.23 | 0%, 4.00 |
+    | `a_christmas_guest_old_presents` | 40%, 3.48 | 40%, 3.48 | 52%, 2.92 | 52%, 2.92 |
+    | `curse_broken_horde` | 8%, 4.83 | 0%, 5.12 | 52%, 3.35 | 2%, 5.28 |
+    | `cursed_harald` | 100%, 0.57 | 95%, 0.97 | 100%, 0.68 | 100%, 0.95 |
+    | `goblin_warband_ambush` | 98%, 1.88 | 28%, 4.60 | 100%, 0.90 | 72%, 3.25 |
+
+    `weakest` leaves the party 34% of the wins and costs 3.4 deaths a fight;
+    `threat` 45% and 3.3. `threat` is harder in the square, as in R35. Nobody
+    in the Christmas fight has a Multiattack. Harald's change is partly his
+    Lightning: 98%, 0.60 with that alone.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools` +
+  `tests/content/items` + `tests/content/monsters` + `tests/engine/creatures`
+  and the monster sheet and summon tests: 4949 passed, 12 failed (DI-195's
+  two, DI-209's ten); after the last test and wording changes,
+  `tests/combat/simulation`, `tests/tools` and `tests/codebase` again: all
+  passed. pyright 0 errors. 48 single-change mutants: 46 fail a test, one
+  loops forever, and one (the runner leaving out `next_attack`) survived until
+  a test was added for it. `code-reviewer` found no bug in Multiattack; in the
+  statistics it found that an attack that makes a summon vanish isn't counted,
+  which needs the core and is logged. A 40-fight batch is the same with and
+  without the counting, apart from the new table.
