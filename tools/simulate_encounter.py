@@ -8,11 +8,14 @@ Run from the repo root:
     python -m tools.simulate_encounter wrath_of_durmor --runs 500 --seed 7
     python -m tools.simulate_encounter cursed_harald --leave-out Kivi
     python -m tools.simulate_encounter goblin_scouting_party --count "Goblin Boss=1"
+    python -m tools.simulate_encounter cursed_harald --monster-targets threat
 
 The party is the encounter's campaign's party, those of it the encounter's
 `players` names. --leave-out (repeatable) leaves a party member or ally out,
 by part of a name. --count LINE=N (repeatable) sets how many there are of a
-monster line, by its name in encounters.py; 0 leaves the line out. The same
+monster line, by its name in encounters.py; 0 leaves the line out.
+--monster-targets and --party-targets say how each side picks whom it
+attacks: weakest, random, threat or hold, which the report explains. The same
 seed plays the same fights, however many --workers (processes, one per
 CPU by default) share them. A fight takes a few seconds, so 100 runs of a
 big encounter take a minute or more: progress is printed as it goes.
@@ -33,6 +36,11 @@ from combat.simulation.runner import (
     run_batch_in_parallel,
 )
 from combat.simulation.setup import FightSetup, Lineup, set_up
+from combat.simulation.targets import (
+    DEFAULT_TARGETS,
+    TargetPolicies,
+    TargetPolicy,
+)
 
 DEFAULT_RUNS = 100
 # A fixed seed, so a bare run gives the same report every time.
@@ -106,6 +114,17 @@ def make_parser() -> argparse.ArgumentParser:
         default=DEFAULT_WORKERS,
         help="how many processes share the fights (default: one per CPU)",
     )
+    for flag, side, default in (
+        ("--monster-targets", "monsters", DEFAULT_TARGETS.monsters),
+        ("--party-targets", "party", DEFAULT_TARGETS.party),
+    ):
+        parser.add_argument(
+            flag,
+            type=TargetPolicy,
+            choices=list(TargetPolicy),
+            default=default,
+            help=f"how each of the {side} picks whom to attack (default: {default})",
+        )
     return parser
 
 
@@ -230,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
         # args[0], not str(error): str() of a KeyError (UnknownPlayer) quotes it.
         parser.error(error.args[0])
 
+    targets = TargetPolicies(monsters=args.monster_targets, party=args.party_targets)
     started = time.monotonic()
 
     def show_progress(played: int) -> None:
@@ -244,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
             runs=args.runs,
             seed=args.seed,
             round_limit=args.round_limit,
+            targets=targets,
             on_run=show_progress,
         )
     else:
@@ -253,6 +274,7 @@ def main(argv: list[str] | None = None) -> int:
             runs=args.runs,
             seed=args.seed,
             round_limit=args.round_limit,
+            targets=targets,
             on_run=show_progress,
         )
     print("\n".join(report_lines(report, encounter=args.encounter, seed=args.seed)))

@@ -41,7 +41,8 @@ from combat.simulation.runner import (
     run_seed,
 )
 from combat.simulation.setup import FightSetup
-from combat.simulation.tactics import HealThenWeakest
+from combat.simulation.tactics import HealThenAttack
+from combat.simulation.targets import DEFAULT_TARGETS
 from combat.simulation import turn
 from combat.simulation.turn import ASKER_POLICIES
 from combat_effects.combat_effect import CombatDamage
@@ -110,7 +111,9 @@ def test_the_monsters_win_once_the_party_is_down(monkeypatch):
     # Points to 12, 4, then 0 in round 3: dying, she is down.
     _fixed_dice(monkeypatch)
     hanna = _player("Hanna", hp=20)
-    played = play_fight([hanna, _monster("Goblin", SURE_STRIKE)], LIMIT)
+    played = play_fight(
+        [hanna, _monster("Goblin", SURE_STRIKE)], LIMIT, DEFAULT_TARGETS
+    )
     assert played.outcome == Outcome.MONSTERS_WON
     assert played.rounds == 3
     assert hanna["hp"] == 0
@@ -122,14 +125,16 @@ def test_the_party_wins_once_the_monsters_are_down(monkeypatch):
     _fixed_dice(monkeypatch)
     friend = mark_encounter_ally(_monster("Friend", SURE_STRIKE))
     foe = _monster("Foe", hp=10)
-    played = play_fight([friend, foe], LIMIT)
+    played = play_fight([friend, foe], LIMIT, DEFAULT_TARGETS)
     assert played.outcome == Outcome.PARTY_WON
     assert played.rounds == 2
 
 
 def test_a_fight_that_cannot_end_times_out_at_the_round_limit(monkeypatch):
     _fixed_dice(monkeypatch)
-    played = play_fight([_player("Hanna", hp=20), _monster("Unarmed")], 3)
+    played = play_fight(
+        [_player("Hanna", hp=20), _monster("Unarmed")], 3, DEFAULT_TARGETS
+    )
     assert played.outcome == Outcome.TIMED_OUT
     assert played.rounds == 3
 
@@ -138,13 +143,13 @@ def test_the_report_sums_its_fights(monkeypatch):
     # Each fight as in the first test, Hanna at 10 Hit Points: the Dragon
     # passes its Breath over and hits for 8, twice, so she drops in round 2.
     _fixed_dice(monkeypatch)
-    report = Report(HealThenWeakest.name, HealThenWeakest.policies)
+    report = Report(HealThenAttack.name, HealThenAttack.policies)
     for _ in range(2):
         combatants = [
             _player("Hanna", hp=10),
             _monster("Dragon", NO_DC_BREATH, SURE_STRIKE),
         ]
-        report.add(play_fight(combatants, LIMIT))
+        report.add(play_fight(combatants, LIMIT, DEFAULT_TARGETS))
     assert report.runs == 2
     assert report.monster_wins == 2
     assert report.rounds == [2, 2]
@@ -159,9 +164,9 @@ def test_every_player_dead_is_a_wipe_out(monkeypatch):
     # Instant Death: Hanna, at 4 of 4 Hit Points, takes 8; the 4 left over
     # once she is at 0 equal her Hit Point maximum, so she dies.
     _fixed_dice(monkeypatch)
-    report = Report(HealThenWeakest.name, HealThenWeakest.policies)
+    report = Report(HealThenAttack.name, HealThenAttack.policies)
     combatants = [_player("Hanna", hp=4), _monster("Goblin", SURE_STRIKE)]
-    report.add(play_fight(combatants, LIMIT))
+    report.add(play_fight(combatants, LIMIT, DEFAULT_TARGETS))
     assert report.monster_wins == 1
     assert report.deaths["Hanna"] == 1
     assert report.wipe_outs == 1
@@ -172,13 +177,13 @@ def test_a_player_left_dying_is_no_wipe_out(monkeypatch):
     # Kivi's 20 Hit Points go to 12, 4 and 0, with 4 left over, under her
     # maximum: she is dying, and the fight is over without a wipe-out.
     _fixed_dice(monkeypatch)
-    report = Report(HealThenWeakest.name, HealThenWeakest.policies)
+    report = Report(HealThenAttack.name, HealThenAttack.policies)
     combatants = [
         _player("Hanna", hp=4),
         _player("Kivi", hp=20),
         _monster("Goblin", SURE_STRIKE),
     ]
-    report.add(play_fight(combatants, LIMIT))
+    report.add(play_fight(combatants, LIMIT, DEFAULT_TARGETS))
     assert report.monster_wins == 1
     # Every player character is a key, so a report can say who they are.
     assert dict(report.deaths) == {"Hanna": 1, "Kivi": 0}
@@ -233,8 +238,10 @@ def test_a_batch_reports_its_rules_and_sums_what_it_left(monkeypatch):
     setup = _chapel()
     one = run_batch(setup, runs=1, seed=1)
     two = run_batch(setup, runs=2, seed=1)
-    assert one.policies == ASKER_POLICIES + HealThenWeakest.policies
-    assert one.tactic == HealThenWeakest.name
+    assert one.policies == (
+        ASKER_POLICIES + HealThenAttack.policies + DEFAULT_TARGETS.texts
+    )
+    assert one.tactic == HealThenAttack.name
     assert one.not_simulated.nothing_to_use == ["Priest"]
     sneak_attacks = one.not_simulated.declined["Sneak Attack"]
     assert sneak_attacks > 0
@@ -324,7 +331,7 @@ def test_a_fight_of_a_batch_plays_the_same_alone():
     # Fight 2 of a batch seeded 7 is seeded for itself, not by fight 1.
     setup = _road()
     batch = run_batch(setup, runs=2, seed=7)
-    assert batch.rounds[1] == play_run(setup, 7, 2, LIMIT).rounds[0]
+    assert batch.rounds[1] == play_run(setup, 7, 2, LIMIT, DEFAULT_TARGETS).rounds[0]
 
 
 def test_a_batch_in_parallel_needs_a_worker():

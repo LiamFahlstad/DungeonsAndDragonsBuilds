@@ -194,3 +194,28 @@ def test_one_run_of_an_encounter_prints_every_section(capsys):
     ]:
         assert section in printed.out
     assert "1/1 fights" in printed.err
+
+
+def test_each_side_s_target_policy_is_an_option():
+    args = make_parser().parse_args(["black_tongues_skirmish"])
+    assert (args.monster_targets, args.party_targets) == ("hold", "weakest")
+    flags = ["--monster-targets", "threat", "--party-targets", "random"]
+    args = make_parser().parse_args(["black_tongues_skirmish", *flags])
+    assert (args.monster_targets, args.party_targets) == ("threat", "random")
+
+
+def test_an_unknown_target_policy_is_refused(capsys):
+    with pytest.raises(SystemExit) as refused:
+        make_parser().parse_args(["black_tongues_skirmish", "--party-targets", "best"])
+    assert refused.value.code == 2
+    assert "argument --party-targets: invalid" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("workers", ["1", "2"])
+def test_the_fights_are_played_by_the_target_policies_given(capsys, workers):
+    fight = ["black_tongues_skirmish", "--count", "Accursed=0", "--runs", "2"]
+    flags = ["--monster-targets", "threat", "--party-targets", "random"]
+    assert main([*fight, *flags, "--workers", workers]) == 0
+    printed = capsys.readouterr().out
+    assert "  - the monsters' targets (threat): " in printed
+    assert "  - the party's targets (random): " in printed

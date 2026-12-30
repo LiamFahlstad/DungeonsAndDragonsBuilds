@@ -6,7 +6,8 @@ A tactic only chooses. It rolls no die: a row is judged by what it does on
 average, from rules/odds.py's chances and the Dice of its rolls, and the core
 rolls the dice once the row is used (turn.py's use_row)."""
 
-from collections import Counter
+from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import ClassVar
 
@@ -35,6 +36,8 @@ from combat.simulation.turn import (
 )
 from combat.turns import ActionCost
 from combat_effects.combat_effect import EffectRoll
+from combat_effects.modifiers import Resistance
+from rules.damage import DamageType
 from rules.dice import DiceRollCondition, Die
 from rules.odds import attack_hit_chance, critical_hit_chance, probability_of_success
 
@@ -64,6 +67,13 @@ BONUS_ACTION_POLICY = (
     " comes after the Action), lasts the turn alone (Dash, Dodge) or goes on"
     " another creature (Hunter's Mark, Bless)"
 )
+RESISTANCE_POLICY = (
+    "of those lasting rows, one that gives nothing but Resistance to named damage"
+    " types (Potion of Resistance) is passed over, unless it is the one whose types"
+    " the enemies that are up deal the most of (the first listed of equals): the"
+    " average damage on a hit or a failed save, summed over every damaging Action"
+    " they have left (its spell slot, use or recharge not spent)"
+)
 ONE_ACTION_POLICY = (
     "then one row that takes an Action is used a turn: no Reaction or rider"
 )
@@ -72,7 +82,7 @@ HEAL_DYING_POLICY = (
     " Saving Throws, with the Action that heals the most on average"
 )
 DAMAGE_POLICY = (
-    "otherwise the enemy with the fewest Hit Points is attacked, with the"
+    "otherwise the enemy its side's target policy picks is attacked, with the"
     " Action that deals it the most damage on average: an attack's chance to"
     " hit (a 1 always misses, a 20 always hits and is a Critical Hit), or a"
     " save's chance to fail (half the damage on a success, for one that deals"
@@ -81,7 +91,7 @@ DAMAGE_POLICY = (
 )
 DAMAGING_BONUS_ACTION_POLICY = (
     "last, if the turn's Bonus Action isn't spent, a player character's Bonus"
-    " Action that deals the enemy with the fewest Hit Points left the most"
+    " Action that deals the enemy its side's target policy now picks the most"
     " damage on average (Flurry of Blows, Bonus Unarmed Strike, Spiritual"
     " Weapon), while its user has the conditions it needs, still concentrates"
     " on the spell it's a later step of (Spiritual Weapon's next attack), and"
@@ -98,25 +108,33 @@ _D20 = Die.D20
 _NEUTRAL = DiceRollCondition.NEUTRAL
 
 
+# Which enemy the creature given attacks, picked anew for each attack: one
+# that is up, or None when no enemy is. targets.py's TargetChooser is one.
+ChooseTarget = Callable[[SimulatedFight, dict], dict | None]
+
+
 @dataclass
-class HealThenWeakest:
+class HealThenAttack:
     """The first tactic: a Bonus Action by HEAL_DYING_BONUS_POLICY, else
-    SELF_HEALING_POLICY, else BONUS_ACTION_POLICY (bonus_action), then
+    SELF_HEALING_POLICY, else BONUS_ACTION_POLICY with RESISTANCE_POLICY
+    (bonus_action), then
     HEAL_DYING_POLICY, else DAMAGE_POLICY, by ONE_ACTION_POLICY and
     AREA_POLICY (called as the turn's Choice), then a Bonus Action by
     DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). A creature that can't
-    take actions (is Incapacitated) uses nothing.
+    take actions (is Incapacitated) uses nothing. choose_target picks the
+    enemy of each attack.
 
     A damage row it can't judge is passed over, and counted in `skipped` by
     row name each time it is: one whose roll has no DC or attack bonus (the
     Use / Cast dialog would keep its last), or whose damage type is left to
     choose (the dialog would ask)."""
 
-    name: ClassVar[str] = "heal the dying, then hit the weakest"
+    name: ClassVar[str] = "heal the dying, then attack"
     policies: ClassVar[tuple[str, ...]] = (
         HEAL_DYING_BONUS_POLICY,
         SELF_HEALING_POLICY,
         BONUS_ACTION_POLICY,
+        RESISTANCE_POLICY,
         ONE_ACTION_POLICY,
         HEAL_DYING_POLICY,
         DAMAGE_POLICY,
@@ -124,26 +142,26 @@ class HealThenWeakest:
         DAMAGING_BONUS_ACTION_POLICY,
     )
 
+    choose_target: ChooseTarget
     skipped: Counter[str] = field(default_factory=Counter)
 
     def __call__(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
         """What actor uses: a healing Action on the dying ally, else the
-        damaging Action on the weakest enemy, else None (and None when it is
+        damaging Action on an enemy, else None (and None when it is
         Incapacitated)."""
         if incapacitated_by(actor) is not None:
             return None
         rows = usable_actions(sim, actor)
         use = heal_dying_ally(sim, actor, rows)
         if use is None:
-            use = self.hit_weakest_enemy(sim, actor, rows)
+            use = self.attack_enemy(sim, actor, rows)
         return use
 
     def bonus_action(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
         """What actor uses as its Bonus Action, before the rest of its turn:
         one that heals the dying ally, else one that heals itself while it is
-        badly hurt (heal_itself), else its first row that
-        is_lasting_bonus_action, on itself; None when it has none, or is
-        Incapacitated."""
+        badly hurt (heal_itself), else one that lasts (lasting_row), on
+        itself; None when it has none, or is Incapacitated."""
         if incapacitated_by(actor) is not None:
             return None
         rows = [
@@ -162,15 +180,15 @@ class HealThenWeakest:
             use = heal_itself(actor, healing)
         if use is not None:
             return use
-        for row in rows:
-            if is_lasting_bonus_action(actor, row):
-                return RowUse(actor, row, (actor,))
-        return None
+        lasting = lasting_row(sim, actor, rows)
+        if lasting is None:
+            return None
+        return RowUse(actor, lasting, (actor,))
 
     def bonus_action_after(self, sim: SimulatedFight, actor: dict) -> RowUse | None:
         """What actor uses as its Bonus Action once its Action is done: of its
         rows that is_damaging_bonus_action and that it can still pay for (the
-        Bonus Action among it), the best on the weakest enemy; None when it
+        Bonus Action among it), the best on an enemy; None when it
         has none, or is Incapacitated."""
         if incapacitated_by(actor) is not None:
             return None
@@ -181,22 +199,24 @@ class HealThenWeakest:
                     continue
                 if not lacks_what_it_spends(sim, actor, row):
                     usable.append(row)
-        return self.hit_weakest_enemy(sim, actor, usable)
+        return self.attack_enemy(sim, actor, usable)
 
-    def hit_weakest_enemy(
+    def attack_enemy(
         self, sim: SimulatedFight, actor: dict, rows: list[EffectOption]
     ) -> RowUse | None:
-        """The row of `rows` that deals the weakest enemy the most damage on
-        average, on it; the first listed of equals. None with no enemy left
-        or no row that would deal it any."""
-        target = weakest_enemy(sim, actor)
+        """The row of `rows` that deals the enemy choose_target picks the most
+        damage on average, on it; the first listed of equals. None with no
+        enemy left or no row that would deal it any; no enemy is picked when
+        no row deals damage."""
+        damaging = [row for row in rows if row.amount_kind == AmountKind.DAMAGE]
+        if not damaging:
+            return None
+        target = self.choose_target(sim, actor)
         if target is None:
             return None
         best: EffectOption | None = None
         best_damage = 0.0
-        for row in rows:
-            if row.amount_kind != AmountKind.DAMAGE:
-                continue
+        for row in damaging:
             damage = expected_damage(row, target)
             if damage is None:
                 self.skipped[row.name] += 1
@@ -226,6 +246,13 @@ def usable_actions(sim: SimulatedFight, actor: dict) -> list[EffectOption]:
     return usable
 
 
+def actions_left(sim: SimulatedFight, actor: dict) -> list[EffectOption]:
+    """actor's usable_actions as its next turn starts, with no action used
+    yet: what to judge it by on another creature's turn. A spell slot, use,
+    consumable or recharge it has spent still rules a row out."""
+    return usable_actions(sim, {**actor, "action_uses": {}})
+
+
 def has_damage_action(sim: SimulatedFight, actor: dict) -> bool:
     """Whether actor has a damaging Action the tactic can use now: one of
     its usable_actions that deals damage."""
@@ -252,6 +279,69 @@ def is_lasting_bonus_action(actor: dict, row: EffectOption) -> bool:
     if needs_concentration_held(row, actor):
         return False
     return can_spend_on(actor, row)
+
+
+def lasting_row(
+    sim: SimulatedFight, actor: dict, rows: list[EffectOption]
+) -> EffectOption | None:
+    """The first of actor's `rows` that is_lasting_bonus_action, passing over
+    those that only give Resistance to named damage types but the most useful
+    one (RESISTANCE_POLICY); None with no such row."""
+    lasting = [row for row in rows if is_lasting_bonus_action(actor, row)]
+    useful = most_useful_resistance(sim, actor, lasting)
+    for row in lasting:
+        if row is useful or not only_resisted_types(row):
+            return row
+    return None
+
+
+def most_useful_resistance(
+    sim: SimulatedFight, actor: dict, rows: list[EffectOption]
+) -> EffectOption | None:
+    """The one of `rows` that gives nothing but Resistance to named damage
+    types whose types actor's enemies deal the most of (damage_by_type); the
+    first listed of equals. None when they deal none of any row's types."""
+    resisting = [row for row in rows if only_resisted_types(row)]
+    if not resisting:
+        return None
+    dealt = damage_by_type(sim, enemies_up(sim, actor))
+    best: EffectOption | None = None
+    best_damage = 0.0
+    for row in resisting:
+        damage = sum(dealt[kind.value] for kind in only_resisted_types(row))
+        if damage > best_damage:
+            best, best_damage = row, damage
+    return best
+
+
+def only_resisted_types(row: EffectOption) -> set[DamageType]:
+    """The damage types `row`'s conditions give Resistance to, when that is
+    all they do; none for a row that does anything else (Rage) or gives
+    Resistance to all damage."""
+    types: set[DamageType] = set()
+    for _, modifiers in row.badge_modifiers:
+        for modifier in modifiers:
+            if not isinstance(modifier, Resistance) or not modifier.damage_types:
+                return set()
+            types.update(modifier.damage_types)
+    return types
+
+
+def damage_by_type(
+    sim: SimulatedFight, attackers: list[dict]
+) -> defaultdict[str, float]:
+    """The average damage of each type that the damaging Actions attackers
+    have left (actions_left) deal on a hit or a failed save, added up, by the
+    type's name; a roll with no type (healing, a damage type left to choose)
+    isn't counted."""
+    dealt: defaultdict[str, float] = defaultdict(float)
+    for attacker in attackers:
+        for row in actions_left(sim, attacker):
+            uses = row.instances_at(row.slot_level)
+            for roll in row.rolls_at(row.slot_level):
+                if roll.damage_type is not None:
+                    dealt[roll.damage_type] += roll.dice.average * uses
+    return dealt
 
 
 def is_damaging_bonus_action(actor: dict, row: EffectOption) -> bool:
@@ -392,16 +482,14 @@ def _best_healing(rows: list[EffectOption]) -> EffectOption | None:
     return best
 
 
-def weakest_enemy(sim: SimulatedFight, actor: dict) -> dict | None:
-    """The creature with the fewest Hit Points that is up, still in the
-    fight and on the other side from actor; the first listed of equals."""
-    weakest = None
+def enemies_up(sim: SimulatedFight, actor: dict) -> list[dict]:
+    """The creatures that are up, still in the fight and on the other side
+    from actor, in the fight's order."""
+    enemies: list[dict] = []
     for char in sim.fight.characters:
-        if death_state(char) != ALIVE or on_party_side(char) == on_party_side(actor):
-            continue
-        if weakest is None or char["hp"] < weakest["hp"]:
-            weakest = char
-    return weakest
+        if death_state(char) == ALIVE and on_party_side(char) != on_party_side(actor):
+            enemies.append(char)
+    return enemies
 
 
 def expected_damage(row: EffectOption, target: dict) -> float | None:

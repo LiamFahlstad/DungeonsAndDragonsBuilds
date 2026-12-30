@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **In progress** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); slice 4, a Bonus Action that heals the dying, then its user (`HEAL_DYING_BONUS_POLICY`, `SELF_HEALING_POLICY`), done 2026-12-30, after the core let a creature spend one slot a turn on spells (R33); next: slice 5, targets |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **Done 2026-12-30** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); slice 4, a Bonus Action that heals the dying, then its user (`HEAL_DYING_BONUS_POLICY`, `SELF_HEALING_POLICY`), done 2026-12-30, after the core let a creature spend one slot a turn on spells (R33); slice 5, each side's target policy (`targets.py`'s `TargetPolicy`: weakest, random, threat, hold) and the Resistance potion for what the enemies deal, done 2026-12-30 (R34). Rows aimed at another creature (Hunter's Mark, Bless) wait until a rule needs them |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -164,7 +164,9 @@ with it, next to `balance-monster`, which scores one stat block.
 - **D3: reproducible runs.** The engine rolls with the `random` module, so
   `--seed` seeds it: before each fight, with a seed of its own made from
   `--seed` and the fight's number (`runner.py`'s `run_seed`, R30), so a
-  batch plays the same in one process or shared among several.
+  batch plays the same in one process or shared among several. A tactic's
+  random pick (a target, R34) isn't a die, but uses the same seeded
+  `random`.
 - **D4: tactics are simple, explicit and named.** No search or learning:
   plain rules a reader can check, each named in the report.
 
@@ -1422,3 +1424,74 @@ with it, next to `balance-monster`, which scores one stat block.
   ten); pyright 0 errors; 18 single-change mutants of the slice and 11 of the
   core fix each fail a test. `code-reviewer`: the core's one finding fixed,
   the slice ready, its wording points made.
+
+- **R34 (step 4, slice 5: targets, 2026-12-30). Step 4 is done.** The user
+  left the choices below to the session.
+  - **Four target policies** (`combat/simulation/targets.py`), one per side
+    (`TargetPolicies`), each with its text in the report; `--monster-targets`
+    and `--party-targets` choose them:
+    1. `weakest`: the fewest Hit Points, as before.
+    2. `random`: any enemy that is up, anew for each attack.
+    3. `threat`: the enemy whose best Action would deal the attacker the most
+       damage on average. It is judged by the Actions it has left, even if
+       this turn's is used (`tactics.py`'s `actions_left`).
+    4. `hold`: the enemy this attacker picked last, until it drops, even if it
+       is healed back up since (told by its `times_downed`); then one at
+       random. Each attacker holds its own.
+  - **The default is new: `hold` for the monsters, `weakest` for the party.**
+    Players do focus their attacks; every monster picking whoever was just
+    healed overstated the drops. A probe of 20 fights had shown that holding
+    a target and then picking the weakest again barely helps (Kivi 4.85 drops
+    a fight, from 6.35).
+  - `HealThenWeakest` is now `HealThenAttack`, given its target chooser, a new
+    one each fight.
+  - **The Resistance potion** (`RESISTANCE_POLICY`): a lasting row that only
+    gives Resistance to named damage types is used only for the types the
+    enemies' damaging Actions deal most, summed; with none, it's passed over.
+    Kivi now drinks Psychic (the hexers'), not Acid.
+  - **Aimed rows wait** until a rule needs them. The field for them would be
+    set on about 38 rows: 31 of 24 spells (cantrips 2, level 1 11, level 2 6,
+    level 3 9, level 4 2, level 6 1) and 7 features the test builds have.
+    Monsters weren't counted.
+  - **R33 is reproduced:** `weakest` for both sides, before the potion rule,
+    gave both of R33's reports exactly, apart from the tactic's name and the
+    policy texts.
+  - **100 runs each, seed 1.** Drops are the times dropped to 0 in all 100
+    fights. The policies are the monsters' / the party's.
+
+    `goblin_warband_ambush`:
+
+    | Policies | Time | Party wins | Rounds (sd) | PC deaths | Kivi | Thum | Clover | Gabriel | Obmar | Edmund | Healing Word | Potion of Healing | Second Wind |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | R33 | 128 s | 100 | 8.8 (1.3) | 1 | 618 | 82 | 44 | 0 | 0 | 0 | 553 | 198 | 0 |
+    | weakest / weakest | 106 s | 100 | 8.8 (1.3) | 0 | 583 | 80 | 45 | 0 | 0 | 0 | 526 | 198 | 0 |
+    | **hold / weakest (default)** | 91 s | 100 | 7.4 (1.2) | 0 | 27 | 45 | 30 | 19 | 21 | 9 | 85 | 111 | 86 |
+    | random / weakest | 88 s | 100 | 7.2 (1.0) | 0 | 16 | 57 | 27 | 7 | 6 | 0 | 58 | 117 | 76 |
+    | threat / weakest | 119 s | 99 | 7.7 (1.4) | 6 | 1 | 1 | 55 | 413 | 3 | 3 | 201 | 115 | 12 |
+    | hold / hold | 96 s | 100 | 7.3 (1.1) | 0 | 33 | 54 | 31 | 12 | 19 | 9 | 93 | 108 | 89 |
+
+    `time_loop_pr_drunk_oxe` (100 party wins and no deaths with each):
+
+    | Policies | Time | Rounds (sd) | Mira | Thomas | Other PCs | Healing Word |
+    |---|---|---|---|---|---|---|
+    | R33, and weakest / weakest | 25 s, 17 s | 4.2 (0.9) | 113 | 32 | 0 | 45 |
+    | **hold / weakest (default)** | 17 s | 4.1 (0.9) | 39 | 6 | 8 | 21 |
+    | random / weakest | 17 s | 4.0 (0.9) | 45 | 4 | 2 | 14 |
+    | threat / weakest | 19 s | 4.3 (0.9) | 0 | 3 | 6 | 8 |
+    | hold / hold | 18 s | 4.3 (0.8) | 43 | 9 | 22 | 34 |
+
+  - **The hold / weakest rows are the baseline from now on.**
+  - **Why Kivi's drops fell** (618 to 27): the weakest was whoever had just
+    been healed, so every enemy went back to Kivi. `threat` moves the same
+    pile-up to Gabriel (413), whose best Action stays the best whatever his
+    Hit Points. The potion rule alone moved Kivi from 618 to 583.
+  - The random picks are different fights, not the same ones played otherwise:
+    compare totals, not runs. A few deaths' difference is noise at 100 runs.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools` +
+  `tests/content/items`: 4592 passed, 12 failed (DI-195's two, DI-209's
+  ten), and one test added since, which passes; pyright 0 errors; 31
+  single-change mutants each fail a test. `code-reviewer` found that `threat`
+  counted a player character whose Action was used as harmless, and that a
+  target was picked, and held, with nothing to attack it with. Both are fixed
+  and tested, and the batches above ran after that.

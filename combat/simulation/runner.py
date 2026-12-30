@@ -1,6 +1,7 @@
 """Batches of simulated fights of one encounter (setup.py's FightSetup), each
-played to its end through turn.py with a new HealThenWeakest tactic, and
-their Report: who won, who died or dropped to 0 Hit Points, how many rounds
+played to its end through turn.py with a new HealThenAttack tactic that
+picks its targets by the batch's TargetPolicies (targets.py), and their
+Report: who won, who died or dropped to 0 Hit Points, how many rounds
 the fights took, and what the simulation didn't do.
 
 random is seeded before each fight, from the batch's seed and the fight's
@@ -23,7 +24,12 @@ from combat.fight.fight import Fight
 from combat.fight.health import ALIVE, DEAD, death_state
 from combat.lasting_effects.sides import on_party_side
 from combat.simulation.setup import FightSetup, fresh_combatants
-from combat.simulation.tactics import HealThenWeakest, has_damage_action
+from combat.simulation.tactics import HealThenAttack, has_damage_action
+from combat.simulation.targets import (
+    DEFAULT_TARGETS,
+    TargetChooser,
+    TargetPolicies,
+)
 from combat.simulation.turn import (
     ASKER_POLICIES,
     SimulatedFight,
@@ -55,7 +61,7 @@ class PlayedFight:
     any turn)."""
 
     sim: SimulatedFight
-    tactic: HealThenWeakest
+    tactic: HealThenAttack
     combatants: list[dict]
     outcome: Outcome
     rounds: int
@@ -88,7 +94,8 @@ class Report:
     rounds, the rows used as a Bonus Action (bonus_actions_used, by row),
     the triggers the Asker used (triggers_accepted, by row), what
     wasn't simulated, and the rules that played the fights:
-    the tactic's name, and the Asker's and the tactic's policies."""
+    the tactic's name, and the Asker's, the tactic's and both sides' target
+    policies."""
 
     tactic: str
     policies: tuple[str, ...]
@@ -185,17 +192,19 @@ def run_batch(
     runs: int,
     seed: int,
     round_limit: int = ROUND_LIMIT,
+    targets: TargetPolicies = DEFAULT_TARGETS,
     on_run: Callable[[int], None] | None = None,
 ) -> Report:
     """`runs` fights of setup played one after another in this process,
     random seeded before each (run_seed), each stopped as timed out once
-    `round_limit` rounds are played. `on_run`, if given, is called after
+    `round_limit` rounds are played, each side picking whom it attacks by
+    `targets`. `on_run`, if given, is called after
     each fight with the number of fights played so far, so a caller can
     show progress."""
     _check_batch(runs, round_limit)
-    report = new_report(without_damage_actions(setup))
+    report = new_report(without_damage_actions(setup), targets)
     for run in range(1, runs + 1):
-        report.merge(play_run(setup, seed, run, round_limit))
+        report.merge(play_run(setup, seed, run, round_limit, targets))
         if on_run is not None:
             on_run(run)
     return report
@@ -208,6 +217,7 @@ def run_batch_in_parallel(
     runs: int,
     seed: int,
     round_limit: int = ROUND_LIMIT,
+    targets: TargetPolicies = DEFAULT_TARGETS,
     on_run: Callable[[int], None] | None = None,
 ) -> Report:
     """run_batch's report, its fights shared out among `workers` worker
@@ -217,8 +227,8 @@ def run_batch_in_parallel(
     in this process, as each fight's result comes back in order. A ValueError
     for fewer than 1 worker (from ProcessPoolExecutor)."""
     _check_batch(runs, round_limit)
-    report = new_report(without_damage_actions(make_setup()))
-    play = partial(_play_in_worker, seed=seed, round_limit=round_limit)
+    report = new_report(without_damage_actions(make_setup()), targets)
+    play = partial(_play_in_worker, seed=seed, round_limit=round_limit, targets=targets)
     with ProcessPoolExecutor(
         max_workers=workers, initializer=_start_worker, initargs=(make_setup,)
     ) as pool:
@@ -237,23 +247,26 @@ def _check_batch(runs: int, round_limit: int):
         raise ValueError(f"the round limit must be at least 1, not {round_limit}")
 
 
-def new_report(nothing_to_use: list[str]) -> Report:
+def new_report(nothing_to_use: list[str], targets: TargetPolicies) -> Report:
     """A report of no fights yet: the tactic, the rules that play the
-    fights, and the combatants with no damaging Action to use (a batch's,
-    found from its setup; none in a report of one fight, to be merged)."""
+    fights (`targets` among them), and the combatants with no damaging Action
+    to use (a batch's, found from its setup; none in a report of one fight,
+    to be merged)."""
     return Report(
-        tactic=HealThenWeakest.name,
-        policies=ASKER_POLICIES + HealThenWeakest.policies,
+        tactic=HealThenAttack.name,
+        policies=ASKER_POLICIES + HealThenAttack.policies + targets.texts,
         not_simulated=NotSimulated(nothing_to_use=nothing_to_use),
     )
 
 
-def play_run(setup: FightSetup, seed: int, run: int, round_limit: int) -> Report:
+def play_run(
+    setup: FightSetup, seed: int, run: int, round_limit: int, targets: TargetPolicies
+) -> Report:
     """Fight number `run` of a batch of setup seeded with `seed`, played
     with random seeded for it (run_seed), as a report of that one fight."""
     random.seed(run_seed(seed, run))
-    report = new_report([])
-    report.add(play_fight(fresh_combatants(setup), round_limit))
+    report = new_report([], targets)
+    report.add(play_fight(fresh_combatants(setup), round_limit, targets))
     return report
 
 
@@ -267,18 +280,24 @@ def _start_worker(make_setup: SetupMaker):
     _worker_setup = make_setup()
 
 
-def _play_in_worker(run: int, *, seed: int, round_limit: int) -> Report:
+def _play_in_worker(
+    run: int, *, seed: int, round_limit: int, targets: TargetPolicies
+) -> Report:
     if _worker_setup is None:
         raise RuntimeError("a worker plays a fight before its setup is made")
-    return play_run(_worker_setup, seed, run, round_limit)
+    return play_run(_worker_setup, seed, run, round_limit, targets)
 
 
-def play_fight(combatants: list[dict], round_limit: int) -> PlayedFight:
+def play_fight(
+    combatants: list[dict], round_limit: int, targets: TargetPolicies
+) -> PlayedFight:
     """One fight of a run's `combatants` (fresh_combatants), started and
-    played turn by turn with a new HealThenWeakest until a side is down, or
-    until `round_limit` rounds are played (timed out)."""
+    played turn by turn with a new HealThenAttack, its targets picked by
+    `targets` with nobody held yet, until a side is down, or until
+    `round_limit` rounds are played (timed out).
+    """
     sim = new_fight(combatants)
-    tactic = HealThenWeakest()
+    tactic = HealThenAttack(TargetChooser(targets))
     start(sim)
     rounds = 0
     while True:

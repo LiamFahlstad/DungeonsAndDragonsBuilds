@@ -45,16 +45,19 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.spell_rows import spell_options
 from combat.fight.saves import AmountKind, EffectOption
 from combat.simulation.tactics import (
-    HealThenWeakest,
+    HealThenAttack,
     expected_damage,
     has_damage_action,
     is_damaging_bonus_action,
     is_healing_bonus_action,
     is_lasting_bonus_action,
+    lasting_row,
+    most_useful_resistance,
     takes_a_bonus_action,
     takes_an_action,
     usable_actions,
 )
+from combat.simulation.targets import TargetChooser, TargetPolicies, TargetPolicy
 from combat.simulation.turn import (
     RowUse,
     SimulatedFight,
@@ -67,6 +70,7 @@ from combat.lasting_effects.active_effects import UntilTurn
 from combat.turns import ActionCost
 from combat_effects.combat_effect import TurnEdge, TurnOf
 from combat_effects.combat_effect import CombatDamage, CombatEffect, CombatHitPoints
+from combat_effects.combat_effect import CombatInstances
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 from content.monsters.cr_0.monsters import GoblinWarrior
 from content.spells.spell_factory import SpellFactory
@@ -163,6 +167,12 @@ def _player(name: str, *, hp: int, failed_death_saves: int = 0) -> dict:
     }
 
 
+def _tactic() -> HealThenAttack:
+    """The tactic, with both sides attacking the weakest enemy."""
+    weakest = TargetPolicies(TargetPolicy.WEAKEST, TargetPolicy.WEAKEST)
+    return HealThenAttack(TargetChooser(weakest))
+
+
 def _fight(monkeypatch, *combatants: dict) -> SimulatedFight:
     _fixed_dice(monkeypatch)
     sim = new_fight(list(combatants))
@@ -200,7 +210,7 @@ def test_the_row_with_more_expected_damage_is_chosen(monkeypatch):
     attacker = _monster("Attacker", WILD_SWING, SURE_STRIKE)
     hero = _player("Hero", hp=20)
     sim = _fight(monkeypatch, hero, attacker)
-    use = HealThenWeakest()(sim, attacker)
+    use = _tactic()(sim, attacker)
     assert use is not None
     assert use.option.name == "Sure Strike"
     assert use.targets == (hero,)
@@ -215,7 +225,7 @@ def test_the_enemy_with_the_fewest_hit_points_is_targeted(monkeypatch):
     weak = _player("Weak", hp=3)
     also_weak = _player("Also Weak", hp=3)
     sim = _fight(monkeypatch, strong, dying, weak, also_weak, weak_friend, attacker)
-    use = HealThenWeakest()(sim, attacker)
+    use = _tactic()(sim, attacker)
     assert use is not None
     assert use.targets == (weak,)
 
@@ -226,7 +236,7 @@ def test_a_dying_ally_is_healed(monkeypatch):
     two_failures = _player("Two Failures", hp=0, failed_death_saves=2)
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, cleric, one_failure, two_failures, goblin)
-    use = HealThenWeakest()(sim, cleric)
+    use = _tactic()(sim, cleric)
     assert use is not None
     # Cure Wounds heals 13 on average, Divine Spark 8.5.
     assert use.option.name == "Cure Wounds"
@@ -237,7 +247,7 @@ def test_with_no_dying_ally_the_healer_attacks(monkeypatch):
     cleric = _cleric()
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, cleric, _player("Hurt", hp=1), goblin)
-    use = HealThenWeakest()(sim, cleric)
+    use = _tactic()(sim, cleric)
     assert use is not None
     assert use.targets == (goblin,)
 
@@ -250,7 +260,7 @@ def test_a_spent_slot_is_not_chosen(monkeypatch):
     assert slotted <= {row.name for row in usable_actions(sim, cleric)}
     cleric["spell_slots"] = {level: 0 for level in cleric["spell_slots"]}
     assert not slotted & {row.name for row in usable_actions(sim, cleric)}
-    use = HealThenWeakest()(sim, cleric)
+    use = _tactic()(sim, cleric)
     assert use is not None
     assert use.option.name not in slotted
 
@@ -260,7 +270,7 @@ def test_a_damage_type_left_to_choose_is_skipped_and_counted(monkeypatch):
     cleric = _cleric()
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, cleric, goblin)
-    tactic = HealThenWeakest()
+    tactic = _tactic()
     use = tactic(sim, cleric)
     assert use is not None
     assert use.option.name != "Divine Spark: harm"
@@ -281,9 +291,9 @@ def test_an_incapacitated_creature_uses_nothing(monkeypatch):
     goblin = _monster("Goblin", SURE_STRIKE)
     sim = _fight(monkeypatch, _player("Hero", hp=20), goblin)
     assert sim.fight.current_turn_group() == [goblin]
-    assert HealThenWeakest()(sim, goblin) is not None
+    assert _tactic()(sim, goblin) is not None
     goblin["conditions"] = ["Stunned"]
-    assert HealThenWeakest()(sim, goblin) is None
+    assert _tactic()(sim, goblin) is None
 
 
 def test_nothing_usable_gives_none(monkeypatch):
@@ -291,7 +301,7 @@ def test_nothing_usable_gives_none(monkeypatch):
     armed = _monster("Armed", SURE_STRIKE)
     dying = _player("Dying", hp=0)
     sim = _fight(monkeypatch, dying, unarmed, armed)
-    tactic = HealThenWeakest()
+    tactic = _tactic()
     # No Action that rolls anything; and no enemy that's up to use one on.
     assert tactic(sim, unarmed) is None
     assert tactic(sim, armed) is None
@@ -322,14 +332,14 @@ def _named_row(char: dict, name: str) -> EffectOption:
 
 
 def _bonus_action_name(char: dict) -> str | None:
-    """The name of the row HealThenWeakest uses as char's Bonus Action."""
-    use = HealThenWeakest().bonus_action(new_fight([char]), char)
+    """The name of the row HealThenAttack uses as char's Bonus Action."""
+    use = _tactic().bonus_action(new_fight([char]), char)
     return None if use is None else use.option.name
 
 
 def test_a_lasting_bonus_action_is_used_on_its_user():
     ymira = combatant_from_character(YMIRA)
-    use = HealThenWeakest().bonus_action(new_fight([ymira]), ymira)
+    use = _tactic().bonus_action(new_fight([ymira]), ymira)
     assert use is not None
     assert use.user is ymira
     assert use.option.name == "Rage"
@@ -449,10 +459,10 @@ def test_a_lasting_bonus_action_cantrip_is_used_with_no_slots_left():
 
 
 def _after(monkeypatch, char: dict, *others: dict) -> RowUse | None:
-    """What HealThenWeakest has char use as its Bonus Action after its
+    """What HealThenAttack has char use as its Bonus Action after its
     Action, in a fight with `others`."""
     sim = _fight(monkeypatch, char, *others)
-    return HealThenWeakest().bonus_action_after(sim, char)
+    return _tactic().bonus_action_after(sim, char)
 
 
 def _name(use: RowUse | None) -> str | None:
@@ -484,7 +494,7 @@ def test_no_damaging_bonus_action_once_the_bonus_action_is_spent(monkeypatch):
     wei = combatant_from_character(WEI)
     sim = _fight(monkeypatch, wei, _monster("Goblin"))
     wei["action_uses"] = {ActionCost.BONUS_ACTION: 1}
-    assert HealThenWeakest().bonus_action_after(sim, wei) is None
+    assert _tactic().bonus_action_after(sim, wei) is None
 
 
 def test_no_damaging_bonus_action_while_incapacitated(monkeypatch):
@@ -527,8 +537,8 @@ def test_witch_bolts_later_damage_is_not_judged(monkeypatch):
     ]
     wei = combatant_from_character(WEI)
     sim = _fight(monkeypatch, wei, _monster("Goblin"))
-    tactic = HealThenWeakest()
-    assert tactic.hit_weakest_enemy(sim, wei, [later]) is None
+    tactic = _tactic()
+    assert tactic.attack_enemy(sim, wei, [later]) is None
     assert tactic.skipped == {"Witch Bolt: later turn": 1}
 
 
@@ -564,10 +574,10 @@ def test_a_monster_s_damaging_bonus_action_is_not_used(monkeypatch):
 
 
 def _before(monkeypatch, char: dict, *others: dict) -> RowUse | None:
-    """What HealThenWeakest has char use as its Bonus Action before its
+    """What HealThenAttack has char use as its Bonus Action before its
     Action, in a fight with `others`."""
     sim = _fight(monkeypatch, char, *others)
-    return HealThenWeakest().bonus_action(sim, char)
+    return _tactic().bonus_action(sim, char)
 
 
 def test_a_bonus_action_heals_the_ally_nearest_death_first(monkeypatch):
@@ -661,7 +671,7 @@ def test_a_potion_drunk_heals_its_drinker_and_is_used_up(monkeypatch):
     healer = combatant_from_character(LIFE_CLERIC)
     healer["hp"] = 10
     sim = _fight(monkeypatch, healer, _monster("Goblin"))
-    use = HealThenWeakest().bonus_action(sim, healer)
+    use = _tactic().bonus_action(sim, healer)
     assert use is not None
     use_row(sim, use)
     assert healer["hp"] == 20  # 2d4 + 2, every die at its highest
@@ -690,7 +700,7 @@ def test_a_healer_still_attacks_after_its_bonus_action_heals(monkeypatch):
     sim.fight.current_turn_idx = next(
         i for i, char in enumerate(sim.fight.initiative_order) if char is healer
     )
-    tactic = HealThenWeakest()
+    tactic = _tactic()
     chosen = []
 
     def choose(sim: SimulatedFight, actor: dict) -> RowUse | None:
@@ -709,7 +719,7 @@ def test_a_second_dying_ally_is_healed_with_the_action(monkeypatch):
     # The turn's slot is spent, so by Divine Spark, not Cure Wounds.
     healer = combatant_from_character(LIFE_CLERIC)
     sim = _fight(monkeypatch, healer, _player("A", hp=0), _player("B", hp=0))
-    tactic = HealThenWeakest()
+    tactic = _tactic()
     first = tactic.bonus_action(sim, healer)
     assert first is not None
     use_row(sim, first)
@@ -742,3 +752,98 @@ def test_a_monster_s_healing_bonus_action_is_not_used(monkeypatch):
     row = _named_row(medic, "Mend")
     assert takes_a_bonus_action(medic, row) and not is_healing_bonus_action(medic, row)
     assert _before(monkeypatch, medic) is None
+
+
+def _strike(kind: DamageType, dice: str, times: int = 1) -> MonsterAbility:
+    """An Action that deals `dice` of `kind` damage `times` times."""
+    return MonsterAbility(
+        name=f"{kind.value} Strike",
+        description="The creature strikes.",
+        combat_effects=(
+            CombatEffect(
+                name=f"{kind.value} Strike",
+                damage=(CombatDamage(dice, kind),),
+                instances=CombatInstances(times),
+            ),
+        ),
+    )
+
+
+def _resistance_potions(char: dict) -> list[EffectOption]:
+    """char's Potion of Resistance rows: one per type, Acid, Cold, Fire,
+    Force, Lightning, Necrotic, Psychic, Radiant, Thunder."""
+    rows = []
+    for _, options in effect_options(char, all_spells=()):
+        rows += [r for r in options if r.name.startswith("Potion of Resistance")]
+    assert len(rows) == 9
+    return rows
+
+
+@pytest.mark.parametrize(
+    "strikes, drunk",
+    [
+        # 7 of Fire on average beats 3.5 of Cold.
+        ([[(DamageType.COLD, "1d6")], [(DamageType.FIRE, "2d6")]], "Fire"),
+        # Added up over the enemies and their Actions: 3.5 + 3.5 of Fire
+        # beats 5.5 of Cold.
+        (
+            [
+                [(DamageType.COLD, "1d10"), (DamageType.FIRE, "1d6")],
+                [(DamageType.FIRE, "1d6")],
+            ],
+            "Fire",
+        ),
+        # Three times 3.5 beats 9.
+        ([[(DamageType.COLD, "2d8"), (DamageType.FIRE, "1d6", 3)]], "Fire"),
+        # Equal: the first listed.
+        ([[(DamageType.FIRE, "1d6"), (DamageType.COLD, "1d6")]], "Cold"),
+        # No potion resists what they deal.
+        ([[(DamageType.SLASHING, "2d6")]], None),
+        ([], None),
+    ],
+)
+def test_the_resistance_potion_is_for_what_the_enemies_deal_most(strikes, drunk):
+    kivi = combatant_from_character(KIVI)
+    enemies = []
+    for number, actions in enumerate(strikes):
+        enemies.append(_monster(f"Foe {number}", *(_strike(*one) for one in actions)))
+    sim = new_fight([kivi, *enemies])
+    row = lasting_row(sim, kivi, _resistance_potions(kivi))
+    if drunk is None:
+        assert row is None
+    else:
+        assert row is not None and row.name == f"Potion of Resistance: {drunk}"
+
+
+def test_only_enemies_that_are_up_count_for_the_resistance_potion():
+    kivi = combatant_from_character(KIVI)
+    dead = _monster("Dead", _strike(DamageType.FIRE, "4d6"), hp=0)
+    up = _monster("Up", _strike(DamageType.COLD, "1d6"))
+    ally = combatant_from_character(KIVI)
+    ally["name"] = "Ally"
+    row = lasting_row(
+        new_fight([kivi, ally, dead, up]), kivi, _resistance_potions(kivi)
+    )
+    assert row is not None and row.name == "Potion of Resistance: Cold"
+
+
+def test_a_useless_resistance_potion_gives_way_to_the_next_lasting_row():
+    kivi = combatant_from_character(KIVI)
+    speed = _named_row(kivi, "Potion of Speed")
+    rows = [*_resistance_potions(kivi), speed]
+    slasher = _monster("Slasher", _strike(DamageType.SLASHING, "2d6"))
+    burner = _monster("Burner", _strike(DamageType.FIRE, "1d6"))
+    assert lasting_row(new_fight([kivi, slasher]), kivi, rows) is speed
+    fiery = lasting_row(new_fight([kivi, burner]), kivi, rows)
+    assert fiery is not None and fiery.name == "Potion of Resistance: Fire"
+
+
+def test_a_row_that_does_more_than_resist_is_not_judged_by_its_resistance():
+    # Rage gives Resistance to Bludgeoning, Piercing and Slashing damage, and
+    # more besides: it's used whatever the enemies deal.
+    ymira = combatant_from_character(YMIRA)
+    rage = _named_row(ymira, "Rage")
+    slasher = _monster("Slasher", _strike(DamageType.SLASHING, "2d6"))
+    sim = new_fight([ymira, slasher])
+    assert most_useful_resistance(sim, ymira, [rage]) is None
+    assert lasting_row(new_fight([ymira]), ymira, [rage]) is rage
