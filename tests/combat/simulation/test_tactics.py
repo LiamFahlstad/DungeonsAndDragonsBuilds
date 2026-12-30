@@ -279,6 +279,29 @@ def test_a_damage_type_left_to_choose_is_skipped_and_counted(monkeypatch):
     assert tactic.skipped["Divine Spark: harm"] == 1
 
 
+def test_an_attack_whose_user_chooses_its_type_deals_the_first_listed(monkeypatch):
+    # 1d6 + 2 at its highest is 8 damage of the first type, Thunder: 20 - 8,
+    # as the d20's 10 + 10 hits AC 12. 1d4 Fire on top keeps its own type: 4.
+    hammer = MeleeAttack(
+        name="Hammer",
+        attack_bonus=10,
+        damage=(
+            CombatDamage("1d6 + 2", None, (DamageType.THUNDER, DamageType.COLD)),
+            CombatDamage("1d4", DamageType.FIRE),
+        ),
+    )
+    ogre = _monster("Ogre", hammer)
+    player = _player("Bo", hp=20)
+    sim = _fight(monkeypatch, ogre, player)
+    tactic = _tactic()
+    use = tactic(sim, ogre)
+    assert use is not None
+    assert [roll.damage_type for roll in use.option.rolls] == ["Thunder", "Fire"]
+    assert not tactic.skipped
+    use_row(sim, use)
+    assert player["hp"] == 8
+
+
 def test_an_attack_on_a_target_with_no_armor_class_hits():
     # Nothing to miss against: 5.5, and a 20's second 1d6, 3.5 / 20 = 0.175.
     target = _player("No AC", hp=20)

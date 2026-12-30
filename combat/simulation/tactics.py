@@ -8,8 +8,10 @@ rolls the dice once the row is used (turn.py's use_row)."""
 
 from collections import Counter, defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import ClassVar
+
+import attr
 
 from combat.fight.attack_rolls import armor_in_use
 from combat.fight.cascade import concentration_on
@@ -112,6 +114,9 @@ FINISHING_POLICY = (
     " fails a Strength or Dexterity save, and one that deals half on a success makes"
     " it fail either way; dying outright from the damage isn't foreseen"
 )
+CHOSEN_TYPE_POLICY = (
+    "an attack whose user chooses its damage type deals the first type listed"
+)
 AREA_POLICY = "an area catches only the one creature it's aimed at"
 
 # The faces of the d20 a saving throw is rolled with.
@@ -133,14 +138,15 @@ class HealThenAttack:
     HEAL_DYING_POLICY, else DAMAGE_POLICY (FINISHING_POLICY on a dying
     enemy), by ONE_ACTION_POLICY and
     AREA_POLICY (called as the turn's Choice), then a Bonus Action by
-    DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). A creature that can't
+    DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). An attack's damage
+    type is chosen by CHOSEN_TYPE_POLICY. A creature that can't
     take actions (is Incapacitated) uses nothing. choose_target picks the
     enemy of each attack.
 
     A damage row it can't judge is passed over, and counted in `skipped` by
     row name each time it is: one whose roll has no DC or attack bonus (the
-    Use / Cast dialog would keep its last), or whose damage type is left to
-    choose (the dialog would ask)."""
+    Use / Cast dialog would keep its last), or a save's whose damage type
+    is left to choose (the dialog would ask)."""
 
     name: ClassVar[str] = "heal the dying, then attack"
     policies: ClassVar[tuple[str, ...]] = (
@@ -152,6 +158,7 @@ class HealThenAttack:
         HEAL_DYING_POLICY,
         DAMAGE_POLICY,
         FINISHING_POLICY,
+        CHOSEN_TYPE_POLICY,
         AREA_POLICY,
         DAMAGING_BONUS_ACTION_POLICY,
     )
@@ -212,7 +219,7 @@ class HealThenAttack:
                 if not is_damaging_bonus_action(actor, row):
                     continue
                 if not lacks_what_it_spends(sim, actor, row):
-                    usable.append(row)
+                    usable.append(with_type_chosen(row))
         return self.attack_enemy(sim, actor, usable)
 
     def attack_enemy(
@@ -262,8 +269,21 @@ def usable_actions(sim: SimulatedFight, actor: dict) -> list[EffectOption]:
                 continue
             if not takes_an_action(actor, row) or lacks_what_it_spends(sim, actor, row):
                 continue
-            usable.append(row)
+            usable.append(with_type_chosen(row))
     return usable
+
+
+def with_type_chosen(row: EffectOption) -> EffectOption:
+    """`row` with the damage type its user chooses chosen, for an attack: the
+    first of its type_choices (CHOSEN_TYPE_POLICY). Any other row as it is."""
+    if row.roll != EffectRoll.ATTACK or not row.type_choices:
+        return row
+    chosen = row.type_choices[0]
+    rolls = tuple(
+        attr.evolve(roll, damage_type=chosen) if roll.damage_type is None else roll
+        for roll in row.rolls
+    )
+    return replace(row, rolls=rolls)
 
 
 def actions_left(sim: SimulatedFight, actor: dict) -> list[EffectOption]:
