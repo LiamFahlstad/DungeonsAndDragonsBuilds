@@ -10,7 +10,12 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from combat.lasting_effects.sides import on_party_side
-from combat.simulation.tactics import actions_left, enemies_up, expected_damage
+from combat.simulation.tactics import (
+    actions_left,
+    enemies_up,
+    expected_damage,
+    nearest_death,
+)
 from combat.simulation.turn import SimulatedFight
 
 
@@ -43,18 +48,30 @@ TARGET_POLICY_TEXTS = {
 }
 
 
+FINISH_DYING_POLICY = (
+    "a monster attacks a dying enemy before any that is up: the one with the most"
+    " failed Death Saving Throws, the first listed of equals; a Stable one is left"
+    " alone"
+)
+SPARE_DYING_POLICY = "a dying enemy is left alone: only one that is up is attacked"
+
+
 @dataclass(frozen=True)
 class TargetPolicies:
-    """The target policy of each side of a fight. By default the party
-    attacks the weakest together, and each monster holds on to its target."""
+    """The target policy of each side of a fight, and whether the monsters
+    finish off the dying first (FINISH_DYING_POLICY). By default
+    both attack the weakest, and the monsters finish the dying: the monsters'
+    defaults are meant to be hard on the party."""
 
-    monsters: TargetPolicy = TargetPolicy.HOLD
+    monsters: TargetPolicy = TargetPolicy.WEAKEST
     party: TargetPolicy = TargetPolicy.WEAKEST
+    finish_dying: bool = True
 
     @property
-    def texts(self) -> tuple[str, str]:
-        """What the report says of each side's policy."""
+    def texts(self) -> tuple[str, ...]:
+        """What the report says of the policies."""
         return (
+            FINISH_DYING_POLICY if self.finish_dying else SPARE_DYING_POLICY,
             f"the monsters' targets ({self.monsters}):"
             f" {TARGET_POLICY_TEXTS[self.monsters]}",
             f"the party's targets ({self.party}): {TARGET_POLICY_TEXTS[self.party]}",
@@ -84,8 +101,15 @@ class TargetChooser:
     held: dict[str, HeldTarget] = field(default_factory=dict)
 
     def __call__(self, sim: SimulatedFight, attacker: dict) -> dict | None:
-        """The enemy attacker attacks, by its side's policy; None when no
-        enemy is up."""
+        """The enemy attacker attacks: for a monster, with finish_dying, the
+        dying one nearest death, else one that is up, by its side's policy.
+        None when there is none."""
+        if self.policies.finish_dying and not on_party_side(attacker):
+            dying = nearest_death(
+                [char for char in sim.fight.characters if on_party_side(char)]
+            )
+            if dying is not None:
+                return dying
         enemies = enemies_up(sim, attacker)
         if not enemies:
             return None

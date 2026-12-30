@@ -24,6 +24,7 @@ from combat.fight.initiative import initiative_outcomes, rolling_turns, start_fi
 from combat.fight.logger import RecordingLogger
 from combat.fight.outcome_triggers import collect_outcomes, resolve_outcome_triggers
 from combat.fight.picked import picked_effect
+from combat.fight.picker.pick_ranges import pick_attack_range
 from combat.fight.picker.trigger_rows import row_uses, spell_row_slots
 from combat.fight.resources import action_lack
 from combat.fight.row_user import RowUser
@@ -35,6 +36,7 @@ from combat.fight.turn_passing import next_turn
 from combat.lasting_effects.firings import HitFiring, TriggerChoice, TriggerRow, Uses
 from combat.lasting_effects.sides import on_party_side
 from combat.turns import Phase
+from combat_effects.modifiers import AttackKind
 from combat_effects.triggers import TriggerAim, TriggerEvent
 
 # The window's Settings, as a simulated fight has them: every question the
@@ -246,24 +248,58 @@ class RowUse:
     targets: tuple[dict, ...]
 
 
+# How far away an attack on a dying creature is made from, in feet, with no
+# map to say: a melee one from beside it, a ranged one from a distance.
+MELEE_FROM_FT = 5
+RANGED_FROM_FT = 30
+
+
+@dataclass(frozen=True)
+class AttackDistance:
+    """How far attacker is from target, in feet, for the attack being made."""
+
+    attacker: dict
+    target: dict
+    feet: int
+
+
+@dataclass
+class UnmappedFight(Fight):
+    """A Fight with no map, told how far away the attack being made comes from
+    (attack_distance, while use_row uses a row on a dying creature), for the
+    core's rules that ask: an Unconscious creature is dealt a Critical Hit by
+    any hit from within 5 feet. Every other distance is unknown."""
+
+    attack_distance: AttackDistance | None = None
+
+    def distance_ft(self, attacker: dict | None, target: dict | None) -> int | None:
+        known = self.attack_distance
+        if known is None:
+            return None
+        if attacker is known.attacker and target is known.target:
+            return known.feet
+        return None
+
+
 @dataclass
 class SimulatedFight:
-    """One fight being simulated: its Step (the fight, a RecordingLogger,
-    a SimulationAsker), its hooks, what the core left for the GM that
-    nobody did, counted by the kind of prompt it was (an Opportunity
-    Attack, a kept area's button, a trigger with a turn), and the rows used
-    as a turn's Bonus Action, before its Action or after it (take_turn's
-    bonus_action and bonus_action_after), by name."""
+    """One fight being simulated: the fight, the SimulationAsker answering for
+    it, its Step (of these two, with a RecordingLogger), its hooks, what the
+    core left for the GM that nobody did, counted by the kind of prompt it was
+    (an Opportunity Attack, a kept area's button, a trigger with a turn), and
+    the rows used as a turn's Bonus Action, before its Action or after it
+    (take_turn's bonus_action and bonus_action_after), by name."""
 
-    step: Step
-    asker: SimulationAsker
-    hooks: SimulationHooks
+    fight: UnmappedFight
+    asker: SimulationAsker = field(default_factory=SimulationAsker)
+    step: Step = field(init=False)
+    hooks: SimulationHooks = field(init=False)
     not_simulated: Counter[type] = field(default_factory=Counter)
     bonus_actions_used: Counter[str] = field(default_factory=Counter)
 
-    @property
-    def fight(self) -> Fight:
-        return self.step.fight
+    def __post_init__(self):
+        self.step = Step(self.fight, RecordingLogger(), self.asker)
+        self.hooks = SimulationHooks(self.step)
 
 
 # What the creature given (one whose turn it is, and up) uses, chosen once
@@ -275,13 +311,9 @@ Choice = Callable[[SimulatedFight, dict], RowUse | None]
 def new_fight(combatants: list[dict]) -> SimulatedFight:
     """A fight of `combatants` (setup.py's fresh_combatants), not started:
     on the Initiative screen."""
-    asker = SimulationAsker()
-    step = Step(
-        Fight(characters=list(combatants), phase=Phase.INITIATIVE),
-        RecordingLogger(),
-        asker,
+    return SimulatedFight(
+        UnmappedFight(characters=list(combatants), phase=Phase.INITIATIVE)
     )
-    return SimulatedFight(step, asker, SimulationHooks(step))
 
 
 def start(sim: SimulatedFight):
@@ -380,22 +412,44 @@ def use_row(sim: SimulatedFight, use: RowUse) -> EffectApplied | None:
     resolved once it's done. None when it isn't applied: the row needs a
     choice the dialog would ask for (its damage type), or its user is out
     of what it spends (OUT_OF_POLICY). What it leaves is the caller's to
-    settle."""
+    settle.
+
+    On a dying creature, it's used from as far away as attacks_from_ft says."""
     effect = picked_effect(use.option, sim.hooks.last_save, owner=use.user)
     if effect is None:
         return None
     targets = [use.user] if goes_on_its_user(effect) else list(use.targets)
-    with collect_outcomes(sim.step, sim.hooks, ask=SETTINGS.ask_triggers):
-        return apply_effect(
-            sim.step,
-            effect,
-            targets,
-            source=use.user,
-            caster=use.user,
-            saved_targets=[],
-            hooks=sim.hooks,
-            settings=SETTINGS,
+    if len(targets) == 1 and death_state(targets[0]) == DYING:
+        sim.fight.attack_distance = AttackDistance(
+            use.user, targets[0], attacks_from_ft(use.option, use.user)
         )
+    try:
+        with collect_outcomes(sim.step, sim.hooks, ask=SETTINGS.ask_triggers):
+            return apply_effect(
+                sim.step,
+                effect,
+                targets,
+                source=use.user,
+                caster=use.user,
+                saved_targets=[],
+                hooks=sim.hooks,
+                settings=SETTINGS,
+            )
+    finally:
+        sim.fight.attack_distance = None
+
+
+def attacks_from_ft(option: EffectOption, user: dict) -> int:
+    """How far away user makes `option`'s attack on a dying creature from: one
+    that can only be ranged (a Shortbow, Scorching Ray) from RANGED_FROM_FT,
+    any other from MELEE_FROM_FT: one that can be either (a Dagger) is made in
+    melee, and so is one whose range can't be told."""
+    if option.delivery == AttackKind.RANGED:
+        return RANGED_FROM_FT
+    reach = pick_attack_range(option, user)
+    if reach is not None and reach.reach_ft is None and reach.normal_ft is not None:
+        return RANGED_FROM_FT
+    return MELEE_FROM_FT
 
 
 def pass_turn(sim: SimulatedFight):

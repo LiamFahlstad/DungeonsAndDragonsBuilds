@@ -25,7 +25,7 @@ Decisions. It's a living document, like the other combat plans.
 | 1 | The Use / Cast apply path Qt-free (refactor plan step 5.4's next item) | **Done** 2026-12-24 (R2, R4, R5, R6, R7): `combat/fight/apply.py`'s `apply_effect` applies an effect without the window, its damage with `damage.py`'s `deal_hit` (the Concentration save in `concentration_saves.py`), the answers to an attack roll, a hit or a failed save with `trigger_answers.py` (the pop-up is `Asker.answer_triggers`), what its outcomes trigger with `outcome_triggers.py`, a triggered row with `apply_row`, and a spell's summon with `summons.py`'s `summon_from_spell` (the GM's pick is `Asker.pick_summon`) |
 | 2 | Turn passing Qt-free: durations, end-of-turn saves, turn triggers, recharges, Initiative | **Done** 2026-12-25 (R8): sliced in 7, all done: the duration ticks are `combat/fight/durations.py`, the end-of-turn saves `repeat_saves.py`'s `end_of_turn_saves` (R9), a monster's turn start `turn_start.py`'s `start_monster_turn` (R10), the turn triggers `turn_triggers.py`'s `turn_triggers` (R11), the kept areas' turn reminders `area_reminders.py`'s `remind_lasting_areas` (R12), passing the turn itself `turn_passing.py`'s `next_turn` (R13), rolling Initiative and starting the fight `initiative.py`'s `start_fight`, its tie-break the `Asker`'s `order_ties` (R14) |
 | 3 | The simulator's skeleton and its command | **Done** 2026-12-26 (R15): sliced in 5, all done; slice 1, the setup (`combat/simulation/setup.py`), done 2026-12-25; slice 2, one turn through the core: Death Saving Throws in the core (`combat/fight/death_saves.py`, R16) and the turn (`combat/simulation/turn.py`, R17), done 2026-12-25; slice 3, the first tactic: an attack roll's hit chance with a natural 1 and 20 (`rules/odds.py`, R18) and `combat/simulation/tactics.py`'s `HealThenWeakest` (R19), done 2026-12-25; slice 4, the runner: a move for each creature of a turn (R20) and a player's Concentration save rolled in the core (R21), and `combat/simulation/runner.py`'s `run_batch` and `Report` (R22), done 2026-12-25; slice 5, the command (`tools/simulate_encounter.py`, R23), done 2026-12-26 |
-| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **Done 2026-12-30** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); slice 4, a Bonus Action that heals the dying, then its user (`HEAL_DYING_BONUS_POLICY`, `SELF_HEALING_POLICY`), done 2026-12-30, after the core let a creature spend one slot a turn on spells (R33); slice 5, each side's target policy (`targets.py`'s `TargetPolicy`: weakest, random, threat, hold) and the Resistance potion for what the enemies deal, done 2026-12-30 (R34). Rows aimed at another creature (Hunter's Mark, Bless) wait until a rule needs them |
+| 4 | Tactics beyond one Action: Bonus Actions, riders, healing, targets | **Done 2026-12-30** (R24): sliced in 5; slice 1, which offered trigger is used (`turn.py`'s `accepts_trigger` and its three `*_TRIGGER_POLICY` texts), done 2026-12-26; before slice 2, the core gives a spell row's slots (R25), melee or ranged on an attack (R26) and whether a creature concentrates (R27); the spending rule counts a spell's slots and skips a concentration spell while its owner concentrates (R28); slice 2, one Bonus Action a turn on a lasting row on its user (`tactics.py`'s `BONUS_ACTION_POLICY`), done 2026-12-28, after the core made a row's counted uses public (R29); batches ten times faster, fights in parallel (R30); slice 3, a damaging Bonus Action after the Action (`DAMAGING_BONUS_ACTION_POLICY`), done 2026-12-29, after the core let a row name the conditions its user must have (R31), and a fight counts the potions used up in it (R32); slice 4, a Bonus Action that heals the dying, then its user (`HEAL_DYING_BONUS_POLICY`, `SELF_HEALING_POLICY`), done 2026-12-30, after the core let a creature spend one slot a turn on spells (R33); slice 5, each side's target policy (`targets.py`'s `TargetPolicy`: weakest, random, threat, hold) and the Resistance potion for what the enemies deal, done 2026-12-30 (R34); monsters finish off the dying, and the defaults are the hardest on the party (R35). Rows aimed at another creature (Hunter's Mark, Bless) wait until a rule needs them |
 | 5 | Multiattack as data | Not started |
 | 6 | Where creatures stand (no map, or the encounter's map) | Not started (Q1) |
 | 7 | An encounter's own rules (the Krampus darkness phase) | Not started (Q2) |
@@ -1495,3 +1495,55 @@ with it, next to `balance-monster`, which scores one stat block.
   counted a player character whose Action was used as harmless, and that a
   target was picked, and held, with nothing to attack it with. Both are fixed
   and tested, and the batches above ran after that.
+
+- **R35 (after step 4: finishing off the dying, 2026-12-30).** The user asked
+  for `--finish-dying`, and for the default to be whatever makes the monsters
+  hardest.
+  - **The rule** (`targets.py`'s `FINISH_DYING_POLICY`): a monster attacks the
+    dying enemy with the most failed Death Saving Throws before any that is
+    up. `tactics.py`'s `FINISHING_POLICY` picks its Action: the one expected
+    to cause the most failed saves (`expected_failures`), not the most damage.
+    A Stable creature is left alone. Monsters die at 0 Hit Points, so only the
+    party's side can be finished: player characters, and allies who make
+    Death Saving Throws (Mira).
+  - **Distance** (Q1 is still open): an attack on a dying creature is made
+    from 5 feet, unless it can only be ranged (`turn.py`'s `attacks_from_ft`).
+    `UnmappedFight` tells the core so, and the core applies the rules:
+    Advantage, any hit from within 5 feet a Critical Hit, two failed saves.
+    No other attack has a distance, as before.
+  - **The defaults are now `weakest` for both sides, and `--finish-dying`.**
+    40 fights each, seed 1, the party on `weakest`; "+f" finishes the dying.
+    Each cell is the party's wins, then PC deaths a fight:
+
+    | Encounter | weakest | random | threat | hold | weakest+f | random+f | threat+f | hold+f |
+    |---|---|---|---|---|---|---|---|---|
+    | `time_loop_pr_square` | 38%, 0.70 | 20%, 0.53 | 15%, 1.05 | 18%, 0.95 | 28%, 2.70 | 25%, 2.33 | 10%, 3.23 | 25%, 2.45 |
+    | `a_christmas_guest_old_presents` | 52%, 1.07 | 88%, 0.17 | 52%, 0.88 | 80%, 0.40 | 40%, 3.48 | 75%, 2.17 | 52%, 2.92 | 78%, 1.82 |
+    | `curse_broken_horde` | 22%, 1.62 | 60%, 0.80 | 62%, 0.78 | 58%, 0.70 | 8%, 4.83 | 60%, 2.65 | 52%, 3.35 | 58%, 2.45 |
+    | `cursed_harald` | 100%, 0.50 | 100%, 0.05 | 100%, 0.45 | 100%, 0.17 | 100%, 0.57 | 100%, 0.17 | 100%, 0.68 | 100%, 0.25 |
+    | `goblin_warband_ambush` | 100%, 0.00 | 100%, 0.00 | 98%, 0.05 | 100%, 0.00 | 98%, 1.88 | 100%, 0.20 | 100%, 0.90 | 100%, 0.40 |
+
+    `weakest+f` has the fewest party wins (55% on average; `threat+f` 63%)
+    and the most deaths (2.7 a fight; 2.2). `threat+f` is harder in two of the
+    five, the square and Harald.
+  - **100 runs each, seed 1. These are the baseline from now on.** With
+    `--no-finish-dying` both reports are R34's `weakest / weakest` exactly,
+    apart from the policy texts.
+    - `time_loop_pr_drunk_oxe`: 22 s; 100 party wins; 4.2 rounds (standard
+      deviation 0.9); deaths: Thomas 2; dropped to 0: Thomas 34, Mira 107, The
+      Cat 100. Healing Word 39.
+    - `goblin_warband_ambush`: 117 s; 97 party wins; 9.9 rounds (2.6); deaths:
+      Kivi 94, Thum 42, Clover 34, Obmar 9, Gabriel 3; dropped to 0: Kivi 219,
+      Thum 152, Clover 129, Obmar 25, Gabriel 8, Edmund 3. Healing Word 230,
+      Potion of Healing 73.
+  - A monster still makes one attack where its Multiattack makes more (step
+    5), so the real monsters hit harder than this.
+
+  Checked: `tests/combat` + `tests/codebase` + `tests/tools` +
+  `tests/content/items`: 4618 passed, 12 failed (DI-195's two, DI-209's
+  ten). After the review's fixes, `tests/combat/simulation`,
+  `tests/codebase` and the command's tests again: all passed. pyright 0
+  errors; 22 single-change mutants each fail a test. `code-reviewer` found
+  that a monster's ranged spells (Scorching Ray) counted as made from 5 feet:
+  fixed and tested. It changed no row in the campaigns' 19 encounters, so the
+  numbers above stand.

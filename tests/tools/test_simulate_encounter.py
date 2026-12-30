@@ -7,6 +7,7 @@ import pytest
 
 from combat.simulation.runner import NotSimulated, Outcome, Report
 from combat.simulation.setup import Lineup
+from combat.simulation.targets import FINISH_DYING_POLICY, SPARE_DYING_POLICY
 from tools.simulate_encounter import lineup_from, main, make_parser, report_lines
 
 
@@ -198,10 +199,24 @@ def test_one_run_of_an_encounter_prints_every_section(capsys):
 
 def test_each_side_s_target_policy_is_an_option():
     args = make_parser().parse_args(["black_tongues_skirmish"])
-    assert (args.monster_targets, args.party_targets) == ("hold", "weakest")
+    assert (args.monster_targets, args.party_targets) == ("weakest", "weakest")
+    assert args.finish_dying
     flags = ["--monster-targets", "threat", "--party-targets", "random"]
     args = make_parser().parse_args(["black_tongues_skirmish", *flags])
     assert (args.monster_targets, args.party_targets) == ("threat", "random")
+
+
+@pytest.mark.parametrize(
+    "flag, policy",
+    [
+        ("--finish-dying", FINISH_DYING_POLICY),
+        ("--no-finish-dying", SPARE_DYING_POLICY),
+    ],
+)
+def test_finishing_the_dying_is_an_option(capsys, flag, policy):
+    fight = ["black_tongues_skirmish", "--count", "Accursed=0", "--runs", "1"]
+    assert main([*fight, flag]) == 0
+    assert f"  - {policy}\n" in capsys.readouterr().out
 
 
 def test_an_unknown_target_policy_is_refused(capsys):

@@ -15,7 +15,9 @@ The party is the encounter's campaign's party, those of it the encounter's
 by part of a name. --count LINE=N (repeatable) sets how many there are of a
 monster line, by its name in encounters.py; 0 leaves the line out.
 --monster-targets and --party-targets say how each side picks whom it
-attacks: weakest, random, threat or hold, which the report explains. The same
+attacks: weakest, random, threat or hold, which the report explains.
+The monsters attack a dying enemy first, unless
+--no-finish-dying is given. The same
 seed plays the same fights, however many --workers (processes, one per
 CPU by default) share them. A fight takes a few seconds, so 100 runs of a
 big encounter take a minute or more: progress is printed as it goes.
@@ -125,6 +127,12 @@ def make_parser() -> argparse.ArgumentParser:
             default=default,
             help=f"how each of the {side} picks whom to attack (default: {default})",
         )
+    parser.add_argument(
+        "--finish-dying",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_TARGETS.finish_dying,
+        help="whether the monsters attack a dying enemy before one" " that is up",
+    )
     return parser
 
 
@@ -249,7 +257,11 @@ def main(argv: list[str] | None = None) -> int:
         # args[0], not str(error): str() of a KeyError (UnknownPlayer) quotes it.
         parser.error(error.args[0])
 
-    targets = TargetPolicies(monsters=args.monster_targets, party=args.party_targets)
+    targets = TargetPolicies(
+        monsters=args.monster_targets,
+        party=args.party_targets,
+        finish_dying=args.finish_dying,
+    )
     started = time.monotonic()
 
     def show_progress(played: int) -> None:

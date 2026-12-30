@@ -6,6 +6,7 @@ Expected values come from the policies' own sentences and hand arithmetic
 plus a Critical Hit's extra dice). A creature at 0 Hit Points isn't up."""
 
 import random
+from dataclasses import replace
 
 import pytest
 
@@ -18,21 +19,41 @@ from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
+from combat.fight.picker.effect_options import effect_options
 from combat.simulation import runner
 from combat.simulation.runner import run_batch, run_batch_in_parallel
 from combat.simulation.setup import FightSetup
 from combat.simulation.targets import (
     DEFAULT_TARGETS,
+    FINISH_DYING_POLICY,
+    SPARE_DYING_POLICY,
     TARGET_POLICY_TEXTS,
     TargetChooser,
     TargetPolicies,
     TargetPolicy,
 )
-from combat.simulation.tactics import HealThenAttack, usable_actions
-from combat.simulation.turn import RowUse, new_fight, start, use_row
+from combat.simulation.tactics import (
+    HealThenAttack,
+    expected_failures,
+    usable_actions,
+)
+from combat.simulation.turn import (
+    AttackDistance,
+    RowUse,
+    attacks_from_ft,
+    new_fight,
+    start,
+    use_row,
+)
 from combat_effects.combat_effect import CombatDamage, CombatEffect, CombatHitPoints
+from combat_effects.combat_effect import CombatInstances, EffectRoll
 from content.monsters.cr_0.monsters import GoblinWarrior
-from engine.creatures.monster_abilities.attacks import MeleeAttack
+from content.monsters.cr_17.monsters import AdultRedDragon
+from engine.creatures.monster_abilities.attacks import MeleeAttack, RangedAttack
+from engine.creatures.monster_abilities.attacks import (
+    AttackAbility,
+    MeleeOrRangedAttack,
+)
 from engine.creatures.monster_abilities.base import MonsterAbility
 from engine.creatures.monster_abilities.saving_throws import SavingThrowEffect
 from rules.abilities import Ability
@@ -71,6 +92,18 @@ MEND = MonsterAbility(
     description="The creature heals a creature it touches.",
     combat_effects=(CombatEffect(name="Mend", healing=CombatHitPoints("4d8")),),
 )
+# Three darts of 1d4 + 1 that always hit.
+DARTS = MonsterAbility(
+    name="Darts",
+    description="Three darts hit.",
+    combat_effects=(
+        CombatEffect(
+            name="Darts",
+            damage=(CombatDamage("1d4 + 1", DamageType.FORCE),),
+            instances=CombatInstances(3),
+        ),
+    ),
+)
 # A Fighter and a Monk. Built once.
 OSRIC = Osric().build()
 WEI = build("Y2024MonkOpenHandWeiStonefistCharacterBuilder")
@@ -102,7 +135,7 @@ def _player(name: str, *, hp: int = 20, ac: int = 12) -> dict:
 
 
 def _both(policy: TargetPolicy) -> TargetPolicies:
-    return TargetPolicies(monsters=policy, party=policy)
+    return TargetPolicies(monsters=policy, party=policy, finish_dying=False)
 
 
 def _pick(policy: TargetPolicy, attacker: dict, *others: dict) -> dict | None:
@@ -303,6 +336,210 @@ def test_a_healing_row_is_not_counted_as_damage_it_cannot_judge():
     assert not tactic.skipped
 
 
+# ---- Finishing off the dying ----
+
+# A hit on a creature at 0 Hit Points is one failed Death Saving Throw, a
+# Critical Hit two. The dying are Unconscious (Prone too): attack rolls against
+# them have Advantage, cancelled from beyond 5 feet by Prone's Disadvantage, a
+# hit from within 5 feet is a Critical Hit, and they fail Strength and
+# Dexterity saves.
+
+
+def _dying(name: str, *, failed: int = 0, ac: int = 12) -> dict:
+    char = _player(name, hp=0, ac=ac)
+    char["conditions"] = ["Unconscious"]
+    char["death_saves_fail"] = failed
+    char["death_saves_success"] = 0
+    return char
+
+
+def _finisher(
+    policy: TargetPolicy = TargetPolicy.WEAKEST, *, finish_dying: bool = True
+) -> TargetChooser:
+    return TargetChooser(TargetPolicies(policy, policy, finish_dying=finish_dying))
+
+
+def _attack(kind: type[AttackAbility], name: str, bonus: int) -> AttackAbility:
+    damage = (CombatDamage("1d6", DamageType.SLASHING),)
+    return kind(name=name, attack_bonus=bonus, damage=damage)
+
+
+def _breath(ability: Ability, *, half: bool = False) -> SavingThrowEffect:
+    return SavingThrowEffect(
+        name="Breath",
+        ability=ability,
+        dc=11,
+        damage=(CombatDamage("1d6", DamageType.FIRE),),
+        half_on_success=half,
+    )
+
+
+@pytest.mark.parametrize("policy", list(TargetPolicy))
+def test_a_monster_finishes_the_dying_enemy_nearest_death_first(policy):
+    goblin = _monster("Goblin")
+    one, first, second = (
+        _dying("One", failed=1),
+        _dying("First", failed=2),
+        _dying("Second", failed=2),
+    )
+    sim = new_fight([goblin, _player("Up", hp=1), one, first, second])
+    assert _finisher(policy)(sim, goblin) is first
+
+
+def test_only_the_dying_are_finished_and_only_when_asked():
+    goblin, up = _monster("Goblin"), _player("Up")
+    dying = _dying("Dying")
+    stable = _dying("Stable")
+    stable["death_saves_success"] = 3
+    dead = _dying("Dead", failed=3)
+    everyone = [goblin, stable, dead, dying, up]
+    assert _finisher()(new_fight(everyone), goblin) is dying
+    assert _finisher(finish_dying=False)(new_fight(everyone), goblin) is up
+    assert _finisher()(new_fight([goblin, stable, dead, up]), goblin) is up
+
+
+def test_a_player_character_does_not_attack_a_dying_ally():
+    hanna, goblin = _player("Hanna"), _monster("Goblin")
+    sim = new_fight([hanna, _dying("Dying"), goblin])
+    assert _finisher()(sim, hanna) is goblin
+
+
+@pytest.mark.parametrize(
+    "action, armor_class, failures",
+    [
+        # +2 against AC 13: 11-20 hit, 1/2; with Advantage 3/4. Each hit from
+        # within 5 feet fails two: 1.5.
+        (_attack(MeleeAttack, "Claw", 2), 13, 1.5),
+        # From farther away: 1/2, and one more on a 20, 1/20.
+        (_attack(RangedAttack, "Bow", 2), 13, 0.55),
+        # One that can be made either way is made in melee.
+        (_attack(MeleeOrRangedAttack, "Dagger", 2), 13, 1.5),
+        # A Dexterity save is failed: one.
+        (_breath(Ability.DEXTERITY), 13, 1.0),
+        # DC 11 with +0: 1-10 fail, 1/2. Half on a success fails one anyway.
+        (_breath(Ability.CONSTITUTION), 13, 0.5),
+        (_breath(Ability.CONSTITUTION, half=True), 13, 1.0),
+        # Nothing to judge it by.
+        (NO_DC_BREATH, 13, None),
+    ],
+)
+def test_the_failed_death_saves_an_action_is_expected_to_cause(
+    action, armor_class, failures
+):
+    dying = _dying("Dying", ac=armor_class)
+    dying["Saving Throws"] = {"CON": 0}
+    goblin = _monster("Goblin", action)
+    [row] = usable_actions(new_fight([goblin, dying]), goblin)
+    if failures is None:
+        assert expected_failures(row, goblin, dying) is None
+    else:
+        assert expected_failures(row, goblin, dying) == pytest.approx(failures)
+
+
+def test_a_monster_s_ranged_spell_is_cast_on_the_dying_from_afar():
+    # +5 against AC 15: 10-20 hit, 11/20, and one more failure on a 20, 1/20:
+    # 0.6 for each of Scorching Ray's rays, with no Advantage.
+    dragon = combatant_from_stat_block(AdultRedDragon())
+    [row] = [
+        option
+        for _, options in effect_options(dragon, all_spells=())
+        for option in options
+        if option.name.endswith("Scorching Ray")
+    ]
+    one_ray = replace(row, bonus=5, instances=1, instances_upcast=0)
+    dying = _dying("Dying", ac=15)
+    assert attacks_from_ft(one_ray, dragon) > 5
+    assert expected_failures(one_ray, dragon, dying) == pytest.approx(0.6)
+
+
+def test_damage_with_no_roll_fails_a_death_save_each_time():
+    goblin, dying = _monster("Goblin", DARTS), _dying("Dying")
+    [row] = usable_actions(new_fight([goblin, dying]), goblin)
+    darts = replace(row, roll=EffectRoll.NONE)
+    assert expected_failures(darts, goblin, dying) == 3.0
+
+
+def test_the_report_says_whether_the_dying_are_finished():
+    finishing = TargetPolicies(finish_dying=True).texts
+    sparing = TargetPolicies(finish_dying=False).texts
+    assert FINISH_DYING_POLICY in finishing and SPARE_DYING_POLICY not in finishing
+    assert SPARE_DYING_POLICY in sparing and FINISH_DYING_POLICY not in sparing
+
+
+def test_the_dying_are_attacked_with_what_fails_the_most_saves():
+    # Against AC 12 the bow's 4d8 + 10 deals far more damage, but the claw's
+    # hit fails two saves.
+    bow = RangedAttack(
+        name="Great Bow",
+        attack_bonus=5,
+        damage=(CombatDamage("4d8 + 10", DamageType.PIERCING),),
+    )
+    goblin = _monster("Goblin", bow, _attack(MeleeAttack, "Claw", 5))
+    dying, up = _dying("Dying"), _player("Up")
+    finishing = HealThenAttack(_finisher())(new_fight([goblin, dying, up]), goblin)
+    assert finishing is not None and finishing.targets == (dying,)
+    assert finishing.option.name == "Claw"
+    usual = HealThenAttack(_finisher())(new_fight([goblin, up]), goblin)
+    assert usual is not None and usual.option.name == "Great Bow"
+
+
+@pytest.mark.parametrize(
+    "kind, d20s, failed",
+    [
+        # +5 against AC 12: 7 or more hits. Advantage takes the 10, and the
+        # hit is a Critical Hit.
+        (MeleeAttack, [2, 10], 2),
+        (MeleeAttack, [2, 3], 0),
+        # From farther away the first d20 counts alone: 10 hits, for one
+        # failure; a 20 is still a Critical Hit; 2 misses, whatever the other
+        # shows.
+        (RangedAttack, [10, 2], 1),
+        (RangedAttack, [20, 2], 2),
+        (RangedAttack, [2, 10], 0),
+    ],
+)
+def test_a_hit_on_the_dying_fails_death_saves(monkeypatch, kind, d20s, failed):
+    goblin = _monster("Goblin", _attack(kind, "Strike", 5))
+    dying = _dying("Dying")
+    sim = new_fight([goblin, dying, _player("Up")])
+    use = HealThenAttack(_finisher())(sim, goblin)
+    assert use is not None and use.targets == (dying,)
+    faces = list(d20s)
+    monkeypatch.setattr(
+        random, "randint", lambda low, high: faces.pop(0) if high == 20 else 1
+    )
+    use_row(sim, use)
+    assert dying["death_saves_fail"] == failed
+    # The distance was this attack's alone.
+    assert sim.fight.distance_ft(goblin, dying) is None
+
+
+def test_an_attack_on_a_creature_that_is_up_has_no_known_distance(monkeypatch):
+    goblin, up = _monster("Goblin", SURE_STRIKE), _player("Up")
+    sim = new_fight([goblin, up])
+    seen: list[int | None] = []
+    ask = sim.fight.distance_ft
+
+    def spy(attacker, target):
+        seen.append(ask(attacker, target))
+        return seen[-1]
+
+    monkeypatch.setattr(sim.fight, "distance_ft", spy)
+    use = HealThenAttack(_finisher())(sim, goblin)
+    assert use is not None
+    use_row(sim, use)
+    assert seen and set(seen) == {None}
+
+
+def test_the_distance_known_is_the_attackers_to_its_target_alone():
+    goblin, dying, other = _monster("Goblin"), _dying("Dying"), _player("Other")
+    sim = new_fight([goblin, dying, other])
+    sim.fight.attack_distance = AttackDistance(goblin, dying, 5)
+    assert sim.fight.distance_ft(goblin, dying) == 5
+    assert sim.fight.distance_ft(other, dying) is None
+    assert sim.fight.distance_ft(goblin, other) is None
+
+
 def _gate() -> FightSetup:
     """A Fighter and a Monk against four Goblin Warriors."""
     return FightSetup(
@@ -317,8 +554,10 @@ def _gate() -> FightSetup:
     )
 
 
-def test_the_defaults_hold_for_monsters_and_the_weakest_for_the_party():
-    assert DEFAULT_TARGETS == TargetPolicies(TargetPolicy.HOLD, TargetPolicy.WEAKEST)
+def test_by_default_all_attack_the_weakest_and_monsters_finish_the_dying():
+    assert DEFAULT_TARGETS == TargetPolicies(
+        TargetPolicy.WEAKEST, TargetPolicy.WEAKEST, finish_dying=True
+    )
 
 
 @pytest.mark.parametrize("policy", list(TargetPolicy))

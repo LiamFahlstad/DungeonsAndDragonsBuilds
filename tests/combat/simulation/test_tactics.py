@@ -168,8 +168,10 @@ def _player(name: str, *, hp: int, failed_death_saves: int = 0) -> dict:
 
 
 def _tactic() -> HealThenAttack:
-    """The tactic, with both sides attacking the weakest enemy."""
-    weakest = TargetPolicies(TargetPolicy.WEAKEST, TargetPolicy.WEAKEST)
+    """The tactic, with both sides attacking the weakest enemy that is up."""
+    weakest = TargetPolicies(
+        TargetPolicy.WEAKEST, TargetPolicy.WEAKEST, finish_dying=False
+    )
     return HealThenAttack(TargetChooser(weakest))
 
 

@@ -29,6 +29,8 @@ from combat.fight.saves import (
 from combat.lasting_effects.active_effects import has_conditions
 from combat.lasting_effects.sides import on_party_side
 from combat.simulation.turn import (
+    MELEE_FROM_FT,
+    attacks_from_ft,
     RowUse,
     SimulatedFight,
     can_spend_on,
@@ -37,6 +39,7 @@ from combat.simulation.turn import (
 from combat.turns import ActionCost
 from combat_effects.combat_effect import EffectRoll
 from combat_effects.modifiers import Resistance
+from rules.abilities import Ability
 from rules.damage import DamageType
 from rules.dice import DiceRollCondition, Die
 from rules.odds import attack_hit_chance, critical_hit_chance, probability_of_success
@@ -100,6 +103,15 @@ DAMAGING_BONUS_ACTION_POLICY = (
     " never a monster's or one filled in from its rules text, since what else"
     " they wait for is said only in text (Rampage, Trample, Raging Elements)"
 )
+FINISHING_POLICY = (
+    "a dying enemy that is attacked is attacked with the Action that makes it fail"
+    " the most Death Saving Throws on average: a hit is one failure, two for a"
+    " Critical Hit, which any hit from within 5 feet is; a melee attack is made"
+    " from within 5 feet, with Advantage (one that can be made either way, or whose"
+    " range can't be told, too), and a ranged one from farther away, without; it"
+    " fails a Strength or Dexterity save, and one that deals half on a success makes"
+    " it fail either way; dying outright from the damage isn't foreseen"
+)
 AREA_POLICY = "an area catches only the one creature it's aimed at"
 
 # The faces of the d20 a saving throw is rolled with.
@@ -109,7 +121,7 @@ _NEUTRAL = DiceRollCondition.NEUTRAL
 
 
 # Which enemy the creature given attacks, picked anew for each attack: one
-# that is up, or None when no enemy is. targets.py's TargetChooser is one.
+# that is up or dying, or None when there is none. targets.py's TargetChooser is one.
 ChooseTarget = Callable[[SimulatedFight, dict], dict | None]
 
 
@@ -118,7 +130,8 @@ class HealThenAttack:
     """The first tactic: a Bonus Action by HEAL_DYING_BONUS_POLICY, else
     SELF_HEALING_POLICY, else BONUS_ACTION_POLICY with RESISTANCE_POLICY
     (bonus_action), then
-    HEAL_DYING_POLICY, else DAMAGE_POLICY, by ONE_ACTION_POLICY and
+    HEAL_DYING_POLICY, else DAMAGE_POLICY (FINISHING_POLICY on a dying
+    enemy), by ONE_ACTION_POLICY and
     AREA_POLICY (called as the turn's Choice), then a Bonus Action by
     DAMAGING_BONUS_ACTION_POLICY (bonus_action_after). A creature that can't
     take actions (is Incapacitated) uses nothing. choose_target picks the
@@ -138,6 +151,7 @@ class HealThenAttack:
         ONE_ACTION_POLICY,
         HEAL_DYING_POLICY,
         DAMAGE_POLICY,
+        FINISHING_POLICY,
         AREA_POLICY,
         DAMAGING_BONUS_ACTION_POLICY,
     )
@@ -205,7 +219,9 @@ class HealThenAttack:
         self, sim: SimulatedFight, actor: dict, rows: list[EffectOption]
     ) -> RowUse | None:
         """The row of `rows` that deals the enemy choose_target picks the most
-        damage on average, on it; the first listed of equals. None with no
+        damage on average (expected_damage), or for a dying one makes it fail
+        the most Death Saving Throws (expected_failures), on it; the first
+        listed of equals. None with no
         enemy left or no row that would deal it any; no enemy is picked when
         no row deals damage."""
         damaging = [row for row in rows if row.amount_kind == AmountKind.DAMAGE]
@@ -214,15 +230,19 @@ class HealThenAttack:
         target = self.choose_target(sim, actor)
         if target is None:
             return None
+        is_dying = death_state(target) == DYING
         best: EffectOption | None = None
-        best_damage = 0.0
+        most = 0.0
         for row in damaging:
-            damage = expected_damage(row, target)
-            if damage is None:
+            if is_dying:
+                worth = expected_failures(row, actor, target)
+            else:
+                worth = expected_damage(row, target)
+            if worth is None:
                 self.skipped[row.name] += 1
                 continue
-            if damage > best_damage:
-                best, best_damage = row, damage
+            if worth > most:
+                best, most = row, worth
         if best is None:
             return None
         return RowUse(actor, best, (target,))
@@ -434,20 +454,25 @@ def heal_dying_ally(
     with the most failed Death Saving Throws (the first listed of equals).
     A row that goes on its user can't heal another. None with no dying ally
     or no healing row."""
-    patient = None
-    for char in sim.fight.characters:
-        if char is actor or death_state(char) != DYING:
-            continue
-        if on_party_side(char) != on_party_side(actor):
-            continue
-        if patient is None or _failed_death_saves(char) > _failed_death_saves(patient):
-            patient = char
+    allies = [
+        char
+        for char in sim.fight.characters
+        if char is not actor and on_party_side(char) == on_party_side(actor)
+    ]
+    patient = nearest_death(allies)
     if patient is None:
         return None
     best = _best_healing([row for row in rows if not row.targets_self])
     if best is None:
         return None
     return RowUse(actor, best, (patient,))
+
+
+def nearest_death(chars: list[dict]) -> dict | None:
+    """The one of `chars` that is dying with the most failed Death Saving
+    Throws; the first listed of equals. None when none is dying."""
+    dying = [char for char in chars if death_state(char) == DYING]
+    return max(dying, key=_failed_death_saves, default=None)
 
 
 def heal_itself(actor: dict, rows: list[EffectOption]) -> RowUse | None:
@@ -529,6 +554,43 @@ def expected_damage(row: EffectOption, target: dict) -> float | None:
             per_use += saves * average / 2
     else:
         per_use = average
+    return per_use * row.instances_at(row.slot_level)
+
+
+def expected_failures(row: EffectOption, user: dict, target: dict) -> float | None:
+    """The Death Saving Throws user's `row` makes target, which is dying, fail on
+    average, with every use of it: one for each time it deals damage, two for
+    a Critical Hit. An attack from within 5 feet (turn.py's attacks_from_ft)
+    has Advantage and is a Critical Hit whenever it hits, as target is
+    Unconscious; from farther away Prone's Disadvantage cancels that. target
+    fails a Strength or Dexterity save. None when it can't be told, as for
+    expected_damage."""
+    for roll in row.rolls_at(row.slot_level):
+        if roll.damage_type is None:
+            return None
+    if row.roll == EffectRoll.ATTACK:
+        if row.bonus is None:
+            return None
+        near = attacks_from_ft(row, user) == MELEE_FROM_FT
+        condition = DiceRollCondition.ADVANTAGE if near else _NEUTRAL
+        armor_class = armor_in_use(target)
+        if armor_class is None:
+            hits = 1.0
+        else:
+            hits = attack_hit_chance(armor_class, row.bonus, condition)
+        critical_hits = hits if near else critical_hit_chance(condition)
+        per_use = hits + critical_hits
+    elif row.roll == EffectRoll.SAVE:
+        if row.dc is None or row.ability is None:
+            return None
+        if row.half_on_save or row.ability in (Ability.STRENGTH, Ability.DEXTERITY):
+            per_use = 1.0
+        else:
+            per_use = 1 - probability_of_success(
+                row.dc, _D20, _NEUTRAL, save_modifier(target, row.ability)
+            )
+    else:
+        per_use = 1.0
     return per_use * row.instances_at(row.slot_level)
 
 
