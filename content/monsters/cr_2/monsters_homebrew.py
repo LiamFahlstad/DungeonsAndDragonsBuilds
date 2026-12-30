@@ -9,6 +9,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     MonsterCast,
     MeleeAttack,
@@ -287,6 +288,7 @@ class AccursedGroupOf5(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="50-41: 5 attacks, 40-31: 4 attacks, 30-21: 3 attacks, 20-11: 2 attacks, 10-1: 1 attack. An attack can be either a Smash or a Grab.",
+                    attacks=(AttackSet(5, ("Smash", "Grab"), hp_each=10),),
                 ),
                 MeleeAttack(
                     name="Smash",
@@ -382,7 +384,7 @@ class HaratCR2(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Harat",
-                    attacks_text="two Thunder attacks",
+                    attacks=(AttackSet(2, ("Thunder",)),),
                     use_article=False,
                 ),
                 MeleeAttack(
@@ -525,7 +527,7 @@ class GreypawCR2(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Greypaw",
-                    attacks_text="two Bite attacks",
+                    attacks=(AttackSet(2, ("Bite",)),),
                     use_article=False,
                 ),
                 MeleeAttack(

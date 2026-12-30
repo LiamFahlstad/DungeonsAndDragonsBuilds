@@ -8,6 +8,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     LegendaryResistance,
     MonsterAbility,
     Multiattack,
@@ -83,7 +84,7 @@ class TheBellSaint(ExtendedCombatantData):
             ],
             actions=[
                 Multiattack(
-                    creature_name="Bell Saint", attacks_text="two Chain Lash attacks"
+                    creature_name="Bell Saint", attacks=(AttackSet(2, ("Chain Lash",)),)
                 ),
                 MonsterAbility(
                     name="Chain Lash",

@@ -18,6 +18,7 @@ from engine.creatures.monster_abilities.attacks import (
 )
 from engine.creatures.monster_abilities.base import (
     AttackDistances,
+    AttackSet,
     MonsterAbility,
     MonsterCast,
 )
@@ -58,6 +59,7 @@ __all__ = [
     "Amphibious",
     "AttackAbility",
     "AttackDistances",
+    "AttackSet",
     "CastSpellLegendaryAction",
     "CreatureSpecies",
     "Darkvision",

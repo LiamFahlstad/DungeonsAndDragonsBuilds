@@ -10,6 +10,7 @@ from engine.creatures.combatants import (
 )
 from rules.species import Species
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
@@ -83,9 +84,10 @@ class MarshalVirel(ExtendedCombatantData):
                 ),
             ],
             actions=[
-                MonsterAbility(
-                    name="Multiattack",
-                    description="Virel makes two Duelist's Rapier attacks.",
+                Multiattack(
+                    creature_name="Virel",
+                    attacks=(AttackSet(2, ("Duelist's Rapier",)),),
+                    use_article=False,
                 ),
                 MonsterAbility(
                     name="Duelist's Rapier",
@@ -219,7 +221,7 @@ class GoblinKingCR4(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="goblin",
-                    attacks_text="three Scimitar attacks",
+                    attacks=(AttackSet(3, ("Scimitar",)),),
                 ),
                 MeleeAttack(
                     name="Scimitar",
@@ -308,7 +310,7 @@ class BraudTheBroad(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Braud",
-                    attacks_text="two Haymaker attacks",
+                    attacks=(AttackSet(2, ("Haymaker",)),),
                     use_article=False,
                 ),
                 MeleeAttack(
@@ -428,7 +430,7 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Vold",
-                    attacks_text="two Clan Ender attacks",
+                    attacks=(AttackSet(2, ("Clan Ender",)),),
                     extra_ruling="He can replace one attack with a use of Spellcasting to cast Command.",
                     use_article=False,
                     casts=(MonsterCast("Command"),),

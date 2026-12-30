@@ -1,15 +1,21 @@
 """MonsterAbility, the dataclass every stat-block ability is; MonsterCast,
-a spell one casts; and AttackDistances, how far an attack goes.
+a spell one casts; AttackSet, attacks its Multiattack makes; and
+AttackDistances, how far an attack goes.
 
 Every ability is a dataclass, so `dataclasses.replace`, `==` and
 `dataclasses.fields` work on all of them. A structured subclass writes some
 fields itself (its text, its effects) from the others; see MonsterAbility."""
 
+import math
 from dataclasses import KW_ONLY, dataclass, fields
 from typing import Optional
 
 from combat_effects.combat_effect import CombatEffect, EffectRoll
-from engine.creatures.monster_abilities.stat_block_text import range_text
+from engine.creatures.monster_abilities.stat_block_text import (
+    listed,
+    number_word,
+    range_text,
+)
 
 
 @dataclass(frozen=True)
@@ -22,6 +28,47 @@ class MonsterCast:
     spell: str
     level: Optional[int] = None
     per_day: Optional[int] = None
+
+
+@dataclass(frozen=True)
+class AttackSet:
+    """Attacks a Multiattack makes: `count` of them, each with any one of
+    `names`, the attacks' names without their "(Recharge ...)". AttackSet(2,
+    ("Rend",)) is "two Rend attacks", AttackSet(2, ("Mace", "Sling")) "two
+    attacks, using Mace or Sling in any combination".
+
+    `hp_each`: a swarm's, which makes one attack for each so many Hit Points
+    it has left, a part of them counting, and at most `count`: AttackSet(5,
+    ("Smash",), hp_each=10) makes 3 attacks with 21 to 30 Hit Points left."""
+
+    count: int
+    names: tuple[str, ...]
+    hp_each: Optional[int] = None
+
+    def __post_init__(self) -> None:
+        if self.count < 1:
+            raise ValueError(f"an AttackSet makes at least 1 attack, not {self.count}")
+        if not self.names:
+            raise ValueError("an AttackSet needs the name of an attack")
+        if self.hp_each is not None and self.hp_each < 1:
+            raise ValueError(f"hp_each must be at least 1, not {self.hp_each}")
+
+    def count_at(self, hp: int) -> int:
+        """How many attacks it makes with `hp` Hit Points left."""
+        if self.hp_each is None:
+            return self.count
+        return min(self.count, math.ceil(hp / self.hp_each))
+
+    def text(self) -> str:
+        """ "two Rend attacks", "one Bite attack" or "two attacks, using Mace or
+        Sling in any combination". It doesn't say hp_each."""
+        attacks = "attack" if self.count == 1 else "attacks"
+        if len(self.names) == 1:
+            return f"{number_word(self.count)} {self.names[0]} {attacks}"
+        return (
+            f"{number_word(self.count)} {attacks}, using"
+            f" {listed(self.names, 'or')} in any combination"
+        )
 
 
 @dataclass(frozen=True)
@@ -69,6 +116,8 @@ class MonsterAbility:
     - `uses_ability`: the other ability it makes or uses when that is its
       whole point ("makes one Rend attack"), without its "(Recharge ...)".
     - `moves_first`: it moves before using that ability.
+    - `attacks`: the attacks its Multiattack makes (AttackSet), all of them;
+      empty when they don't fit an AttackSet, and for any other ability.
 
     The name keeps its "(Recharge 5-6)" or "(2/Day)" for display. Write a
     plain MonsterAbility for text no structured subclass fits.
@@ -93,6 +142,7 @@ class MonsterAbility:
     casts: tuple[MonsterCast, ...] = ()
     uses_ability: str = ""
     moves_first: bool = False
+    attacks: tuple[AttackSet, ...] = ()
 
     def stated_distances(self) -> AttackDistances | None:
         """The distances of its first attack effect that states a reach or a

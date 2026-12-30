@@ -9,6 +9,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     LegendaryResistance,
     MeleeAttack,
@@ -192,7 +193,7 @@ class TheRoadChoir(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Road Choir",
-                    attacks_text="three Grasping Limb attacks",
+                    attacks=(AttackSet(3, ("Grasping Limb",)),),
                     extra_ruling="It can replace one of these attacks with a use of Swallowed Into the Mass.",
                 ),
                 MonsterAbility(
@@ -300,7 +301,7 @@ class HaraldCursed(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Harald",
-                    attacks_text="two Lightning attacks",
+                    attacks=(AttackSet(2, ("Lightning",)),),
                     use_article=False,
                 ),
                 MeleeAttack(

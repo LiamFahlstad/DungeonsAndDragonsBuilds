@@ -33,7 +33,7 @@ Signals, matched against `name` and `description`:
 | `Ranged Attack Roll: +N, range X ft. Hit: ...` | `RangedAttack` |
 | `Melee or Ranged Attack Roll: +N, reach X ft. or range Y ft. Hit: ...` | `MeleeOrRangedAttack` |
 | `<Ability> Saving Throw: DC N, ... Failure: ...` | `SavingThrowEffect` (condition-only failures use `failure_effect` with no `damage`) |
-| `The <creature> makes ...` under the name Multiattack | `Multiattack`. Other verbs ("uses Eye Rays twice") stay plain |
+| `The <creature> makes ...` under the name Multiattack | `Multiattack`, with `attacks=(AttackSet(2, ("Rend",)),)`, which its text is written from; `attacks_text` only for attacks no `AttackSet` fits ("two Claw attacks and uses Roar"). Other verbs ("uses Eye Rays twice") stay plain. A plain `MonsterAbility` whose attacks fit takes `attacks=` too: the simulator plays them |
 | `The <creature> makes one X attack.` under its own action name | `NamedAttackAction` |
 | `The <creature> uses Spellcasting to cast X. ... until the start of its next turn.` | `CastSpellLegendaryAction` |
 | Magic Resistance, Legendary Resistance (N/Day), Regeneration, Pack Tactics, Amphibious, Water Breathing, Sunlight Sensitivity, Rampage, Nimble Escape, Spider Climb, Illumination, Siege Monster, Pounce, Web Walker, Flyby, Primal Bond, Swarm (Tiny creatures) | the subclass of that name (Swarm is `TinySwarm`). Check that its generated text matches |

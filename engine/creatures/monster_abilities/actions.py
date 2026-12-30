@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from utils.wording import joined
 from engine.creatures.monster_abilities.base import MonsterAbility
-from engine.creatures.monster_abilities.stat_block_text import subject
+from engine.creatures.monster_abilities.stat_block_text import listed, subject
 
 
 @dataclass(kw_only=True, repr=False)
@@ -58,9 +58,12 @@ class NimbleEscape(MonsterAbility):
 
 @dataclass(kw_only=True, repr=False)
 class Multiattack(MonsterAbility):
-    """ "The X makes <attacks_text>." then `extra_ruling` ("It can replace one
-    attack with a Bite attack."). `attacks_text` is free text ("two Rend
-    attacks", "two attacks, using Scimitar and Pistol in any combination").
+    """ "The X makes <its attacks>." then `extra_ruling` ("It can replace one
+    attack with a Bite attack."). Pass `attacks`, and the text is written from
+    them: "two Rend attacks", "one Bite attack and two Claw attacks".
+    `attacks_text` is what it says instead, for attacks no AttackSet fits ("two
+    Claw attacks and uses Roar"; leave `attacks` out) or worded otherwise ("two
+    attacks, using Shortsword and Longbow in any combination").
     Only for a Multiattack that starts "The X makes"; keep one phrased around
     another verb ("The zombie uses Eye Rays twice.") a plain MonsterAbility."""
 
@@ -73,9 +76,11 @@ class Multiattack(MonsterAbility):
     description: str = field(init=False)
 
     def __post_init__(self) -> None:
+        attacks = self.attacks_text or listed(
+            tuple(attack_set.text() for attack_set in self.attacks), "and"
+        )
         self.description = joined(
-            f"{subject(self.creature_name, self.use_article)} makes"
-            f" {self.attacks_text}.",
+            f"{subject(self.creature_name, self.use_article)} makes {attacks}.",
             self.extra_ruling,
         )
 

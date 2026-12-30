@@ -45,6 +45,36 @@ def signed(bonus: int) -> str:
     return f"{bonus:+d}"
 
 
+# How stat blocks write how many attacks a Multiattack makes, from one up.
+NUMBER_WORDS = (
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+)
+
+
+def number_word(count: int) -> str:
+    """A count as stat blocks write it: "two"; "12" past ten."""
+    if 1 <= count <= len(NUMBER_WORDS):
+        return NUMBER_WORDS[count - 1]
+    return str(count)
+
+
+def listed(items: tuple[str, ...], conjunction: str) -> str:
+    """The items as a stat block lists them, a comma before the last of three
+    or more: "Bite", "Bite or Claw", "Bite, Claw, or Harpoon"."""
+    if len(items) <= 2:
+        return f" {conjunction} ".join(items)
+    return f"{', '.join(items[:-1])}, {conjunction} {items[-1]}"
+
+
 def subject(creature_name: str, use_article: bool = True) -> str:
     """The creature as a sentence starts with it: "The troll", or the name
     alone for a proper name ("Garron")."""

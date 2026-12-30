@@ -8,6 +8,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     MeleeAttack,
     MeleeOrRangedAttack,
@@ -255,7 +256,7 @@ class ArmoredAccursed(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Accursed Warden",
-                    attacks_text="two Rusted Halberd attacks",
+                    attacks=(AttackSet(2, ("Rusted Halberd",)),),
                 ),
                 MeleeAttack(
                     name="Rusted Halberd",

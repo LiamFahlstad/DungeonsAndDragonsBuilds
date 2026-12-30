@@ -9,6 +9,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     Flyby,
     MeleeAttack,
@@ -164,6 +165,7 @@ class AccursedGroupOf3(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="30-21: 3 attacks, 20-11: 2 attacks, 10-1: 1 attack. An attack can be either a Smash or a Grab.",
+                    attacks=(AttackSet(3, ("Smash", "Grab"), hp_each=10),),
                 ),
                 MeleeAttack(
                     name="Smash",
@@ -333,7 +335,7 @@ class CurseBodyBroken(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Curse Body Broken",
-                    attacks_text="two Eldritch Strike attacks",
+                    attacks=(AttackSet(2, ("Eldritch Strike",)),),
                 ),
                 MonsterAbility(
                     name="Eldritch Strike",
@@ -523,7 +525,7 @@ class HaratCR1(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Harat",
-                    attacks_text="two Thunder attacks",
+                    attacks=(AttackSet(2, ("Thunder",)),),
                     use_article=False,
                 ),
                 MeleeAttack(
@@ -670,7 +672,7 @@ class GoblinKingCR1(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="goblin",
-                    attacks_text="two attacks, using Scimitar or Shortbow in any combination",
+                    attacks=(AttackSet(2, ("Scimitar", "Shortbow")),),
                 ),
                 MeleeAttack(
                     name="Scimitar",

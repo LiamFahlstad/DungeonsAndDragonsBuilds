@@ -9,6 +9,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
@@ -88,7 +89,7 @@ class CantorOfTheBlackChoir(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Cantor",
-                    attacks_text="two Curseward Lash attacks",
+                    attacks=(AttackSet(2, ("Curseward Lash",)),),
                 ),
                 MonsterAbility(
                     name="Curseward Lash",
@@ -205,7 +206,7 @@ class GarronTheKindly(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Garron",
-                    attacks_text="two Surgeon's Maul attacks",
+                    attacks=(AttackSet(2, ("Surgeon's Maul",)),),
                     use_article=False,
                 ),
                 MonsterAbility(
@@ -308,7 +309,7 @@ class SerCaldusTheVowOfSilence(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Ser Caldus",
-                    attacks_text="two Silencing Blade attacks",
+                    attacks=(AttackSet(2, ("Silencing Blade",)),),
                     use_article=False,
                 ),
                 MeleeAttack(
@@ -403,7 +404,7 @@ class GreypawCR3(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Greypaw",
-                    attacks_text="two Bite attacks",
+                    attacks=(AttackSet(2, ("Bite",)),),
                     use_article=False,
                 ),
                 MeleeAttack(
@@ -512,7 +513,7 @@ class MirelleTheGildedKnight(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Mirelle",
-                    attacks_text="two Gilded Greatsword attacks",
+                    attacks=(AttackSet(2, ("Gilded Greatsword",)),),
                     use_article=False,
                 ),
                 MeleeAttack(

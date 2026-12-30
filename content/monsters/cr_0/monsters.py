@@ -19,6 +19,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     MonsterCast,
     Amphibious,
     Flyby,
@@ -457,7 +458,7 @@ class Ape(ExtendedCombatantData):
             languages="None",
             traits=[],
             actions=[
-                Multiattack(creature_name="ape", attacks_text="two Fist attacks"),
+                Multiattack(creature_name="ape", attacks=(AttackSet(2, ("Fist",)),)),
                 MeleeAttack(
                     name="Fist",
                     attack_bonus=5,
@@ -1129,7 +1130,7 @@ class BlackBear(ExtendedCombatantData):
             languages="None",
             traits=[],
             actions=[
-                Multiattack(creature_name="bear", attacks_text="two Rend attacks"),
+                Multiattack(creature_name="bear", attacks=(AttackSet(2, ("Rend",)),)),
                 MeleeAttack(
                     name="Rend",
                     attack_bonus=4,
@@ -7323,7 +7324,7 @@ class Pseudodragon(ExtendedCombatantData):
             ],
             actions=[
                 Multiattack(
-                    creature_name="pseudodragon", attacks_text="two Bite attacks"
+                    creature_name="pseudodragon", attacks=(AttackSet(2, ("Bite",)),)
                 ),
                 MeleeAttack(
                     name="Bite",
@@ -7811,7 +7812,9 @@ class SahuaginWarrior(ExtendedCombatantData):
                 ),
             ],
             actions=[
-                Multiattack(creature_name="sahuagin", attacks_text="two Claw attacks"),
+                Multiattack(
+                    creature_name="sahuagin", attacks=(AttackSet(2, ("Claw",)),)
+                ),
                 MeleeAttack(
                     name="Claw",
                     attack_bonus=3,
@@ -8013,6 +8016,7 @@ class Scout(ExtendedCombatantData):
                 Multiattack(
                     creature_name="scout",
                     attacks_text="two attacks, using Shortsword and Longbow in any combination",
+                    attacks=(AttackSet(2, ("Shortsword", "Longbow")),),
                 ),
                 MeleeAttack(
                     name="Shortsword",
@@ -9669,7 +9673,7 @@ class VioletFungus(ExtendedCombatantData):
             traits=[],
             actions=[
                 Multiattack(
-                    creature_name="fungus", attacks_text="two Rotting Touch attacks"
+                    creature_name="fungus", attacks=(AttackSet(2, ("Rotting Touch",)),)
                 ),
                 MeleeAttack(
                     name="Rotting Touch",

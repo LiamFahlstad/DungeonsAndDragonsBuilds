@@ -21,6 +21,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     MonsterCast,
     Amphibious,
     LegendaryResistance,
@@ -220,7 +221,7 @@ class CultistHierophant(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="cultist",
-                    attacks_text="three attacks, using Pact Blade or Radiant Ray in any combination",
+                    attacks=(AttackSet(3, ("Pact Blade", "Radiant Ray")),),
                 ),
                 MeleeAttack(
                     name="Pact Blade",
@@ -299,7 +300,7 @@ class CyclopsOracle(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="cyclops",
-                    attacks_text="three attacks, using Radiant Strike or Flash of Light in any combination",
+                    attacks=(AttackSet(3, ("Radiant Strike", "Flash of Light")),),
                 ),
                 MeleeAttack(
                     name="Radiant Strike",
@@ -402,7 +403,7 @@ class DeathSlaad(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="slaad",
-                    attacks_text="two Chaos Blade attacks",
+                    attacks=(AttackSet(2, ("Chaos Blade",)),),
                 ),
                 MeleeAttack(
                     name="Chaos Blade",
@@ -503,7 +504,7 @@ class Deva(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="deva",
-                    attacks_text="two Holy Mace attacks",
+                    attacks=(AttackSet(2, ("Holy Mace",)),),
                 ),
                 MeleeAttack(
                     name="Holy Mace",
@@ -588,7 +589,7 @@ class DireWorg(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="worg",
-                    attacks_text="three Bite attacks",
+                    attacks=(AttackSet(3, ("Bite",)),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -717,7 +718,7 @@ class GuardianNaga(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="naga",
-                    attacks_text="two Bite attacks",
+                    attacks=(AttackSet(2, ("Bite",)),),
                     extra_ruling="It can replace any attack with a use of Poisonous Spittle.",
                 ),
                 MeleeAttack(
@@ -919,7 +920,7 @@ class NobleProdigy(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="noble",
-                    attacks_text="three Beguiling Strike attacks",
+                    attacks=(AttackSet(3, ("Beguiling Strike",)),),
                 ),
                 MonsterAbility(
                     name="Beguiling Strike",
@@ -1032,7 +1033,7 @@ class PerformerLegend(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="performer",
-                    attacks_text="three Bejeweled Baton attacks",
+                    attacks=(AttackSet(3, ("Bejeweled Baton",)),),
                 ),
                 MeleeAttack(
                     name="Bejeweled Baton",
@@ -1157,7 +1158,7 @@ class SpyMaster(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="spy",
-                    attacks_text="three attacks, using Rapier or Hand Crossbow in any combination",
+                    attacks=(AttackSet(3, ("Rapier", "Hand Crossbow")),),
                 ),
                 MeleeAttack(
                     name="Rapier",
@@ -1277,7 +1278,7 @@ class StoneGolem(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="golem",
-                    attacks_text="two attacks, using Slam or Force Bolt in any combination",
+                    attacks=(AttackSet(2, ("Slam", "Force Bolt")),),
                 ),
                 MeleeAttack(
                     name="Slam",
@@ -1357,7 +1358,7 @@ class WarriorCommander(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="warrior",
-                    attacks_text="three attacks, using Greatsword or Longbow in any combination",
+                    attacks=(AttackSet(3, ("Greatsword", "Longbow")),),
                 ),
                 MeleeAttack(
                     name="Greatsword",
@@ -1584,7 +1585,7 @@ class YoungGoldDragon(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dragon",
-                    attacks_text="three Rend attacks",
+                    attacks=(AttackSet(3, ("Rend",)),),
                     extra_ruling="It can replace one attack with a use of Weakening Breath.",
                 ),
                 MeleeAttack(
@@ -1670,7 +1671,7 @@ class YoungRedDragon(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dragon",
-                    attacks_text="three Rend attacks",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MeleeAttack(
                     name="Rend",

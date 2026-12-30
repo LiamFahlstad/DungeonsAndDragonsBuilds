@@ -9,6 +9,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     LegendaryResistance,
     MeleeOrRangedAttack,
     MonsterAbility,
@@ -368,7 +369,7 @@ class ManifestationOfDurmor(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="manifestation",
-                    attacks_text="two Molten Strike attacks",
+                    attacks=(AttackSet(2, ("Molten Strike",)),),
                 ),
                 MeleeOrRangedAttack(
                     name="Molten Strike",

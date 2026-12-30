@@ -8,6 +8,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     LegendaryResistance,
     MeleeAttack,
     MonsterAbility,
@@ -82,7 +83,7 @@ class TheHeadlessDragon(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dragon",
-                    attacks_text="two Rend attacks and one Tail attack",
+                    attacks=(AttackSet(2, ("Rend",)), AttackSet(1, ("Tail",))),
                 ),
                 MeleeAttack(
                     name="Rend",

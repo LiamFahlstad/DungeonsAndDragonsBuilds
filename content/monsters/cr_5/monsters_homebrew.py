@@ -9,6 +9,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
@@ -100,7 +101,7 @@ class TheChoirmasterOfHollowHymns(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Choirmaster",
-                    attacks_text="two Hooked Bow attacks",
+                    attacks=(AttackSet(2, ("Hooked Bow",)),),
                 ),
                 MonsterAbility(
                     name="Hooked Bow",
@@ -199,7 +200,7 @@ class MiraPrincessOfTheLoop(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Mira",
-                    attacks_text="two attacks, using Eldritch Blast or Stutter Time in any combination",
+                    attacks=(AttackSet(2, ("Eldritch Blast", "Stutter Time")),),
                     use_article=False,
                 ),
                 RangedAttack(
@@ -321,7 +322,7 @@ class HaragrimCR5(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="Haragrim",
-                    attacks_text="two Greataxe attacks",
+                    attacks=(AttackSet(2, ("Greataxe",)),),
                     use_article=False,
                 ),
                 MeleeAttack(

@@ -19,6 +19,7 @@ from engine.creatures.combatants import (
     MonsterType,
 )
 from engine.creatures.monster_abilities import (
+    AttackSet,
     MonsterCast,
     Amphibious,
     CastSpellLegendaryAction,
@@ -99,7 +100,7 @@ class AdultGoldDragon(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dragon",
-                    attacks_text="three Rend attacks",
+                    attacks=(AttackSet(3, ("Rend",)),),
                     extra_ruling="It can replace one attack with a use of (A) Spellcasting to cast Guiding Bolt (level 2 version) or (B) Weakening Breath.",
                     casts=(MonsterCast("Guiding Bolt", level=2),),
                 ),
@@ -230,7 +231,7 @@ class AdultRedDragon(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dragon",
-                    attacks_text="three Rend attacks",
+                    attacks=(AttackSet(3, ("Rend",)),),
                     extra_ruling="It can replace one attack with a use of Spellcasting to cast Scorching Ray.",
                     casts=(MonsterCast("Scorching Ray"),),
                 ),
@@ -350,7 +351,7 @@ class DeathKnight(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="death knight",
-                    attacks_text="three Dread Blade attacks",
+                    attacks=(AttackSet(3, ("Dread Blade",)),),
                 ),
                 MeleeAttack(
                     name="Dread Blade",
@@ -497,7 +498,7 @@ class Dracolich(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dracolich",
-                    attacks_text="three Rend attacks",
+                    attacks=(AttackSet(3, ("Rend",)),),
                     extra_ruling="It can replace one attack with a use of Spellcasting to cast Ray of Sickness (level 2 version).",
                     casts=(MonsterCast("Ray of Sickness", level=2),),
                 ),
@@ -615,7 +616,7 @@ class DragonTurtle(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="dragon",
-                    attacks_text="three Bite attacks",
+                    attacks=(AttackSet(3, ("Bite",)),),
                     extra_ruling="It can replace one attack with a Tail attack.",
                 ),
                 MeleeAttack(
@@ -732,7 +733,7 @@ class Goristro(ExtendedCombatantData):
             actions=[
                 Multiattack(
                     creature_name="goristro",
-                    attacks_text="one Brutal Gore attack and two Slam attacks",
+                    attacks=(AttackSet(1, ("Brutal Gore",)), AttackSet(2, ("Slam",))),
                     uses_ability="Brutal Gore",
                 ),
                 MeleeAttack(
