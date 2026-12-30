@@ -29,6 +29,7 @@ from combat.simulation.tactics import (
     has_damage_action,
     is_unread_multiattack,
 )
+from combat.simulation.tally import Stat
 from combat.simulation.targets import (
     DEFAULT_TARGETS,
     TargetChooser,
@@ -96,7 +97,8 @@ class Report:
     player character died in (deaths, by name, with every player character
     a key, 0 for one who never died: its keys are who the player characters
     are), the times each of the run's
-    combatants dropped to 0 Hit Points (drops_to_0, by name), each fight's
+    combatants dropped to 0 Hit Points (drops_to_0, by name), what each of
+    them did (stats, by name: tally.py's Stat), each fight's
     rounds, the rows used as a Bonus Action (bonus_actions_used, by row),
     the triggers the Asker used (triggers_accepted, by row), what
     wasn't simulated, and the rules that played the fights:
@@ -109,6 +111,7 @@ class Report:
     wipe_outs: int = 0
     deaths: Counter[str] = field(default_factory=Counter)
     drops_to_0: Counter[str] = field(default_factory=Counter)
+    stats: dict[str, Counter[Stat]] = field(default_factory=dict)
     rounds: list[int] = field(default_factory=list)
     bonus_actions_used: Counter[str] = field(default_factory=Counter)
     triggers_accepted: Counter[str] = field(default_factory=Counter)
@@ -153,6 +156,7 @@ class Report:
             self.wipe_outs += 1
         for char in played.combatants:
             self.drops_to_0[char["name"]] += char["stats"]["times_downed"]
+            self.add_stats(char["name"], played.sim.hooks.tally.stats_of(char))
         self.bonus_actions_used.update(played.sim.bonus_actions_used)
         self.triggers_accepted.update(played.sim.asker.accepted)
         not_simulated = self.not_simulated
@@ -162,6 +166,17 @@ class Report:
         for kind, count in played.sim.not_simulated.items():
             not_simulated.prompts[kind.__name__] += count
 
+    def add_stats(self, name: str, stats: Counter[Stat]):
+        """Count stats, some more fights' of the combatant called name."""
+        self.stats.setdefault(name, Counter()).update(stats)
+
+    def damage_per_round(self, name: str) -> float:
+        """The damage the combatant called name dealt for each round its
+        fights lasted, those it was down for among them; 0 when none was
+        played."""
+        rounds = sum(self.rounds)
+        return self.stats[name][Stat.DAMAGE_DEALT] / rounds if rounds else 0.0
+
     def merge(self, other: Self):
         """Count other's fights too (a report of the same setup's fights,
         played apart: by another process, or one fight at a time)."""
@@ -169,6 +184,8 @@ class Report:
         self.wipe_outs += other.wipe_outs
         self.deaths.update(other.deaths)
         self.drops_to_0.update(other.drops_to_0)
+        for name, stats in other.stats.items():
+            self.add_stats(name, stats)
         self.rounds += other.rounds
         self.bonus_actions_used.update(other.bonus_actions_used)
         self.triggers_accepted.update(other.triggers_accepted)

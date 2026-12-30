@@ -28,6 +28,7 @@ from combat.encounters.basic_stat_blocks import Priest
 from combat.encounters.config import CombatantSpec, EncounterSpec
 from combat.encounters.party_allies import mark_encounter_ally
 from combat.fight.fight import Fight
+from combat.fight.stats import _default_stats
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.simulation.runner import (
     NotSimulated,
@@ -102,7 +103,7 @@ def _player(name: str, *, hp: int) -> dict:
         "_is_player": True,
         "conditions": [],
         "Ability Scores": {"DEX": 10},
-        "stats": {"times_downed": 0},
+        "stats": _default_stats(),
     }
 
 
@@ -385,6 +386,7 @@ def test_merging_reports_sums_every_count():
         "wipe_outs",
         "deaths",
         "drops_to_0",
+        "stats",
         "rounds",
         "bonus_actions_used",
         "triggers_accepted",

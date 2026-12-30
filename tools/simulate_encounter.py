@@ -38,6 +38,7 @@ from combat.simulation.runner import (
     run_batch_in_parallel,
 )
 from combat.simulation.setup import FightSetup, Lineup, set_up
+from combat.simulation.tally import Stat
 from combat.simulation.targets import (
     DEFAULT_TARGETS,
     TargetPolicies,
@@ -167,10 +168,55 @@ def counter_lines(title: str, counts: dict[str, int]) -> list[str]:
     return lines
 
 
+# The statistics table's columns after DPR: a Stat, averaged over the fights.
+STAT_COLUMNS = {
+    "Dealt": Stat.DAMAGE_DEALT,
+    "Taken": Stat.DAMAGE_TAKEN,
+    "Healed": Stat.HEALING_DONE,
+    "Regained": Stat.HEALING_RECEIVED,
+    "Temp HP": Stat.TEMP_HP_GIVEN,
+    "Attacks": Stat.ATTACKS,
+    "Hits": Stat.HITS,
+    "Slots": Stat.SPELL_SLOTS,
+    "KOs": Stat.KNOCKOUTS,
+    "Drops": Stat.DROPS,
+    "Helped up": Stat.HELPED_UP,
+}
+
+
+def statistics_lines(report: Report) -> list[str]:
+    """The table of what each combatant did: its damage per round (DPR), then
+    each of STAT_COLUMNS on average a fight."""
+    width = max((len(name) for name in report.stats), default=0)
+    heads = ["DPR", *STAT_COLUMNS]
+    lines = [
+        "Statistics (DPR: damage dealt for each round of the fight; the rest:"
+        " average a fight):",
+        f"  {'':<{width}}" + "".join(f"  {head:>9}" for head in heads),
+    ]
+    for name, stats in report.stats.items():
+        values = [report.damage_per_round(name)]
+        for stat in STAT_COLUMNS.values():
+            values.append(stats[stat] / report.runs)
+        lines.append(
+            f"  {name:<{width}}" + "".join(f"  {value:>9.1f}" for value in values)
+        )
+    lines += [
+        "  Dealt and Taken: after Resistance, with what Temporary Hit Points soak"
+        " up and what goes past 0 Hit Points. Healed: Hit Points it gave back, to"
+        " itself too. Attacks: attack rolls, not saving throws. Slots: Pact Magic"
+        " slots too.",
+        "  KOs: creatures it dropped to 0 Hit Points. Helped up: others it"
+        " brought back up from 0. A summoned creature isn't listed.",
+    ]
+    return lines
+
+
 def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
     """The lines the command prints for `report`, a batch of `encounter`'s
     fights played with `seed`: the header, the outcomes, the rounds, each
-    player character and then each other combatant, the triggers accepted,
+    player character and then each other combatant, what each of them did
+    (statistics_lines), the triggers accepted,
     and what wasn't simulated."""
     runs = report.runs
     lines = [f"Encounter: {encounter}, {runs} runs, seed {seed}"]
@@ -211,6 +257,8 @@ def report_lines(report: Report, *, encounter: str, seed: int) -> list[str]:
     for name in others:
         lines.append(f"  {name:<{width}}  {report.drops_to_0[name]:>6}")
 
+    lines.append("")
+    lines += statistics_lines(report)
     lines.append("")
     lines.append("Used:")
     lines += counter_lines("Bonus Actions", report.bonus_actions_used)

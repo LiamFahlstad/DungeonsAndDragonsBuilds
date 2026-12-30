@@ -5,6 +5,7 @@ from collections import Counter
 
 import pytest
 
+from combat.simulation.tally import Stat
 from combat.simulation.runner import NotSimulated, Outcome, Report
 from combat.simulation.setup import Lineup
 from combat.simulation.targets import FINISH_DYING_POLICY, SPARE_DYING_POLICY
@@ -21,6 +22,10 @@ def _report() -> Report:
         wipe_outs=1,
         deaths=Counter({"Ann": 1, "Bo": 0}),
         drops_to_0=Counter({"Ann": 2, "Bo": 0, "Goblin 1": 4}),
+        stats={
+            "Ann": Counter({Stat.DAMAGE_DEALT: 40, Stat.ATTACKS: 10, Stat.HITS: 6}),
+            "Goblin 1": Counter({Stat.DAMAGE_TAKEN: 40, Stat.HELPED_UP: 2}),
+        },
         rounds=[2, 4, 4, 6],
         bonus_actions_used=Counter({"Rage": 3, "Divine Favor": 5}),
         triggers_accepted=Counter({"Slow": 2, "Sneak Attack": 6}),
@@ -53,6 +58,30 @@ def _section(lines: list[str], title: str) -> list[str]:
             break
         section.append(line.strip())
     return section
+
+
+def test_the_statistics_are_damage_a_round_and_averages_a_fight():
+    # 4 fights of 2 + 4 + 4 + 6 = 16 rounds: 40 damage is 2.5 a round and 10
+    # a fight, 10 attacks 2.5, 6 hits 1.5, and 2 helped up 0.5.
+    lines = _lines()
+    [heads] = [line for line in lines if line.split()[:1] == ["DPR"]]
+    table = lines[lines.index(heads) + 1 :]
+
+    def row(name: str) -> dict[str, str]:
+        [line] = [line for line in table[:2] if line.strip().startswith(name)]
+        values = line.strip().removeprefix(name).split()
+        names = heads.replace("Temp HP", "TempHP").replace("Helped up", "HelpedUp")
+        return dict(zip(names.split(), values, strict=True))
+
+    ann, goblin = row("Ann"), row("Goblin 1")
+    assert ann["DPR"] == "2.5"
+    assert ann["Dealt"] == "10.0"
+    assert ann["Attacks"] == "2.5"
+    assert ann["Hits"] == "1.5"
+    assert ann["Taken"] == "0.0"
+    assert goblin["DPR"] == "0.0"
+    assert goblin["Taken"] == "10.0"
+    assert goblin["HelpedUp"] == "0.5"
 
 
 def test_a_monster_whose_multiattack_is_not_in_its_fields_is_named():

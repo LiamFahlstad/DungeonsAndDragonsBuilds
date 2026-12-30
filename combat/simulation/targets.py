@@ -37,7 +37,8 @@ TARGET_POLICY_TEXTS = {
         "the enemy that is up whose best Action, of those it has left (its spell"
         " slot, use or recharge not spent; all of Multiattack's attacks are one),"
         " would deal the attacker the most damage on average, one that can't be"
-        " judged counting as none; of equals, the one with the fewest Hit Points, then the first listed"
+        " judged counting as none; of equals, the one with the fewest Hit"
+        " Points, then the first listed"
     ),
     TargetPolicy.HOLD: (
         "the enemy this attacker picked last, until it drops to 0 Hit Points (even"

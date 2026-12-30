@@ -22,7 +22,7 @@ from combat.fight.fight import Fight, InitiativeTie, RolledTurn, roll_initiative
 from combat.fight.health import ALIVE, DYING, death_state
 from combat.fight.initiative import initiative_outcomes, rolling_turns, start_fight
 from combat.fight.logger import RecordingLogger
-from combat.fight.outcome_triggers import collect_outcomes, resolve_outcome_triggers
+from combat.fight.outcome_triggers import resolve_outcome_triggers
 from combat.fight.picked import picked_effect
 from combat.fight.picker.pick_ranges import pick_attack_range
 from combat.fight.picker.trigger_rows import row_uses, spell_row_slots
@@ -34,7 +34,9 @@ from combat.fight.summoning import SummonPick
 from combat.fight.trigger_answers import applies_nothing
 from combat.fight.turn_passing import next_turn
 from combat.lasting_effects.firings import HitFiring, TriggerChoice, TriggerRow, Uses
+from combat.lasting_effects.outcomes import TriggerOutcome
 from combat.lasting_effects.sides import on_party_side
+from combat.simulation.tally import Tally, tallied
 from combat.turns import Phase
 from combat_effects.modifiers import AttackKind
 from combat_effects.triggers import TriggerAim, TriggerEvent
@@ -227,10 +229,24 @@ def _action_taken(firing: HitFiring, used: list[HitFiring]) -> bool:
 class SimulationHooks(RowUser):
     """The ApplyHooks of a simulated fight: a triggered row is used as the
     Use / Cast dialog would apply it picked and left as it is (RowUser),
-    with SETTINGS. Nothing is ever opened in the dialog, since
+    with SETTINGS, and counted in `tally`. Nothing is ever opened in the dialog, since
     SimulationAsker opens none."""
 
     settings: DamageSettings = SETTINGS
+    tally: Tally = field(default_factory=Tally)
+
+    def use_row(
+        self,
+        owner: dict,
+        target: dict,
+        option: EffectOption,
+        answers: TriggerOutcome | None,
+        ticked: tuple[int, ...],
+    ) -> bool:
+        """RowUser's, with what it comes to counted in tally."""
+        ask = self.settings.ask_triggers
+        with tallied(self.step, self, self.tally, owner, [target], ask=ask):
+            return super().use_row(owner, target, option, answers, ticked)
 
     def edit_trigger(self, firing: HitFiring):
         raise RuntimeError(
@@ -434,7 +450,14 @@ def use_row(sim: SimulatedFight, use: RowUse) -> EffectApplied | None:
             use.user, targets[0], attacks_from_ft(use.option, use.user)
         )
     try:
-        with collect_outcomes(sim.step, sim.hooks, ask=SETTINGS.ask_triggers):
+        with tallied(
+            sim.step,
+            sim.hooks,
+            sim.hooks.tally,
+            use.user,
+            targets,
+            ask=SETTINGS.ask_triggers,
+        ):
             return apply_effect(
                 sim.step,
                 effect,
