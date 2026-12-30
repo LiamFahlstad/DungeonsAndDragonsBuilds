@@ -1,7 +1,7 @@
 """A stat-block ability's name and text, read into the MonsterAbility fields
 the combat UI acts on (Notes/active/explicit-attributes-plan.md, Phase 4.2): its
 `recharge`, `per_day`, `legendary_cost`, `at_turn_start`, `casts`,
-`uses_ability` and `moves_first`.
+`uses_ability`, `moves_first` and `attacks`.
 
 This is read where content is written: by generate_monsters.py, once for
 the stat block files written before the fields existed. The fight itself
@@ -15,7 +15,8 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Collection
 
-from engine.creatures.monster_abilities import MonsterCast
+from engine.creatures.monster_abilities import AttackSet, MonsterCast
+from engine.creatures.monster_abilities.stat_block_text import NUMBER_WORDS
 
 ABILITY_FIELDS = (
     "recharge",
@@ -25,6 +26,7 @@ ABILITY_FIELDS = (
     "casts",
     "uses_ability",
     "moves_first",
+    "attacks",
 )
 DEFAULTS = {
     "recharge": None,
@@ -34,6 +36,7 @@ DEFAULTS = {
     "casts": (),
     "uses_ability": "",
     "moves_first": False,
+    "attacks": (),
 }
 
 # In its name: "(Recharge 5-6)", "(2/Day)"; in its name or text: "(Costs 2
@@ -75,6 +78,17 @@ _SPELL_LIST = re.compile(
 _MAKES_ONE = re.compile(r"\bmakes one (?P<name>[A-Z][\w'’ -]*?) attack\b")
 _USES = re.compile(r"\buses (?P<name>[A-Z][\w'’ -]*?)(?=[.,]| to | on )")
 _MOVES = re.compile(r"\bmoves up to\b")
+# A Multiattack's: "makes two Rend attacks", "makes one Bite attack and two
+# Claw attacks", "makes two attacks, using Bite, Claw, or Harpoon in any
+# combination", then nothing more or "It can replace one attack with ...".
+_COUNT = rf"(?P<count>{'|'.join(NUMBER_WORDS)})"
+_ATTACKS_OF_ONE = re.compile(rf"{_COUNT} (?P<name>[A-Z][^.,]*?) attacks?")
+_ATTACKS_OF_ANY = re.compile(
+    rf"{_COUNT} attacks, using (?P<names>.+) in any combination"
+)
+_LISTED = re.compile(r", (?:and |or )?| and | or ")
+_ATTACKS_JOINED = re.compile(r", (?:and )?| and ")
+_CAN_REPLACE = re.compile(r"\S+(?: \S+)? can replace ")
 _NAME_ALONE = re.compile(r"\s*\(.*")
 
 SpellNamed = Callable[[str], "str | None"]
@@ -169,6 +183,44 @@ def read_uses(name: str, description: str, names: Collection[str]) -> dict:
     return {}
 
 
+def read_attacks(
+    name: str, description: str, names: Collection[str]
+) -> tuple[AttackSet, ...]:
+    """The attacks a Multiattack's text makes, when AttackSets say all it
+    does; () when it does something else too ("uses Roar and makes ..."), leaves a
+    choice they can't say ("two Rend or Slam attacks"), or names an attack
+    that isn't one of `names` (read_uses). Replacing an attack is left out: it
+    needn't be done."""
+    if name_alone(name) != "Multiattack":
+        return ()
+    makes, _, more = description.partition(". ")
+    if more and not _CAN_REPLACE.match(more):
+        return ()
+    who, _, attacks = makes.rstrip(".").partition(" makes ")
+    if " uses " in who:
+        return ()
+    of_any = _ATTACKS_OF_ANY.fullmatch(attacks)
+    if of_any is not None:
+        used = tuple(_LISTED.split(of_any["names"]))
+        sets = [AttackSet(_count(of_any), used)]
+    else:
+        sets = []
+        for part in _ATTACKS_JOINED.split(attacks):
+            of_one = _ATTACKS_OF_ONE.fullmatch(part)
+            if of_one is None:
+                return ()
+            sets.append(AttackSet(_count(of_one), (of_one["name"],)))
+    for attack_set in sets:
+        for attack in attack_set.names:
+            if attack.lower() not in names:
+                return ()
+    return tuple(sets)
+
+
+def _count(attacks: re.Match[str]) -> int:
+    return NUMBER_WORDS.index(attacks["count"]) + 1
+
+
 def read_ability(
     name: str,
     description: str,
@@ -193,6 +245,9 @@ def read_ability(
         found["casts"] = casts
     if not has_own_roll:
         found.update(read_uses(name, description, names))
+    attacks = read_attacks(name, description, names)
+    if attacks:
+        found["attacks"] = attacks
     return {key: found[key] for key in ABILITY_FIELDS if key in found}
 
 
@@ -205,12 +260,17 @@ def keyword_source(fields: dict) -> list[str]:
             continue
         value = fields[key]
         if key == "casts":
-            items = [_cast_source(c) for c in value]
-            joined = f"{items[0]}," if len(items) == 1 else ", ".join(items)
-            lines.append(f"casts=({joined})")
+            lines.append(f"casts={_tuple_source([_cast_source(c) for c in value])}")
+        elif key == "attacks":
+            sets = [f"AttackSet({s.count}, {s.names!r})" for s in value]
+            lines.append(f"attacks={_tuple_source(sets)}")
         else:
             lines.append(f"{key}={value!r}")
     return lines
+
+
+def _tuple_source(items: list[str]) -> str:
+    return f"({items[0]},)" if len(items) == 1 else f"({', '.join(items)})"
 
 
 def _cast_source(cast: MonsterCast) -> str:

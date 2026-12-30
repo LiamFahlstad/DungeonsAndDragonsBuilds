@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import AreaTiming, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -82,6 +82,7 @@ class AdultBronzeDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Repulsion Breath or (B) Spellcasting to cast Guiding Bolt (level 2 version).",
                     casts=(MonsterCast("Guiding Bolt", level=2),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -252,6 +253,7 @@ class AdultGreenDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Mind Spike (level 3 version).",
                     casts=(MonsterCast("Mind Spike", level=3),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -548,6 +550,7 @@ class PurpleWorm(ExtendedCombatantData):
                     name="Multiattack",
                     description="The worm makes one Bite attack and one Tail Stinger attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Tail Stinger",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -673,6 +676,7 @@ class SalamanderInfernoMaster(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The salamander makes two Flame Trident attacks.",
+                    attacks=(AttackSet(2, ("Flame Trident",)),),
                 ),
                 MonsterAbility(
                     name="Flame Trident",
@@ -818,6 +822,7 @@ class VampireUmbralLord(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The vampire makes two attacks, using Grave Strike or Sickening Ray in any combination.",
+                    attacks=(AttackSet(2, ("Grave Strike", "Sickening Ray")),),
                 ),
                 MonsterAbility(
                     name="Grave Strike",

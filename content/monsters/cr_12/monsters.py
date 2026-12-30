@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -97,6 +97,7 @@ class Arcanaloth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The arcanaloth makes three Fiendish Burst attacks. It can replace one attack with a Banishing Claw attack.",
+                    attacks=(AttackSet(3, ("Fiendish Burst",)),),
                 ),
                 MonsterAbility(
                     name="Fiendish Burst",
@@ -233,6 +234,7 @@ class Archmage(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The archmage makes four Arcane Burst attacks.",
+                    attacks=(AttackSet(4, ("Arcane Burst",)),),
                 ),
                 MonsterAbility(
                     name="Arcane Burst",
@@ -342,6 +344,7 @@ class Archpriest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The archpriest makes three Radiant Burst attacks.",
+                    attacks=(AttackSet(3, ("Radiant Burst",)),),
                 ),
                 MonsterAbility(
                     name="Radiant Burst",
@@ -575,6 +578,7 @@ class GithzeraiPsion(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The githzerai makes three Psychic Warp attacks.",
+                    attacks=(AttackSet(3, ("Psychic Warp",)),),
                 ),
                 MonsterAbility(
                     name="Psychic Warp",
@@ -663,6 +667,7 @@ class PirateAdmiral(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The pirate makes three attacks, using Scimitar or Pistol in any combination.",
+                    attacks=(AttackSet(3, ("Scimitar", "Pistol")),),
                 ),
                 MonsterAbility(
                     name="Scimitar",
@@ -777,6 +782,7 @@ class QuestingKnight(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The knight makes three attacks, using Greatsword or Longbow in any combination.",
+                    attacks=(AttackSet(3, ("Greatsword", "Longbow")),),
                 ),
                 MonsterAbility(
                     name="Greatsword",

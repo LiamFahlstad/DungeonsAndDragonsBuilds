@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -86,6 +86,7 @@ class AncientBlackDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Melf's Acid Arrow (level 4 version).",
                     casts=(MonsterCast("Melf's Acid Arrow", level=4),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -221,6 +222,7 @@ class AncientCopperDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Slowing Breath or (B) Spellcasting to cast Mind Spike (level 5 version).",
                     casts=(MonsterCast("Mind Spike", level=5),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -555,6 +557,7 @@ class Lich(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.",
+                    attacks=(AttackSet(3, ("Eldritch Burst", "Paralyzing Touch")),),
                 ),
                 MonsterAbility(
                     name="Eldritch Burst",
@@ -731,6 +734,7 @@ class Solar(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The solar makes two Flying Sword attacks. It can replace one attack with a use of Slaying Bow.",
+                    attacks=(AttackSet(2, ("Flying Sword",)),),
                 ),
                 MonsterAbility(
                     name="Flying Sword",

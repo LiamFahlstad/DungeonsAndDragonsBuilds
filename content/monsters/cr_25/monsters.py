@@ -8,7 +8,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility, AttackSet
 from rules.abilities import Ability
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
@@ -95,6 +95,7 @@ class Colossus(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The colossus makes three attacks, using Slam or Radiant Ray in any combination.",
+                    attacks=(AttackSet(3, ("Slam", "Radiant Ray")),),
                 ),
                 MonsterAbility(
                     name="Slam",

@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -65,6 +65,7 @@ class BanditDeceiver(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The bandit makes three Dagger attacks.",
+                    attacks=(AttackSet(3, ("Dagger",)),),
                 ),
                 MonsterAbility(
                     name="Dagger",
@@ -189,6 +190,7 @@ class BlueSlaad(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The slaad makes three Mutating Claw attacks.",
+                    attacks=(AttackSet(3, ("Mutating Claw",)),),
                 ),
                 MonsterAbility(
                     name="Mutating Claw",
@@ -278,6 +280,7 @@ class CentaurWarden(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The centaur makes two attacks, using Forest Staff or Sun Ray in any combination.",
+                    attacks=(AttackSet(2, ("Forest Staff", "Sun Ray")),),
                 ),
                 MonsterAbility(
                     name="Forest Staff",
@@ -401,7 +404,9 @@ class GiantApe(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The ape makes two Fist attacks."
+                    name="Multiattack",
+                    description="The ape makes two Fist attacks.",
+                    attacks=(AttackSet(2, ("Fist",)),),
                 ),
                 MonsterAbility(
                     name="Fist",
@@ -518,6 +523,7 @@ class GraveyardRevenant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The revenant makes two Suffocate attacks.",
+                    attacks=(AttackSet(2, ("Suffocate",)),),
                 ),
                 MonsterAbility(
                     name="Suffocate",
@@ -621,6 +627,11 @@ class GrickAncient(ExtendedCombatantData):
                     name="Multiattack",
                     description="The grick makes one Beak attack, one Slam attack, and one Tentacles attack.",
                     uses_ability="Beak",
+                    attacks=(
+                        AttackSet(1, ("Beak",)),
+                        AttackSet(1, ("Slam",)),
+                        AttackSet(1, ("Tentacles",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Beak",
@@ -1078,6 +1089,7 @@ class ShieldGuardian(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The guardian makes two Fist attacks.",
+                    attacks=(AttackSet(2, ("Fist",)),),
                 ),
                 MonsterAbility(
                     name="Fist",
@@ -1156,6 +1168,7 @@ class StoneGiant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The giant makes two attacks, using Stone Club or Boulder in any combination.",
+                    attacks=(AttackSet(2, ("Stone Club", "Boulder")),),
                 ),
                 MonsterAbility(
                     name="Stone Club",
@@ -1365,6 +1378,7 @@ class VioletFungusNecrohulk(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The necrohulk makes two Rotting Slam attacks.",
+                    attacks=(AttackSet(2, ("Rotting Slam",)),),
                 ),
                 MonsterAbility(
                     name="Rotting Slam",
@@ -1485,6 +1499,7 @@ class YoungBlackDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -1572,6 +1587,7 @@ class YoungCopperDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Slowing Breath.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",

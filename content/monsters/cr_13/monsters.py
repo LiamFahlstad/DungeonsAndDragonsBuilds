@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import AreaTiming, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -82,6 +82,7 @@ class AdultBrassDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Sleep Breath or (B) Spellcasting to cast Scorching Ray.",
                     casts=(MonsterCast("Scorching Ray"),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -243,6 +244,7 @@ class AdultWhiteDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -427,6 +429,7 @@ class Nalfeshnee(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The nalfeshnee makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -542,6 +545,7 @@ class Rakshasa(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The rakshasa makes three Cursed Touch attacks.",
+                    attacks=(AttackSet(3, ("Cursed Touch",)),),
                 ),
                 MonsterAbility(
                     name="Cursed Touch",
@@ -665,6 +669,7 @@ class ShadowDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -790,6 +795,7 @@ class StormGiant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The giant makes two attacks, using Storm Sword or Thunderbolt in any combination.",
+                    attacks=(AttackSet(2, ("Storm Sword", "Thunderbolt")),),
                 ),
                 MonsterAbility(
                     name="Storm Sword",

@@ -8,7 +8,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from rules.conditions import Condition
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
@@ -85,6 +85,7 @@ class AncientGoldDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Spellcasting to cast Guiding Bolt (level 4 version) or (B) Weakening Breath.",
                     casts=(MonsterCast("Guiding Bolt", level=4),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -242,6 +243,7 @@ class AncientRedDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Scorching Ray (level 3 version).",
                     casts=(MonsterCast("Scorching Ray", level=3),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",

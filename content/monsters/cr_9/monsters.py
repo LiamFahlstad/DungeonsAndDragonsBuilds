@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -72,6 +72,7 @@ class AbominableYeti(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The yeti can use its Chilling Gaze and makes two attacks, using Claw or Ice Throw in any combination.",
+                    attacks=(AttackSet(2, ("Claw", "Ice Throw")),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -212,6 +213,10 @@ class BoneDevil(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The devil makes two Claw attacks and one Infernal Sting attack.",
+                    attacks=(
+                        AttackSet(2, ("Claw",)),
+                        AttackSet(1, ("Infernal Sting",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -318,7 +323,9 @@ class BrazenGorgon(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The gorgon makes two Gore attacks."
+                    name="Multiattack",
+                    description="The gorgon makes two Gore attacks.",
+                    attacks=(AttackSet(2, ("Gore",)),),
                 ),
                 MonsterAbility(
                     name="Gore",
@@ -519,6 +526,7 @@ class CloudGiant(ExtendedCombatantData):
                     name="Multiattack",
                     description="The giant makes two attacks, using Thunderous Mace or Thundercloud in any combination. It can replace one attack with a use of Spellcasting to cast Fog Cloud.",
                     casts=(MonsterCast("Fog Cloud"),),
+                    attacks=(AttackSet(2, ("Thunderous Mace", "Thundercloud")),),
                 ),
                 MonsterAbility(
                     name="Thunderous Mace",
@@ -636,6 +644,7 @@ class FireGiant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.",
+                    attacks=(AttackSet(2, ("Flame Sword", "Hammer Throw")),),
                 ),
                 MonsterAbility(
                     name="Flame Sword",
@@ -866,6 +875,7 @@ class GraySlaad(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The slaad makes two Chaos Claw attacks.",
+                    attacks=(AttackSet(2, ("Chaos Claw",)),),
                 ),
                 MonsterAbility(
                     name="Chaos Claw",
@@ -972,6 +982,7 @@ class Nycaloth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The nycaloth makes two Mercurial Axe attacks.",
+                    attacks=(AttackSet(2, ("Mercurial Axe",)),),
                 ),
                 MonsterAbility(
                     name="Mercurial Axe",
@@ -1055,7 +1066,9 @@ class Treant(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The treant makes two Slam attacks."
+                    name="Multiattack",
+                    description="The treant makes two Slam attacks.",
+                    attacks=(AttackSet(2, ("Slam",)),),
                 ),
                 MonsterAbility(
                     name="Slam",
@@ -1143,6 +1156,7 @@ class YoungBlueDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -1230,6 +1244,7 @@ class YoungSilverDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Paralyzing Breath.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",

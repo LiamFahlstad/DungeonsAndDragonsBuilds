@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -82,6 +82,7 @@ class AncientBrassDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Sleep Breath or (B) Spellcasting to cast Scorching Ray (level 3 version).",
                     casts=(MonsterCast("Scorching Ray", level=3),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -243,6 +244,7 @@ class AncientWhiteDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -448,6 +450,11 @@ class PitFiend(ExtendedCombatantData):
                     name="Multiattack",
                     description="The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack.",
                     uses_ability="Bite",
+                    attacks=(
+                        AttackSet(1, ("Bite",)),
+                        AttackSet(2, ("Devilish Claw",)),
+                        AttackSet(1, ("Fiery Mace",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Bite",

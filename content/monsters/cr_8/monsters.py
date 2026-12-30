@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -67,6 +67,7 @@ class AberrantCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The cultist makes two Tentacle Lash attacks. It can replace any attack with a use of Mind Rot.",
+                    attacks=(AttackSet(2, ("Tentacle Lash",)),),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -196,6 +197,7 @@ class Assassin(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The assassin makes three attacks, using Shortsword or Light Crossbow in any combination.",
+                    attacks=(AttackSet(3, ("Shortsword", "Light Crossbow")),),
                 ),
                 MonsterAbility(
                     name="Shortsword",
@@ -303,6 +305,7 @@ class BerserkerCommander(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The berserker makes three attacks, using Greataxe or Javelin in any combination.",
+                    attacks=(AttackSet(3, ("Greataxe", "Javelin")),),
                 ),
                 MonsterAbility(
                     name="Greataxe",
@@ -541,6 +544,7 @@ class Cloaker(ExtendedCombatantData):
                     name="Multiattack",
                     description="The cloaker makes one Attach attack and two Tail attacks.",
                     uses_ability="Attach",
+                    attacks=(AttackSet(1, ("Attach",)), AttackSet(2, ("Tail",))),
                 ),
                 MonsterAbility(
                     name="Attach",
@@ -657,6 +661,10 @@ class CockatriceRegent(ExtendedCombatantData):
                     name="Multiattack",
                     description="The cockatrice makes one Petrifying Bite attack and two Talons attacks.",
                     uses_ability="Petrifying Bite",
+                    attacks=(
+                        AttackSet(1, ("Petrifying Bite",)),
+                        AttackSet(2, ("Talons",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Petrifying Bite",
@@ -768,6 +776,7 @@ class DeathCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The cultist makes three attacks, using Dread Scythe or Deathly Ray in any combination.",
+                    attacks=(AttackSet(3, ("Dread Scythe", "Deathly Ray")),),
                 ),
                 MonsterAbility(
                     name="Dread Scythe",
@@ -882,6 +891,7 @@ class ElementalCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The cultist makes three attacks, using Elemental Flail or Elemental Claw in any combination.",
+                    attacks=(AttackSet(3, ("Elemental Flail", "Elemental Claw")),),
                 ),
                 MonsterAbility(
                     name="Elemental Flail",
@@ -1004,6 +1014,7 @@ class FiendCultist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The cultist makes three Pact Axe attacks.",
+                    attacks=(AttackSet(3, ("Pact Axe",)),),
                 ),
                 MonsterAbility(
                     name="Pact Axe",
@@ -1088,6 +1099,7 @@ class Fomorian(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The fomorian makes two Stone Club attacks. It can replace one attack with a use of Warping Hex if available.",
+                    attacks=(AttackSet(2, ("Stone Club",)),),
                 ),
                 MonsterAbility(
                     name="Stone Club",
@@ -1174,6 +1186,7 @@ class FrostGiant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The giant makes two attacks, using Frost Axe or Great Bow in any combination.",
+                    attacks=(AttackSet(2, ("Frost Axe", "Great Bow")),),
                 ),
                 MonsterAbility(
                     name="Frost Axe",
@@ -1275,6 +1288,7 @@ class GithyankiKnight(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The githyanki makes three Silver Sword attacks. It can replace one attack with a use of Spellcasting to cast Telekinesis if available.",
+                    attacks=(AttackSet(3, ("Silver Sword",)),),
                 ),
                 MonsterAbility(
                     name="Silver Sword",
@@ -1368,6 +1382,7 @@ class GnollDemoniac(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The gnoll makes two Abyssal Strike attacks.",
+                    attacks=(AttackSet(2, ("Abyssal Strike",)),),
                 ),
                 MonsterAbility(
                     name="Abyssal Strike",
@@ -1490,6 +1505,7 @@ class GreenSlaad(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The slaad makes three Chaos Staff attacks.",
+                    attacks=(AttackSet(3, ("Chaos Staff",)),),
                 ),
                 MonsterAbility(
                     name="Chaos Staff",
@@ -1598,6 +1614,7 @@ class Hezrou(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The hezrou makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -1774,6 +1791,7 @@ class SphinxOfSecrets(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The sphinx makes three Claw attacks. It can replace one attack with a use of Curse of the Riddle.",
+                    attacks=(AttackSet(3, ("Claw",)),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -1882,6 +1900,7 @@ class SpiritNaga(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The naga makes three attacks, using Bite or Necrotic Ray in any combination.",
+                    attacks=(AttackSet(3, ("Bite", "Necrotic Ray")),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -1986,6 +2005,7 @@ class ThrikreenPsion(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The thri-kreen makes three Psionic Lance attacks.",
+                    attacks=(AttackSet(3, ("Psionic Lance",)),),
                 ),
                 MonsterAbility(
                     name="Psionic Lance",
@@ -2062,6 +2082,7 @@ class TyrannosaurusRex(ExtendedCombatantData):
                     name="Multiattack",
                     description="The tyrannosaurus makes one Bite attack and one Tail attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Tail",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -2181,6 +2202,7 @@ class VampireNightbringer(ExtendedCombatantData):
                     name="Multiattack",
                     description="The vampire makes one Bite attack and one Shadow Strike attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Shadow Strike",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -2282,6 +2304,7 @@ class YoungBronzeDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Repulsion Breath.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2388,6 +2411,7 @@ class YoungGreenDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",

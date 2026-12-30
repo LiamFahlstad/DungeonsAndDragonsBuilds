@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -77,6 +77,7 @@ class AdultBlueDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Shatter.",
                     casts=(MonsterCast("Shatter"),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -202,6 +203,7 @@ class AdultSilverDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Paralyzing Breath or (B) Spellcasting to cast Ice Knife.",
                     casts=(MonsterCast("Ice Knife"),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -357,6 +359,7 @@ class GithyankiDracomancer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The githyanki makes three Draconic Strike attacks.",
+                    attacks=(AttackSet(3, ("Draconic Strike",)),),
                 ),
                 MonsterAbility(
                     name="Draconic Strike",
@@ -602,6 +605,7 @@ class IronGolem(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.",
+                    attacks=(AttackSet(2, ("Bladed Arm", "Fiery Bolt")),),
                 ),
                 MonsterAbility(
                     name="Bladed Arm",

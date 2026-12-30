@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import AreaSight, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -74,7 +74,9 @@ class AnimatedArmor(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The armor makes two Slam attacks."
+                    name="Multiattack",
+                    description="The armor makes two Slam attacks.",
+                    attacks=(AttackSet(2, ("Slam",)),),
                 ),
                 MonsterAbility(
                     name="Slam",
@@ -244,6 +246,7 @@ class BrownBear(ExtendedCombatantData):
                     name="Multiattack",
                     description="The bear makes one Bite attack and one Claw attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Claw",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -528,6 +531,7 @@ class DeathDog(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The death dog makes two Bite attacks.",
+                    attacks=(AttackSet(2, ("Bite",)),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -1000,7 +1004,9 @@ class Ghoul(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The ghoul makes two Bite attacks."
+                    name="Multiattack",
+                    description="The ghoul makes two Bite attacks.",
+                    attacks=(AttackSet(2, ("Bite",)),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -1108,7 +1114,9 @@ class GiantEagle(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The eagle makes two Rend attacks."
+                    name="Multiattack",
+                    description="The eagle makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -1610,6 +1618,7 @@ class GoblinBoss(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The goblin makes two attacks, using Scimitar or Shortbow in any combination.",
+                    attacks=(AttackSet(2, ("Scimitar", "Shortbow")),),
                 ),
                 MonsterAbility(
                     name="Scimitar",
@@ -1787,6 +1796,7 @@ class Hippogriff(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The hippogriff makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2052,6 +2062,7 @@ class LacedonGhoul(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The ghoul makes two Icy Bite attacks.",
+                    attacks=(AttackSet(2, ("Icy Bite",)),),
                 ),
                 MonsterAbility(
                     name="Icy Bite",
@@ -2173,6 +2184,7 @@ class Lion(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The lion makes two Rend attacks. It can replace one of these attacks with a use of Roar.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2499,6 +2511,7 @@ class Pirate(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The pirate makes two Dagger attacks. It can replace one of these attacks with a use of Enthralling Panache.",
+                    attacks=(AttackSet(2, ("Dagger",)),),
                 ),
                 MonsterAbility(
                     name="Dagger",
@@ -3420,6 +3433,7 @@ class ThrikreenMarauder(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The thri-kreen makes two attacks, using Gythka or Chatkcha in any combination.",
+                    attacks=(AttackSet(2, ("Gythka", "Chatkcha")),),
                 ),
                 MonsterAbility(
                     name="Gythka",
@@ -3593,6 +3607,7 @@ class YuantiInfiltrator(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The yuan-ti makes two Scimitar attacks.",
+                    attacks=(AttackSet(2, ("Scimitar",)),),
                 ),
                 MonsterAbility(
                     name="Scimitar",

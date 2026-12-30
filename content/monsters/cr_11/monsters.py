@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -69,6 +69,7 @@ class BanditCrimeLord(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The bandit makes three attacks, using Scimitar or Pistol in any combination.",
+                    attacks=(AttackSet(3, ("Scimitar", "Pistol")),),
                 ),
                 MonsterAbility(
                     name="Scimitar",
@@ -435,6 +436,7 @@ class DeathKnightAspirant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The aspirant makes three Dread Blade attacks.",
+                    attacks=(AttackSet(3, ("Dread Blade",)),),
                 ),
                 MonsterAbility(
                     name="Dread Blade",
@@ -555,6 +557,7 @@ class Djinni(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The djinni makes three attacks, using Storm Blade or Storm Bolt in any combination.",
+                    attacks=(AttackSet(3, ("Storm Blade", "Storm Bolt")),),
                 ),
                 MonsterAbility(
                     name="Storm Blade",
@@ -701,6 +704,7 @@ class Efreeti(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The efreeti makes three attacks, using Heated Blade or Hurl Flame in any combination.",
+                    attacks=(AttackSet(3, ("Heated Blade", "Hurl Flame")),),
                 ),
                 MonsterAbility(
                     name="Heated Blade",
@@ -813,6 +817,7 @@ class HornedDevil(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The devil makes three attacks, using Searing Fork or Hurl Flame in any combination. It can replace one attack with a use of Infernal Tail.",
+                    attacks=(AttackSet(3, ("Searing Fork", "Hurl Flame")),),
                 ),
                 MonsterAbility(
                     name="Searing Fork",
@@ -932,6 +937,7 @@ class Marid(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The marid makes three Aquatic Lash attacks.",
+                    attacks=(AttackSet(3, ("Aquatic Lash",)),),
                 ),
                 MonsterAbility(
                     name="Aquatic Lash",
@@ -1059,6 +1065,7 @@ class MindFlayerArcanist(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The mind flayer makes three Arcane Tentacles attacks.",
+                    attacks=(AttackSet(3, ("Arcane Tentacles",)),),
                 ),
                 MonsterAbility(
                     name="Arcane Tentacles",
@@ -1279,6 +1286,7 @@ class Roc(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The roc makes two Beak attacks. It can replace one attack with a Talons attack.",
+                    attacks=(AttackSet(2, ("Beak",)),),
                 ),
                 MonsterAbility(
                     name="Beak",
@@ -1401,6 +1409,7 @@ class SphinxOfLore(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The sphinx makes three Claw attacks.",
+                    attacks=(AttackSet(3, ("Claw",)),),
                 ),
                 MonsterAbility(
                     name="Claw",

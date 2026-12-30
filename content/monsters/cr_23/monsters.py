@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -78,6 +78,7 @@ class AncientBlueDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Shatter (level 3 version).",
                     casts=(MonsterCast("Shatter", level=3),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -203,6 +204,7 @@ class AncientSilverDragon(ExtendedCombatantData):
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace one attack with a use of (A) Paralyzing Breath or (B) Spellcasting to cast Ice Knife (level 2 version).",
                     casts=(MonsterCast("Ice Knife", level=2),),
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -441,6 +443,7 @@ class Empyrean(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The empyrean makes two attacks, using Sacred Weapon or Divine Ray in any combination.",
+                    attacks=(AttackSet(2, ("Sacred Weapon", "Divine Ray")),),
                 ),
                 MonsterAbility(
                     name="Sacred Weapon",

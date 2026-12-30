@@ -19,7 +19,16 @@ from pathlib import Path
 
 from tools.spell_class_converter import effect_import_lines
 from content.monsters.tiers import MONSTERS_DIR, cr_to_tier, tier_folder_name
-from tools.monsters.monster_enum_format import format_ability_list, format_ability_scores, format_condition_list, format_damage_entries, format_skills, parse_creature_type, parse_monster_type, parse_speed
+from tools.monsters.monster_enum_format import (
+    format_ability_list,
+    format_ability_scores,
+    format_condition_list,
+    format_damage_entries,
+    format_skills,
+    parse_creature_type,
+    parse_monster_type,
+    parse_speed,
+)
 from engine.creatures.monster_stat_text import (
     SENSE_FIELDS,
     SPEED_FIELDS,
@@ -181,11 +190,13 @@ _HEADER_NAMES = frozenset(
 def file_header(class_codes: list[str]) -> str:
     """A tier's monsters.py up to its first class: the generated note and
     the imports its classes use. MonsterCast is imported when a class casts
-    a spell, and the combat effects' names (CombatEffect, EffectRoll, ...)
+    a spell, AttackSet when a Multiattack's attacks are fields, and the combat effects' names (CombatEffect, EffectRoll, ...)
     when a class has them."""
     ability_names = ["MonsterAbility"]
     if any("MonsterCast(" in code for code in class_codes):
         ability_names.append("MonsterCast")
+    if any("AttackSet(" in code for code in class_codes):
+        ability_names.append("AttackSet")
     lines = [
         "from rules.abilities import Ability, Skill",
         "from rules.conditions import Condition",

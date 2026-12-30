@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility, AttackSet
 from combat_effects.combat_effect import (
     CombatCondition,
     CombatDamage,
@@ -90,6 +90,10 @@ class Balor(ExtendedCombatantData):
                     name="Multiattack",
                     description="The balor makes one Flame Whip attack and one Lightning Blade attack.",
                     uses_ability="Flame Whip",
+                    attacks=(
+                        AttackSet(1, ("Flame Whip",)),
+                        AttackSet(1, ("Lightning Blade",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Flame Whip",

@@ -8,7 +8,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility
+from engine.creatures.monster_abilities import MonsterAbility, AttackSet
 from rules.abilities import Ability
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
@@ -97,6 +97,7 @@ class Demilich(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The demilich makes three Necrotic Burst attacks.",
+                    attacks=(AttackSet(3, ("Necrotic Burst",)),),
                 ),
                 MonsterAbility(
                     name="Necrotic Burst",

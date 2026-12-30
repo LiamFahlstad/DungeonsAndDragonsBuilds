@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import AreaSight, CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -77,6 +77,7 @@ class AzerPyromancer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The azer makes two Flame Burst attacks.",
+                    attacks=(AttackSet(2, ("Flame Burst",)),),
                 ),
                 MonsterAbility(
                     name="Flame Burst",
@@ -267,6 +268,11 @@ class Chimera(ExtendedCombatantData):
                     name="Multiattack",
                     description="The chimera makes one Ram attack, one Bite attack, and one Claw attack. It can replace the Claw attack with a use of Fire Breath if available.",
                     uses_ability="Ram",
+                    attacks=(
+                        AttackSet(1, ("Ram",)),
+                        AttackSet(1, ("Bite",)),
+                        AttackSet(1, ("Claw",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -385,6 +391,7 @@ class CyclopsSentry(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The cyclops makes two attacks, using Stone Club or Rock in any combination.",
+                    attacks=(AttackSet(2, ("Stone Club", "Rock")),),
                 ),
                 MonsterAbility(
                     name="Stone Club",
@@ -495,6 +502,7 @@ class Drider(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The drider makes three attacks, using Foreleg or Poison Burst in any combination.",
+                    attacks=(AttackSet(3, ("Foreleg", "Poison Burst")),),
                 ),
                 MonsterAbility(
                     name="Foreleg",
@@ -677,6 +685,7 @@ class GhastGravecaller(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The ghast makes two Horrific Necrosis attacks. It can replace one attack with a Claw attack.",
+                    attacks=(AttackSet(2, ("Horrific Necrosis",)),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -799,6 +808,7 @@ class GiantSquid(ExtendedCombatantData):
                     name="Multiattack",
                     description="The squid makes one Bite attack and one Tentacle attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Tentacle",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -902,6 +912,7 @@ class GithzeraiZerth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The githzerai makes two Psi Strike attacks.",
+                    attacks=(AttackSet(2, ("Psi Strike",)),),
                 ),
                 MonsterAbility(
                     name="Psi Strike",
@@ -1004,6 +1015,7 @@ class HobgoblinWarlord(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The hobgoblin makes three attacks, using Javelin or Longsword in any combination.",
+                    attacks=(AttackSet(3, ("Javelin", "Longsword")),),
                 ),
                 MonsterAbility(
                     name="Javelin",
@@ -1117,6 +1129,7 @@ class InvisibleStalker(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The stalker makes three Wind Swipe attacks. It can replace one attack with a use of Vortex.",
+                    attacks=(AttackSet(3, ("Wind Swipe",)),),
                 ),
                 MonsterAbility(
                     name="Wind Swipe",
@@ -1211,6 +1224,7 @@ class KuotoaArchpriest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The kuo-toa makes three Strange Scepter attacks.",
+                    attacks=(AttackSet(3, ("Strange Scepter",)),),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -1298,6 +1312,7 @@ class Mage(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The mage makes three Arcane Burst attacks.",
+                    attacks=(AttackSet(3, ("Arcane Burst",)),),
                 ),
                 MonsterAbility(
                     name="Arcane Burst",
@@ -1392,6 +1407,7 @@ class Mammoth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The mammoth makes two Gore attacks.",
+                    attacks=(AttackSet(2, ("Gore",)),),
                 ),
                 MonsterAbility(
                     name="Gore",
@@ -1608,6 +1624,7 @@ class MerfolkWavebender(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The merfolk makes two Aquatic Burst attacks.",
+                    attacks=(AttackSet(2, ("Aquatic Burst",)),),
                 ),
                 MonsterAbility(
                     name="Aquatic Burst",
@@ -1717,6 +1734,7 @@ class PerformerMaestro(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The performer makes three Rapier attacks.",
+                    attacks=(AttackSet(3, ("Rapier",)),),
                 ),
                 MonsterAbility(
                     name="Rapier",
@@ -1824,6 +1842,7 @@ class PirateCaptain(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The pirate makes three attacks, using Rapier or Pistol in any combination.",
+                    attacks=(AttackSet(3, ("Rapier", "Pistol")),),
                 ),
                 MonsterAbility(
                     name="Rapier",
@@ -1937,6 +1956,7 @@ class SatyrRevelmaster(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The satyr makes three Prance attacks.",
+                    attacks=(AttackSet(3, ("Prance",)),),
                 ),
                 MonsterAbility(
                     name="Prance",
@@ -2057,7 +2077,9 @@ class Vrock(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The vrock makes two Shred attacks."
+                    name="Multiattack",
+                    description="The vrock makes two Shred attacks.",
+                    attacks=(AttackSet(2, ("Shred",)),),
                 ),
                 MonsterAbility(
                     name="Shred",
@@ -2169,6 +2191,7 @@ class Wyvern(ExtendedCombatantData):
                     name="Multiattack",
                     description="The wyvern makes one Bite attack and one Sting attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Sting",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -2267,6 +2290,7 @@ class YoungBrassDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks. It can replace two attacks with a use of Sleep Breath.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2379,6 +2403,7 @@ class YoungWhiteDragon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The dragon makes three Rend attacks.",
+                    attacks=(AttackSet(3, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",

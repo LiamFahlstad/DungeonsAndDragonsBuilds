@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -462,6 +462,7 @@ class BanditCaptain(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The bandit makes two attacks, using Scimitar and Pistol in any combination.",
+                    attacks=(AttackSet(2, ("Scimitar", "Pistol")),),
                 ),
                 MonsterAbility(
                     name="Scimitar",
@@ -619,7 +620,9 @@ class BlackDragonWyrmling(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -711,7 +714,9 @@ class BronzeDragonWyrmling(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -950,6 +955,7 @@ class CentaurTrooper(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The centaur makes two attacks, using Pike or Longbow in any combination.",
+                    attacks=(AttackSet(2, ("Pike", "Longbow")),),
                 ),
                 MonsterAbility(
                     name="Pike",
@@ -1128,6 +1134,7 @@ class Druid(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The druid makes two attacks, using Vine Staff or Verdant Wisp in any combination.",
+                    attacks=(AttackSet(2, ("Vine Staff", "Verdant Wisp")),),
                 ),
                 MonsterAbility(
                     name="Vine Staff",
@@ -1232,6 +1239,7 @@ class Ettercap(ExtendedCombatantData):
                     name="Multiattack",
                     description="The ettercap makes one Bite attack and one Claw attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Claw",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -1463,6 +1471,7 @@ class Gargoyle(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The gargoyle makes two Claw attacks.",
+                    attacks=(AttackSet(2, ("Claw",)),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -2092,6 +2101,7 @@ class GithzeraiMonk(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The githzerai makes two Psi Strike attacks.",
+                    attacks=(AttackSet(2, ("Psi Strike",)),),
                 ),
                 MonsterAbility(
                     name="Psi Strike",
@@ -2279,7 +2289,9 @@ class GreenDragonWyrmling(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2365,6 +2377,7 @@ class Grick(ExtendedCombatantData):
                     name="Multiattack",
                     description="The grick makes one Beak attack and one Tentacles attack.",
                     uses_ability="Beak",
+                    attacks=(AttackSet(1, ("Beak",)), AttackSet(1, ("Tentacles",))),
                 ),
                 MonsterAbility(
                     name="Beak",
@@ -2455,6 +2468,7 @@ class Griffon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The griffon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2714,6 +2728,7 @@ class LizardfolkGeomancer(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The lizardfolk makes two Earth Burst attacks.",
+                    attacks=(AttackSet(2, ("Earth Burst",)),),
                 ),
                 MonsterAbility(
                     name="Earth Burst",
@@ -2891,6 +2906,7 @@ class Merrow(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination.",
+                    attacks=(AttackSet(2, ("Bite", "Claw", "Harpoon")),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -3294,7 +3310,9 @@ class Nothic(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The nothic makes two Claw attacks."
+                    name="Multiattack",
+                    description="The nothic makes two Claw attacks.",
+                    attacks=(AttackSet(2, ("Claw",)),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -3698,6 +3716,7 @@ class Peryton(ExtendedCombatantData):
                     name="Multiattack",
                     description="The peryton makes one Gore attack and one Talons attack.",
                     uses_ability="Gore",
+                    attacks=(AttackSet(1, ("Gore",)), AttackSet(1, ("Talons",))),
                 ),
                 MonsterAbility(
                     name="Gore",
@@ -3850,7 +3869,9 @@ class PolarBear(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The bear makes two Rend attacks."
+                    name="Multiattack",
+                    description="The bear makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -4032,6 +4053,7 @@ class Priest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The priest makes two attacks, using Mace or Radiant Flame in any combination.",
+                    attacks=(AttackSet(2, ("Mace", "Radiant Flame")),),
                 ),
                 MonsterAbility(
                     name="Mace",
@@ -4141,6 +4163,7 @@ class Quaggoth(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The quaggoth makes two Claw attacks.",
+                    attacks=(AttackSet(2, ("Claw",)),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -4278,7 +4301,9 @@ class SabertoothedTiger(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The tiger makes two Rend attacks."
+                    name="Multiattack",
+                    description="The tiger makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -4368,6 +4393,7 @@ class SahuaginPriest(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The sahuagin makes two Spectral Jaws attacks.",
+                    attacks=(AttackSet(2, ("Spectral Jaws",)),),
                 ),
                 MonsterAbility(
                     name="Spectral Jaws",
@@ -4548,7 +4574,9 @@ class SilverDragonWyrmling(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -4666,6 +4694,7 @@ class SpinedDevil(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The devil makes two attacks, using Infernal Fork and Tail Spine in any combination.",
+                    attacks=(AttackSet(2, ("Infernal Fork", "Tail Spine")),),
                 ),
                 MonsterAbility(
                     name="Infernal Fork",
@@ -4930,6 +4959,7 @@ class Wererat(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The wererat makes two attacks, using Scratch or Hand Crossbow in any combination. It can replace one attack with a Bite attack.",
+                    attacks=(AttackSet(2, ("Scratch", "Hand Crossbow")),),
                 ),
                 MonsterAbility(
                     name="Bite (Rat or Hybrid Form Only)",
@@ -5054,7 +5084,9 @@ class WhiteDragonWyrmling(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",

@@ -1,5 +1,6 @@
 """A stat-block ability's recharge, uses per day, legendary cost, turn-start
-sentence, the spells it casts and the ability it uses: the MonsterAbility
+sentence, the spells it casts, the ability it uses and the attacks its
+Multiattack makes: the MonsterAbility
 fields the combat UI acts on, and the reader that fills them from the text
 where stat blocks are written (engine/creatures/monster_ability_text.py,
 Notes/active/explicit-attributes-plan.md Phase 4.2)."""
@@ -12,11 +13,12 @@ from combat.fight.monster_actions import (
 from combat.fight.monster_effect_text import read_ability_fields
 from combat.fight.new_combatant import combatant_from_stat_block
 from tools.monsters.monster_enum_format import format_ability_list
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import AttackSet, MonsterAbility, MonsterCast
 from engine.creatures.monster_ability_text import (
     ABILITY_FIELDS,
     DEFAULTS,
     keyword_source,
+    read_attacks,
     read_casts,
     read_costs,
     read_turn_start,
@@ -142,6 +144,72 @@ def test_the_generator_writes_the_fields():
     assert "recharge=5, casts=(MonsterCast('Fear'),)" in written
 
 
+def test_the_generator_writes_a_multiattacks_attacks():
+    multiattack = {
+        "name": "Multiattack",
+        "description": "The troll makes one Bite attack and two Claw attacks.",
+    }
+    monster = {
+        "actions": [
+            multiattack,
+            {"name": "Bite", "description": "It bites."},
+            {"name": "Claw", "description": "It claws."},
+        ]
+    }
+    written = format_ability_list(monster["actions"], "actions", monster)
+    assert "attacks=(AttackSet(1, ('Bite',)), AttackSet(2, ('Claw',)))" in written
+
+
+TROLL_ATTACKS = {"bite", "claw", "harpoon", "rend", "roar"}
+
+
+def test_the_attacks_a_multiattack_makes():
+    rend, claw = AttackSet(2, ("Rend",)), AttackSet(2, ("Claw",))
+    bite = AttackSet(1, ("Bite",))
+    for text, attacks in {
+        "The troll makes two Rend attacks.": (rend,),
+        "The troll makes one Bite attack and two Claw attacks.": (bite, claw),
+        "The troll makes one Bite attack, two Claw attacks, and two Rend attacks.": (
+            (bite, claw, rend)
+        ),
+        "The troll makes two attacks, using Bite or Claw in any combination.": (
+            (AttackSet(2, ("Bite", "Claw")),)
+        ),
+        "The troll makes three attacks, using Bite, Claw, or Harpoon in any"
+        " combination.": (AttackSet(3, ("Bite", "Claw", "Harpoon")),),
+        # It may, but needn't, replace one.
+        "The troll makes two Rend attacks. It can replace one attack with a use of"
+        " Roar.": (rend,),
+    }.items():
+        assert read_attacks("Multiattack", text, TROLL_ATTACKS) == attacks, text
+
+
+def test_a_multiattack_that_does_more_than_attack_gives_no_attacks():
+    for text in (
+        "The troll makes two Rend attacks and uses Roar.",
+        "The troll uses Roar and makes two Rend attacks.",
+        "The troll makes two attacks, using Bite or Claw in any combination. It"
+        " also uses Roar.",
+        "The troll makes two Bite or Claw attacks.",
+        "The troll makes two Claw attacks, or it makes three Rend attacks.",
+        "The troll uses Roar twice.",
+        "The troll makes as many Bite attacks as it has heads.",
+        "The troll makes two Tail attacks.",  # it has no Tail
+    ):
+        assert read_attacks("Multiattack", text, TROLL_ATTACKS) == (), text
+
+
+def test_only_a_multiattack_makes_attacks():
+    text = "The troll makes two Rend attacks."
+    assert read_attacks("Frenzy", text, TROLL_ATTACKS) == ()
+
+
+# Whose Multiattack is worded unlike any other: a count for each range of Hit
+# Points. Its attacks are written by hand (tests/engine/creatures/
+# test_attack_sets.py).
+ATTACKS_BY_HIT_POINTS = {"Accursed Group (3)", "Accursed Group (5)"}
+
+
 def test_every_abilitys_fields_say_what_its_text_says():
     """The fight reads the fields; the name and text are shown. An ability
     whose text gives a recharge, uses, cost, spell, ... must have the field
@@ -153,6 +221,8 @@ def test_every_abilitys_fields_say_what_its_text_says():
             for ability in char.get(section) or []:
                 said = {**DEFAULTS, **read_ability_fields(char, ability, section)}
                 has = {name: getattr(ability, name) for name in ABILITY_FIELDS}
+                if monster.combatant_type in ATTACKS_BY_HIT_POINTS:
+                    said["attacks"] = ability.attacks
                 if has != said:
                     wrong[f"{monster.combatant_type}: {ability.name}"] = {
                         k: (has[k], said[k]) for k in said if has[k] != said[k]

@@ -9,7 +9,7 @@ from engine.creatures.combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
-from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
+from engine.creatures.monster_abilities import MonsterAbility, MonsterCast, AttackSet
 from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.combat_effect import (
     CombatCondition,
@@ -162,6 +162,7 @@ class Archelon(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The archelon makes two Bite attacks.",
+                    attacks=(AttackSet(2, ("Bite",)),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -466,6 +467,7 @@ class BoneNaga(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The naga makes two Bite attacks. It can replace any attack with a use of Serpentine Gaze.",
+                    attacks=(AttackSet(2, ("Bite",)),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -582,6 +584,7 @@ class BullywugBogSage(ExtendedCombatantData):
                     name="Multiattack",
                     description="The bullywug makes two Bog Staff attacks. It can replace any attack with a use of Spellcasting to cast Ray of Sickness.",
                     casts=(MonsterCast("Ray of Sickness"),),
+                    attacks=(AttackSet(2, ("Bog Staff",)),),
                 ),
                 MonsterAbility(
                     name="Bog Staff",
@@ -905,6 +908,7 @@ class Elephant(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The elephant makes two Gore attacks.",
+                    attacks=(AttackSet(2, ("Gore",)),),
                 ),
                 MonsterAbility(
                     name="Gore",
@@ -1005,6 +1009,10 @@ class Ettin(ExtendedCombatantData):
                     name="Multiattack",
                     description="The ettin makes one Battleaxe attack and one Morningstar attack.",
                     uses_ability="Battleaxe",
+                    attacks=(
+                        AttackSet(1, ("Battleaxe",)),
+                        AttackSet(1, ("Morningstar",)),
+                    ),
                 ),
                 MonsterAbility(
                     name="Battleaxe",
@@ -1123,6 +1131,7 @@ class Flameskull(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The flameskull makes two Fire Ray attacks.",
+                    attacks=(AttackSet(2, ("Fire Ray",)),),
                 ),
                 MonsterAbility(
                     name="Fire Ray",
@@ -1231,6 +1240,7 @@ class Ghost(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The ghost makes two Withering Touch attacks.",
+                    attacks=(AttackSet(2, ("Withering Touch",)),),
                 ),
                 MonsterAbility(
                     name="Withering Touch",
@@ -1345,6 +1355,7 @@ class GnollFangOfYeenoghu(ExtendedCombatantData):
                     name="Multiattack",
                     description="The gnoll makes one Bite attack and two Bone Flail attacks.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(2, ("Bone Flail",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -1446,6 +1457,7 @@ class GuardCaptain(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The guard makes two attacks, using Javelin or Longsword in any combination.",
+                    attacks=(AttackSet(2, ("Javelin", "Longsword")),),
                 ),
                 MonsterAbility(
                     name="Javelin",
@@ -1549,6 +1561,7 @@ class HelmedHorror(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The helmed horror makes two Arcane Sword attacks.",
+                    attacks=(AttackSet(2, ("Arcane Sword",)),),
                 ),
                 MonsterAbility(
                     name="Arcane Sword",
@@ -1623,6 +1636,7 @@ class Hippopotamus(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The hippopotamus makes two Bite attacks.",
+                    attacks=(AttackSet(2, ("Bite",)),),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -1706,6 +1720,7 @@ class Incubus(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The incubus makes two Restless Touch attacks.",
+                    attacks=(AttackSet(2, ("Restless Touch",)),),
                 ),
                 MonsterAbility(
                     name="Restless Touch",
@@ -1814,7 +1829,9 @@ class JuvenileShadowDragon(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -1905,6 +1922,7 @@ class Lamia(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The lamia makes two Claw attacks. It can replace one attack with a use of Corrupting Touch.",
+                    attacks=(AttackSet(2, ("Claw",)),),
                 ),
                 MonsterAbility(
                     name="Claw",
@@ -2010,6 +2028,7 @@ class LizardfolkSovereign(ExtendedCombatantData):
                     name="Multiattack",
                     description="The lizardfolk makes one Bite attack and one Earthen Maul attack.",
                     uses_ability="Bite",
+                    attacks=(AttackSet(1, ("Bite",)), AttackSet(1, ("Earthen Maul",))),
                 ),
                 MonsterAbility(
                     name="Bite",
@@ -2111,7 +2130,9 @@ class RedDragonWyrmling(ExtendedCombatantData):
             traits=[],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The dragon makes two Rend attacks."
+                    name="Multiattack",
+                    description="The dragon makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2435,7 +2456,9 @@ class SwarmOfDretches(ExtendedCombatantData):
             ],
             actions=[
                 MonsterAbility(
-                    name="Multiattack", description="The swarm makes two Rend attacks."
+                    name="Multiattack",
+                    description="The swarm makes two Rend attacks.",
+                    attacks=(AttackSet(2, ("Rend",)),),
                 ),
                 MonsterAbility(
                     name="Rend",
@@ -2513,6 +2536,7 @@ class ToughBoss(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The tough makes two attacks, using Warhammer or Heavy Crossbow in any combination.",
+                    attacks=(AttackSet(2, ("Warhammer", "Heavy Crossbow")),),
                 ),
                 MonsterAbility(
                     name="Warhammer",
@@ -2594,6 +2618,7 @@ class Wereboar(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The wereboar makes two attacks, using Javelin or Tusk in any combination. It can replace one attack with a Gore attack.",
+                    attacks=(AttackSet(2, ("Javelin", "Tusk")),),
                 ),
                 MonsterAbility(
                     name="Gore (Boar or Hybrid Form Only)",
@@ -2715,6 +2740,7 @@ class Weretiger(ExtendedCombatantData):
                 MonsterAbility(
                     name="Multiattack",
                     description="The weretiger makes two attacks, using Scratch or Longbow in any combination. It can replace one attack with a Bite attack.",
+                    attacks=(AttackSet(2, ("Scratch", "Longbow")),),
                 ),
                 MonsterAbility(
                     name="Bite (Tiger or Hybrid Form Only)",
