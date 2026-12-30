@@ -25,7 +25,6 @@ from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import (
     MeleeAttack,
     MonsterAbility,
-    Multiattack,
     SavingThrowEffect,
     SpeciesTrait,
 )
@@ -43,32 +42,6 @@ _DAMAGE_HIT_RE = re.compile(r"Hit:\s*(\d+)")
 
 
 _SAVE_DC_RE = re.compile(r"DC\s*(\d+)")
-
-
-# Leading count word/digit in a Multiattack's `attacks_text` (e.g. "two Rend
-# attacks" -> 2, "three attacks, using ..." -> 3) -- see _multiattack_count.
-# This is a heuristic over free text and only reads the first count it finds,
-# so mixed phrasing like "one Bite attack and uses Antennae twice" under-counts
-# (reads 1, not "however many attacks that implies"); good enough for a rough
-# damage-per-round estimate, not exact.
-_MULTIATTACK_COUNT_WORDS = {
-    "once": 1,
-    "one": 1,
-    "twice": 2,
-    "two": 2,
-    "thrice": 3,
-    "three": 3,
-    "four": 4,
-    "five": 5,
-    "six": 6,
-    "seven": 7,
-    "eight": 8,
-}
-
-
-_MULTIATTACK_COUNT_RE = re.compile(
-    r"\b(" + "|".join(_MULTIATTACK_COUNT_WORDS) + r"|\d+)\b", re.IGNORECASE
-)
 
 
 def cr_key(cr: str) -> float:
@@ -138,20 +111,13 @@ def _avg_ability_value(instance, value_fn):
     return sum(values) / len(values) if values else None
 
 
-def _multiattack_count(instance):
-    """Total attacks-per-round implied by a Multiattack action's
-    attacks_text (e.g. "two Rend attacks" -> 2), or None when there's no
-    Multiattack action or its phrasing doesn't parse -- see the heuristic
-    note by _MULTIATTACK_COUNT_WORDS above."""
-    for ability in instance.actions or []:
-        if isinstance(ability, Multiattack):
-            m = _MULTIATTACK_COUNT_RE.search(ability.attacks_text)
-            if not m:
-                return None
-            token = m.group(1).lower()
-            return _MULTIATTACK_COUNT_WORDS.get(token) or (
-                int(token) if token.isdigit() else None
-            )
+def _multiattack_count(block: ExtendedCombatantData) -> int | None:
+    """How many attacks its Multiattack makes at full Hit Points
+    (MonsterAbility.attacks), or None when it has no Multiattack or one whose
+    attacks aren't in its fields."""
+    for ability in block.actions or []:
+        if ability.attacks:
+            return sum(attack_set.count for attack_set in ability.attacks)
     return None
 
 
@@ -159,8 +125,9 @@ def _damage_per_round(instance):
     """Multiattack-aware damage estimate: average per-hit damage across the
     monster's attack actions, scaled by its Multiattack count when present
     (e.g. two Rend attacks averaging 9 damage each -> ~18/round). Falls back
-    to the plain per-hit average (same as "dmg") when there's no parseable
-    Multiattack action, so a single-attack monster's dpr equals its dmg."""
+    to the plain per-hit average (same as "dmg") when it has no Multiattack
+    whose attacks are in its fields, so a single-attack monster's dpr equals
+    its dmg."""
     avg_hit = _avg_ability_value(instance, _ability_damage_value)
     if avg_hit is None:
         return None
@@ -220,8 +187,8 @@ class Attribute:
 
 
 # Damage per hit and per round aren't scored: they're read off free ability
-# text by a regex where an ability has no structured damage, and swing with
-# how a Multiattack is phrased, so they're shown but don't drive the score.
+# text by a regex where an ability has no structured damage, and a
+# Multiattack that isn't in its fields counts as one attack, so they're shown but don't drive the score.
 ATTRIBUTES = (
     Attribute("hp", "HP", _fixed_hp),
     Attribute("ac", "AC", lambda block: block.ac),
