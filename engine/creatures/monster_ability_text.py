@@ -88,7 +88,7 @@ _ATTACKS_OF_ANY = re.compile(
 )
 _LISTED = re.compile(r", (?:and |or )?| and | or ")
 _ATTACKS_JOINED = re.compile(r", (?:and )?| and ")
-_CAN_REPLACE = re.compile(r"\S+(?: \S+)? can replace ")
+_CAN_REPLACE = re.compile(r"\S+(?: \S+)? can replace [^.]+\.?")
 _NAME_ALONE = re.compile(r"\s*\(.*")
 
 SpellNamed = Callable[[str], "str | None"]
@@ -194,7 +194,7 @@ def read_attacks(
     if name_alone(name) != "Multiattack":
         return ()
     makes, _, more = description.partition(". ")
-    if more and not _CAN_REPLACE.match(more):
+    if more and not _CAN_REPLACE.fullmatch(more):
         return ()
     who, _, attacks = makes.rstrip(".").partition(" makes ")
     if " uses " in who:

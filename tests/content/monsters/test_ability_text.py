@@ -190,6 +190,8 @@ def test_a_multiattack_that_does_more_than_attack_gives_no_attacks():
         "The troll uses Roar and makes two Rend attacks.",
         "The troll makes two attacks, using Bite or Claw in any combination. It"
         " also uses Roar.",
+        "The troll makes two Rend attacks. It can replace one attack with a use of"
+        " Roar. It also uses Roar.",
         "The troll makes two Bite or Claw attacks.",
         "The troll makes two Claw attacks, or it makes three Rend attacks.",
         "The troll uses Roar twice.",
