@@ -2805,6 +2805,18 @@
    "items.html": "21a055d0b8a882e6028722c48a41a01c85374bff79bf62941850908c35ce2644"
   }
  },
+ "Y2024_Sorcerer_WildMagic_PlosSmorficka": {
+  "full": {
+   "character.html": "7b84d6fddc1f5f615f432b4f7de0c43c0156d55690587cbcb00d9b3d83bc9866",
+   "features/level_01.html": "e80a8c71179d8d923cb6ffb944bfb319783b1259f58c776011660c53a5f8fb30",
+   "features/level_02.html": "453551bb02f1c60a8246896acf27e6ee82d54c8a460e5a5cd7e2798ce06157da",
+   "features/level_03.html": "236fe6eeeb2eff8f777b1ca8ff5c9750c90bb07390019b3814117787ec028a35",
+   "features/level_04.html": "7331343c499e8d0058d838bfb05dff2a49e9cbf1e6f509e79dc8bbaa297c9a28",
+   "features/level_05.html": "516cea507033027566a1691bd8b5904962156e1ef180e8ff03ee8bb1091ec0b5",
+   "full_character_sheet.html": "9aa32fe5681986e8de133f45df9504dca3ea83e4987ba22bef8b2af1bb10c9ab",
+   "items.html": "27b24b09e23fa605348c774ffbd8021f701342bed1340152d243e9e31b2fa99d"
+  }
+ },
  "Y2024_Warlock_Archfey_CaelumBladefey": {
   "full": {
    "character.html": "46cb00d6eeb1d9729ea86e37308b0cf0535ea7939c300bf941ce9f1e75a35d91",
