@@ -8,7 +8,7 @@ from rules.classes import CharacterClass
 from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
 from content.items import weapons, packs
-from content.classes.sorcerer import sorcerer_features
+from content.classes.sorcerer import metamagic_options, sorcerer_features
 from content.spells import lists
 from engine.spells.spell_list import SpellPick
 
@@ -40,6 +40,9 @@ class SorcererLevel1(class_builder.BaseClassLevel1):
 class SorcererLevel2(class_builder.BaseClassLevel2):
     spell_1: Annotated[SpellPick, lists.SORCERER[1]]
     spell_2: Annotated[SpellPick, lists.SORCERER[1]]
+    # None while the player hasn't picked: the sheet then names no option.
+    metamagic_1: metamagic_options.MetamagicOption | None = None
+    metamagic_2: metamagic_options.MetamagicOption | None = None
 
     def add_features(
         self,
@@ -47,6 +50,9 @@ class SorcererLevel2(class_builder.BaseClassLevel2):
     ) -> None:
         data.add_feature(sorcerer_features.FontOfMagic())
         data.add_feature(sorcerer_features.Metamagic())
+        for option in (self.metamagic_1, self.metamagic_2):
+            if option is not None:
+                data.add_feature(option, extends=sorcerer_features.Metamagic)
         data.add_spell(self.spell_1, chosen=True)
         data.add_spell(self.spell_2, chosen=True)
 

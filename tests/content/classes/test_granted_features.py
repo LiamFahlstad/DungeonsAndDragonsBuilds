@@ -123,9 +123,11 @@ def _picked_options() -> dict[type, str]:
     for entry in CLASSES + SUBCLASSES:
         for level_class in entry.levels.values():
             for name, annotation in typing.get_type_hints(level_class).items():
-                if isinstance(annotation, type) and annotation in CHOICES:
-                    for option in CHOICES[annotation]:
-                        options.setdefault(option, f"{level_class.__name__}.{name}")
+                # An optional pick is annotated `Base | None`.
+                for base in typing.get_args(annotation) or (annotation,):
+                    if isinstance(base, type) and base in CHOICES:
+                        for option in CHOICES[base]:
+                            options.setdefault(option, f"{level_class.__name__}.{name}")
     return options
 
 

@@ -4,7 +4,7 @@ Expected values come from the 2024 PHB class table and feature text,
 never from the engine's own output."""
 
 import pytest
-from content.classes.sorcerer import sorcerer_features
+from content.classes.sorcerer import metamagic_options, sorcerer_features
 from engine.features.feature import RegainedOn
 from rules.classes import CharacterClass
 
@@ -67,6 +67,25 @@ class TestMetamagic:
         options_by_level = _expand_level_ranges(steps)
         for level, expected in PHB_2024_METAMAGIC_OPTIONS_KNOWN.items():
             assert options_by_level[level] == str(expected), f"Sorcerer level {level}"
+
+    # Costs from the 2024 PHB's Metamagic Options.
+    @pytest.mark.parametrize(
+        "option, sorcery_points",
+        [
+            (metamagic_options.CarefulSpell, 1),
+            (metamagic_options.DistantSpell, 1),
+            (metamagic_options.EmpoweredSpell, 1),
+            (metamagic_options.ExtendedSpell, 1),
+            (metamagic_options.HeightenedSpell, 2),
+            (metamagic_options.QuickenedSpell, 2),
+            (metamagic_options.SeekingSpell, 1),
+            (metamagic_options.SubtleSpell, 1),
+            (metamagic_options.TransmutedSpell, 1),
+            (metamagic_options.TwinnedSpell, 1),
+        ],
+    )
+    def test_option_costs(self, option, sorcery_points):
+        assert option().sorcery_points == sorcery_points
 
 
 class TestInnateSorcery:

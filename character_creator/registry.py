@@ -30,6 +30,7 @@ from content.feats import (
 )
 from content.classes import spell_slots
 from content.classes.fighter import maneuvers
+from content.classes.sorcerer import metamagic_options
 from content.classes.fighter.subclasses import fighter_arcane_archer
 from content.species.catalog import SPECIES
 from content.classes.warlock.invocations import (
@@ -74,6 +75,7 @@ CHOICES: dict[type, tuple[type, ...]] = {
     epic_boons.EpicBoon: epic_boons.EPIC_BOONS,
     FightingStyle: fighting_styles.FIGHTING_STYLES,
     maneuvers.Maneuver: maneuvers.MANEUVERS,
+    metamagic_options.MetamagicOption: metamagic_options.METAMAGIC_OPTIONS,
     fighter_arcane_archer.ArcaneShotOption: fighter_arcane_archer.ARCANE_SHOT_OPTIONS,
     improvements.CharacterImprovement: improvements.CHARACTER_IMPROVEMENTS,
     # No list of their own: the class itself is the one choice.
