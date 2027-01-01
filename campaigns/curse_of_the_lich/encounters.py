@@ -21,6 +21,9 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder,
 )
+from builds.characters.y2024_sorcerer_wild_magic_plos_smorficka import (
+    Y2024SorcererWildMagicPlosSmorfickaCharacterBuilder,
+)
 from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,
@@ -74,6 +77,12 @@ from content.monsters.cr_6.monsters_homebrew import (
 )
 from content.monsters.cr_7.monsters_homebrew import HaraldCursed
 
+# Who takes part (an encounter's `players`). Kivi died in Cursed Harald and
+# Plös joined after it. The party's members list both, since the fights already
+# played are replayed with Kivi.
+ORIGINAL_PARTY = ["Obmar", "Edmund", "Clover", "Gabriel", "Thum", "Kivi"]
+POST_KIVI_DEATH = ["Obmar", "Edmund", "Clover", "Gabriel", "Thum", "Plös"]
+
 CONFIG = CampaignSpec(
     name="curse_of_the_lich",
     title="Curse of the Lich",
@@ -87,6 +96,7 @@ CONFIG = CampaignSpec(
             Y2024ClericLightGabrielGreybeardCharacterBuilder,
             Y2024RogueArcaneTricksterThumSchtockCharacterBuilder,
             Y2024MonkElementsKiviJattiCharacterBuilder,
+            Y2024SorcererWildMagicPlosSmorfickaCharacterBuilder,
         ],
     ),
     encounters=[
@@ -94,6 +104,7 @@ CONFIG = CampaignSpec(
             id="ashelm_church",
             title="Ashelm Church",
             description="The accursed ambush at the church: three groups of five Accursed and one group of three.",
+            players=ORIGINAL_PARTY,
             monsters=[
                 CombatantSpec(AccursedGroupOf5, "(1) Accursed Group of 5"),
                 CombatantSpec(AccursedGroupOf5, "(2) Accursed Group of 5"),
@@ -122,6 +133,7 @@ CONFIG = CampaignSpec(
             title="Goblin Warband Ambush",
             description="A goblin warband with hexers and worgs ambushes the party; Greypaw fights alongside them.",
             difficulty="High for the full party (6x level 4, Moderate 2250, High 3000): 2500 XP, 2300 net of Greypaw.",
+            players=ORIGINAL_PARTY,
             monsters=[
                 CombatantSpec(GoblinHexer, "Goblin Hexer", count=2),
                 CombatantSpec(GoblinBoss, "Goblin Boss", count=3),
@@ -149,6 +161,7 @@ CONFIG = CampaignSpec(
             title="Goblin Warband Ambush (Friendly Goblins)",
             description="The goblin warband ambush, with a band of friendly goblins fighting alongside the party and Greypaw. A fourth goblin boss and three more goblin warriors join the warband to keep the difficulty the same.",
             difficulty="High for the full party (6x level 4, Moderate 2250, High 3000): 2850 XP, 2300 net of Greypaw and the friendly goblins.",
+            players=ORIGINAL_PARTY,
             monsters=[
                 CombatantSpec(
                     GoblinHexer, "Goblin Hexer", count=2, group="Goblin Hexers"
@@ -195,6 +208,7 @@ CONFIG = CampaignSpec(
             title="Wrath of Durmor",
             description="The Manifestation of Durmor and the Goblin King fight side by side; Greypaw and Harat fight alongside the party.",
             difficulty="High for the full party (6x level 4): 3400 XP, 3000 net of Greypaw and Harat.",
+            players=ORIGINAL_PARTY,
             monsters=[
                 CombatantSpec(ManifestationOfDurmor, "Manifestation of Durmor"),
                 CombatantSpec(GoblinKingCR4, "Goblin King"),
@@ -208,6 +222,7 @@ CONFIG = CampaignSpec(
             id="black_tongues_skirmish",
             title="Black Tongues Skirmish",
             description="Two Common Cultists with two Accursed.",
+            players=POST_KIVI_DEATH,
             monsters=[
                 CombatantSpec(CommonCultist, "Common Cultist", count=2),
                 CombatantSpec(Accursed, "Accursed", count=2),
@@ -217,6 +232,7 @@ CONFIG = CampaignSpec(
             id="yellow_capes_patrol",
             title="Yellow Capes Patrol",
             description="Marshal Virel with two Yellow Cape Enforcers.",
+            players=POST_KIVI_DEATH,
             monsters=[
                 CombatantSpec(MarshalVirel, "Marshal Virel"),
                 CombatantSpec(Priest, "Yellow Cape Enforcer", count=2),
@@ -226,6 +242,7 @@ CONFIG = CampaignSpec(
             id="black_tongues_ritual",
             title="Black Tongues Ritual",
             description="The Priest of the Black Tongues with an Accursed Brute, an Accursed Warden and a group of five Accursed.",
+            players=POST_KIVI_DEATH,
             monsters=[
                 CombatantSpec(PriestOfTheBlackTongues, "Priest of the Black Tongues"),
                 CombatantSpec(PhysicalAccursed, "Accursed Brute"),
@@ -237,6 +254,7 @@ CONFIG = CampaignSpec(
             id="yellow_capes_last_stand",
             title="Yellow Capes' Last Stand",
             description="Garron the Kindly and Ser Caldus, the Vow of Silence.",
+            players=POST_KIVI_DEATH,
             monsters=[
                 CombatantSpec(GarronTheKindly, "Garron the Kindly"),
                 CombatantSpec(
@@ -248,6 +266,7 @@ CONFIG = CampaignSpec(
             id="mouth_that_walks",
             title="The Mouth That Walks",
             description="The Mouth That Walks and the Cantor of the Black Choir, with two Accursed.",
+            players=POST_KIVI_DEATH,
             monsters=[
                 CombatantSpec(TheMouthThatWalks, "The Mouth That Walks"),
                 CombatantSpec(CantorOfTheBlackChoir, "Cantor of the Black Choir"),
@@ -258,7 +277,8 @@ CONFIG = CampaignSpec(
             id="curse_broken_horde",
             title="The Curse-Broken Horde",
             description="A horde of Accursed the curse has twisted into new shapes: Curse Cracked, Curse Body Broken and Curse Mind Broken, with Brain-Bloated and Curse-High Accursed among them. Four Fresh Accursed are hidden at the start: reveal them when the newly dead rise mid-fight.",
-            difficulty="High for the full party (6x level 4, Moderate 2250, High 3000): 2300 XP; Moderate at 2100 if the Fresh Accursed never rise.",
+            difficulty="Moderate for the post Kivi death party (5x level 4 and Plös at 5, Moderate 2625, High 3600): 2300 XP; 2100 if the Fresh Accursed never rise.",
+            players=POST_KIVI_DEATH,
             monsters=[
                 CombatantSpec(CurseMindBroken, "Curse Mind Broken", count=2),
                 CombatantSpec(

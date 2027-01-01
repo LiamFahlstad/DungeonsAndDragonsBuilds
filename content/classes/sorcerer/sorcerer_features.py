@@ -280,6 +280,8 @@ class Metamagic(Feature):
 
 
 class SorcerousRestoration(Feature):
+    untriggered = "A Short Rest happens outside the fight."
+
     def __init__(self):
         super().__init__(
             name="Sorcerous Restoration",

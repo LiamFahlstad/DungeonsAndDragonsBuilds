@@ -22751,6 +22751,158 @@
    "Dagger  1d20+5  dmg 1d4 +2"
   ]
  },
+ "Y2024_Sorcerer_WildMagic_PlosSmorficka": {
+  "Ability Scores": {
+   "CHA": 18,
+   "CON": 16,
+   "DEX": 14,
+   "INT": 8,
+   "STR": 8,
+   "WIS": 10
+  },
+  "Saving Throws": {
+   "CHA": 7,
+   "CON": 6,
+   "DEX": 2,
+   "INT": -1,
+   "STR": -1,
+   "WIS": 0
+  },
+  "ac": 12,
+  "ac_without_shield": null,
+  "class_levels": {
+   "Sorcerer": 5
+  },
+  "conditions": [],
+  "create_name": "Pl\u00f6s Sm\u00f6rficka",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Lucky",
+   "Spell Slots",
+   "Sorcerer Proficiencies",
+   "Class Skill Proficiencies",
+   "Spellcasting",
+   "Innate Sorcery",
+   "Font of Magic",
+   "Metamagic",
+   "Fey Touched",
+   "Wild Magic Surge",
+   "Tides of Chaos",
+   "Brave",
+   "Luck",
+   "Halfling Nimbleness",
+   "Naturally Stealthy"
+  ],
+  "hp": 37,
+  "initiative_extra": 0,
+  "invocations": [],
+  "max_hp": 37,
+  "name": "Pl\u00f6s Sm\u00f6rficka",
+  "pact_slots": {},
+  "proficiency_bonus": 3,
+  "size": "Small",
+  "speed": 30,
+  "spell_slots": {
+   "1": 4,
+   "2": 3,
+   "3": 2
+  },
+  "spells_with_level": [
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Mage Armor"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Mind Sliver"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Prestidigitation"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Shield"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Shocking Grasp"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Sorcerous Burst"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Chaos Bolt"
+   },
+   {
+    "ability": "Charisma",
+    "level": 3,
+    "name": "Slow"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Mirror Image"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Suggestion"
+   },
+   {
+    "ability": "Charisma",
+    "level": 0,
+    "name": "Light"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Misty Step"
+   },
+   {
+    "ability": "Charisma",
+    "level": 1,
+    "name": "Silvery Barbs"
+   },
+   {
+    "ability": "Charisma",
+    "level": 2,
+    "name": "Tasha's Mind Whip"
+   },
+   {
+    "ability": "Charisma",
+    "level": 3,
+    "name": "Counterspell"
+   },
+   {
+    "ability": "Charisma",
+    "level": 3,
+    "name": "Fireball"
+   }
+  ],
+  "subclass": "Wild Magic Sorcery",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+2  dmg 1d1 -1",
+   "Rune-Carved Wooden Spoon  1d20+2  dmg 1d6 -1",
+   "Dagger  1d20+5  dmg 1d4 +2"
+  ]
+ },
  "Y2024_Warlock_Archfey_CaelumBladefey": {
   "Ability Scores": {
    "CHA": 16,

@@ -60,7 +60,7 @@ python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per
 
 | Script | Output |
 |---|---|
-| `run_build_groups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
+| `run_build_groups.py` | `Output/BuildGroups/<group>[_levelN]/`, for a group of Curse of the Lich: `--group post_kivi_death` (default: the party with Plös, without Kivi) or `not_obmar` (the original party minus Obmar) |
 | `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function that returns an `ItemSheet` (`building/item_sheet.py`) to a module in `builds/item_sheets/` and list it in `ITEM_SHEETS` in `builds/catalog.py` |
 | `run_monster_sheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
 

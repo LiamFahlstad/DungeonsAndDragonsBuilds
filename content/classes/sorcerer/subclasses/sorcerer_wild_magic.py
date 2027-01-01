@@ -22,6 +22,8 @@ from engine.spells.spell_list import SpellPick
 
 
 class WildMagicSurge(Feature):
+    untriggered = "The d20 and the Wild Magic Surge table are rolled at the table."
+
     def __init__(self):
         super().__init__(name="Wild Magic Surge", origin="Wild Magic Sorcerer Level 3")
 

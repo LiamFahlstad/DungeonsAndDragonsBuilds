@@ -47,21 +47,24 @@ turns, and what's done to them (spells, heals, damage, ...) is logged to
 
 | Encounter | Players | Command |
 |---|---|---|
-| Ashelm Church (ended) | whole party | `python run_combat_simulator.py --scenario ashelm_church --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Ashelm Church (ended) | original party | `python run_combat_simulator.py --scenario ashelm_church --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
 | Goblin Scouting Party (in progress, round 4) | Edmund, Clover, Kivi | `python run_combat_simulator.py --scenario goblin_scouting_party --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| Goblin Warband Ambush (moderate) | whole party | `python run_combat_simulator.py --scenario goblin_warband_ambush --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| Wrath of Durmor (high) | whole party | `python run_combat_simulator.py --scenario wrath_of_durmor --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| Black Tongues Skirmish | whole party | `python run_combat_simulator.py --scenario black_tongues_skirmish --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| Yellow Capes Patrol | whole party | `python run_combat_simulator.py --scenario yellow_capes_patrol --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| Black Tongues Ritual | whole party | `python run_combat_simulator.py --scenario black_tongues_ritual --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| Yellow Capes' Last Stand | whole party | `python run_combat_simulator.py --scenario yellow_capes_last_stand --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| The Mouth That Walks | whole party | `python run_combat_simulator.py --scenario mouth_that_walks --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
-| The Curse-Broken Horde (moderate) | whole party | `python run_combat_simulator.py --scenario curse_broken_horde --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Goblin Warband Ambush (moderate) | original party | `python run_combat_simulator.py --scenario goblin_warband_ambush --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Wrath of Durmor (high) | original party | `python run_combat_simulator.py --scenario wrath_of_durmor --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Black Tongues Skirmish | post Kivi death | `python run_combat_simulator.py --scenario black_tongues_skirmish --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Yellow Capes Patrol | post Kivi death | `python run_combat_simulator.py --scenario yellow_capes_patrol --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Black Tongues Ritual | post Kivi death | `python run_combat_simulator.py --scenario black_tongues_ritual --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| Yellow Capes' Last Stand | post Kivi death | `python run_combat_simulator.py --scenario yellow_capes_last_stand --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| The Mouth That Walks | post Kivi death | `python run_combat_simulator.py --scenario mouth_that_walks --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
+| The Curse-Broken Horde (moderate) | post Kivi death | `python run_combat_simulator.py --scenario curse_broken_horde --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
 | Cursed Braud and Marda (moderate) | everyone but Kivi | `python run_combat_simulator.py --scenario cursed_braud_and_marda --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
 | Cursed Harald (high) | everyone but Kivi | `python run_combat_simulator.py --scenario cursed_harald --player-log campaigns/curse_of_the_lich/player_logs/main_party.json` |
 
 Or open the party between encounters and pick one with Load Encounter.
 
+- **Original party**: Obmar, Edmund, Clover, Gabriel, Thum, Kivi. **Post Kivi
+  death**: the same with Plös instead of Kivi (`ORIGINAL_PARTY` and
+  `POST_KIVI_DEATH` in `encounters.py`).
 - Who takes part comes from `encounters.py` (`players=`); change it there and
   run the check above, before the fight starts.
 - If an encounter's log holds a fight in progress, the window asks first:
